@@ -1,0 +1,41 @@
+package net.axelwf.dinomod.mixin;
+
+import net.axelwf.dinomod.entity.hitbox.DinosaurPart;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/** Passes hits and clicks on a part to its dinosaur, so enchantments, durability and items treat it as a normal mob. */
+@Mixin(Player.class)
+abstract class PlayerMixin {
+    @Shadow
+    public abstract void attack(Entity target);
+
+    @Shadow
+    public abstract InteractionResult interactOn(Entity target, InteractionHand hand);
+
+    @Inject(method = "attack", at = @At("HEAD"), cancellable = true)
+    private void dinomod$attackDinosaur(Entity target, CallbackInfo info) {
+        if (target instanceof DinosaurPart part) {
+            info.cancel();
+            part.dinosaur().strike(part, () -> {
+                attack(part.dinosaur());
+                return null;
+            });
+        }
+    }
+
+    @Inject(method = "interactOn", at = @At("HEAD"), cancellable = true)
+    private void dinomod$interactWithDinosaur(Entity target, InteractionHand hand, CallbackInfoReturnable<InteractionResult> info) {
+        if (target instanceof DinosaurPart part) {
+            info.setReturnValue(interactOn(part.dinosaur(), hand));
+        }
+    }
+}

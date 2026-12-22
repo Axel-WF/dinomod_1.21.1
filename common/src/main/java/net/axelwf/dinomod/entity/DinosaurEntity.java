@@ -1,0 +1,363 @@
+package net.axelwf.dinomod.entity;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Supplier;
+import net.axelwf.dinomod.animation.Animation;
+import net.axelwf.dinomod.animation.AnimationSet;
+import net.axelwf.dinomod.animation.DinosaurAnimator;
+import net.axelwf.dinomod.animation.FootPlanter;
+import net.axelwf.dinomod.animation.Pose;
+import net.axelwf.dinomod.entity.hitbox.DinosaurPart;
+import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
+import net.axelwf.dinomod.entity.hitbox.HitRegion;
+import net.axelwf.dinomod.entity.hitbox.HitboxRig;
+import net.axelwf.dinomod.mixin.EntityAccessor;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+
+/**
+ * Base for every dinosaur. The entity's own box only handles movement and collision;
+ * attacks, projectiles, potions and clicks land on its {@link DinosaurPart}s, which follow the animation.
+ */
+public abstract class DinosaurEntity extends TamableAnimal {
+    /** Bones that share the head turn, from the shoulders up. Every dinosaur model has them. */
+    private static final List<String> NECK_BONES = List.of("neck_lower", "neck_upper", "head");
+    private static final EntityDataAccessor<Byte> ACTION = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BYTE);
+    private static final DinosaurAction[] ACTIONS = DinosaurAction.values();
+    private static final float BLOCKS_PER_PIXEL = 1.0F / 16.0F;
+    private static final float TICKS_PER_SECOND = 20.0F;
+    /** Degrees per tick. */
+    public static final float TURN_SPEED = 6.0F;
+    /** Distance from the centre to each foot, which walks an arc when the body turns. */
+    private static final float HIP_RADIUS = 1.25F;
+    private static final float BITE_MARGIN = 0.5F;
+    private static final int ROAR_SOUND_TICK = 11;
+
+    private final DinosaurSpecies species;
+    private final DinosaurAnimator animator;
+    private final Pose pose;
+    private final Matrix4f[] frames;
+    private final List<DinosaurPart> parts;
+    private final @Nullable FootPlanter footPlanter;
+    private final Set<Entity> bitten = new HashSet<>();
+    private @Nullable AABB partBounds;
+    private @Nullable DinosaurPart struckPart;
+    private float partScale = 1.0F;
+
+    protected DinosaurEntity(EntityType<? extends DinosaurEntity> type, Level level, DinosaurSpecies species) {
+        super(type, level);
+        this.species = species;
+        this.animator = new DinosaurAnimator(species.animations(), NECK_BONES.stream().mapToInt(species.skeleton()::index).toArray(),
+            species.walkStride(), species.runStride());
+        this.pose = new Pose(species.skeleton());
+        this.frames = species.skeleton().createFrames();
+        this.footPlanter = level.isClientSide ? new FootPlanter(species.skeleton()) : null;
+        this.parts = species.hitboxes().boxes().stream()
+            .map(box -> new DinosaurPart(this, box.region(), box.width() * BLOCKS_PER_PIXEL, box.height() * BLOCKS_PER_PIXEL))
+            .toList();
+        // Reserves consecutive ids, so client and server agree on the parts' ids without sending them.
+        setId(EntityAccessor.dinomod$entityCounter().getAndAdd(parts.size() + 1) + 1);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(ACTION, (byte) 0);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (ACTION.equals(key)) {
+            animator.play(action());
+        }
+    }
+
+    @Override
+    public void setId(int id) {
+        super.setId(id);
+        for (int i = 0; i < parts.size(); i++) {
+            parts.get(i).setId(id + i + 1);
+        }
+    }
+
+    public List<DinosaurPart> parts() {
+        return parts;
+    }
+
+    /** Box around all parts. */
+    public AABB partBounds() {
+        return partBounds == null ? getBoundingBox() : partBounds;
+    }
+
+    /** Whether any part of the body reaches into the area. */
+    public boolean touches(AABB area) {
+        if (partBounds().intersects(area)) {
+            for (DinosaurPart part : parts) {
+                if (part.getBoundingBox().intersects(area)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** The point of the body nearest to {@code from}. */
+    public Vec3 closestPoint(Vec3 from) {
+        return closestPoint(closestPart(from).getBoundingBox(), from);
+    }
+
+    private static Vec3 closestPoint(AABB box, Vec3 from) {
+        return new Vec3(Mth.clamp(from.x, box.minX, box.maxX), Mth.clamp(from.y, box.minY, box.maxY), Mth.clamp(from.z, box.minZ, box.maxZ));
+    }
+
+    private DinosaurPart closestPart(Vec3 from) {
+        DinosaurPart closest = parts.getFirst();
+        double distance = Double.POSITIVE_INFINITY;
+        for (DinosaurPart part : parts) {
+            double partDistance = part.getBoundingBox().distanceToSqr(from);
+            if (partDistance < distance) {
+                distance = partDistance;
+                closest = part;
+            }
+        }
+        return closest;
+    }
+
+    public DinosaurAction action() {
+        return ACTIONS[entityData.get(ACTION)];
+    }
+
+    public boolean isActing() {
+        return action() != DinosaurAction.NONE;
+    }
+
+    /** Whether the current action keeps it from walking. */
+    public boolean isRooted() {
+        return action().isRooted();
+    }
+
+    /** Ticks since the current action started. */
+    public int actionTicks() {
+        return animator.actionTicks();
+    }
+
+    /** Starts an action on the server. Does nothing while another one is playing. */
+    public boolean perform(DinosaurAction action) {
+        if (isActing() || !isAlive()) {
+            return false;
+        }
+        bitten.clear();
+        entityData.set(ACTION, (byte) action.ordinal());
+        return true;
+    }
+
+    /** The way the body faces, level with the ground. */
+    public Vec3 forward() {
+        return Vec3.directionFromRotation(0.0F, yBodyRot);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        animator.tick(walkedDistance() / getScale());
+        updateParts();
+        ((DinosaurTracker) level()).dinomod$dinosaurs().add(this);
+        if (footPlanter != null) {
+            footPlanter.tick(this, frames, modelFacing());
+            if (animator.stepped() && onGround() && !isSilent()) {
+                level().playLocalSound(getX(), getY(), getZ(), SoundEvents.RAVAGER_STEP, getSoundSource(), 1.5F + 1.5F * animator.running(), 0.6F + random.nextFloat() * 0.1F, false);
+            }
+        } else if (isActing()) {
+            tickAction();
+        }
+    }
+
+    /** How far the feet had to walk this tick. Actions move their own feet. */
+    private float walkedDistance() {
+        if (isRooted() || !onGround()) {
+            return 0.0F;
+        }
+        Vec3 moved = new Vec3(getX() - xo, 0.0, getZ() - zo);
+        float forward = (float) moved.dot(forward());
+        float turned = Mth.degreesDifferenceAbs(yBodyRotO, yBodyRot) * Mth.DEG_TO_RAD * HIP_RADIUS * getScale();
+        return forward < -1.0E-3F ? forward - turned : forward + turned;
+    }
+
+    private void tickAction() {
+        DinosaurAction action = action();
+        int tick = animator.actionTicks();
+        if (action.bitesAt(tick)) {
+            bite();
+        }
+        if (tick == action.lastBiteTick()) {
+            playSound(SoundEvents.EVOKER_FANGS_ATTACK, 1.5F, 0.6F);
+        } else if (action == DinosaurAction.ROAR && tick == ROAR_SOUND_TICK) {
+            playSound(SoundEvents.ENDER_DRAGON_GROWL, 4.0F, 0.8F);
+        }
+        if (!isAlive() || tick >= currentAnimation().length() * TICKS_PER_SECOND) {
+            entityData.set(ACTION, (byte) DinosaurAction.NONE.ordinal());
+        }
+    }
+
+    /** Hurts whatever the head is touching, once per bite. */
+    private void bite() {
+        for (DinosaurPart part : parts) {
+            if (part.region() != HitRegion.HEAD) {
+                continue;
+            }
+            AABB reach = part.getBoundingBox().inflate(BITE_MARGIN * getScale());
+            for (LivingEntity target : level().getEntitiesOfClass(LivingEntity.class, reach, this::canBite)) {
+                if (bitten.add(target)) {
+                    doHurtTarget(target);
+                }
+            }
+        }
+    }
+
+    private boolean canBite(LivingEntity target) {
+        return target != this && target.isAlive() && !isAlliedTo(target) && !isPassengerOfSameVehicle(target);
+    }
+
+    private Animation currentAnimation() {
+        return species.animations().get(action().animation());
+    }
+
+    /** During an action the animation decides how far the body moves. */
+    @Override
+    public void travel(Vec3 input) {
+        if (level().isClientSide || !isRooted()) {
+            super.travel(input);
+            return;
+        }
+        Animation animation = currentAnimation();
+        int tick = animator.actionTicks();
+        float pixels = animation.forwardMotion((tick + 1) / TICKS_PER_SECOND) - animation.forwardMotion(tick / TICKS_PER_SECOND);
+        Vec3 step = forward().scale(pixels * BLOCKS_PER_PIXEL * getScale());
+        setDeltaMovement(step.x, getDeltaMovement().y, step.z);
+        super.travel(Vec3.ZERO);
+    }
+
+    /** Fills {@code pose} for drawing, with the feet on the ground. */
+    public void poseForRender(Pose pose, AnimationSet animations, float partialTick, float headYaw, float headPitch) {
+        animator.pose(pose, animations, idleAge(), partialTick, headYaw, headPitch);
+        if (footPlanter != null) {
+            footPlanter.apply(pose, getScale(), partialTick);
+        }
+    }
+
+    /** Equal on both sides, but different for each dinosaur so a herd does not breathe in step. */
+    private double idleAge() {
+        return level().getGameTime() + getId() * 37L % 160L;
+    }
+
+    /** Rotation from the model, which faces -z, to the world. */
+    private float modelFacing() {
+        return Mth.PI - yBodyRot * Mth.DEG_TO_RAD;
+    }
+
+    private void updateParts() {
+        float scale = getScale();
+        if (scale != partScale) {
+            partScale = scale;
+            parts.forEach(DinosaurPart::refreshDimensions);
+        }
+        animator.pose(pose, species.animations(), idleAge(), 1.0F,
+            Mth.wrapDegrees(yHeadRot - yBodyRot) * Mth.DEG_TO_RAD, getXRot() * Mth.DEG_TO_RAD);
+        species.skeleton().apply(pose, frames);
+        float facing = modelFacing();
+        Vector3f center = new Vector3f();
+        AABB bounds = getBoundingBox();
+        for (int i = 0; i < parts.size(); i++) {
+            HitboxRig.Box box = species.hitboxes().boxes().get(i);
+            DinosaurPart part = parts.get(i);
+            frames[box.bone()].transformPosition(box.center(), center).mul(scale * BLOCKS_PER_PIXEL).rotateY(facing);
+            part.setOldPosAndRot();
+            part.setPos(getX() + center.x, getY() + center.y - part.getBbHeight() / 2.0F, getZ() + center.z);
+            bounds = bounds.minmax(part.getBoundingBox());
+        }
+        partBounds = bounds;
+    }
+
+    /** Runs a hit on this dinosaur while remembering which part it landed on. */
+    public <T> T strike(DinosaurPart part, Supplier<T> hit) {
+        DinosaurPart previous = struckPart;
+        struckPart = part;
+        try {
+            return hit.get();
+        } finally {
+            struckPart = previous;
+        }
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        DinosaurPart part = hitPart(source);
+        if (part == null) {
+            return super.hurt(source, amount);
+        }
+        boolean hurt = super.hurt(source, amount * part.region().damageMultiplier());
+        if (hurt && part.region() == HitRegion.HEAD && level() instanceof ServerLevel serverLevel) {
+            double spread = part.getBbWidth() / 3.0;
+            serverLevel.sendParticles(ParticleTypes.CRIT, part.getX(), part.getY(0.5), part.getZ(), 24, spread, spread, spread, 0.3);
+        }
+        return hurt;
+    }
+
+    private @Nullable DinosaurPart hitPart(DamageSource source) {
+        // Explosions reach every part at once, so none of them counts as the one that was hit.
+        if (source.is(DamageTypeTags.IS_EXPLOSION)) {
+            return null;
+        }
+        // Mobs attack the dinosaur as a whole, so they hit whatever is closest to them.
+        if (struckPart == null && source.getDirectEntity() != null
+            && (source.is(DamageTypes.MOB_ATTACK) || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO))) {
+            return closestPart(source.getDirectEntity().getEyePosition());
+        }
+        return struckPart;
+    }
+
+    /** The parts are what players and projectiles aim at. */
+    @Override
+    public boolean isPickable() {
+        return false;
+    }
+
+    @Override
+    public AABB getBoundingBoxForCulling() {
+        return partBounds().inflate(1.0);
+    }
+
+    /** Heavy animals turn slowly, head included. */
+    @Override
+    public int getHeadRotSpeed() {
+        return (int) TURN_SPEED;
+    }
+
+    /** Footsteps follow the animation instead of vanilla's step counter. */
+    @Override
+    protected void playStepSound(BlockPos pos, BlockState state) {
+    }
+}

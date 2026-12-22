@@ -1,0 +1,48 @@
+package net.axelwf.dinomod.entity;
+
+import com.google.gson.JsonObject;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
+import net.axelwf.dinomod.DinoMod;
+import net.axelwf.dinomod.animation.AnimationSet;
+import net.axelwf.dinomod.animation.Skeleton;
+import net.axelwf.dinomod.entity.hitbox.HitRegion;
+import net.axelwf.dinomod.entity.hitbox.HitboxRig;
+import net.minecraft.util.GsonHelper;
+
+/**
+ * What every dinosaur of a species shares.
+ *
+ * @param walkStride blocks one walk cycle covers without the feet sliding
+ * @param runStride the same for the run
+ */
+public record DinosaurSpecies(String name, float walkStride, float runStride, Skeleton skeleton, HitboxRig hitboxes, AnimationSet animations) {
+    /** Reads the model and animations from the mod jar, because a dedicated server has no resource packs. */
+    public static DinosaurSpecies load(String name, float walkStride, float runStride, Map<String, HitRegion> regions) {
+        Skeleton skeleton = Skeleton.read(readBundled(geometryPath(name)));
+        return new DinosaurSpecies(name, walkStride, runStride, skeleton, new HitboxRig(skeleton, regions), AnimationSet.read(readBundled(animationPath(name)), skeleton));
+    }
+
+    public static String geometryPath(String name) {
+        return "geo/entity/" + name + ".geo.json";
+    }
+
+    public static String animationPath(String name) {
+        return "animations/entity/" + name + ".animation.json";
+    }
+
+    private static JsonObject readBundled(String asset) {
+        String path = "/assets/" + DinoMod.MOD_ID + "/" + asset;
+        try (InputStream stream = DinosaurSpecies.class.getResourceAsStream(path)) {
+            if (stream == null) {
+                throw new IllegalStateException("Missing " + path);
+            }
+            return GsonHelper.parse(new InputStreamReader(stream, StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            throw new IllegalStateException("Could not read " + path, e);
+        }
+    }
+}

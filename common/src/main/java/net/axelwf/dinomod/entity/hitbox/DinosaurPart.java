@@ -1,0 +1,91 @@
+package net.axelwf.dinomod.entity.hitbox;
+
+import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerEntity;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
+
+/** One hitbox of a dinosaur. Never added to the level: it only gives hit tests something to find. */
+public final class DinosaurPart extends Entity {
+    private final DinosaurEntity dinosaur;
+    private final HitRegion region;
+    private final EntityDimensions size;
+
+    public DinosaurPart(DinosaurEntity dinosaur, HitRegion region, float width, float height) {
+        super(dinosaur.getType(), dinosaur.level());
+        this.dinosaur = dinosaur;
+        this.region = region;
+        this.size = EntityDimensions.scalable(width, height);
+        this.noPhysics = true;
+        refreshDimensions();
+    }
+
+    public DinosaurEntity dinosaur() {
+        return dinosaur;
+    }
+
+    public HitRegion region() {
+        return region;
+    }
+
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        return size.scale(dinosaur.getScale());
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        return dinosaur.strike(this, () -> dinosaur.hurt(source, amount));
+    }
+
+    @Override
+    public boolean isPickable() {
+        return dinosaur.isAlive();
+    }
+
+    @Override
+    public @Nullable ItemStack getPickResult() {
+        return dinosaur.getPickResult();
+    }
+
+    /** Riders share this vehicle, so they cannot target or shoot their own mount. */
+    @Override
+    public Entity getRootVehicle() {
+        return dinosaur.getRootVehicle();
+    }
+
+    @Override
+    public boolean is(Entity entity) {
+        return this == entity || dinosaur == entity;
+    }
+
+    @Override
+    public boolean shouldBeSaved() {
+        return false;
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity entity) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    }
+
+    @Override
+    protected void readAdditionalSaveData(CompoundTag tag) {
+    }
+
+    @Override
+    protected void addAdditionalSaveData(CompoundTag tag) {
+    }
+}
