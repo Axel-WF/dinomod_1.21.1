@@ -1,5 +1,7 @@
 {
   "itemGroup.dinomod.main": "DinoMod",
   "entity.dinomod.tyrannosaurus": "Tyrannosaurus",
-  "item.dinomod.tyrannosaurus_spawn_egg": "Tyrannosaurus Spawn Egg"
+  "item.dinomod.tyrannosaurus_spawn_egg": "Tyrannosaurus Spawn Egg",
+  "commands.dinomod.animate.success": "Playing %s on %s dinosaur(s)",
+  "commands.dinomod.animate.none": "No dinosaur there that is free to act"
 }
