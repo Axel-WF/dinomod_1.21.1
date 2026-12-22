@@ -9,6 +9,7 @@ import net.axelwf.dinomod.animation.AnimationSet;
 import net.axelwf.dinomod.animation.DinosaurAnimator;
 import net.axelwf.dinomod.animation.FootPlanter;
 import net.axelwf.dinomod.animation.Pose;
+import net.axelwf.dinomod.entity.ai.TreeBreaker;
 import net.axelwf.dinomod.entity.hitbox.DinosaurPart;
 import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
@@ -62,6 +63,7 @@ public abstract class DinosaurEntity extends TamableAnimal {
     private final List<DinosaurPart> parts;
     private final @Nullable FootPlanter footPlanter;
     private final Set<Entity> bitten = new HashSet<>();
+    private final TreeBreaker trees = new TreeBreaker(this);
     private @Nullable AABB partBounds;
     private @Nullable DinosaurPart struckPart;
     private float partScale = 1.0F;
@@ -179,6 +181,10 @@ public abstract class DinosaurEntity extends TamableAnimal {
         return Vec3.directionFromRotation(0.0F, yBodyRot);
     }
 
+    public TreeBreaker trees() {
+        return trees;
+    }
+
     @Override
     public void tick() {
         super.tick();
@@ -190,8 +196,11 @@ public abstract class DinosaurEntity extends TamableAnimal {
             if (animator.stepped() && onGround() && !isSilent()) {
                 level().playLocalSound(getX(), getY(), getZ(), SoundEvents.RAVAGER_STEP, getSoundSource(), 1.5F + 1.5F * animator.running(), 0.6F + random.nextFloat() * 0.1F, false);
             }
-        } else if (isActing()) {
-            tickAction();
+        } else {
+            trees.tick();
+            if (isActing()) {
+                tickAction();
+            }
         }
     }
 

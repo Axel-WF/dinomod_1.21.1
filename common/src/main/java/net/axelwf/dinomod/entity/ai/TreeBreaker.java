@@ -1,0 +1,143 @@
+package net.axelwf.dinomod.entity.ai;
+
+import it.unimi.dsi.fastutil.longs.Long2BooleanOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
+import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.hitbox.DinosaurPart;
+import net.axelwf.dinomod.entity.hitbox.HitRegion;
+import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+
+/**
+ * Lets an angry dinosaur run straight through trees. Only trees that grew count: a log is safe
+ * unless it is connected to leaves nobody placed, so log houses stay up.
+ */
+public final class TreeBreaker {
+    private static final int MAX_LOGS = 256;
+    /** Leaves touching the logs needed to call them a tree. */
+    private static final int MIN_LEAVES = 4;
+    private static final int MEMORY_TICKS = 200;
+    /** Blocks per tick that break with particles and sound. The rest vanish quietly. */
+    private static final int EFFECTS_PER_TICK = 8;
+    private static final float DROP_CHANCE = 0.3F;
+    /** How far ahead of the body the way is cleared, in blocks. */
+    private static final double AHEAD = 1.5;
+
+    private final DinosaurEntity dinosaur;
+    private final Long2BooleanOpenHashMap knownLogs = new Long2BooleanOpenHashMap();
+    private int forgetAt;
+    private int effects;
+
+    public TreeBreaker(DinosaurEntity dinosaur) {
+        this.dinosaur = dinosaur;
+    }
+
+    /** Whether the dinosaur would walk through this block right now. */
+    public boolean clears(BlockGetter level, BlockPos pos, BlockState state) {
+        if (state.isAir()) {
+            return false;
+        }
+        boolean log = state.is(BlockTags.OVERWORLD_NATURAL_LOGS);
+        if (!log && !isGrownLeaf(state) && !state.is(Blocks.BAMBOO)) {
+            return false;
+        }
+        return isActive() && (!log || isTree(level, pos));
+    }
+
+    private boolean isActive() {
+        return dinosaur.isAggressive() && dinosaur.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
+    }
+
+    private static boolean isGrownLeaf(BlockState state) {
+        return state.is(BlockTags.LEAVES) && state.hasProperty(LeavesBlock.PERSISTENT) && !state.getValue(LeavesBlock.PERSISTENT);
+    }
+
+    private boolean isTree(BlockGetter level, BlockPos pos) {
+        if (dinosaur.tickCount >= forgetAt) {
+            knownLogs.clear();
+            forgetAt = dinosaur.tickCount + MEMORY_TICKS;
+        }
+        if (!knownLogs.containsKey(pos.asLong())) {
+            findLogs(level, pos);
+        }
+        return knownLogs.get(pos.asLong());
+    }
+
+    /** Collects the logs connected to this one, and remembers whether they are a tree. */
+    private List<BlockPos> findLogs(BlockGetter level, BlockPos start) {
+        List<BlockPos> logs = new ArrayList<>();
+        ArrayDeque<BlockPos> open = new ArrayDeque<>();
+        LongOpenHashSet seen = new LongOpenHashSet();
+        open.add(start.immutable());
+        seen.add(start.asLong());
+        int leaves = 0;
+        while (!open.isEmpty() && logs.size() < MAX_LOGS) {
+            BlockPos log = open.poll();
+            logs.add(log);
+            for (BlockPos neighbor : BlockPos.betweenClosed(log.offset(-1, -1, -1), log.offset(1, 1, 1))) {
+                if (!seen.add(neighbor.asLong())) {
+                    continue;
+                }
+                BlockState state = level.getBlockState(neighbor);
+                if (state.is(BlockTags.OVERWORLD_NATURAL_LOGS)) {
+                    open.add(neighbor.immutable());
+                } else if (isGrownLeaf(state)) {
+                    leaves++;
+                }
+            }
+        }
+        boolean tree = leaves >= MIN_LEAVES;
+        logs.forEach(log -> knownLogs.put(log.asLong(), tree));
+        return logs;
+    }
+
+    /** Breaks what the body touches and what stands right in front of it. */
+    public void tick() {
+        if (!isActive()) {
+            return;
+        }
+        effects = 0;
+        clear(dinosaur.getBoundingBox().expandTowards(dinosaur.forward().scale(AHEAD * dinosaur.getScale())));
+        for (DinosaurPart part : dinosaur.parts()) {
+            if (part.region() != HitRegion.TAIL) {
+                clear(part.getBoundingBox());
+            }
+        }
+    }
+
+    private void clear(AABB area) {
+        for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(area.minX, area.minY, area.minZ), BlockPos.containing(area.maxX, area.maxY, area.maxZ))) {
+            BlockState state = dinosaur.level().getBlockState(pos);
+            if (!clears(dinosaur.level(), pos, state)) {
+                continue;
+            }
+            if (!state.is(BlockTags.OVERWORLD_NATURAL_LOGS)) {
+                breakBlock(pos, false);
+                continue;
+            }
+            dinosaur.level().playSound(null, pos, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, dinosaur.getSoundSource(), 2.0F, 0.6F);
+            for (BlockPos log : findLogs(dinosaur.level(), pos)) {
+                breakBlock(log, dinosaur.getRandom().nextFloat() < DROP_CHANCE);
+                knownLogs.remove(log.asLong());
+            }
+        }
+    }
+
+    private void breakBlock(BlockPos pos, boolean drop) {
+        if (drop || effects++ < EFFECTS_PER_TICK) {
+            dinosaur.level().destroyBlock(pos, drop, dinosaur);
+        } else {
+            dinosaur.level().removeBlock(pos, false);
+        }
+    }
+}
