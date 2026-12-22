@@ -1,26 +1,27 @@
-# eclipse
-bin
-*.launch
-.settings
-.metadata
-.classpath
-.project
+.gradle/
+.idea/
 
-# idea
-out
-*.ipr
-*.iws
-*.iml
-.idea
+build/
+out/
 
-# gradle
-build
-.gradle
+common/build/
+fabric/build/
+neoforge/build/
 
-# other
-eclipse
-run
-runs
-run-data
+fabric/run/
+neoforge/run/
 
-repo
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+*.war
+*.ear
+
+hs_err_pid*
+replay_pid*
+
+run/
+logs/
+
+.DS_Store
+Thumbs.db

@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "dinomod:block/hard_dinosaur_leather_block"
-  }
-}

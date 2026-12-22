@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "dinomod",
+  "version": "${version}",
+  "name": "DinoMod",
+  "description": "Tameable dinosaurs with their own behaviour, combat and riding.",
+  "authors": [
+    "AxelWF"
+  ],
+  "license": "All Rights Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.axelwf.dinomod.fabric.DinoModFabric"
+    ],
+    "client": [
+      "net.axelwf.dinomod.fabric.client.DinoModFabricClient"
+    ]
+  },
+  "mixins": [
+    "dinomod.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.17.3",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "architectury": ">=13.0.12"
+  }
+}
