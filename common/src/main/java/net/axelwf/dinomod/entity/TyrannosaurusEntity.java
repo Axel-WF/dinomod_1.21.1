@@ -3,6 +3,7 @@ package net.axelwf.dinomod.entity;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.axelwf.dinomod.entity.ai.LeaveWaterGoal;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.AgeableMob;
@@ -52,6 +53,7 @@ public class TyrannosaurusEntity extends DinosaurEntity {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(1, new LeaveWaterGoal(this, 1.5));
         goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 1.0));
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 32.0F));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));

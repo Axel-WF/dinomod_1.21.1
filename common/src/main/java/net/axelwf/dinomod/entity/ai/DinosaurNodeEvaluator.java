@@ -1,0 +1,80 @@
+package net.axelwf.dinomod.entity.ai;
+
+import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.PathNavigationRegion;
+import net.minecraft.world.level.pathfinder.Node;
+import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.pathfinder.PathfindingContext;
+import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
+
+/** Vanilla pathfinding that also knows a dinosaur ignores shallow water, avoids deep water, and breaks trees when angry. */
+final class DinosaurNodeEvaluator extends WalkNodeEvaluator {
+    private static final float SWIM_COST = 8.0F;
+
+    private final DinosaurEntity dinosaur;
+    private boolean starting;
+
+    DinosaurNodeEvaluator(DinosaurEntity dinosaur) {
+        this.dinosaur = dinosaur;
+    }
+
+    @Override
+    public void prepare(PathNavigationRegion region, Mob mob) {
+        // Deep water is off limits, except to get out of it.
+        mob.setPathfindingMalus(PathType.WATER, dinosaur.isInDeepWater() ? SWIM_COST : -1.0F);
+        super.prepare(region, mob);
+    }
+
+    @Override
+    public Node getStart() {
+        starting = true;
+        try {
+            return super.getStart();
+        } finally {
+            starting = false;
+        }
+    }
+
+    /** It can swim, but where it can stand its path starts at the bottom and not at the surface. */
+    @Override
+    public boolean canFloat() {
+        return !starting || dinosaur.isAfloat();
+    }
+
+    @Override
+    public PathType getPathType(PathfindingContext context, int x, int y, int z) {
+        BlockPos pos = new BlockPos(x, y, z);
+        if (dinosaur.trees().clears(context.level(), pos, context.getBlockState(pos))) {
+            return standingOn(context, pos.below());
+        }
+        PathType type = super.getPathType(context, x, y, z);
+        if (type == PathType.WATER && isShallow(context, x, y, z)) {
+            return standingOn(context, pos.below());
+        }
+        if (type == PathType.WALKABLE && dinosaur.trees().clears(context.level(), pos.below(), context.getBlockState(pos.below()))) {
+            return PathType.OPEN;
+        }
+        return type;
+    }
+
+    private PathType standingOn(PathfindingContext context, BlockPos below) {
+        PathType type = context.getPathTypeFromState(below.getX(), below.getY(), below.getZ());
+        boolean open = type == PathType.OPEN || type == PathType.WATER
+            || dinosaur.trees().clears(context.level(), below, context.getBlockState(below));
+        return open ? PathType.OPEN : PathType.WALKABLE;
+    }
+
+    private boolean isShallow(PathfindingContext context, int x, int y, int z) {
+        int limit = (int) dinosaur.paddleDepth();
+        int depth = 1;
+        for (int up = y + 1; depth <= limit && context.getPathTypeFromState(x, up, z) == PathType.WATER; up++) {
+            depth++;
+        }
+        for (int down = y - 1; depth <= limit && context.getPathTypeFromState(x, down, z) == PathType.WATER; down--) {
+            depth++;
+        }
+        return depth <= limit;
+    }
+}

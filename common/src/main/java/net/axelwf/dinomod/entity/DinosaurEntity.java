@@ -9,6 +9,8 @@ import net.axelwf.dinomod.animation.AnimationSet;
 import net.axelwf.dinomod.animation.DinosaurAnimator;
 import net.axelwf.dinomod.animation.FootPlanter;
 import net.axelwf.dinomod.animation.Pose;
+import net.axelwf.dinomod.entity.ai.DinosaurMoveControl;
+import net.axelwf.dinomod.entity.ai.DinosaurNavigation;
 import net.axelwf.dinomod.entity.ai.TreeBreaker;
 import net.axelwf.dinomod.entity.hitbox.DinosaurPart;
 import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
@@ -16,6 +18,7 @@ import net.axelwf.dinomod.entity.hitbox.HitRegion;
 import net.axelwf.dinomod.entity.hitbox.HitboxRig;
 import net.axelwf.dinomod.mixin.EntityAccessor;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -23,6 +26,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -30,6 +34,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -51,6 +56,15 @@ public abstract class DinosaurEntity extends TamableAnimal {
     private static final float TICKS_PER_SECOND = 20.0F;
     /** Degrees per tick. */
     public static final float TURN_SPEED = 6.0F;
+    /** Deepest water it enters by choice, in blocks. */
+    private static final float PADDLE_DEPTH = 1.0F;
+    /** How much of the body is under water when it swims, in blocks. In water less deep than this it can stand. */
+    private static final float SWIM_DEPTH = 5.0F;
+    private static final double BUOYANCY = 0.15;
+    /** Blocks per tick, out of the water over a steep bank. */
+    private static final double CLIMB_SPEED = 0.35;
+    /** Gives a swimming speed of about two thirds of the speed on land. */
+    private static final float SWIM_ACCELERATION = 0.13F;
     /** Distance from the centre to each foot, which walks an arc when the body turns. */
     private static final float HIP_RADIUS = 1.25F;
     private static final float BITE_MARGIN = 0.5F;
@@ -76,6 +90,7 @@ public abstract class DinosaurEntity extends TamableAnimal {
         this.pose = new Pose(species.skeleton());
         this.frames = species.skeleton().createFrames();
         this.footPlanter = level.isClientSide ? new FootPlanter(species.skeleton()) : null;
+        this.moveControl = new DinosaurMoveControl(this);
         this.parts = species.hitboxes().boxes().stream()
             .map(box -> new DinosaurPart(this, box.region(), box.width() * BLOCKS_PER_PIXEL, box.height() * BLOCKS_PER_PIXEL))
             .toList();
@@ -186,6 +201,55 @@ public abstract class DinosaurEntity extends TamableAnimal {
     }
 
     @Override
+    protected PathNavigation createNavigation(Level level) {
+        return new DinosaurNavigation(this, level);
+    }
+
+    public float paddleDepth() {
+        return PADDLE_DEPTH * getScale();
+    }
+
+    public float swimDepth() {
+        return SWIM_DEPTH * getScale();
+    }
+
+    /** Whether it ended up in water it would not have entered by choice. */
+    public boolean isInDeepWater() {
+        return isInWater() && getFluidHeight(FluidTags.WATER) > paddleDepth();
+    }
+
+    /** Whether the water is too deep to stand in. */
+    public boolean isAfloat() {
+        return isInWater() && getFluidHeight(FluidTags.WATER) > swimDepth() - (onGround() ? 0.0F : 0.5F);
+    }
+
+    /** Vanilla would make it bob and crawl through any puddle. Water is handled in {@link #travel} instead. */
+    @Override
+    protected boolean isAffectedByFluids() {
+        return isInLava();
+    }
+
+    @Override
+    protected float getFlyingSpeed() {
+        return isInWater() ? getSpeed() * SWIM_ACCELERATION : super.getFlyingSpeed();
+    }
+
+    /** Heaves itself out over steep banks. */
+    @Override
+    public float maxUpStep() {
+        return isInDeepWater() ? Math.max(super.maxUpStep(), climbFromWater()) : super.maxUpStep();
+    }
+
+    public float climbFromWater() {
+        return swimDepth() + 1.0F;
+    }
+
+    @Override
+    public boolean isPushedByFluid() {
+        return isAfloat();
+    }
+
+    @Override
     public void tick() {
         super.tick();
         animator.tick(walkedDistance() / getScale());
@@ -206,7 +270,7 @@ public abstract class DinosaurEntity extends TamableAnimal {
 
     /** How far the feet had to walk this tick. Actions move their own feet. */
     private float walkedDistance() {
-        if (isRooted() || !onGround()) {
+        if (isRooted() || !onGround() && !isAfloat()) {
             return 0.0F;
         }
         Vec3 moved = new Vec3(getX() - xo, 0.0, getZ() - zo);
@@ -259,6 +323,9 @@ public abstract class DinosaurEntity extends TamableAnimal {
     public void travel(Vec3 input) {
         if (level().isClientSide || !isRooted()) {
             super.travel(input);
+            if (!level().isClientSide && isInWater() && (!onGround() || isAfloat())) {
+                swim();
+            }
             return;
         }
         Animation animation = currentAnimation();
@@ -267,6 +334,13 @@ public abstract class DinosaurEntity extends TamableAnimal {
         Vec3 step = forward().scale(pixels * BLOCKS_PER_PIXEL * getScale());
         setDeltaMovement(step.x, getDeltaMovement().y, step.z);
         super.travel(Vec3.ZERO);
+    }
+
+    /** Settles at swimming depth, or climbs when it runs into a bank. */
+    private void swim() {
+        double depth = getFluidHeight(FluidTags.WATER) - swimDepth();
+        double rise = horizontalCollision ? CLIMB_SPEED : Mth.clamp(depth * BUOYANCY, -0.2, 0.2);
+        setDeltaMovement(getDeltaMovement().with(Direction.Axis.Y, rise));
     }
 
     /** Fills {@code pose} for drawing, with the feet on the ground. */
