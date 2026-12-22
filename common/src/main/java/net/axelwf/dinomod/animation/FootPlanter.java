@@ -1,0 +1,160 @@
+package net.axelwf.dinomod.animation;
+
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Vector2f;
+import org.joml.Vector3f;
+
+/** Bends the legs so each foot rests on the ground under it. Only for looks, so only clients run it. */
+public final class FootPlanter {
+    /** How far a foot can reach up or down from the dinosaur's own height, in blocks at normal size. */
+    private static final float REACH = 1.25F;
+    private static final float SPEED = 0.25F;
+    private static final float PIXELS = 16.0F;
+    /**
+     * Joint limits, close to those of Hutchinson et al. 2005 for Tyrannosaurus: how far a knee may close, and how far
+     * forward of straight down a thigh may swing. Past them the foot sinks into the ground instead.
+     */
+    private static final float MIN_KNEE_ANGLE = 75.0F * Mth.DEG_TO_RAD;
+    private static final float MAX_THIGH_ANGLE = 65.0F * Mth.DEG_TO_RAD;
+
+    private final Skeleton skeleton;
+    private final Leg[] legs;
+    private final int body;
+    private final Matrix4f[] frames;
+
+    public FootPlanter(Skeleton skeleton) {
+        this.skeleton = skeleton;
+        this.body = skeleton.index("body");
+        this.frames = skeleton.createFrames();
+        this.legs = new Leg[] {new Leg(skeleton, "left_"), new Leg(skeleton, "right_")};
+    }
+
+    /** Looks for ground under the feet of the pose in {@code posed}. */
+    public void tick(LivingEntity entity, Matrix4f[] posed, float facing) {
+        for (Leg leg : legs) {
+            float target = 0.0F;
+            if (entity.onGround()) {
+                Vector3f foot = posed[leg.foot].transformPosition(leg.pivot(leg.foot), new Vector3f()).mul(entity.getScale() / PIXELS);
+                float heel = ground(entity, foot.x, foot.z, facing);
+                float toes = ground(entity, foot.x, foot.z - entity.getScale(), facing);
+                float highest = Float.isNaN(heel) ? toes : Float.isNaN(toes) ? heel : Math.max(heel, toes);
+                target = Float.isNaN(highest) ? 0.0F : highest;
+            }
+            leg.liftO = leg.lift;
+            leg.lift += Mth.clamp(target - leg.lift, -SPEED, SPEED);
+        }
+    }
+
+    /** Height of the ground at a point beside the entity, or NaN when there is none within reach. */
+    private static float ground(LivingEntity entity, float x, float z, float facing) {
+        Vector3f offset = new Vector3f(x, 0.0F, z).rotateY(facing);
+        Vec3 point = entity.position().add(offset.x, 0.0, offset.z);
+        double reach = REACH * entity.getScale();
+        BlockHitResult hit = entity.level().clip(new ClipContext(point.add(0.0, reach, 0.0), point.add(0.0, -reach, 0.0),
+            ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity));
+        return hit.getType() == HitResult.Type.MISS || hit.isInside() ? Float.NaN : (float) (hit.getLocation().y - entity.getY());
+    }
+
+    /** Lowers the hips to the lowest foot, then folds the legs of the higher ones. */
+    public void apply(Pose pose, float scale, float partialTick) {
+        float drop = 0.0F;
+        for (Leg leg : legs) {
+            leg.pixels = Mth.lerp(partialTick, leg.liftO, leg.lift) * PIXELS / scale;
+            drop = Math.min(drop, leg.pixels);
+        }
+        if (drop == 0.0F && legs[0].pixels == 0.0F && legs[1].pixels == 0.0F) {
+            return;
+        }
+        pose.raise(body, drop);
+        skeleton.apply(pose, frames);
+        for (Leg leg : legs) {
+            // A foot in mid-step only has to clear the ground, not rise with it.
+            leg.fold(pose, leg.pixels - drop - Math.max(leg.toeHeight() - drop, 0.0F));
+        }
+    }
+
+    private final class Leg {
+        private final int thigh;
+        private final int shin;
+        private final int ankle;
+        private final int foot;
+        private final int toe;
+        private final float restingToeHeight;
+        private float lift;
+        private float liftO;
+        private float pixels;
+
+        private Leg(Skeleton skeleton, String side) {
+            thigh = skeleton.index(side + "thigh");
+            shin = skeleton.index(side + "shin");
+            ankle = skeleton.index(side + "metatarsus");
+            foot = skeleton.index(side + "foot");
+            toe = skeleton.index(side + "toe_middle");
+            skeleton.apply(new Pose(skeleton), frames);
+            restingToeHeight = joint(toe).y;
+        }
+
+        private Vector3f pivot(int bone) {
+            return skeleton.bones().get(bone).pivot();
+        }
+
+        /** Joint position in the leg's plane: x is forward-back, y is up. */
+        private Vector2f joint(int bone) {
+            Vector3f point = frames[bone].transformPosition(pivot(bone), new Vector3f());
+            return new Vector2f(point.z, point.y);
+        }
+
+        /** How far the animation holds the toes off the ground, in pixels. */
+        private float toeHeight() {
+            return joint(toe).y - restingToeHeight;
+        }
+
+        /** Raises the ankle, keeping the foot's angle and the knee in front. */
+        private void fold(Pose pose, float raise) {
+            if (raise <= 0.0F) {
+                return;
+            }
+            Vector2f hip = joint(thigh);
+            Vector2f upper = joint(shin).sub(hip);
+            Vector2f lower = joint(ankle).sub(hip).sub(upper);
+            Vector2f reach = new Vector2f(upper).add(lower).add(0.0F, raise);
+            float upperLength = upper.length();
+            float lowerLength = lower.length();
+            float tightest = (float) Math.sqrt(upperLength * upperLength + lowerLength * lowerLength
+                - 2.0F * upperLength * lowerLength * Mth.cos(MIN_KNEE_ANGLE));
+            // An animation may fold the leg further on its own, but this never adds to that.
+            float shortest = Math.min(tightest, new Vector2f(upper).add(lower).length());
+            float distance = Mth.clamp(reach.length(), shortest, upperLength + lowerLength);
+            float bend = (float) Math.acos(Mth.clamp(
+                (upperLength * upperLength + distance * distance - lowerLength * lowerLength) / (2.0F * upperLength * distance), -1.0F, 1.0F));
+            // Knees point forward, which is -z: past straight down, going from up through +z.
+            float upperAngle = angle(reach) + bend;
+            float forward = turn(Mth.PI, upperAngle);
+            float limit = Math.max(MAX_THIGH_ANGLE, turn(Mth.PI, angle(upper)));
+            if (forward > limit) {
+                upperAngle = Mth.PI + limit;
+            }
+            Vector2f knee = new Vector2f((float) Math.sin(upperAngle), (float) Math.cos(upperAngle)).mul(upperLength);
+            float upperTurn = turn(angle(upper), upperAngle);
+            float lowerTurn = turn(angle(lower), angle(reach.normalize(distance).sub(knee)));
+            pose.rotate(thigh, -upperTurn, 0.0F, 0.0F);
+            pose.rotate(shin, upperTurn - lowerTurn, 0.0F, 0.0F);
+            pose.rotate(ankle, lowerTurn, 0.0F, 0.0F);
+        }
+
+        private static float turn(float from, float to) {
+            return Mth.wrapDegrees((to - from) * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD;
+        }
+
+        /** Angle around the x axis, from up towards +z. */
+        private static float angle(Vector2f vector) {
+            return (float) Math.atan2(vector.x, vector.y);
+        }
+    }
+}

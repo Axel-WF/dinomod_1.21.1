@@ -1,0 +1,48 @@
+package net.axelwf.dinomod.entity;
+
+/** One-off animations that play over standing, walking or running. */
+public enum DinosaurAction {
+    NONE("none", false),
+    ROAR("roar", true),
+    /** At head height, for big targets. */
+    BITE("bite", true, 8, 11),
+    /** Down to the ground, for small ones. */
+    BITE_LOW("bite_low", true, 8, 11),
+    /** Down to the ground without slowing down, for targets that run. Only moves the front of the body. */
+    BITE_RUN("bite_run", false, 6, 9);
+
+    private final String animation;
+    private final boolean rooted;
+    private final int firstBiteTick;
+    private final int lastBiteTick;
+
+    DinosaurAction(String animation, boolean rooted) {
+        this(animation, rooted, 0, -1);
+    }
+
+    /** The bite ticks run from the jaws reaching the target to them closing. */
+    DinosaurAction(String animation, boolean rooted, int firstBiteTick, int lastBiteTick) {
+        this.animation = animation;
+        this.rooted = rooted;
+        this.firstBiteTick = firstBiteTick;
+        this.lastBiteTick = lastBiteTick;
+    }
+
+    public String animation() {
+        return animation;
+    }
+
+    /** Whether the animation moves the whole body, so the dinosaur cannot walk meanwhile. */
+    public boolean isRooted() {
+        return rooted;
+    }
+
+    public boolean bitesAt(int tick) {
+        return tick >= firstBiteTick && tick <= lastBiteTick;
+    }
+
+    /** The tick the jaws close, or -1 if this is not a bite. */
+    public int lastBiteTick() {
+        return lastBiteTick;
+    }
+}
