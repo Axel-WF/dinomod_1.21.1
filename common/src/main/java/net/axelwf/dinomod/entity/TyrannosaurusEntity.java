@@ -3,6 +3,7 @@ package net.axelwf.dinomod.entity;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.axelwf.dinomod.entity.ai.AttackOnSightGoal;
 import net.axelwf.dinomod.entity.ai.HuntGoal;
 import net.axelwf.dinomod.entity.ai.LeaveWaterGoal;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
@@ -61,6 +62,7 @@ public class TyrannosaurusEntity extends DinosaurEntity {
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 32.0F));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        targetSelector.addGoal(2, new AttackOnSightGoal(this, 20.0));
     }
 
     @Override

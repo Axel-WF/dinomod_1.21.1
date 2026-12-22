@@ -46,6 +46,7 @@ Watch one in-game with `/dinomod animate @e[type=dinomod:tyrannosaurus,limit=1,s
 
 ## Hunting
 
+- He attacks players he sees within 20 blocks of his centre, or 16 if they sneak, and anything that hits him. He gives up beyond 64 blocks, or 10 seconds after losing sight.
 - `HuntGoal` charges in a straight line at where the target is heading and bites on the run. Targets that stand still get the lunging bites.
 - He stays out of water more than 1 block deep, and goes around or waits at the shore. If he ends up in it, `LeaveWaterGoal` takes him to the nearest shore.
 - While hunting he breaks trees in his way (`TreeBreaker`). Only grown trees count, not placed leaves or log buildings, and the `mobGriefing` game rule turns it off.
