@@ -1,0 +1,74 @@
+package net.axelwf.dinomod.entity;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.axelwf.dinomod.entity.hitbox.HitRegion;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
+
+public class TyrannosaurusEntity extends DinosaurEntity {
+    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("tyrannosaurus", 6.653F, 10.75F, hitRegions());
+
+    public TyrannosaurusEntity(EntityType<? extends TyrannosaurusEntity> type, Level level) {
+        super(type, level, SPECIES);
+    }
+
+    private static Map<String, HitRegion> hitRegions() {
+        Map<String, HitRegion> regions = new HashMap<>();
+        List.of("head", "jaw", "chin").forEach(bone -> regions.put(bone, HitRegion.HEAD));
+        List.of("neck_upper", "neck_lower", "chest", "torso", "body").forEach(bone -> regions.put(bone, HitRegion.BODY));
+        List.of("tail_1", "tail_2", "tail_3", "tail_4", "tail_5", "tail_6").forEach(bone -> regions.put(bone, HitRegion.TAIL));
+        for (String side : List.of("left_", "right_")) {
+            List.of("thigh", "shin", "metatarsus", "foot").forEach(bone -> regions.put(side + bone, HitRegion.LEG));
+        }
+        return regions;
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return Mob.createMobAttributes()
+            .add(Attributes.MAX_HEALTH, 200.0)
+            .add(Attributes.MOVEMENT_SPEED, 0.25)
+            .add(Attributes.ATTACK_DAMAGE, 20.0)
+            .add(Attributes.ATTACK_KNOCKBACK, 1.5)
+            .add(Attributes.KNOCKBACK_RESISTANCE, 1.0)
+            .add(Attributes.STEP_HEIGHT, 3.0)
+            .add(Attributes.SAFE_FALL_DISTANCE, 8.0)
+            .add(Attributes.FOLLOW_RANGE, 64.0);
+    }
+
+    @Override
+    protected void registerGoals() {
+        goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 1.0));
+        goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 32.0F));
+        goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+    }
+
+    @Override
+    public int getMaxHeadYRot() {
+        return 45;
+    }
+
+    @Override
+    public boolean isFood(ItemStack stack) {
+        return false;
+    }
+
+    @Override
+    public @Nullable AgeableMob getBreedOffspring(ServerLevel level, AgeableMob mate) {
+        return null;
+    }
+}

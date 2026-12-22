@@ -1,5 +1,8 @@
 package net.axelwf.dinomod;
 
+import net.axelwf.dinomod.registry.ModCreativeTabs;
+import net.axelwf.dinomod.registry.ModEntityTypes;
+import net.axelwf.dinomod.registry.ModItems;
 import net.minecraft.resources.ResourceLocation;
 
 public final class DinoMod {
@@ -15,6 +18,9 @@ public final class DinoMod {
             return;
         }
         initialized = true;
+        ModEntityTypes.register();
+        ModCreativeTabs.register();
+        ModItems.register();
     }
 
     public static ResourceLocation id(String path) {
