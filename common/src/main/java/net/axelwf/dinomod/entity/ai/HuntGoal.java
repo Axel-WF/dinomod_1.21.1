@@ -1,0 +1,200 @@
+package net.axelwf.dinomod.entity.ai;
+
+import java.util.EnumSet;
+import net.axelwf.dinomod.entity.DinosaurAction;
+import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Runs a target down. Charges at where it is going, in a straight line whenever the ground allows it,
+ * and snaps at it without slowing down. Targets that stand still get the heavier, lunging bites.
+ */
+public final class HuntGoal extends Goal {
+    private static final int ROAR_INTERVAL = 600;
+    /** Closer targets are attacked right away. */
+    private static final float ROAR_DISTANCE = 16.0F;
+    private static final int BITE_INTERVAL = 8;
+    private static final int LOOK_INTERVAL = 4;
+    private static final int REPATH_INTERVAL = 15;
+    /** Ticks into a lunge during which the body still follows the target. */
+    private static final int AIM_TICKS = 5;
+    private static final float MAX_ANGLE = 18.0F;
+    private static final float BACK_UP_SPEED = -0.5F;
+    /** Blocks per tick under which a target counts as standing still. */
+    private static final double STANDING_SPEED = 0.06;
+    private static final double VELOCITY_SMOOTHING = 0.3;
+    /** Most ticks of the target's movement to aim ahead. */
+    private static final double MAX_LEAD = 15.0;
+    /** Blocks per tick it speeds up for every block the target is ahead of the jaws, to not run past it. */
+    private static final double PACING = 0.08;
+    /** Ticks from starting a running bite to the jaws arriving. */
+    private static final int RUNNING_BITE_DELAY = 7;
+
+    private final DinosaurEntity dinosaur;
+    private final double speed;
+    private final Reach lunge;
+    private final Reach snap;
+    private final float lowBiteHeight;
+    private Vec3 ownPosition = Vec3.ZERO;
+    private Vec3 ownVelocity = Vec3.ZERO;
+    private Vec3 targetPosition = Vec3.ZERO;
+    private Vec3 targetVelocity = Vec3.ZERO;
+    private boolean clearRun;
+    private int nextRoar;
+    private int nextBite;
+    private int nextLook;
+    private int nextPath;
+
+    /**
+     * @param lunge where a target has to be when a standing bite starts
+     * @param snap where a target has to be when a running bite lands
+     * @param lowBiteHeight targets that do not stand taller than this are bitten at the ground
+     */
+    public HuntGoal(DinosaurEntity dinosaur, double speed, Reach lunge, Reach snap, float lowBiteHeight) {
+        this.dinosaur = dinosaur;
+        this.speed = speed;
+        this.lunge = lunge;
+        this.snap = snap;
+        this.lowBiteHeight = lowBiteHeight;
+        setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+    }
+
+    @Override
+    public boolean canUse() {
+        LivingEntity target = dinosaur.getTarget();
+        return target != null && target.isAlive();
+    }
+
+    @Override
+    public void start() {
+        LivingEntity target = dinosaur.getTarget();
+        dinosaur.setAggressive(true);
+        ownPosition = dinosaur.position();
+        targetPosition = target.position();
+        targetVelocity = Vec3.ZERO;
+        nextLook = 0;
+        nextPath = 0;
+        if (dinosaur.distanceTo(target) > ROAR_DISTANCE * dinosaur.getScale()) {
+            roar();
+        }
+    }
+
+    private void roar() {
+        if (dinosaur.tickCount >= nextRoar && dinosaur.perform(DinosaurAction.ROAR)) {
+            nextRoar = dinosaur.tickCount + ROAR_INTERVAL;
+        }
+    }
+
+    @Override
+    public void stop() {
+        dinosaur.setAggressive(false);
+        dinosaur.getNavigation().stop();
+    }
+
+    @Override
+    public boolean requiresUpdateEveryTick() {
+        return true;
+    }
+
+    @Override
+    public void tick() {
+        LivingEntity target = dinosaur.getTarget();
+        if (target == null) {
+            return;
+        }
+        // Players do not report their speed to the server, so it is measured.
+        targetVelocity = targetVelocity.lerp(target.position().subtract(targetPosition).multiply(1.0, 0.0, 1.0), VELOCITY_SMOOTHING);
+        targetPosition = target.position();
+        ownVelocity = dinosaur.position().subtract(ownPosition).multiply(1.0, 0.0, 1.0);
+        ownPosition = dinosaur.position();
+        dinosaur.getLookControl().setLookAt(target, dinosaur.getHeadRotSpeed(), dinosaur.getMaxHeadXRot());
+        Vec3 point = DinosaurEntity.closestPoint(target, dinosaur.getEyePosition());
+        if (dinosaur.isRooted()) {
+            dinosaur.getNavigation().stop();
+            if (dinosaur.action() == DinosaurAction.ROAR || dinosaur.actionTicks() < AIM_TICKS) {
+                dinosaur.turnTowards(point);
+            }
+        } else if (targetVelocity.length() < STANDING_SPEED && distance(point) <= lunge.max()) {
+            corner(target, point);
+        } else {
+            charge(target, point);
+        }
+        if (dinosaur.isActing()) {
+            nextBite = dinosaur.tickCount + BITE_INTERVAL;
+        }
+    }
+
+    private double distance(Vec3 point) {
+        return point.subtract(dinosaur.position()).horizontalDistance() / dinosaur.getScale();
+    }
+
+    /** Lines up a lunging bite on a target that is not going anywhere. */
+    private void corner(LivingEntity target, Vec3 point) {
+        dinosaur.getNavigation().stop();
+        float angle = dinosaur.turnTowards(point);
+        if (distance(point) < lunge.min()) {
+            dinosaur.getMoveControl().strafe(BACK_UP_SPEED, 0.0F);
+        } else if (angle <= MAX_ANGLE && canBite()) {
+            double top = (target.getBoundingBox().maxY - dinosaur.getY()) / dinosaur.getScale();
+            dinosaur.perform(top < lowBiteHeight ? DinosaurAction.BITE_LOW : DinosaurAction.BITE);
+        }
+    }
+
+    private boolean canBite() {
+        return !dinosaur.isActing() && dinosaur.tickCount >= nextBite;
+    }
+
+    private void charge(LivingEntity target, Vec3 point) {
+        if (canBite() && snapWouldLand(point)) {
+            dinosaur.perform(DinosaurAction.BITE_RUN);
+        }
+        double topSpeed = dinosaur.groundSpeed(speed);
+        Vec3 ahead = target.position().add(targetVelocity.scale(Math.min(target.position().subtract(dinosaur.position()).horizontalDistance() / topSpeed, MAX_LEAD)));
+        if (dinosaur.tickCount >= nextLook) {
+            nextLook = dinosaur.tickCount + LOOK_INTERVAL;
+            clearRun = navigation().canWalkStraightTo(ahead);
+        }
+        if (clearRun) {
+            navigation().stop();
+            dinosaur.getMoveControl().setWantedPosition(ahead.x, ahead.y, ahead.z, pace(point));
+            return;
+        }
+        if (dinosaur.tickCount >= nextPath) {
+            nextPath = dinosaur.tickCount + REPATH_INTERVAL;
+            navigation().moveTo(target, speed);
+        }
+        if (navigation().isDone()) {
+            // Out of reach, like across deep water: let it know what is waiting.
+            dinosaur.turnTowards(point);
+            roar();
+        }
+    }
+
+    /** Full speed until the target is in front of the jaws, then just enough to keep it there. */
+    private double pace(Vec3 point) {
+        double lead = distance(point) - (snap.min() + snap.max()) / 2.0;
+        return Math.min(speed, dinosaur.speedModifierFor(targetVelocity.length() + Math.max(lead * PACING, -targetVelocity.length() / 2.0)));
+    }
+
+    private DinosaurNavigation navigation() {
+        return (DinosaurNavigation) dinosaur.getNavigation();
+    }
+
+    /** Whether the target will be in front of the jaws when they come down, if both keep moving like now. */
+    private boolean snapWouldLand(Vec3 point) {
+        Vec3 gap = point.subtract(dinosaur.position()).add(targetVelocity.subtract(ownVelocity).scale(RUNNING_BITE_DELAY));
+        double distance = gap.horizontalDistance() / dinosaur.getScale();
+        double height = gap.y / dinosaur.getScale();
+        double facing = gap.multiply(1.0, 0.0, 1.0).normalize().dot(dinosaur.forward());
+        return distance >= snap.min() && distance <= snap.max()
+            && height > -1.5 && height < lowBiteHeight
+            && facing >= Mth.cos(MAX_ANGLE * Mth.DEG_TO_RAD);
+    }
+
+    /** Nearest and farthest distance from the dinosaur's centre, in blocks at normal size. */
+    public record Reach(float min, float max) {
+    }
+}

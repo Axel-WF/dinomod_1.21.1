@@ -34,6 +34,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -52,6 +53,8 @@ public abstract class DinosaurEntity extends TamableAnimal {
     private static final List<String> NECK_BONES = List.of("neck_lower", "neck_upper", "head");
     private static final EntityDataAccessor<Byte> ACTION = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BYTE);
     private static final DinosaurAction[] ACTIONS = DinosaurAction.values();
+    /** Vanilla ground movement: a mob's speed squared, times this, is blocks per tick. */
+    private static final double GROUND_SPEED_FACTOR = 2.16;
     private static final float BLOCKS_PER_PIXEL = 1.0F / 16.0F;
     private static final float TICKS_PER_SECOND = 20.0F;
     /** Degrees per tick. */
@@ -146,6 +149,11 @@ public abstract class DinosaurEntity extends TamableAnimal {
         return closestPoint(closestPart(from).getBoundingBox(), from);
     }
 
+    /** The point of any mob's body nearest to {@code from}. */
+    public static Vec3 closestPoint(Entity entity, Vec3 from) {
+        return entity instanceof DinosaurEntity dinosaur ? dinosaur.closestPoint(from) : closestPoint(entity.getBoundingBox(), from);
+    }
+
     private static Vec3 closestPoint(AABB box, Vec3 from) {
         return new Vec3(Mth.clamp(from.x, box.minX, box.maxX), Mth.clamp(from.y, box.minY, box.maxY), Mth.clamp(from.z, box.minZ, box.maxZ));
     }
@@ -191,9 +199,28 @@ public abstract class DinosaurEntity extends TamableAnimal {
         return true;
     }
 
+    /** Turns the whole body a little towards a point and returns the degrees still missing. */
+    public float turnTowards(Vec3 point) {
+        float wanted = (float) (Mth.atan2(point.z - getZ(), point.x - getX()) * Mth.RAD_TO_DEG) - 90.0F;
+        setYRot(Mth.approachDegrees(yBodyRot, wanted, TURN_SPEED));
+        yBodyRot = getYRot();
+        return Mth.degreesDifferenceAbs(yBodyRot, wanted);
+    }
+
     /** The way the body faces, level with the ground. */
     public Vec3 forward() {
         return Vec3.directionFromRotation(0.0F, yBodyRot);
+    }
+
+    /** Blocks per tick it reaches when moving at this multiple of its speed. */
+    public double groundSpeed(double speedModifier) {
+        double speed = getAttributeValue(Attributes.MOVEMENT_SPEED) * speedModifier;
+        return speed * speed * GROUND_SPEED_FACTOR;
+    }
+
+    /** The opposite of {@link #groundSpeed}. */
+    public double speedModifierFor(double groundSpeed) {
+        return Math.sqrt(Math.max(groundSpeed, 0.0) / GROUND_SPEED_FACTOR) / getAttributeValue(Attributes.MOVEMENT_SPEED);
     }
 
     public TreeBreaker trees() {
