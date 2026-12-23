@@ -123,7 +123,7 @@ public class SpinosaurusEntity extends DinosaurEntity {
         goalSelector.addGoal(3, new FloatInPlaceGoal(this));
         goalSelector.addGoal(4, new SitWhenOrderedToGoal(this));
         goalSelector.addGoal(5, new SwimAfterOwnerGoal(this));
-        goalSelector.addGoal(6, new FollowGoal(this, 1.6, 16.0F, 10.0F));
+        goalSelector.addGoal(6, new FollowGoal(this, 1.6));
         goalSelector.addGoal(7, new HauntWaterGoal(this, haunt));
         goalSelector.addGoal(8, new ShoreStrollGoal(this, 1.0, haunt));
         goalSelector.addGoal(9, new LookAtPlayerGoal(this, Player.class, 32.0F));

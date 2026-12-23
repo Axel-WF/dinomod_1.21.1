@@ -102,6 +102,7 @@ Watch one in-game with `/dinomod animate @e[type=dinomod:tyrannosaurus,limit=1,s
 - They only sleep for 10 minutes, so the Tyrannosaurus needs narcotics: use the button in his inventory, or right-click him with one. Each adds 90 torpor, one more minute for him and more for smaller animals.
 - Hurting him sets the taming back, and waking up undoes it. He goes to the player who last fed him or opened his inventory.
 - Once tame, right-click switches between staying and following, and sneaking + right-click opens his inventory. With a saddle on, right-click gets on him instead. He fights for his owner and eats from his inventory to heal. He never teleports to his owner: looking after him is part of the game.
+- Following, he keeps a distance that fits his size, counted from the end of his body: 4 to 7 blocks of room between him and you. Several of them spread out around you, each in a place of its own, and stroll without walking over you. Stand under one for more than a second or two and he steps aside. He waits longer while you look at him, and stays while you use his inventory (`FollowGoal`, `Company`).
 - `/dinomod tame <targets>` tames dinosaurs right away.
 
 ## Riding
@@ -137,7 +138,7 @@ Watch one in-game with `/dinomod animate @e[type=dinomod:tyrannosaurus,limit=1,s
 - They charge from 14 to 42 blocks away, run on past their target and turn around (`ChargeGoal`). At most two of them charge at the same target at once. Closer targets get the uppercut.
 - Without a rider he turns much less while charging, so step aside. Stand in front of a wall and he runs into it. He stops at cliffs and deep water.
 - Horns and frill take half damage, and half the torpor from tranquilizer arrows. Aim for his face, or shoot him from the side or behind.
-- When calm they stay together like raptors.
+- When calm, wild Triceratops and raptors move like a flock (`HerdGoal`). There is no leader: each looks at the mates around it, keeps its distance, walks the way they walk and stays with them. Every half minute or so one sets off, the others join in, and later they all stop to rest. They go around trees, walls, cliffs and water together.
 
 ## Flying
 
@@ -186,6 +187,6 @@ Watch one in-game with `/dinomod animate @e[type=dinomod:tyrannosaurus,limit=1,s
 - What it hits takes 4 damage. Players and mobs up to 1.4 blocks wide and 2.2 high are pinned for up to 3 seconds and get three bites of 2 damage. From bigger ones it just drops down.
 - A pinned player lies on the ground and cannot walk or jump, but can look, hit, shoot, eat and use items. 8 damage make the raptor let go sooner. Being pinned is the effect `dinomod:pinned`, so it always ends by itself. After that, `dinomod:wary` keeps everyone from pinning the same victim for at least 10 seconds.
 - Wild raptors within 32 blocks join a hunt, and so do tame ones with the same owner. They take turns (`PackHunt`): one attacks, or two in a pack of four or more, while the others circle about 7 blocks away from all sides. During a pin the rest keep off. Wild ones also pause between attacks.
-- When calm, wild raptors stay within about 10 blocks of each other (`StayTogetherGoal`).
+- When calm, a wild pack roams together like a [herd](#herds).
 - A wild raptor that is alone and below a quarter of its health runs away.
-- For another pack hunter, set `social` in its species and use `PackHuntGoal`, `JoinPackGoal` and `StayTogetherGoal`.
+- For another pack hunter, set `social` in its species and use `PackHuntGoal`, `JoinPackGoal` and `HerdGoal`.

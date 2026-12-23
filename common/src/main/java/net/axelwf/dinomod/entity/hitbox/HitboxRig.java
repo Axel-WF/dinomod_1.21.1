@@ -20,6 +20,7 @@ public final class HitboxRig {
     private static final float SKIN_THICKNESS = 4.0F;
 
     private final List<Box> boxes = new ArrayList<>();
+    private float radius;
 
     /** @param free the pose with spread wings or folded legs, or null if it neither flies nor dives */
     public HitboxRig(Skeleton skeleton, Pose lying, @Nullable Pose free, Map<String, HitRegion> regions) {
@@ -61,6 +62,11 @@ public final class HitboxRig {
         return boxes;
     }
 
+    /** From the center to the farther end of the standing body, in pixels. */
+    public float radius() {
+        return radius;
+    }
+
     /** Splits long bones into near-square boxes, so they keep their fit when the dinosaur turns. */
     private void addBoxes(Skeleton.Bone bone, int index, Matrix4f standing, Matrix4f lying, @Nullable Matrix4f free, @Nullable Spread skin, HitRegion region) {
         Vector3f min = new Vector3f(Float.POSITIVE_INFINITY);
@@ -80,6 +86,8 @@ public final class HitboxRig {
             Vector3f center = new Vector3f((min.x + max.x) / 2.0F, (min.y + max.y) / 2.0F, min.z + length * (i + 0.5F));
             Spread spread = skin != null ? skin : new Spread(index, center, free == null ? standingSize : Size.around(size.x, size.y, length, free));
             boxes.add(new Box(index, center, standingSize, lyingSize, spread, region));
+            Vector3f place = standing.transformPosition(center, new Vector3f());
+            radius = Math.max(radius, (float) Mth.length(place.x, place.z) + standingSize.width() / 2.0F);
         }
     }
 

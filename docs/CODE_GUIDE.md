@@ -42,6 +42,8 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 - An action that is already playing makes `perform` fail. Use `start` when something has to interrupt it, like running into a wall.
 - Everything that can end a special move needs a thought: passing out, deep water, no stamina, getting off, cliffs, walls, dying.
 - `Footing` answers whether he can walk somewhere in a straight line, and `hasWall` whether something solid is the reason he cannot. Use them instead of testing blocks yourself.
+- `MoveControl` forgets where to go after every tick. A goal that uses `setWantedPosition` has to call it every tick, also when it only thinks every fifth one. Otherwise he keeps braking and hardly moves.
+- **Never use vanilla's `FollowOwnerGoal` or a plain random stroll for a tame one.** They count from the middle of the body and send everyone to the same spot, so the owner ends up inside of them. Use `FollowGoal` and `StrollGoal`, and `Company` for anything else that brings him near his owner.
 - `FootPlanter` finds four-legged animals by itself: the `finger_middle` bones have to be as low as the toes.
 - `No data fixer registered for ...` in the log is normal.
 
@@ -56,6 +58,8 @@ Two scripts in `C:\Users\Axt_e\Documents\Blockbench-models\tools` test without t
 | Shows | Numbers: speeds, damage, distances, who attacks whom | Screenshots in `shots_<loader>`, and how it feels with a real rider's game |
 
 - Test on **both** loaders.
+- Is the owner playing? Then never build in the repo. Copy it without `build`, `run`, `.git` and `.gradle`, and set `DINO_REPO` to the copy for both scripts.
+- How a group moves is easier to judge as a picture: log positions once a second and draw the paths from above.
 - After changing something all species share, run the Tyrannosaurus test too.
 - Measure the special move over time. "It works" hides a charge that is twice as fast as planned.
 - Test the ends as well: walls, cliffs, water, no stamina, knocked out in the middle of it, something small, medium and huge in the way.

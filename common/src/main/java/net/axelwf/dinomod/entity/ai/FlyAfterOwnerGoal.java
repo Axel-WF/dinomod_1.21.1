@@ -10,14 +10,18 @@ public final class FlyAfterOwnerGoal extends FlyGoal {
     /** The owner is this far above it, or it is this far above the owner. */
     private static final double START_HEIGHT = 5.0;
     private static final double LAND_DISTANCE = 14.0;
-    private static final double LANDING_RADIUS = 7.0;
+    /** How far off its place near the owner it may come down. */
+    private static final double LANDING_RADIUS = 2.0;
     private static final double RADIUS = 9.0;
     private static final double HEIGHT = 8.0;
     /** Any further away than this it hurries. */
     private static final double HURRY_DISTANCE = 32.0;
 
+    private final Company company;
+
     public FlyAfterOwnerGoal(DinosaurEntity dinosaur) {
         super(dinosaur);
+        this.company = new Company(dinosaur);
     }
 
     @Override
@@ -51,7 +55,8 @@ public final class FlyAfterOwnerGoal extends FlyGoal {
         Vec3 place = owner.position();
         double distance = place.subtract(dinosaur.position()).horizontalDistance();
         if (distance < LAND_DISTANCE && (owner.onGround() || owner.getRootVehicle().onGround())) {
-            land(place, LANDING_RADIUS);
+            Vec3 free = company.placeOnGround(owner);
+            land(free == null ? place : free, LANDING_RADIUS);
             return;
         }
         stayUp();

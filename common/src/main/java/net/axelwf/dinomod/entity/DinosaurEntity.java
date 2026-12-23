@@ -307,6 +307,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return false;
     }
 
+    /** From its center to the farther end of its body, in blocks. */
+    public float bodyRadius() {
+        return species.hitboxes().radius() * BLOCKS_PER_PIXEL * getScale();
+    }
+
     /** The point of the body nearest to {@code from}. */
     public Vec3 closestPoint(Vec3 from) {
         return closestPoint(closestPart(from).getBoundingBox(), from);

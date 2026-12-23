@@ -5,6 +5,7 @@ import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /** One dinosaur's ties to the others of its kind: who they are, and what they hunt together. */
@@ -15,6 +16,9 @@ public final class Pack {
     private final DinosaurEntity dinosaur;
     private final boolean social;
     private @Nullable PackHunt hunt;
+    /** Where it walks with the others while they are calm, and until when. */
+    private @Nullable Vec3 way;
+    private int walkUntil;
 
     /** @param social whether its species lives in packs. Otherwise it never has any mates */
     public Pack(DinosaurEntity dinosaur, boolean social) {
@@ -32,6 +36,25 @@ public final class Pack {
     List<DinosaurEntity> mates(double distance) {
         return ((DinosaurTracker) dinosaur.level()).dinomod$dinosaurs().stream()
             .filter(other -> isMate(other) && other.isAlive() && !other.isKnockedOut() && other.closerThan(dinosaur, distance)).toList();
+    }
+
+    /** The way it walks with its herd, level with the ground and of length 1, or null while it rests. */
+    @Nullable Vec3 way() {
+        return way;
+    }
+
+    int ticksToWalk() {
+        return Math.max(walkUntil - dinosaur.tickCount, 0);
+    }
+
+    /** @param until in its own ticks */
+    void walk(Vec3 way, int until) {
+        this.way = way;
+        walkUntil = until;
+    }
+
+    void rest() {
+        way = null;
     }
 
     /** The hunt for this target. Joins the one its mates have started, or starts one. */

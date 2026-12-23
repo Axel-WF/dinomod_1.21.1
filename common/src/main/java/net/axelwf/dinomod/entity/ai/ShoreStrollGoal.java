@@ -1,13 +1,12 @@
 package net.axelwf.dinomod.entity.ai;
 
 import net.axelwf.dinomod.entity.DinosaurEntity;
-import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /** Strolls along the shore when there is one nearby, and anywhere otherwise. */
-public final class ShoreStrollGoal extends WaterAvoidingRandomStrollGoal {
+public final class ShoreStrollGoal extends StrollGoal {
     private static final int TRIES = 4;
     private static final int DISTANCE = 16;
     private static final int HEIGHT = 7;
