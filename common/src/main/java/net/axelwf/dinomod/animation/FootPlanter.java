@@ -24,6 +24,8 @@ public final class FootPlanter {
     private static final float MAX_THIGH_ANGLE = 65.0F * Mth.DEG_TO_RAD;
     /** Fingers this close above the toes stand on the ground, in pixels. */
     private static final float ON_THE_GROUND = 8.0F;
+    /** Looks this much further than a foot reaches, in blocks. A ray that ends exactly on a block misses it. */
+    private static final double MARGIN = 0.01;
 
     private final Skeleton skeleton;
     private final List<Leg> legs = new ArrayList<>();
@@ -74,7 +76,7 @@ public final class FootPlanter {
     private static float ground(LivingEntity entity, float x, float z, float facing, double reach) {
         Vector3f offset = new Vector3f(x, 0.0F, z).rotateY(facing);
         Vec3 point = entity.position().add(offset.x, 0.0, offset.z);
-        BlockHitResult hit = entity.level().clip(new ClipContext(point.add(0.0, reach, 0.0), point.add(0.0, -reach, 0.0),
+        BlockHitResult hit = entity.level().clip(new ClipContext(point.add(0.0, reach + MARGIN, 0.0), point.add(0.0, -reach - MARGIN, 0.0),
             ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity));
         return hit.getType() == HitResult.Type.MISS || hit.isInside() ? Float.NaN : (float) (hit.getLocation().y - entity.getY());
     }
