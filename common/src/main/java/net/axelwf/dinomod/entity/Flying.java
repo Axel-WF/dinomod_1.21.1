@@ -323,7 +323,7 @@ public final class Flying {
         float slowest = motion.speed() * DIVE_PACE;
         float force = Mth.clamp((divePace - slowest) / (diveSpeed - slowest), 0.0F, 1.0F);
         DamageSource source = dinosaur.damageSources().mobAttack(dinosaur);
-        if (target.hurt(source, Mth.lerp(force, slam.minDamage(), slam.maxDamage()) * share * dinosaur.growth().strength())) {
+        if (target.hurt(source, Mth.lerp(force, slam.minDamage(), slam.maxDamage()) * share * dinosaur.might().damage())) {
             target.knockback(RAM_KNOCKBACK * share, dinosaur.getX() - target.getX(), dinosaur.getZ() - target.getZ());
         }
         if (share == 1.0F) {

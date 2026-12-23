@@ -64,6 +64,7 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 - `MoveControl` forgets where to go after every tick. A goal that uses `setWantedPosition` has to call it every tick, also when it only thinks every fifth one. Otherwise he keeps braking and hardly moves.
 - **Never use vanilla's `FollowOwnerGoal` or a plain random stroll for a tame one.** They count from the middle of the body and send everyone to the same spot, so the owner ends up inside of them. Use `FollowGoal` and `StrollGoal`, and `Company` for anything else that brings him near his owner.
 - `FootPlanter` finds four-legged animals by itself: the `finger_middle` bones have to be as low as the toes.
+- **The config changes health and damage.** Damage of a special move is multiplied with `might().damage()`, and whether something is big goes by `might().naturalHealth()`, not by `getMaxHealth()`. Ask `DinoModConfig` only on the server. What a rider's game has to know as well needs to be synced, like `mayBreakTrees()`.
 - **A dead one may still lie there.** `isKnockedOut()` is also true for a [carcass](LOOT.md#how-it-works), so ask `isAlive()` as well before you wake, feed or tame it.
 - `No data fixer registered for ...` in the log is normal.
 

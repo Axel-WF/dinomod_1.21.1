@@ -12,7 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -66,7 +65,7 @@ public final class TreeBreaker {
     private boolean isActive() {
         return dinosaur.physique().breaksTrees() && dinosaur.growth().isAdult()
             && (dinosaur.isAggressive() || dinosaur.threat() != null || dinosaur.tickCount < pushUntil || isSpurredOn())
-            && dinosaur.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
+            && dinosaur.mayBreakTrees();
     }
 
     private boolean isSpurredOn() {

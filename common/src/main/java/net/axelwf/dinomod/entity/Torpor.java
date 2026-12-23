@@ -1,5 +1,6 @@
 package net.axelwf.dinomod.entity;
 
+import net.axelwf.dinomod.config.DinoModConfig;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -65,13 +66,14 @@ public final class Torpor {
             return;
         }
         if (dinosaur.isKnockedOut()) {
-            set(amount - max() / SLEEP_TICKS);
+            float sleepTicks = SLEEP_TICKS * DinoModConfig.get().taming().sleepTime();
+            set(amount - max() / sleepTicks);
             if (amount == 0.0F) {
                 dinosaur.wakeUp();
                 TorporLog.report(dinosaur, "awake");
                 dinosaur.taming().reset();
             } else if (dinosaur.tickCount % LOG_INTERVAL == 0) {
-                TorporLog.report(dinosaur, "asleep", Mth.ceil(amount / max() * SLEEP_TICKS / 20.0F));
+                TorporLog.report(dinosaur, "asleep", Mth.ceil(amount / max() * sleepTicks / 20.0F));
             }
         } else if (amount >= max()) {
             dinosaur.taming().reset();

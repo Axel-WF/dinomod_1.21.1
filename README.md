@@ -27,6 +27,27 @@ The game rule `dinomodVanillaMobs` decides whether vanilla mobs still appear by 
 - Off means no animals, monsters, fish, villagers, patrols, traders or bee nests, nothing from vanilla mobs in spawners, and sleeping trial spawners. Mobs of other mods that spawn in the same ways stay away too.
 - Spawn eggs, `/summon`, breeding, and golems and withers built by players still work. The Nether, the End and dimensions of other mods do not change.
 
+## Settings
+
+`config/dinomod.json` appears when the game starts for the first time. Change it and use `/dinomod reload`, no restart needed. On a server only the server's file counts.
+
+| Setting | Changes | |
+|---|---|---|
+| `hunger.speed` | How fast they get hungry. 0 means never, but then wild ones do not hunt for food either | 0 to 100 |
+| `hunger.starving` | Whether tame ones with an empty stomach lose health | true or false |
+| `stamina.sprint_cost` | What sprinting and charging cost | 0 to 100 |
+| `stamina.recovery` | How fast stamina comes back | 0 to 100 |
+| `taming.speed` | How much every meal counts. 2 means half the food and half the time | 0 to 100 |
+| `taming.sleep_time` | How long they stay knocked out | 0.1 to 100 |
+| `fighting.wild_health`, `wild_damage` | Health and damage of wild ones | Health 0.1 to 100, damage 0 to 100 |
+| `fighting.tame_health`, `tame_damage` | The same for tame ones | |
+| `world.break_trees` | Whether the big ones break trees. The game rule `mobGriefing` has to be on as well | true or false |
+
+- Numbers are factors: 1 is normal, 2 is twice as much, 0.5 is half.
+- Minecraft allows no more than 1024 health, about 5 times that of a Tyrannosaurus.
+- With a mistake in the file everything stays as it was, and `/dinomod reload` says what is wrong.
+- Growth speed and vanilla mobs are game rules, so every world can have its own: [`dinomodGrowthSpeed`](#growing) and [`dinomodVanillaMobs`](#vanilla-mobs).
+
 ## Adding or editing a dinosaur model
 
 Sources live in `blockbench/` as Bedrock Entity projects.

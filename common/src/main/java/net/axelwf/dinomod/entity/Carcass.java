@@ -50,7 +50,7 @@ public final class Carcass {
     }
 
     boolean isBig() {
-        return dinosaur.getMaxHealth() >= BIG;
+        return dinosaur.might().naturalHealth() >= BIG;
     }
 
     /** Whether there is anything left in it. */

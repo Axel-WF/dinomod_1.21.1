@@ -8,9 +8,11 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Arrays;
+import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
 import net.axelwf.dinomod.DinoMod;
+import net.axelwf.dinomod.config.DinoModConfig;
 import net.axelwf.dinomod.entity.ColorPalette;
 import net.axelwf.dinomod.entity.DinosaurAction;
 import net.axelwf.dinomod.entity.DinosaurColor;
@@ -34,6 +36,7 @@ import net.minecraft.world.entity.Entity;
  * <li>{@code /dinomod food set <targets> <percent>} makes dinosaurs hungry or full. 0 is starving, 100 is full.
  * <li>{@code /dinomod color <targets> random} gives dinosaurs a new coat like one from the wild.
  * <li>{@code /dinomod color <targets> <region> <color>} changes one color region.
+ * <li>{@code /dinomod reload} reads the config again.
  * </ul>
  */
 public final class DinoModCommand {
@@ -66,6 +69,7 @@ public final class DinoModCommand {
         }
         dispatcher.register(Commands.literal(DinoMod.MOD_ID)
             .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
+            .then(Commands.literal("reload").executes(DinoModCommand::reload))
             .then(Commands.literal("animate").then(targets))
             .then(Commands.literal("tame").then(Commands.argument(TARGETS, EntityArgument.entities()).executes(DinoModCommand::tame)))
             .then(Commands.literal("growth").then(Commands.literal("set").then(Commands.argument(TARGETS, EntityArgument.entities())
@@ -79,6 +83,16 @@ public final class DinoModCommand {
                 .then(Commands.literal("set").then(Commands.argument(TARGETS, EntityArgument.entities())
                     .then(Commands.argument(AMOUNT, FloatArgumentType.floatArg(0.0F)).executes(DinoModCommand::setTorpor))))
                 .then(Commands.literal("log").then(Commands.argument(ENABLED, BoolArgumentType.bool()).executes(DinoModCommand::logTorpor)))));
+    }
+
+    private static int reload(CommandContext<CommandSourceStack> context) {
+        List<String> problems = DinoModConfig.load();
+        problems.forEach(problem -> context.getSource().sendFailure(Component.translatable("commands.dinomod.reload.problem", DinoModConfig.FILE, problem)));
+        if (!problems.isEmpty()) {
+            return 0;
+        }
+        context.getSource().sendSuccess(() -> Component.translatable("commands.dinomod.reload.success", DinoModConfig.FILE), true);
+        return 1;
     }
 
     private static int setTorpor(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {

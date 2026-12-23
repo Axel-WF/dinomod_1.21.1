@@ -180,7 +180,7 @@ public final class Pouncing {
             dinosaur.setPrey(prey);
         }
         dinosaur.start(held ? DinosaurAction.PIN : DinosaurAction.LAND);
-        prey.hurt(source, pounce.damage() * dinosaur.growth().strength());
+        prey.hurt(source, pounce.damage() * dinosaur.might().damage());
     }
 
     private void tickHold() {
@@ -189,7 +189,7 @@ public final class Pouncing {
             release();
         } else if (BITE_TICKS.contains(dinosaur.actionTicks())) {
             dinosaur.playBiteSound();
-            prey.hurt(dinosaur.damageSources().mobAttack(dinosaur), pounce.biteDamage() * dinosaur.growth().strength());
+            prey.hurt(dinosaur.damageSources().mobAttack(dinosaur), pounce.biteDamage() * dinosaur.might().damage());
         }
     }
 

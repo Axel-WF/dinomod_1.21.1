@@ -12,6 +12,7 @@ import net.axelwf.dinomod.animation.DinosaurAnimator;
 import net.axelwf.dinomod.animation.FootPlanter;
 import net.axelwf.dinomod.animation.Pose;
 import net.axelwf.dinomod.animation.Proportions;
+import net.axelwf.dinomod.config.DinoModConfig;
 import net.axelwf.dinomod.entity.ai.DinosaurMoveControl;
 import net.axelwf.dinomod.entity.ai.DinosaurNavigation;
 import net.axelwf.dinomod.entity.ai.Pack;
@@ -106,6 +107,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** From 0 for a newborn to 1 for an adult. */
     private static final EntityDataAccessor<Float> GROWN = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> CARCASS = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Whether game rules and config let it break trees. A rider's game moves it, and only the server knows those. */
+    private static final EntityDataAccessor<Boolean> MAY_BREAK_TREES = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
     private static final DinosaurColor[] ALL_COLORS = DinosaurColor.values();
     private static final String COLORS_TAG = "Colors";
     private static final DinosaurAction[] ACTIONS = DinosaurAction.values();
@@ -190,6 +193,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private final Charging charging;
     private final Stranding stranding = new Stranding(this);
     private final Carcass carcass = new Carcass(this);
+    private final Might might = new Might(this);
     private final Attitude attitude = new Attitude();
     private final int rootBone;
     /** Its whole body tilts around the joint of this one. */
@@ -266,6 +270,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         builder.define(CHARGING, false);
         builder.define(GROWN, 1.0F);
         builder.define(CARCASS, false);
+        builder.define(MAY_BREAK_TREES, false);
     }
 
     @Override
@@ -948,6 +953,10 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return carcass;
     }
 
+    Might might() {
+        return might;
+    }
+
     void becomeCarcass() {
         entityData.set(CARCASS, true);
         // Anything less, and it would stir like before waking up.
@@ -1148,6 +1157,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return trees;
     }
 
+    /** Whether anybody minds if it breaks trees. Known on every side. */
+    public boolean mayBreakTrees() {
+        return entityData.get(MAY_BREAK_TREES);
+    }
+
     @Override
     protected PathNavigation createNavigation(Level level) {
         return new DinosaurNavigation(this, level);
@@ -1286,9 +1300,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             }
         } else {
             growth.tick();
+            might.tick();
             torpor.tick();
             taming.tick();
             food.tick();
+            entityData.set(MAY_BREAK_TREES, DinoModConfig.get().world().breakTrees() && level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING));
             trees.tick();
             if (isActing()) {
                 tickAction();

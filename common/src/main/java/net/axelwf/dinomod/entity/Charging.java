@@ -298,7 +298,7 @@ public final class Charging {
         float power = (float) Math.min(speed * TICKS_PER_SECOND / charge.speed(), 1.0);
         DamageSource source = dinosaur.damageSources().mobAttack(dinosaur);
         boolean shielded = target.isDamageSourceBlocked(source);
-        if (!target.hurt(source, Mth.lerp(power, charge.minDamage(), charge.maxDamage()) * dinosaur.growth().strength()) && !shielded) {
+        if (!target.hurt(source, Mth.lerp(power, charge.minDamage(), charge.maxDamage()) * dinosaur.might().damage()) && !shielded) {
             return;
         }
         dinosaur.setLastHurtMob(target);

@@ -6,6 +6,7 @@ import static net.axelwf.dinomod.entity.DinosaurColor.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.axelwf.dinomod.config.DinoModConfig;
 import net.axelwf.dinomod.animation.NewbornShape;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
 import net.axelwf.dinomod.entity.ai.AttackOnSightGoal;
@@ -142,7 +143,7 @@ public class MegalodonEntity extends DinosaurEntity {
     @Override
     public boolean doHurtTarget(Entity target) {
         if (target.getVehicle() instanceof Boat boat) {
-            boat.hurt(damageSources().mobAttack(this), BOAT_DAMAGE);
+            boat.hurt(damageSources().mobAttack(this), BOAT_DAMAGE * DinoModConfig.get().fighting().damage(isTame()));
         }
         return super.doHurtTarget(target);
     }

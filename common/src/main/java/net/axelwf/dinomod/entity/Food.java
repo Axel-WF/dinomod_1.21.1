@@ -3,6 +3,7 @@ package net.axelwf.dinomod.entity;
 import java.util.Comparator;
 import java.util.List;
 import net.axelwf.dinomod.DinoMod;
+import net.axelwf.dinomod.config.DinoModConfig;
 import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -158,10 +159,11 @@ public final class Food {
         if (!dinosaur.isAlive()) {
             return;
         }
-        float appetite = Mth.lerp(dinosaur.growth().share(), NEWBORN_APPETITE, 1.0F);
+        DinoModConfig.Hunger config = DinoModConfig.get().hunger();
+        float appetite = Mth.lerp(dinosaur.growth().share(), NEWBORN_APPETITE, 1.0F) * config.speed();
         float least = dinosaur.isTame() ? 0.0F : Math.min(amount, max() * WILD_LEAST);
         set(Math.max(amount - max() * appetite / ((diet.grazes() ? PLANT_TIME : MEAT_TIME) * TICKS_PER_SECOND), least));
-        if (isStarving() && dinosaur.isTame() && dinosaur.tickCount % STARVING_INTERVAL == 0 && dinosaur.level().getDifficulty() != Difficulty.PEACEFUL) {
+        if (config.starving() && isStarving() && dinosaur.isTame() && dinosaur.tickCount % STARVING_INTERVAL == 0 && dinosaur.level().getDifficulty() != Difficulty.PEACEFUL) {
             dinosaur.hurt(dinosaur.damageSources().starve(), dinosaur.getMaxHealth() / STARVING_BOUTS);
         }
         eating = eating && isHungry();
@@ -219,7 +221,8 @@ public final class Food {
     void feastOn(LivingEntity victim) {
         if (!diet.grazes() && !(victim instanceof Enemy) && !(victim instanceof AbstractGolem)) {
             List<DinosaurEntity> mates = dinosaur.pack().mates(SHARE_DISTANCE);
-            float part = victim.getMaxHealth() * MEALS_PER_HEALTH / (mates.size() + 1);
+            float health = victim instanceof DinosaurEntity prey ? prey.might().naturalHealth() : victim.getMaxHealth();
+            float part = health * MEALS_PER_HEALTH / (mates.size() + 1);
             add(part);
             mates.forEach(mate -> mate.food().add(part));
         }

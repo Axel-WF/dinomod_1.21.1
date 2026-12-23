@@ -1,6 +1,7 @@
 package net.axelwf.dinomod.entity;
 
 import java.util.UUID;
+import net.axelwf.dinomod.config.DinoModConfig;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -54,7 +55,7 @@ public final class Taming {
             float meal = dinosaur.food().eatFromInventory();
             nextMeal = meal > 0.0F ? MEAL_TICKS : RETRY_TICKS;
             if (meal > 0.0F) {
-                progress += meal / diet.mealsToTame();
+                progress += meal * DinoModConfig.get().taming().speed() / diet.mealsToTame();
                 TorporLog.report(dinosaur, "ate", Mth.floor(progress * 100.0F));
                 // Allows for rounding, so 30 meals of 1/30 are enough.
                 if (progress >= 0.999F && tamer != null) {
