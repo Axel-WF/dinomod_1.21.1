@@ -38,8 +38,8 @@ public class TyrannosaurusEntity extends DinosaurEntity {
     private static final float RUN_SPEED = 1.925F;
     /** Targets that do not stand taller than this are bitten at the ground, in blocks. */
     private static final float LOW_BITE_HEIGHT = 3.5F;
-    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("tyrannosaurus", 6.653F, 10.75F, 900.0F, 30, naturalColors(),
-        new Physique(1.25F, 1.25F, 3.0F, 0.6F, 0.5F, 12.0F, 1.0F, 5.0F, 0.13F, 0.0F, 200, true, new Physique.Agility(6.0F, 1.5F, 0.025F, 0.05F)), sounds(),
+    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("tyrannosaurus", 6.653F, 10.75F, 9.6F, 900.0F, 30, naturalColors(),
+        new Physique(1.25F, 1.25F, 3.0F, 0.6F, 0.5F, 12.0F, 1.0F, 114.0F / 16.0F, 0.13F, 0.0F, 200, true, new Physique.Agility(6.0F, 1.5F, 0.025F, 0.05F)), sounds(),
         new Mount("torso", new Vector3f(0.0F, 138.93F, -26.0F), 1.2F, RUN_SPEED,
             new Mount.BiteArea(1.5F, 10.5F, 7.0F, 7.0F, 2.0F), LOW_BITE_HEIGHT, 3.5F, 14.0F), null, false, hitRegions());
 
@@ -50,6 +50,7 @@ public class TyrannosaurusEntity extends DinosaurEntity {
     private static DinosaurSounds sounds() {
         return new DinosaurSounds(
             new Sound(SoundEvents.RAVAGER_STEP, 1.5F, 0.6F),
+            new Sound(SoundEvents.GENERIC_SWIM, 0.6F, 0.5F),
             new Sound(SoundEvents.HORSE_BREATHE, 1.5F, 0.5F),
             new Sound(SoundEvents.ENDER_DRAGON_GROWL, 4.0F, 0.8F),
             new Sound(SoundEvents.EVOKER_FANGS_ATTACK, 1.5F, 0.6F),

@@ -35,6 +35,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -104,6 +105,14 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private static final float JUMP_MARGIN = 0.25F;
     /** Blocks per tick, out of the water over a steep bank. */
     private static final double CLIMB_SPEED = 0.35;
+    /** Highest bank it climbs, in blocks above the water. That is 2 whole blocks, because water ends a bit under the top of its block. */
+    public static final float BANK_HEIGHT = 2.4F;
+    /** How far in front of it a bank has to end. */
+    private static final double BANK_DISTANCE = 0.5;
+    /** Volume of falling into water, compared to one beat of the tail. */
+    private static final float SPLASH_LOUDNESS = 3.0F;
+    /** Falling into water faster than this makes a big splash, in blocks per tick. */
+    private static final double SPLASH_SPEED = 0.3;
     /** Volume of coming down from a jump, compared to one step. */
     private static final float LANDING_LOUDNESS = 3.0F;
     private static final int ROAR_SOUND_TICK = 11;
@@ -138,6 +147,10 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private @Nullable DinosaurPart struckPart;
     private @Nullable LivingEntity threat;
     private @Nullable Vec3 lastPosition;
+    /** Blocks it went up in the last tick. */
+    private double rise;
+    /** The height its feet may climb to out of the water it was in last. */
+    private double climbLimit = Double.NEGATIVE_INFINITY;
     /** From its position to where a rider sits, in blocks. */
     private final Vector3f seat = new Vector3f();
     private float partScale = 1.0F;
@@ -147,7 +160,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         super(type, level);
         this.species = species;
         this.animator = new DinosaurAnimator(species.animations(), NECK_BONES.stream().mapToInt(species.skeleton()::index).toArray(),
-            species.walkStride(), species.runStride());
+            species.walkStride(), species.runStride(), species.swimStride());
         this.torpor = new Torpor(this, species.maxTorpor());
         this.taming = new Taming(this, species.diet());
         this.riding = new Riding(this, species.mount());
@@ -805,15 +818,19 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return Math.max((float) getAttributeValue(Attributes.STEP_HEIGHT), physique().jumpHeight() * getScale() - JUMP_MARGIN);
     }
 
-    /** Heaves itself out over steep banks. Paths may also lead up what it has to jump on. */
+    /** Paths may also lead up what it has to jump on, or climb out of the water. */
     @Override
     public float maxUpStep() {
-        float step = ((DinosaurNavigation) navigation).isSearching() ? climbHeight() : super.maxUpStep();
-        return isInDeepWater() ? Math.max(step, climbFromWater()) : step;
+        if (!((DinosaurNavigation) navigation).isSearching()) {
+            return super.maxUpStep();
+        }
+        // The path of a floating dinosaur starts at the surface, any other one at the bottom.
+        return isAfloat() ? Math.max(climbHeight(), BANK_HEIGHT) : climbFromHere();
     }
 
-    public float climbFromWater() {
-        return swimDepth() + 1.0F;
+    /** Highest ledge above its feet that it gets onto from where it is, on land or in the water. */
+    public float climbFromHere() {
+        return isInDeepWater() ? Math.max(climbHeight(), (float) getFluidHeight(FluidTags.WATER) + BANK_HEIGHT) : climbHeight();
     }
 
     @Override
@@ -827,16 +844,22 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         // With a rider the server gets the new position before the tick, so its own old position is already the new one.
         Vec3 moved = lastPosition == null ? Vec3.ZERO : position().subtract(lastPosition);
         lastPosition = position();
+        rise = moved.y;
+        boolean afloat = isAfloat();
+        float distance = coveredDistance(moved, afloat) / getScale();
         animator.tickAir((float) moved.y, onGround() || isInWater(), (float) jumpSpeed());
-        animator.tick(walkedDistance(moved) / getScale(), isKnockedOut(), torporShare());
+        animator.tickWater(distance, afloat, afloat && horizontalCollision);
+        animator.tick(afloat ? 0.0F : distance, isKnockedOut(), torporShare());
         updateParts();
         ((DinosaurTracker) level()).dinomod$dinosaurs().add(this);
         if (footPlanter != null) {
-            footPlanter.tick(this, frames, modelFacing());
+            footPlanter.tick(this, onGround() && !animator.isSwimming(), frames, modelFacing());
             if (animator.landed() && onGround()) {
-                playStep(LANDING_LOUDNESS);
-            } else if (animator.stepped() && onGround()) {
-                playStep(1.0F + animator.running());
+                playLocally(species.sounds().step(), LANDING_LOUDNESS);
+            } else if (animator.stroked()) {
+                playLocally(species.sounds().swim(), 1.0F);
+            } else if (animator.stepped() && onGround() && !animator.isSwimming()) {
+                playLocally(species.sounds().step(), 1.0F + animator.running());
             }
             if (animator.breathed() && !isSilent()) {
                 DinosaurSounds.Sound breath = species.sounds().breath();
@@ -856,17 +879,16 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         }
     }
 
-    /** Only on the client, because the server does not know when a foot comes down. */
-    private void playStep(float loudness) {
+    /** For sounds that follow the animation, which each client times for itself. */
+    private void playLocally(DinosaurSounds.Sound sound, float loudness) {
         if (!isSilent()) {
-            DinosaurSounds.Sound step = species.sounds().step();
-            level().playLocalSound(getX(), getY(), getZ(), step.event(), getSoundSource(), step.volume() * loudness, step.pitch() + random.nextFloat() * 0.1F, false);
+            level().playLocalSound(getX(), getY(), getZ(), sound.event(), getSoundSource(), sound.volume() * loudness, sound.pitch() + random.nextFloat() * 0.1F, false);
         }
     }
 
-    /** How far the feet had to walk this tick. Actions move their own feet. */
-    private float walkedDistance(Vec3 moved) {
-        if (isRooted() || !onGround() && !isAfloat()) {
+    /** How far it walked or swam this tick, negative when backing up. Actions move their own feet. */
+    private float coveredDistance(Vec3 moved, boolean afloat) {
+        if (isRooted() || !onGround() && !afloat) {
             return 0.0F;
         }
         float forward = (float) moved.dot(forward());
@@ -952,7 +974,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
                 // The air took less of its speed than the ground would have. Without this, landing would push it forward.
                 setDeltaMovement(getDeltaMovement().multiply(GROUND_GRIP, 1.0, GROUND_GRIP));
             }
-            if (moving && isInWater() && (!onGround() || isAfloat())) {
+            if (moving) {
                 swim();
             }
             return;
@@ -963,6 +985,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         Vec3 step = action() == DinosaurAction.PIN ? pouncing.stepToPrey() : forward().scale(pixels * BLOCKS_PER_PIXEL * getScale());
         setDeltaMovement(step.x, getDeltaMovement().y, step.z);
         super.travel(Vec3.ZERO);
+        swim();
     }
 
     /** Slides to a halt. */
@@ -970,11 +993,40 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         super.travel(Vec3.ZERO);
     }
 
-    /** Settles at swimming depth, or climbs when it runs into a bank. */
+    /** Lets the water carry it at swimming depth, and climbs out of deep water over a bank it runs into. */
     private void swim() {
-        double depth = getFluidHeight(FluidTags.WATER) - swimDepth();
-        double rise = horizontalCollision ? CLIMB_SPEED : Mth.clamp(depth * BUOYANCY, -0.2, 0.2);
-        setDeltaMovement(getDeltaMovement().with(Direction.Axis.Y, rise));
+        double water = getFluidHeight(FluidTags.WATER);
+        if (isInDeepWater()) {
+            climbLimit = getY() + water + BANK_HEIGHT;
+        } else if (onGround()) {
+            climbLimit = Double.NEGATIVE_INFINITY;
+        }
+        if (horizontalCollision && climbLimit > getY() && isAtBank()) {
+            setDeltaMovement(getDeltaMovement().with(Direction.Axis.Y, CLIMB_SPEED));
+        } else if (isInWater() && (!onGround() || isAfloat())) {
+            setDeltaMovement(getDeltaMovement().with(Direction.Axis.Y, Mth.clamp((water - swimDepth()) * BUOYANCY, -0.2, 0.2)));
+        }
+    }
+
+    /** Whether what it runs into ends low enough to climb onto it. Otherwise it would hop up and down in front of every cliff. */
+    private boolean isAtBank() {
+        AABB feet = getBoundingBox().setMaxY(getY() + 1.0).move(forward().scale(BANK_DISTANCE)).move(0.0, climbLimit - getY(), 0.0);
+        return level().noBlockCollision(this, feet);
+    }
+
+    /** Its own swimming sounds follow the animation. */
+    @Override
+    protected void playSwimSound(float volume) {
+    }
+
+    /** Vanilla's splash is the same for a chicken, and silent with a rider. */
+    @Override
+    protected void doWaterSplashEffect() {
+        super.doWaterSplashEffect();
+        if (!level().isClientSide && rise < -SPLASH_SPEED) {
+            DinosaurSounds.Sound swim = species.sounds().swim();
+            playSound(SoundEvents.PLAYER_SPLASH_HIGH_SPEED, swim.volume() * SPLASH_LOUDNESS, swim.pitch());
+        }
     }
 
     /** Fills {@code pose} for drawing, with the feet on the ground. */

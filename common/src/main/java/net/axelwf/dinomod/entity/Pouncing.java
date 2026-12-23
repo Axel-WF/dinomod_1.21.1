@@ -5,6 +5,7 @@ import java.util.List;
 import net.axelwf.dinomod.registry.ModEffects;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -81,7 +82,7 @@ public final class Pouncing {
         preyVelocity = velocity;
     }
 
-    /** Whether it could leap at its prey right now: close enough, roughly in front of it, and with nothing in between. */
+    /** Whether it could leap at its prey right now: close enough, roughly in front of it, not in deep water, and with nothing in between. */
     public boolean canReach(LivingEntity prey, Vec3 velocity) {
         if (!isReady()) {
             return false;
@@ -91,6 +92,7 @@ public final class Pouncing {
         return distance >= pounce.minDistance() - SHORTFALL && distance <= pounce.maxDistance()
             && way.y <= pounce.maxRise() * dinosaur.getScale() && way.y >= -MAX_DROP
             && Mth.degreesDifferenceAbs(dinosaur.yBodyRot, yaw(way)) <= MAX_ANGLE
+            && prey.getFluidHeight(FluidTags.WATER) <= dinosaur.paddleDepth()
             && Leap.arcs(way, dinosaur.getGravity()).stream().anyMatch(this::isClear);
     }
 

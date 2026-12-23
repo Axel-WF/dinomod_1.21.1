@@ -19,6 +19,7 @@ import org.jetbrains.annotations.Nullable;
  *
  * @param walkStride blocks one walk cycle covers without the feet sliding
  * @param runStride the same for the run
+ * @param swimStride blocks one beat of the tail covers in the water, to one side and back
  * @param maxTorpor torpor at which it passes out
  * @param diet what it eats, and how much of it to be tamed
  * @param palette its colors in the wild
@@ -28,16 +29,16 @@ import org.jetbrains.annotations.Nullable;
  * @param pounce how it leaps at prey, or null if it does not
  * @param social whether it lives and hunts in packs
  */
-public record DinosaurSpecies(String name, float walkStride, float runStride, float maxTorpor, Diet diet, ColorPalette palette,
+public record DinosaurSpecies(String name, float walkStride, float runStride, float swimStride, float maxTorpor, Diet diet, ColorPalette palette,
                               Physique physique, DinosaurSounds sounds, Mount mount, @Nullable Pounce pounce, boolean social,
                               Skeleton skeleton, HitboxRig hitboxes, AnimationSet animations) {
     /** Reads the model and animations from the mod jar, because a dedicated server has no resource packs. */
-    public static DinosaurSpecies load(String name, float walkStride, float runStride, float maxTorpor, int mealsToTame, ColorPalette palette,
+    public static DinosaurSpecies load(String name, float walkStride, float runStride, float swimStride, float maxTorpor, int mealsToTame, ColorPalette palette,
                                        Physique physique, DinosaurSounds sounds, Mount mount, @Nullable Pounce pounce, boolean social, Map<String, HitRegion> regions) {
         Skeleton skeleton = Skeleton.read(readBundled(geometryPath(name)));
         AnimationSet animations = AnimationSet.read(readBundled(animationPath(name)), skeleton);
         HitboxRig hitboxes = new HitboxRig(skeleton, animations.firstPose("sleep", skeleton), regions);
-        return new DinosaurSpecies(name, walkStride, runStride, maxTorpor, Diet.of(name, mealsToTame), palette, physique, sounds, mount, pounce, social, skeleton, hitboxes, animations);
+        return new DinosaurSpecies(name, walkStride, runStride, swimStride, maxTorpor, Diet.of(name, mealsToTame), palette, physique, sounds, mount, pounce, social, skeleton, hitboxes, animations);
     }
 
     public static String geometryPath(String name) {

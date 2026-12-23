@@ -36,11 +36,11 @@ public final class FootPlanter {
         this.legs = new Leg[] {new Leg(skeleton, "left_"), new Leg(skeleton, "right_")};
     }
 
-    /** Looks for ground under the feet of the pose in {@code posed}. */
-    public void tick(LivingEntity entity, Matrix4f[] posed, float facing) {
+    /** Looks for ground under the feet of the pose in {@code posed}, unless it does not stand on them. */
+    public void tick(LivingEntity entity, boolean standing, Matrix4f[] posed, float facing) {
         for (Leg leg : legs) {
             float target = 0.0F;
-            if (entity.onGround()) {
+            if (standing) {
                 Vector3f foot = posed[leg.foot].transformPosition(leg.pivot(leg.foot), new Vector3f()).mul(entity.getScale() / PIXELS);
                 float heel = ground(entity, foot.x, foot.z, facing);
                 float toes = ground(entity, foot.x, foot.z - entity.getScale(), facing);

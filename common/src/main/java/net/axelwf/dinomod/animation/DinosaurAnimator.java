@@ -28,6 +28,7 @@ public final class DinosaurAnimator {
     private final AnimationSet animations;
     /** Null for species without a jump animation. */
     private final @Nullable Airtime airtime;
+    private final Swimming swimming;
     private final int[] neck;
     private final float walkStride;
     private final float runStride;
@@ -56,10 +57,12 @@ public final class DinosaurAnimator {
     private float landing;
 
     /** @param walkStride blocks one walk cycle covers
-     *  @param runStride blocks one run cycle covers */
-    public DinosaurAnimator(AnimationSet animations, int[] neck, float walkStride, float runStride) {
+     *  @param runStride blocks one run cycle covers
+     *  @param swimStride blocks one swimming cycle covers */
+    public DinosaurAnimator(AnimationSet animations, int[] neck, float walkStride, float runStride, float swimStride) {
         this.animations = animations;
         this.airtime = animations.has("jump") ? new Airtime() : null;
+        this.swimming = new Swimming(swimStride, animations.get("swim").length() * TICKS_PER_SECOND);
         this.neck = neck;
         this.walkStride = walkStride;
         this.runStride = runStride;
@@ -131,6 +134,26 @@ public final class DinosaurAnimator {
         }
     }
 
+    /**
+     * Has to run before {@link #tick}.
+     *
+     * @param distance blocks swum this tick at scale 1, negative when backing up
+     * @param afloat whether the water carries it
+     * @param pushing whether something is in its way
+     */
+    public void tickWater(float distance, boolean afloat, boolean pushing) {
+        swimming.tick(distance, afloat, pushing);
+    }
+
+    public boolean isSwimming() {
+        return swimming.isSwimming();
+    }
+
+    /** True on the tick the tail starts a new beat in the water. */
+    public boolean stroked() {
+        return swimming.hasBeaten();
+    }
+
     /** Whether it is in the middle of a jump or a fall, and not just on its way down a step. */
     private boolean isFlying() {
         return airtime != null && airtime.isFlying();
@@ -188,6 +211,7 @@ public final class DinosaurAnimator {
         walkCycle.add(pose, cycle * walkCycle.length(), walking * (1.0F - running));
         Animation runCycle = set.get("run");
         runCycle.add(pose, cycle * runCycle.length(), walking * running);
+        swimming.pose(pose, set, (age + partialTick) / TICKS_PER_SECOND, partialTick);
         Animation stagger = set.get("groggy");
         stagger.add(pose, (float) ((age + partialTick) / TICKS_PER_SECOND % stagger.length()), Mth.lerp(partialTick, groggyO, groggy));
         if (airtime != null) {

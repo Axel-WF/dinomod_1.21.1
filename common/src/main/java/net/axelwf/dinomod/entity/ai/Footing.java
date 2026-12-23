@@ -1,7 +1,6 @@
 package net.axelwf.dinomod.entity.ai;
 
 import it.unimi.dsi.fastutil.longs.Long2DoubleOpenHashMap;
-import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -13,6 +12,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Tells whether a dinosaur can walk somewhere in a straight line, stepping over, jumping on or breaking what is in between. */
@@ -25,12 +25,14 @@ final class Footing {
 
     private final DinosaurEntity dinosaur;
     private final Long2DoubleOpenHashMap columns = new Long2DoubleOpenHashMap();
-    private final LongOpenHashSet waterColumns = new LongOpenHashSet();
+    /** Height of the water in the columns that are too deep to wade through. */
+    private final Long2DoubleOpenHashMap surfaces = new Long2DoubleOpenHashMap();
     private boolean swimming;
     private boolean jumping;
 
     Footing(DinosaurEntity dinosaur) {
         this.dinosaur = dinosaur;
+        surfaces.defaultReturnValue(NO_GROUND);
     }
 
     /** Whether the way leads up something too high to step on, before anything blocks it. */
@@ -42,11 +44,11 @@ final class Footing {
     /** The height the walk ends at, or NaN if something is in the way. Deep water is, unless the dinosaur is already in it. */
     double walkStraight(Vec3 from, Vec3 to) {
         columns.clear();
-        waterColumns.clear();
+        surfaces.clear();
         double half = dinosaur.getBbWidth() / 2.0;
         double y = from.y;
         double step = dinosaur.getAttributeValue(Attributes.STEP_HEIGHT);
-        double climb = Math.max(dinosaur.maxUpStep(), dinosaur.climbHeight());
+        double climb = dinosaur.climbFromHere();
         jumping = false;
         swimming = dinosaur.isInDeepWater();
         int steps = Mth.ceil(to.subtract(from).horizontalDistance() / STRIDE);
@@ -54,7 +56,7 @@ final class Footing {
             double x = Mth.lerp((double) i / steps, from.x, to.x);
             double z = Mth.lerp((double) i / steps, from.z, to.z);
             double ground = NO_GROUND;
-            boolean wet = false;
+            double surface = NO_GROUND;
             for (int columnX = Mth.floor(x - half); columnX <= Mth.floor(x + half); columnX++) {
                 for (int columnZ = Mth.floor(z - half); columnZ <= Mth.floor(z + half); columnZ++) {
                     long key = ChunkPos.asLong(columnX, columnZ);
@@ -62,15 +64,15 @@ final class Footing {
                         columns.put(key, ground(columnX, columnZ, y, climb));
                     }
                     ground = Math.max(ground, columns.get(key));
-                    wet |= waterColumns.contains(key);
+                    surface = Math.max(surface, surfaces.get(key));
                 }
             }
             if (ground > y + climb || ground < y - MAX_DROP) {
                 return Double.NaN;
             }
-            jumping |= !wet && ground > y + step;
+            jumping |= surface == NO_GROUND && ground > y + step;
             y = ground;
-            climb = wet ? dinosaur.climbFromWater() : dinosaur.climbHeight();
+            climb = Math.max(dinosaur.climbHeight(), surface + DinosaurEntity.BANK_HEIGHT - y);
         }
         return y;
     }
@@ -98,6 +100,10 @@ final class Footing {
             VoxelShape shape = state.getCollisionShape(level, pos);
             if (!shape.isEmpty()) {
                 double top = blockY + shape.max(Direction.Axis.Y);
+                // A bank can be higher than the body, and then this has started inside of it.
+                for (int above = blockY + 1; top <= y + climb && !(shape = shape(level, pos.setY(above))).isEmpty(); above++) {
+                    top = above + shape.max(Direction.Axis.Y);
+                }
                 if (top > y + climb || dinosaur.canJump() && top > y + dinosaur.getAttributeValue(Attributes.STEP_HEIGHT) && !hasRoom(level, pos, top)) {
                     return BLOCKED;
                 }
@@ -110,19 +116,24 @@ final class Footing {
     /** Whether it fits on top of a ledge, which its body is not next to yet. */
     private boolean hasRoom(Level level, BlockPos.MutableBlockPos pos, double floor) {
         for (int blockY = Mth.ceil(floor); blockY < floor + dinosaur.getBbHeight(); blockY++) {
-            BlockState state = level.getBlockState(pos.setY(blockY));
-            if (!state.getCollisionShape(level, pos).isEmpty() && !dinosaur.trees().clears(level, pos, state)) {
+            if (!shape(level, pos.setY(blockY)).isEmpty()) {
                 return false;
             }
         }
         return true;
     }
 
+    /** What a block is to run into. Empty if the dinosaur would break it. */
+    private VoxelShape shape(Level level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return dinosaur.trees().clears(level, pos, state) ? Shapes.empty() : state.getCollisionShape(level, pos);
+    }
+
     private double swimmingHeight(int x, int z, double bottom, double surface) {
         if (!swimming) {
             return BLOCKED;
         }
-        waterColumns.add(ChunkPos.asLong(x, z));
+        surfaces.put(ChunkPos.asLong(x, z), surface);
         return Math.max(bottom, surface - dinosaur.swimDepth());
     }
 }

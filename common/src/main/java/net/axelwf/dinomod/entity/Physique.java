@@ -10,7 +10,8 @@ package net.axelwf.dinomod.entity;
  * @param biteMargin how far around the head a bite still hurts
  * @param fightDistance attackers closer than this get bitten, even when it is drugged and would rather run
  * @param paddleDepth deepest water it enters by choice
- * @param swimDepth how much of the body is under water when it swims. In water less deep than this it can stand
+ * @param swimDepth how high the water reaches when it swims, measured from the feet of the standing model. The swimming animations
+ *                  are made for this line. In water less deep than this it stands
  * @param swimAcceleration sets its swimming speed: at 0.13 it is about two thirds of its speed on land
  * @param jumpHeight about how high it jumps, or 0 if it never does
  * @param dust how many bits of ground fly up when it collapses
