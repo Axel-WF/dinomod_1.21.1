@@ -80,6 +80,7 @@ public final class Diving {
 
     private final DinosaurEntity dinosaur;
     private final @Nullable Dive dive;
+    private @Nullable FreeMotion motion;
     private final @Nullable FreeSteering steering;
     private final @Nullable WayFinder wayFinder;
     private Vec3 velocity = Vec3.ZERO;
@@ -96,7 +97,8 @@ public final class Diving {
     Diving(DinosaurEntity dinosaur, @Nullable Dive dive) {
         this.dinosaur = dinosaur;
         this.dive = dive;
-        this.steering = dive == null ? null : new FreeSteering(dinosaur, dive.motion());
+        this.motion = dive == null ? null : dive.motion();
+        this.steering = dive == null ? null : new FreeSteering(dinosaur, this::motion);
         this.wayFinder = dive == null ? null : dive.aquatic() ? WayFinder.inWater(dinosaur, steering, dive.snout()) : new WayFinder(dinosaur, steering);
     }
 
@@ -117,7 +119,14 @@ public final class Diving {
 
     /** Blocks per second without hurrying, and with. */
     public FreeMotion motion() {
-        return dive.motion();
+        return motion;
+    }
+
+    /** It has grown. */
+    void setPace(float pace) {
+        if (dive != null) {
+            motion = dive.motion().at(pace);
+        }
     }
 
     /** Height of its belly above its feet. */
@@ -170,7 +179,7 @@ public final class Diving {
     /** Comes up on its way to a place, if no goal has other plans for this tick. */
     public void comeUp(Vec3 place, boolean hurrying) {
         if (course == null) {
-            float speed = hurrying ? dive.motion().sprintSpeed() : dive.motion().speed();
+            float speed = hurrying ? motion.sprintSpeed() : motion.speed();
             course = wayFinder.course(place.subtract(center()).multiply(1.0, 0.0, 1.0), speed, 0.0F).withPitch(RISING_PITCH);
         }
     }
@@ -444,7 +453,7 @@ public final class Diving {
 
     /** Whether it swims faster than normal. */
     boolean isHurrying(Vec3 moved) {
-        return moved.length() * TICKS_PER_SECOND > dive.motion().speed() * SPRINT_PACE;
+        return moved.length() * TICKS_PER_SECOND > motion.speed() * SPRINT_PACE;
     }
 
     private void updateStrength() {

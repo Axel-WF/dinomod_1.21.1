@@ -20,6 +20,7 @@ public final class DinosaurAnimator {
     /** How much faster it breathes right before waking up. */
     private static final float RESTLESS_BREATHING = 1.2F;
     private static final float GROGGY_BLEND_SPEED = 0.05F;
+    private static final float LIFT_BLEND_SPEED = 1.0F / 6.0F;
 
     private final AnimationSet animations;
     /** Null for species without legs. */
@@ -32,6 +33,8 @@ public final class DinosaurAnimator {
     /** Null for species that do not fly. */
     private final @Nullable WingBeats wings;
     private boolean flies;
+    private float lifted;
+    private float liftedO;
     private final int[] neck;
     private float groggy;
     private float groggyO;
@@ -137,8 +140,8 @@ public final class DinosaurAnimator {
     /**
      * Has to run after {@link #tick}.
      *
-     * @param speed blocks per tick along its way
-     * @param rise blocks per tick upwards
+     * @param speed blocks per tick along its way, for an adult
+     * @param rise the same upwards
      */
     public void tickFlight(float speed, float rise, boolean airborne) {
         if (wings == null) {
@@ -148,6 +151,8 @@ public final class DinosaurAnimator {
         if (!acting || actionWeight == 1.0F) {
             flies = airborne;
         }
+        liftedO = lifted;
+        lifted = Mth.approach(lifted, flies ? 1.0F : 0.0F, LIFT_BLEND_SPEED);
         if (acting && action == DinosaurAction.TAKE_OFF) {
             wings.start();
         } else {
@@ -164,9 +169,9 @@ public final class DinosaurAnimator {
         return swimming.isSwimming();
     }
 
-    /** How much of its body the ground carries and not the water, from 0 to 1. */
+    /** How much of its body the ground carries, and not the water or its wings, from 0 to 1. */
     public float grounded(float partialTick) {
-        return 1.0F - swimming.weight(partialTick);
+        return (1.0F - swimming.weight(partialTick)) * (1.0F - Mth.lerp(partialTick, liftedO, lifted));
     }
 
     /** True on the tick the tail starts a new beat in the water. */

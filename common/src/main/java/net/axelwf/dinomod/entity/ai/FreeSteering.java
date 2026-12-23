@@ -1,5 +1,6 @@
 package net.axelwf.dinomod.entity.ai;
 
+import java.util.function.Supplier;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.FreeMotion;
 import net.minecraft.util.Mth;
@@ -25,12 +26,13 @@ public final class FreeSteering {
     private static final float WOBBLE_SPEED = 0.13F;
 
     private final DinosaurEntity dinosaur;
-    private final FreeMotion motion;
+    private final Supplier<FreeMotion> motion;
     private float speed;
     private float pitch;
     private float turn;
 
-    public FreeSteering(DinosaurEntity dinosaur, FreeMotion motion) {
+    /** @param motion how it moves at its age */
+    public FreeSteering(DinosaurEntity dinosaur, Supplier<FreeMotion> motion) {
         this.dinosaur = dinosaur;
         this.motion = motion;
     }
@@ -75,6 +77,7 @@ public final class FreeSteering {
 
     /** What its rider's keys ask for: forward goes where the rider looks, up and down as well. */
     public Course ride(Player rider) {
+        FreeMotion motion = this.motion.get();
         float ahead = Math.signum(rider.zza);
         float side = Math.signum(rider.xxa);
         if (ahead < 0.0F) {
@@ -102,6 +105,7 @@ public final class FreeSteering {
     }
 
     private Vec3 steer(float wantedYaw, float wantedPitch, float wantedSpeed, boolean brake) {
+        FreeMotion motion = this.motion.get();
         float turnSpeed = motion.turnSpeed() / TICKS_PER_SECOND * Math.min(1.0F, motion.speed() / Math.max(speed(), 1.0E-3F));
         float wantedTurn = Mth.clamp(Mth.wrapDegrees(wantedYaw - dinosaur.getYRot()) * TURN_EASING, -turnSpeed, turnSpeed);
         turn = Mth.approach(turn, wantedTurn, turnSpeed * TURN_ACCELERATION);

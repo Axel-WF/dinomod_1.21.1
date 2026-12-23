@@ -116,11 +116,12 @@ Watch one in-game with `/dinomod animate @e[type=dinomod:tyrannosaurus,limit=1,s
 
 ## Growing
 
-Not finished: nothing grows by itself yet, and only the Tyrannosaurus, the Spinosaurus and the Triceratops have the shape of a baby. The plan is in [GROWING.md](docs/GROWING.md).
+Not finished: nothing grows by itself yet, and babies still behave like adults. The plan is in [GROWING.md](docs/GROWING.md), and how to make the babies of a new species in [BABY_GUIDE.md](docs/BABY_GUIDE.md).
 
 - `/dinomod growth set <targets> <percent>` makes dinosaurs younger or older. 0 is a newborn, 100 an adult.
 - A spawn egg used on an adult gives a newborn.
 - A newborn has a quarter of the size and a tenth of the health and damage. Both rise evenly until it is an adult.
+- Smaller ones run, fly and dive more slowly: half as fast as an adult at birth.
 
 ## Riding
 

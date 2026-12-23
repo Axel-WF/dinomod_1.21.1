@@ -1,6 +1,6 @@
 # Growing dinosaurs
 
-**Status:** size, strength and the shapes of the Tyrannosaurus, the Spinosaurus and the Triceratops work, with `/dinomod growth set`. The owner approved the first two. The babies of the other three are just small. Nothing grows by itself yet, and babies still behave like adults.
+**Status:** size, strength, speed and the shapes of all six species work, with `/dinomod growth set`. Nothing grows by itself yet, and babies still behave like adults.
 
 Babies like in ARK: a big head on a small body, slowly growing into the full animal. How to get one is in [TAMING.md](TAMING.md). That builds on this, so this comes first.
 
@@ -41,24 +41,7 @@ All of them are first values, to tune by eye and by playing.
 
 ### Shape of a newborn
 
-Sizes compared to the trunk, which stays at 1. A bone that is not listed is as big as the one it hangs on.
-
-| Part | Bone | Newborn |
-|---|---|---|
-| Head | `head` | 1.4, Triceratops 1.25 |
-| Eyes | `eye`, `eyelid` | 1.25 times the head. The Tyrannosaurus has painted eyes, which only grow with the head |
-| Neck | `neck_lower` | 0.85 |
-| Hind legs | `thigh` | 0.8 |
-| Arms | `arm` | 0.8, Triceratops 0.782 |
-| Tail | `tail_1` | 0.75 |
-| Crest | `crest` | Spinosaurus 0.7, Utahraptor 0.6, Pteranodon 0.4 |
-| Sail | `sail_chest`, `sail_torso`, `sail_body`, `sail_tail`, `fin_1`, `fin_2` | Sunk into the back by 26, 28, 26, 20, 14 and 4 pixels, so about half of it shows |
-| Horns and frill | `horn`, `nose_horn`, `frill` | 0.35, 0.5 and 0.75. At 0.5 the long horns look like needles |
-
-- **Sail:** it has several pieces along the back. Smaller ones would leave gaps between them, so they are lowered into the body instead. Check that nothing comes out at the belly.
-- **Head:** it was 1.6 in the first plan. With that, the Triceratops has his face in the ground while he just stands there, and the others in most bites.
-- **Front legs of four-legged animals** follow from the hind legs, or the body tips over: `1 - (1 - hind) * hip height / shoulder height`. For the Triceratops that is `1 - 0.2 * 72 / 66`.
-- **Megalodon:** shark pups look like small adults. Only `head` 1.15, and look closely at the seam behind it.
+Big head and eyes, short neck, legs and tail, and hardly any crest, horns or sail. The numbers of every species, how to choose them for a new one and how to check them are in [BABY_GUIDE.md](BABY_GUIDE.md).
 
 ## How it works
 
@@ -67,7 +50,7 @@ Sizes compared to the trunk, which stays at 1. A bone that is not listed is as b
 | Class | Job |
 |---|---|
 | `entity/Growth` | How far one dinosaur has grown, and its size and strength. Same pattern as `Torpor` and `Stamina`. Still to come: `tick` and `stage()` |
-| `animation/NewbornShape` | The table above for one species. Comes from the last argument of `DinosaurSpecies.load` |
+| `animation/NewbornShape` | The shape of a newborn of one species. Comes from the last argument of `DinosaurSpecies.load` |
 | `animation/Proportions` | Turns the grown share into a size per bone, and keeps feet and head where they belong |
 
 ### Time
@@ -92,7 +75,7 @@ Sizes compared to the trunk, which stays at 1. A bone that is not listed is as b
 | `STEP_HEIGHT` | Scale, but never under 1 block, or it could not follow anyone uphill |
 | `SAFE_FALL_DISTANCE` | Leave it. Small animals fall well |
 | `Torpor.max()`, `Stamina.max()` | 0.1 to 1, and 0.5 to 1 |
-| Speed in `Flight` and `Dive` | Square root of the scale. These are fixed numbers, not attributes |
+| Speed in `Flight` and `Dive` | Square root of the scale (`FreeMotion.at`). These are fixed numbers, not attributes |
 
 - **Why the fourth root:** animals of the same shape run as fast as the square root of their leg length, and the ground speed here is the attribute squared. A newborn Tyrannosaurus runs 4.5 blocks per second with quick little steps, the adult 10.
 - **Following:** a player walks 4.3 blocks per second, and a newborn Triceratops only runs 3.4. Babies follow at 4.6 or more, with `speedModifierFor`.
@@ -103,7 +86,7 @@ Sizes compared to the trunk, which stays at 1. A bone that is not listed is as b
 ### Shape
 
 - `Pose` gets a size per bone, which `clear` sets to 1. `Skeleton.apply` and `DinosaurModel.setupAnim` use it. Vanilla resets the size of model parts by itself, and the saddle copies it from the bone.
-- The sizes in the table are **absolute**. `Proportions` divides each by the size of the bone it hangs on. So nobody has to calculate how to stop a small neck from shrinking the head.
+- The sizes of a species are **absolute**, compared to the trunk. `Proportions` divides each by the size of the bone it hangs on. So nobody has to calculate how to stop a small neck from shrinking the head.
 - Several effects can change the same bone, like growing and later the bigger crest of a male. Multiply their absolute sizes before dividing.
 - **One number per bone, not three.** A size that differs per axis skews everything that hangs on the bone and turns sideways. A trunk at 80% width skews a neck that looks aside by up to 7°, and arms by up to 15°, even when they cancel the width.
 - Thinner bodies, which are only an idea so far, need a second number: a width that is **not** passed on to other bones. It narrows the bone's own cubes and moves the joints on it closer to the middle. Nothing gets skewed, and nobody has to cancel it. For drawing, the cubes need a model part of their own inside the bone. Not part of growing.
@@ -155,12 +138,12 @@ Those bites are for juveniles and older, whose heads are smaller already. Asleep
 
 1. ✓ **Size and strength:** `Growth`, attributes, saving, sending, and `/dinomod growth set <targets> <percent>`. Now it can be tried without breeding.
 2. ✓ **Shape** on the Tyrannosaurus, with feet, head and steps. **Show it to the owner at 0, 10, 50 and 100% before going on.**
-3. **The other five.** ✓ Spinosaurus, ✓ Triceratops. Still missing: Utahraptor, Pteranodon, Megalodon, and the speeds in `Flight` and `Dive`.
+3. ✓ **The other five**, and the speeds in `Flight` and `Dive`.
 4. **Behavior** per stage, sounds, following.
 5. **Time:** growing by itself, the game rule, walls.
-6. README, `CODE_GUIDE.md` (a new species needs a newborn shape) and the checklist there.
+6. README.
 
-In the tools folder, `HitTest_growth.java`, `ClientShow_growth.java` and `ClientShow_growth_swim.java` check steps 1 to 3. Give them the next species. `HitTest_adults.java` prints all hitboxes of adults, to compare them with the version before.
+`baby_test.py` in the tools folder checks steps 1 to 3 for any species, see [BABY_GUIDE.md](BABY_GUIDE.md#checking).
 
 ## Checks
 

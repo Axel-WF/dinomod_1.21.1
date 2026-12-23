@@ -49,7 +49,7 @@ public final class Growth {
 
     private void apply(float share) {
         dinosaur.syncGrown(Mth.clamp(share, 0.0F, 1.0F));
-        float size = part(NEWBORN_SIZE);
+        float size = size();
         multiply(Attributes.SCALE, size);
         multiply(Attributes.MAX_HEALTH, strength());
         multiply(Attributes.ATTACK_DAMAGE, strength());
@@ -76,6 +76,15 @@ public final class Growth {
 
     private float part(float newborn) {
         return Mth.lerp(share(), newborn, 1.0F);
+    }
+
+    private float size() {
+        return part(NEWBORN_SIZE);
+    }
+
+    /** How fast it flies and dives compared to an adult. */
+    float pace() {
+        return Mth.sqrt(size());
     }
 
     /** What it has of an adult's health, damage and resistance to torpor. */

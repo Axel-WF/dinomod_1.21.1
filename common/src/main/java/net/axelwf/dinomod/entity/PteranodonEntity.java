@@ -46,7 +46,9 @@ public class PteranodonEntity extends DinosaurEntity {
         new Mount("torso", new Vector3f(0.0F, 33.33F, 0.46F), 1.2F, RUN_SPEED,
             new Mount.BiteArea(0.6F, 6.0F, 4.0F, 3.5F, 1.5F), LOW_BITE_HEIGHT, 2.2F, 7.5F), Attacks.BITES,
         null, new Flight(new FreeMotion(14.0F, 24.0F, 4.0F, 14.0F, 20.0F, 8.0F, 130.0F, 110.0F), 40.0F,
-            new Flight.Slam(6.0F, 20.0F, 3.0F), new Sound(SoundEvents.PHANTOM_FLAP, 1.0F, 0.75F)), null, null, false, hitRegions(), NewbornShape.Parts.SAME);
+            new Flight.Slam(6.0F, 20.0F, 3.0F), new Sound(SoundEvents.PHANTOM_FLAP, 1.0F, 0.75F)), null, null, false, hitRegions(),
+        // He walks on his wings as well. They are longer than his legs, so they shrink less to keep his back level.
+        new NewbornShape.Parts(Map.of("head", 1.4F, "eye", 1.75F, "eyelid", 1.75F, "crest", 0.5F, "neck_lower", 0.85F, "thigh", 0.8F, "arm", 0.844F, "tail_1", 0.75F)));
 
     public PteranodonEntity(EntityType<? extends PteranodonEntity> type, Level level) {
         super(type, level, SPECIES);

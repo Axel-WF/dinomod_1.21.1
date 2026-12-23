@@ -63,6 +63,8 @@ public final class Flying {
 
     private final DinosaurEntity dinosaur;
     private final @Nullable Flight flight;
+    private @Nullable FreeMotion motion;
+    private float diveSpeed;
     private final @Nullable FreeSteering steering;
     private final @Nullable WayFinder wayFinder;
     private final Set<LivingEntity> struck = new HashSet<>();
@@ -78,7 +80,8 @@ public final class Flying {
     Flying(DinosaurEntity dinosaur, @Nullable Flight flight) {
         this.dinosaur = dinosaur;
         this.flight = flight;
-        this.steering = flight == null ? null : new FreeSteering(dinosaur, flight.motion());
+        this.steering = flight == null ? null : new FreeSteering(dinosaur, this::motion);
+        setPace(1.0F);
         this.wayFinder = flight == null ? null : new WayFinder(dinosaur, steering);
     }
 
@@ -116,7 +119,15 @@ public final class Flying {
 
     /** Blocks per second without hurrying, and with. */
     public FreeMotion motion() {
-        return flight.motion();
+        return motion;
+    }
+
+    /** It has grown. */
+    void setPace(float pace) {
+        if (flight != null) {
+            motion = flight.motion().at(pace);
+            diveSpeed = flight.diveSpeed() * pace;
+        }
     }
 
     /** What its rider's game has to tell the server, once. */
@@ -129,12 +140,11 @@ public final class Flying {
     /** Lets its rider steer: forward goes where the rider looks, up and down as well. */
     void steer(Player rider) {
         begin();
-        FreeMotion motion = flight.motion();
         Course course = steering.ride(rider);
         if (landing) {
             course = new Course(course.yaw(), 0.0F, Mth.clamp(course.speed(), -motion.backSpeed(), LANDING_SPEED), true);
         } else if (course.speed() == motion.sprintSpeed() && course.pitch() >= DIVE_PITCH) {
-            course = course.withSpeed(flight.diveSpeed());
+            course = course.withSpeed(diveSpeed);
         }
         go(course);
     }
@@ -251,7 +261,7 @@ public final class Flying {
 
     /** Whether it flies faster than normal by its own strength, and not because it dives. */
     boolean isHurrying(Vec3 moved) {
-        return moved.length() * TICKS_PER_SECOND > flight.motion().speed() * SPRINT_PACE && !isDive(moved);
+        return moved.length() * TICKS_PER_SECOND > motion.speed() * SPRINT_PACE && !isDive(moved);
     }
 
     boolean isHovering(Vec3 moved) {
@@ -259,7 +269,7 @@ public final class Flying {
     }
 
     private boolean isDive(Vec3 way) {
-        return way.length() * TICKS_PER_SECOND > flight.motion().speed() * DIVE_PACE && FreeSteering.pitchOf(way) >= DIVE_WAY;
+        return way.length() * TICKS_PER_SECOND > motion.speed() * DIVE_PACE && FreeSteering.pitchOf(way) >= DIVE_WAY;
     }
 
     private void tickDive(Vec3 moved) {
@@ -310,10 +320,10 @@ public final class Flying {
     private void strike(LivingEntity target, float share) {
         struck.add(target);
         Flight.Slam slam = flight.slam();
-        float slowest = flight.motion().speed() * DIVE_PACE;
-        float force = Mth.clamp((divePace - slowest) / (flight.diveSpeed() - slowest), 0.0F, 1.0F);
+        float slowest = motion.speed() * DIVE_PACE;
+        float force = Mth.clamp((divePace - slowest) / (diveSpeed - slowest), 0.0F, 1.0F);
         DamageSource source = dinosaur.damageSources().mobAttack(dinosaur);
-        if (target.hurt(source, Mth.lerp(force, slam.minDamage(), slam.maxDamage()) * share)) {
+        if (target.hurt(source, Mth.lerp(force, slam.minDamage(), slam.maxDamage()) * share * dinosaur.growth().strength())) {
             target.knockback(RAM_KNOCKBACK * share, dinosaur.getX() - target.getX(), dinosaur.getZ() - target.getZ());
         }
         if (share == 1.0F) {

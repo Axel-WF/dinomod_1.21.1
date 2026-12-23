@@ -1,7 +1,7 @@
 package net.axelwf.dinomod.entity;
 
 /**
- * How a species moves under water. Speeds are in blocks per second at any scale, lengths in blocks at scale 1.
+ * How a species moves under water. Speeds are in blocks per second for an adult, lengths in blocks at scale 1.
  *
  * @param stride blocks one beat of the tail covers under water, to one side and back
  * @param belly how far its belly is above the feet of the standing model. Its legs are folded away under water, so nothing below this touches the ground

@@ -260,6 +260,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             charging.begin();
         } else if (GROWN.equals(key)) {
             proportions.setGrown(grownShare());
+            flying.setPace(growth.pace());
+            diving.setPace(growth.pace());
         }
     }
 
@@ -1101,7 +1103,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         animator.tickAir((float) moved.y, onGround() || isInWater(), (float) jumpSpeed());
         animator.tickWater(distance, afloat, afloat && horizontalCollision, diving.submersion());
         animator.tick(afloat ? 0.0F : distance / legSize(), isCharging(), isKnockedOut(), torporShare(), stranding.breath());
-        animator.tickFlight((float) moved.length(), (float) moved.y, isAirborne());
+        animator.tickFlight((float) moved.length() / growth.pace(), (float) moved.y / growth.pace(), isAirborne());
         attitude.tick(moved, Mth.wrapDegrees(yBodyRot - yBodyRotO), isFree());
         updateParts();
         ((DinosaurTracker) level()).dinomod$dinosaurs().add(this);
