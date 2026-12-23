@@ -1,6 +1,7 @@
 package net.axelwf.dinomod.animation;
 
 import net.axelwf.dinomod.entity.DinosaurAction;
+import net.axelwf.dinomod.entity.Torpor;
 import net.minecraft.util.Mth;
 
 /**
@@ -19,6 +20,9 @@ public final class DinosaurAnimator {
     private static final float RUN_BLEND_SPEED = 0.15F;
     /** How much an action keeps the dinosaur from looking around. While it can still walk, it keeps aiming sideways. */
     private static final float ACTION_FOCUS = 0.8F;
+    /** How much faster it breathes right before waking up. */
+    private static final float RESTLESS_BREATHING = 1.2F;
+    private static final float GROGGY_BLEND_SPEED = 0.05F;
 
     private final AnimationSet animations;
     private final int[] neck;
@@ -32,6 +36,13 @@ public final class DinosaurAnimator {
     private float walkO;
     private float run;
     private float runO;
+    private float groggy;
+    private float groggyO;
+    private float restless;
+    /** Sleeping breaths so far. */
+    private double breaths;
+    private double breathsO;
+    private boolean knockedOut;
     private float actionWeight;
     private float actionWeightO;
     private DinosaurAction action = DinosaurAction.NONE;
@@ -58,8 +69,17 @@ public final class DinosaurAnimator {
         }
     }
 
-    /** @param distance blocks walked this tick at normal size, negative when backing up */
-    public void tick(float distance) {
+    /** @param distance blocks walked this tick at normal size, negative when backing up
+     *  @param torpor share of the maximum */
+    public void tick(float distance, boolean knockedOut, float torpor) {
+        this.knockedOut = knockedOut;
+        groggyO = groggy;
+        groggy = Mth.approach(groggy, Torpor.grogginess(torpor), GROGGY_BLEND_SPEED);
+        restless = Torpor.restlessness(torpor);
+        breathsO = breaths;
+        if (knockedOut) {
+            breaths += (1.0F + RESTLESS_BREATHING * restless) / (animations.get("sleep").length() * TICKS_PER_SECOND);
+        }
         stepsO = steps;
         walkO = walk;
         actionWeightO = actionWeight;
@@ -86,6 +106,20 @@ public final class DinosaurAnimator {
         return run;
     }
 
+    /** Falling and getting up start or end lying down. The switch happens under them, once they fully cover the body. */
+    private boolean isLying() {
+        boolean covered = actionTicks > FADE_IN_TICKS;
+        if (acting && action == DinosaurAction.FALL) {
+            return covered;
+        }
+        return knockedOut || acting && action == DinosaurAction.WAKE && !covered;
+    }
+
+    /** True on the tick a sleeping breath starts. */
+    public boolean breathed() {
+        return isLying() && Mth.floor(breaths) != Mth.floor(breathsO);
+    }
+
     /** True on the tick a foot comes down. */
     public boolean stepped() {
         return walk > 0.5F && Mth.floor(steps * 2.0F) != Mth.floor(stepsO * 2.0F);
@@ -110,14 +144,28 @@ public final class DinosaurAnimator {
         walkCycle.add(pose, cycle * walkCycle.length(), walking * (1.0F - running));
         Animation runCycle = set.get("run");
         runCycle.add(pose, cycle * runCycle.length(), walking * running);
+        Animation stagger = set.get("groggy");
+        stagger.add(pose, (float) ((age + partialTick) / TICKS_PER_SECOND % stagger.length()), Mth.lerp(partialTick, groggyO, groggy));
+
+        boolean lying = isLying();
+        if (lying) {
+            Animation sleep = set.get("sleep");
+            sleep.replace(pose, (float) Mth.frac(Mth.lerp(partialTick, breathsO, breaths)) * sleep.length(), 1.0F);
+            Animation stir = set.get("stir");
+            stir.add(pose, (float) ((age + partialTick) / TICKS_PER_SECOND % stir.length()), restless);
+        }
 
         float weight = Mth.lerp(partialTick, actionWeightO, actionWeight);
         if (weight > 0.0F) {
             weight = weight * weight * (3.0F - 2.0F * weight);
             set.get(action.animation()).replace(pose, Math.max(actionTicks - 1 + partialTick, 0.0F) / TICKS_PER_SECOND, weight);
         }
-        float pitch = headPitch * (1.0F - ACTION_FOCUS * weight) / neck.length;
-        float yaw = headYaw * (action.isRooted() ? 1.0F - ACTION_FOCUS * weight : 1.0F) / neck.length;
+        if (lying) {
+            return;
+        }
+        float attention = 1.0F - (action.isInvoluntary() ? 1.0F : ACTION_FOCUS) * weight;
+        float pitch = headPitch * attention / neck.length;
+        float yaw = headYaw * (action.isRooted() ? attention : 1.0F) / neck.length;
         for (int bone : neck) {
             pose.rotate(bone, pitch, yaw, 0.0F);
         }

@@ -18,12 +18,15 @@ import net.minecraft.util.GsonHelper;
  *
  * @param walkStride blocks one walk cycle covers without the feet sliding
  * @param runStride the same for the run
+ * @param maxTorpor torpor at which it passes out
  */
-public record DinosaurSpecies(String name, float walkStride, float runStride, Skeleton skeleton, HitboxRig hitboxes, AnimationSet animations) {
+public record DinosaurSpecies(String name, float walkStride, float runStride, float maxTorpor, Skeleton skeleton, HitboxRig hitboxes, AnimationSet animations) {
     /** Reads the model and animations from the mod jar, because a dedicated server has no resource packs. */
-    public static DinosaurSpecies load(String name, float walkStride, float runStride, Map<String, HitRegion> regions) {
+    public static DinosaurSpecies load(String name, float walkStride, float runStride, float maxTorpor, Map<String, HitRegion> regions) {
         Skeleton skeleton = Skeleton.read(readBundled(geometryPath(name)));
-        return new DinosaurSpecies(name, walkStride, runStride, skeleton, new HitboxRig(skeleton, regions), AnimationSet.read(readBundled(animationPath(name)), skeleton));
+        AnimationSet animations = AnimationSet.read(readBundled(animationPath(name)), skeleton);
+        HitboxRig hitboxes = new HitboxRig(skeleton, animations.firstPose("sleep", skeleton), regions);
+        return new DinosaurSpecies(name, walkStride, runStride, maxTorpor, skeleton, hitboxes, animations);
     }
 
     public static String geometryPath(String name) {

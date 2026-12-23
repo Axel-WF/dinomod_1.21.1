@@ -5,6 +5,7 @@ import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.entity.TyrannosaurusEntity;
+import net.axelwf.dinomod.entity.projectile.TranquilizerArrow;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -19,6 +20,14 @@ public final class ModEntityTypes {
             .eyeHeight(9.8F)
             .clientTrackingRange(10)
             .build("tyrannosaurus"));
+
+    public static final RegistrySupplier<EntityType<TranquilizerArrow>> TRANQUILIZER_ARROW = ENTITY_TYPES.register(
+        "tranquilizer_arrow", () -> EntityType.Builder.<TranquilizerArrow>of(TranquilizerArrow::new, MobCategory.MISC)
+            .sized(0.5F, 0.5F)
+            .eyeHeight(0.13F)
+            .clientTrackingRange(4)
+            .updateInterval(20)
+            .build("tranquilizer_arrow"));
 
     private ModEntityTypes() {
     }

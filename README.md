@@ -34,15 +34,26 @@ Sources live in `blockbench/` as Bedrock Entity projects.
 
 Animate in the same Blockbench project, then export with **Animation > Export Animations** to `common/src/main/resources/assets/dinomod/animations/entity/<species>.animation.json`.
 
-- Needed: `animation.<species>.idle`, `walk`, `run`, `roar`, `bite`, `bite_low` and `bite_run`.
+- Needed: `animation.<species>.idle`, `walk`, `run`, `roar`, `bite`, `bite_low`, `bite_run`, `fall`, `sleep`, `wake`, `stir` and `groggy`.
 - Only rotation and position keyframes with plain numbers work, linear or smooth. No scale, no Molang.
 - Walk and run stay in place, and both start as the right foot lands. The species' `walkStride` and `runStride` say how many blocks one cycle covers; the game speeds the cycle up or down to match how fast the dinosaur really moves, and mixes from walk to run as he gets faster.
 - In attacks, moving the `root` bone forward moves the dinosaur itself. The bites use this to lunge.
 - Bites hurt whatever the head touches during the ticks listed in `DinosaurAction`.
 - `bite_run` plays on top of the run, so leave out the `root`, `body` and leg bones.
+- `fall` has to end, and `wake` has to start, in the first pose of `sleep`. Those three need a key for every bone that any walking or idle animation moves. Lying hitboxes are sized from that same pose.
+- `stir` is added on top of `sleep` when he is about to wake up, and `groggy` on top of standing and walking when he is about to pass out.
+- Eyelids (`left_eyelid`, `right_eyelid`) hide inside the head. To close them, move them 0.7 outwards and 4 down.
 - F3+T reloads animations for looks. Hitboxes and lunges need a restart.
 
 Watch one in-game with `/dinomod animate @e[type=dinomod:tyrannosaurus,limit=1,sort=nearest] roar` (or `bite`, `bite_low`, `bite_run`).
+
+## Knocking out
+
+- Torpor is hidden. Tranquilizer arrows add 30, doubled on the head and halved on the tail, and less when the bow is not fully drawn. At 900 the Tyrannosaurus passes out.
+- Awake, it drains 2 per second, starting 5 seconds after the last dose. Knocked out, he sleeps for 10 minutes if nothing keeps him under.
+- The signs: from half way he staggers, hangs his head and slows down. Asleep, he breathes faster, twitches and blinks when he is about to wake up.
+- `/dinomod torpor set <targets> <amount>` changes it, and `/dinomod torpor log <true|false>` switches the chat messages.
+- Narcotic: rotten flesh + poppy. Tranquilizer arrow: arrow + narcotic.
 
 ## Hunting
 

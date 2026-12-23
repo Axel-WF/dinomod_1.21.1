@@ -1,6 +1,6 @@
 package net.axelwf.dinomod.entity;
 
-/** One-off animations that play over standing, walking or running. */
+/** One-off animations that play over standing, walking, running or sleeping. */
 public enum DinosaurAction {
     NONE("none", false),
     ROAR("roar", true),
@@ -9,7 +9,11 @@ public enum DinosaurAction {
     /** Down to the ground, for small ones. */
     BITE_LOW("bite_low", true, 8, 11),
     /** Down to the ground without slowing down, for targets that run. Only moves the front of the body. */
-    BITE_RUN("bite_run", false, 6, 9);
+    BITE_RUN("bite_run", false, 6, 9),
+    /** Passing out. Ends lying on its side. */
+    FALL("fall", true),
+    /** Coming to. Ends standing. */
+    WAKE("wake", true);
 
     private final String animation;
     private final boolean rooted;
@@ -35,6 +39,11 @@ public enum DinosaurAction {
     /** Whether the animation moves the whole body, so the dinosaur cannot walk meanwhile. */
     public boolean isRooted() {
         return rooted;
+    }
+
+    /** Whether this happens to the dinosaur, instead of it choosing to. It cannot do anything else meanwhile. */
+    public boolean isInvoluntary() {
+        return this == FALL || this == WAKE;
     }
 
     public boolean bitesAt(int tick) {

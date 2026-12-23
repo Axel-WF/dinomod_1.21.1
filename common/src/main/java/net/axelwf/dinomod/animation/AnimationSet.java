@@ -19,6 +19,13 @@ public final class AnimationSet {
         return set;
     }
 
+    /** The first frame of an animation. */
+    public Pose firstPose(String name, Skeleton skeleton) {
+        Pose pose = new Pose(skeleton);
+        get(name).add(pose, 0.0F, 1.0F);
+        return pose;
+    }
+
     public Animation get(String name) {
         Animation animation = animations.get(name);
         if (animation == null) {

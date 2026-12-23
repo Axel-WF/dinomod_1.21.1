@@ -1,7 +1,19 @@
 {
   "itemGroup.dinomod.main": "DinoMod",
   "entity.dinomod.tyrannosaurus": "Tyrannosaurus",
+  "entity.dinomod.tranquilizer_arrow": "Tranquilizer Arrow",
   "item.dinomod.tyrannosaurus_spawn_egg": "Tyrannosaurus Spawn Egg",
+  "item.dinomod.narcotic": "Narcotic",
+  "item.dinomod.tranquilizer_arrow": "Tranquilizer Arrow",
+  "torpor.dinomod.format": "[%1$s] torpor %2$s/%3$s, %4$s",
+  "torpor.dinomod.dose": "+%s",
+  "torpor.dinomod.knocked_out": "passed out",
+  "torpor.dinomod.asleep": "asleep, wakes in %s s",
+  "torpor.dinomod.awake": "waking up",
   "commands.dinomod.animate.success": "Playing %s on %s dinosaur(s)",
-  "commands.dinomod.animate.none": "No dinosaur there that is free to act"
+  "commands.dinomod.animate.none": "No dinosaur there that is free to act",
+  "commands.dinomod.torpor.success": "Set torpor to %s on %s dinosaur(s)",
+  "commands.dinomod.torpor.none": "No dinosaur there",
+  "commands.dinomod.torpor.log.on": "Torpor messages are on",
+  "commands.dinomod.torpor.log.off": "Torpor messages are off"
 }

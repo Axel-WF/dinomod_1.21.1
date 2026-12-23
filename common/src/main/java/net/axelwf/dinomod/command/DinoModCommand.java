@@ -1,12 +1,15 @@
 package net.axelwf.dinomod.command;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.BoolArgumentType;
+import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.entity.DinosaurAction;
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.TorporLog;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -14,9 +17,18 @@ import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 
-/** {@code /dinomod animate <targets> <action>} plays an action, to look at animations without a fight. */
+/**
+ * Tools for testing.
+ * <ul>
+ * <li>{@code /dinomod animate <targets> <action>} plays an action, to look at animations without a fight.
+ * <li>{@code /dinomod torpor set <targets> <amount>} knocks dinosaurs out, wakes them up, or anything in between.
+ * <li>{@code /dinomod torpor log <enabled>} turns the torpor messages in the chat on or off.
+ * </ul>
+ */
 public final class DinoModCommand {
     private static final String TARGETS = "targets";
+    private static final String AMOUNT = "amount";
+    private static final String ENABLED = "enabled";
 
     private DinoModCommand() {
     }
@@ -24,13 +36,42 @@ public final class DinoModCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         RequiredArgumentBuilder<CommandSourceStack, EntitySelector> targets = Commands.argument(TARGETS, EntityArgument.entities());
         for (DinosaurAction action : DinosaurAction.values()) {
-            if (action != DinosaurAction.NONE) {
+            if (action != DinosaurAction.NONE && !action.isInvoluntary()) {
                 targets.then(Commands.literal(action.animation()).executes(context -> animate(context, action)));
             }
         }
         dispatcher.register(Commands.literal(DinoMod.MOD_ID)
             .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
-            .then(Commands.literal("animate").then(targets)));
+            .then(Commands.literal("animate").then(targets))
+            .then(Commands.literal("torpor")
+                .then(Commands.literal("set").then(Commands.argument(TARGETS, EntityArgument.entities())
+                    .then(Commands.argument(AMOUNT, FloatArgumentType.floatArg(0.0F)).executes(DinoModCommand::setTorpor))))
+                .then(Commands.literal("log").then(Commands.argument(ENABLED, BoolArgumentType.bool()).executes(DinoModCommand::logTorpor)))));
+    }
+
+    private static int setTorpor(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        float amount = FloatArgumentType.getFloat(context, AMOUNT);
+        int changed = 0;
+        for (Entity entity : EntityArgument.getEntities(context, TARGETS)) {
+            if (entity instanceof DinosaurEntity dinosaur) {
+                dinosaur.torpor().set(amount);
+                changed++;
+            }
+        }
+        if (changed == 0) {
+            context.getSource().sendFailure(Component.translatable("commands.dinomod.torpor.none"));
+            return 0;
+        }
+        int count = changed;
+        context.getSource().sendSuccess(() -> Component.translatable("commands.dinomod.torpor.success", amount, count), true);
+        return count;
+    }
+
+    private static int logTorpor(CommandContext<CommandSourceStack> context) {
+        boolean enabled = BoolArgumentType.getBool(context, ENABLED);
+        TorporLog.setEnabled(enabled);
+        context.getSource().sendSuccess(() -> Component.translatable("commands.dinomod.torpor.log." + (enabled ? "on" : "off")), true);
+        return 1;
     }
 
     private static int animate(CommandContext<CommandSourceStack> context, DinosaurAction action) throws CommandSyntaxException {

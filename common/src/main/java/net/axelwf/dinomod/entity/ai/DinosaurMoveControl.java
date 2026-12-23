@@ -54,8 +54,15 @@ public final class DinosaurMoveControl extends MoveControl {
         if (cautious) {
             wanted *= CAUTIOUS_SPEED;
         }
+        wanted *= dinosaur.vigor();
         speed = Mth.clamp(wanted, speed - BRAKING, speed + ACCELERATION);
         dinosaur.setSpeed(speed);
+    }
+
+    /** Forgets where it was going, and that it was running. */
+    public void halt() {
+        operation = Operation.WAIT;
+        speed = 0.0F;
     }
 
     /** Whether the ground right in front is safe to run onto. */

@@ -47,6 +47,12 @@ public class DinosaurRenderer<T extends DinosaurEntity> extends MobRenderer<T, D
         return texture;
     }
 
+    /** Vanilla tips mobs over when they die, but this one may already be lying down. */
+    @Override
+    protected float getFlipDegrees(T entity) {
+        return entity.isKnockedOut() ? 0.0F : super.getFlipDegrees(entity);
+    }
+
     /** The crosshair rests on a part, never on the dinosaur itself. */
     @Override
     protected boolean shouldShowName(T entity) {

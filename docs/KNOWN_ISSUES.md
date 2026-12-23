@@ -21,3 +21,9 @@
 ## 3. Deep water is a safe place
 
 **Status:** by design for now. Dinosaurs do not enter water more than 1 block deep by choice, so a player in a lake cannot be caught.
+
+## 4. A sleeping dinosaur ignores the shape of the ground
+
+**Status:** open. Affects the Tyrannosaurus.
+
+**What happens:** he always lies flat, so on a slope or next to a wall parts of him sink into blocks or hang in the air. He also stays put if water flows over him, and can drown.

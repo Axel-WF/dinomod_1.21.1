@@ -19,7 +19,9 @@ import net.axelwf.dinomod.entity.hitbox.HitboxRig;
 import net.axelwf.dinomod.mixin.EntityAccessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -31,6 +33,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
@@ -52,6 +55,9 @@ public abstract class DinosaurEntity extends TamableAnimal {
     /** Bones that share the head turn, from the shoulders up. Every dinosaur model has them. */
     private static final List<String> NECK_BONES = List.of("neck_lower", "neck_upper", "head");
     private static final EntityDataAccessor<Byte> ACTION = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Boolean> KNOCKED_OUT = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Share of the maximum in percent, only for how it moves and breathes. */
+    private static final EntityDataAccessor<Byte> TORPOR = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BYTE);
     private static final DinosaurAction[] ACTIONS = DinosaurAction.values();
     /** Vanilla ground movement: a mob's speed squared, times this, is blocks per tick. */
     private static final double GROUND_SPEED_FACTOR = 2.16;
@@ -72,6 +78,12 @@ public abstract class DinosaurEntity extends TamableAnimal {
     private static final float HIP_RADIUS = 1.25F;
     private static final float BITE_MARGIN = 0.5F;
     private static final int ROAR_SOUND_TICK = 11;
+    /** When the body hits the ground while passing out. */
+    private static final int FALL_IMPACT_TICK = 31;
+    /** Height of the movement box while lying down, in blocks. */
+    private static final float LYING_HEIGHT = 3.0F;
+    /** Leaves about half of its running speed when it can barely stand. */
+    private static final float GROGGY_SLOWDOWN = 0.3F;
 
     private final DinosaurSpecies species;
     private final DinosaurAnimator animator;
@@ -81,30 +93,39 @@ public abstract class DinosaurEntity extends TamableAnimal {
     private final @Nullable FootPlanter footPlanter;
     private final Set<Entity> bitten = new HashSet<>();
     private final TreeBreaker trees = new TreeBreaker(this);
+    private final Torpor torpor;
     private @Nullable AABB partBounds;
     private @Nullable DinosaurPart struckPart;
     private float partScale = 1.0F;
+    private boolean partsLying;
 
     protected DinosaurEntity(EntityType<? extends DinosaurEntity> type, Level level, DinosaurSpecies species) {
         super(type, level);
         this.species = species;
         this.animator = new DinosaurAnimator(species.animations(), NECK_BONES.stream().mapToInt(species.skeleton()::index).toArray(),
             species.walkStride(), species.runStride());
+        this.torpor = new Torpor(this, species.maxTorpor());
         this.pose = new Pose(species.skeleton());
         this.frames = species.skeleton().createFrames();
         this.footPlanter = level.isClientSide ? new FootPlanter(species.skeleton()) : null;
         this.moveControl = new DinosaurMoveControl(this);
         this.parts = species.hitboxes().boxes().stream()
-            .map(box -> new DinosaurPart(this, box.region(), box.width() * BLOCKS_PER_PIXEL, box.height() * BLOCKS_PER_PIXEL))
+            .map(box -> new DinosaurPart(this, box.region(), dimensions(box.standing()), dimensions(box.lying())))
             .toList();
         // Reserves consecutive ids, so client and server agree on the parts' ids without sending them.
         setId(EntityAccessor.dinomod$entityCounter().getAndAdd(parts.size() + 1) + 1);
+    }
+
+    private static EntityDimensions dimensions(HitboxRig.Size size) {
+        return EntityDimensions.scalable(size.width() * BLOCKS_PER_PIXEL, size.height() * BLOCKS_PER_PIXEL);
     }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(ACTION, (byte) 0);
+        builder.define(KNOCKED_OUT, false);
+        builder.define(TORPOR, (byte) 0);
     }
 
     @Override
@@ -112,7 +133,21 @@ public abstract class DinosaurEntity extends TamableAnimal {
         super.onSyncedDataUpdated(key);
         if (ACTION.equals(key)) {
             animator.play(action());
+        } else if (KNOCKED_OUT.equals(key)) {
+            refreshDimensions();
         }
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        torpor.save(tag);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        torpor.load(tag);
     }
 
     @Override
@@ -191,12 +226,85 @@ public abstract class DinosaurEntity extends TamableAnimal {
 
     /** Starts an action on the server. Does nothing while another one is playing. */
     public boolean perform(DinosaurAction action) {
-        if (isActing() || !isAlive()) {
+        if (isActing() || isKnockedOut() || !isAlive()) {
             return false;
         }
+        start(action);
+        return true;
+    }
+
+    private void start(DinosaurAction action) {
         bitten.clear();
         entityData.set(ACTION, (byte) action.ordinal());
-        return true;
+    }
+
+    public Torpor torpor() {
+        return torpor;
+    }
+
+    void syncTorpor(float share) {
+        entityData.set(TORPOR, (byte) Mth.ceil(share * 100.0F));
+    }
+
+    private float torporShare() {
+        return entityData.get(TORPOR) / 100.0F;
+    }
+
+    /** Adds a dose where it was struck: the head takes the most, the tail the least. */
+    public void tranquilize(float dose) {
+        torpor.add(struckPart == null ? dose : dose * struckPart.region().damageMultiplier());
+    }
+
+    /** Whether it lies unconscious, from the moment it starts to fall until it starts to get up. */
+    public boolean isKnockedOut() {
+        return entityData.get(KNOCKED_OUT);
+    }
+
+    /** Whether its body is flat on the ground. */
+    public boolean isLyingDown() {
+        return isKnockedOut() && (action() != DinosaurAction.FALL || actionTicks() >= FALL_IMPACT_TICK);
+    }
+
+    void setKnockedOut(boolean knockedOut) {
+        entityData.set(KNOCKED_OUT, knockedOut);
+    }
+
+    void passOut() {
+        setTarget(null);
+        setAggressive(false);
+        getNavigation().stop();
+        ((DinosaurMoveControl) moveControl).halt();
+        setKnockedOut(true);
+        start(DinosaurAction.FALL);
+        playSound(SoundEvents.RAVAGER_STUNNED, 3.0F, 0.6F);
+    }
+
+    void wakeUp() {
+        setKnockedOut(false);
+        start(DinosaurAction.WAKE);
+        playSound(SoundEvents.RAVAGER_AMBIENT, 3.0F, 0.6F);
+    }
+
+    /** What it has left of its movement speed attribute, from 1 when fresh. */
+    public float vigor() {
+        return 1.0F - GROGGY_SLOWDOWN * Torpor.grogginess(torporShare());
+    }
+
+    /** Stops the whole mind while it cannot control its body. */
+    @Override
+    protected boolean isImmobile() {
+        return super.isImmobile() || isKnockedOut() || action().isInvoluntary();
+    }
+
+    @Override
+    public boolean isPushable() {
+        return !isKnockedOut() && super.isPushable();
+    }
+
+    @Override
+    protected EntityDimensions getDefaultDimensions(net.minecraft.world.entity.Pose pose) {
+        EntityDimensions standing = super.getDefaultDimensions(pose);
+        return isKnockedOut() ? EntityDimensions.scalable(standing.width(), LYING_HEIGHT).withEyeHeight(LYING_HEIGHT / 2.0F) : standing;
     }
 
     /** Turns the whole body a little towards a point and returns the degrees still missing. */
@@ -279,7 +387,7 @@ public abstract class DinosaurEntity extends TamableAnimal {
     @Override
     public void tick() {
         super.tick();
-        animator.tick(walkedDistance() / getScale());
+        animator.tick(walkedDistance() / getScale(), isKnockedOut(), torporShare());
         updateParts();
         ((DinosaurTracker) level()).dinomod$dinosaurs().add(this);
         if (footPlanter != null) {
@@ -287,7 +395,11 @@ public abstract class DinosaurEntity extends TamableAnimal {
             if (animator.stepped() && onGround() && !isSilent()) {
                 level().playLocalSound(getX(), getY(), getZ(), SoundEvents.RAVAGER_STEP, getSoundSource(), 1.5F + 1.5F * animator.running(), 0.6F + random.nextFloat() * 0.1F, false);
             }
+            if (animator.breathed() && !isSilent()) {
+                level().playLocalSound(getX(), getY(), getZ(), SoundEvents.HORSE_BREATHE, getSoundSource(), 1.5F, 0.5F, false);
+            }
         } else {
+            torpor.tick();
             trees.tick();
             if (isActing()) {
                 tickAction();
@@ -316,9 +428,20 @@ public abstract class DinosaurEntity extends TamableAnimal {
             playSound(SoundEvents.EVOKER_FANGS_ATTACK, 1.5F, 0.6F);
         } else if (action == DinosaurAction.ROAR && tick == ROAR_SOUND_TICK) {
             playSound(SoundEvents.ENDER_DRAGON_GROWL, 4.0F, 0.8F);
+        } else if (action == DinosaurAction.FALL && tick == FALL_IMPACT_TICK) {
+            hitGround();
         }
         if (!isAlive() || tick >= currentAnimation().length() * TICKS_PER_SECOND) {
             entityData.set(ACTION, (byte) DinosaurAction.NONE.ordinal());
+        }
+    }
+
+    private void hitGround() {
+        playSound(SoundEvents.HOSTILE_BIG_FALL, 4.0F, 0.4F);
+        if (level() instanceof ServerLevel serverLevel && !getBlockStateOn().isAir()) {
+            AABB body = partBounds();
+            serverLevel.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, getBlockStateOn()), body.getCenter().x, getY() + 0.2, body.getCenter().z,
+                200, body.getXsize() / 4.0, 0.1, body.getZsize() / 4.0, 0.2);
         }
     }
 
@@ -345,10 +468,10 @@ public abstract class DinosaurEntity extends TamableAnimal {
         return species.animations().get(action().animation());
     }
 
-    /** During an action the animation decides how far the body moves. */
+    /** During an action the animation decides how far the body moves. Only passing out keeps the momentum it had. */
     @Override
     public void travel(Vec3 input) {
-        if (level().isClientSide || !isRooted()) {
+        if (level().isClientSide || !isRooted() || action() == DinosaurAction.FALL) {
             super.travel(input);
             if (!level().isClientSide && isInWater() && (!onGround() || isAfloat())) {
                 swim();
@@ -390,8 +513,9 @@ public abstract class DinosaurEntity extends TamableAnimal {
 
     private void updateParts() {
         float scale = getScale();
-        if (scale != partScale) {
+        if (scale != partScale || partsLying != isLyingDown()) {
             partScale = scale;
+            partsLying = isLyingDown();
             parts.forEach(DinosaurPart::refreshDimensions);
         }
         animator.pose(pose, species.animations(), idleAge(), 1.0F,

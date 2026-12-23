@@ -145,6 +145,22 @@
 					]
 				},
 				{
+					"name": "right_eyelid",
+					"parent": "head",
+					"pivot": [-11.8, 123.59, -134.66],
+					"cubes": [
+						{"origin": [-11.8, 118.59, -138.16], "size": [1, 5, 7], "uv": [0, 410]}
+					]
+				},
+				{
+					"name": "left_eyelid",
+					"parent": "head",
+					"pivot": [11.8, 123.59, -134.66],
+					"cubes": [
+						{"origin": [10.8, 118.59, -138.16], "size": [1, 5, 7], "uv": [0, 410], "mirror": true}
+					]
+				},
+				{
 					"name": "saddle",
 					"parent": "head",
 					"pivot": [0, 124.59, -138.41],

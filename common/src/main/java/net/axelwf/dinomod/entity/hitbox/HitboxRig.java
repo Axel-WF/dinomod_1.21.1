@@ -9,18 +9,23 @@ import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-/** Hitboxes sized from the model: each listed bone gets boxes around its cubes, which then follow the bone. */
+/**
+ * Hitboxes sized from the model: each listed bone gets boxes around its cubes, which then follow the bone.
+ * Boxes cannot rotate, so they have one size for standing and one for lying on the side.
+ */
 public final class HitboxRig {
     private static final int MAX_BOXES_PER_BONE = 3;
 
     private final List<Box> boxes = new ArrayList<>();
 
-    public HitboxRig(Skeleton skeleton, Map<String, HitRegion> regions) {
-        Matrix4f[] rest = skeleton.createFrames();
-        skeleton.apply(new Pose(skeleton), rest);
+    public HitboxRig(Skeleton skeleton, Pose lying, Map<String, HitRegion> regions) {
+        Matrix4f[] standingFrames = skeleton.createFrames();
+        skeleton.apply(new Pose(skeleton), standingFrames);
+        Matrix4f[] lyingFrames = skeleton.createFrames();
+        skeleton.apply(lying, lyingFrames);
         regions.forEach((name, region) -> {
             int bone = skeleton.index(name);
-            addBoxes(skeleton.bones().get(bone), bone, rest[bone], region);
+            addBoxes(skeleton.bones().get(bone), bone, standingFrames[bone], lyingFrames[bone], region);
         });
     }
 
@@ -29,7 +34,7 @@ public final class HitboxRig {
     }
 
     /** Splits long bones into near-square boxes, so they keep their fit when the dinosaur turns. */
-    private void addBoxes(Skeleton.Bone bone, int index, Matrix4f rest, HitRegion region) {
+    private void addBoxes(Skeleton.Bone bone, int index, Matrix4f standing, Matrix4f lying, HitRegion region) {
         Vector3f min = new Vector3f(Float.POSITIVE_INFINITY);
         Vector3f max = new Vector3f(Float.NEGATIVE_INFINITY);
         for (Skeleton.Cube cube : bone.cubes()) {
@@ -41,17 +46,25 @@ public final class HitboxRig {
         Vector3f size = new Vector3f(max).sub(min);
         int count = Mth.clamp(Math.round(size.z / size.x), 1, MAX_BOXES_PER_BONE);
         float length = size.z / count;
-        Vector3f extent = new Vector3f();
-        extent.add(rest.transformDirection(new Vector3f(size.x, 0.0F, 0.0F)).absolute());
-        extent.add(rest.transformDirection(new Vector3f(0.0F, size.y, 0.0F)).absolute());
-        extent.add(rest.transformDirection(new Vector3f(0.0F, 0.0F, length)).absolute());
+        Size standingSize = Size.around(size.x, size.y, length, standing);
+        Size lyingSize = Size.around(size.x, size.y, length, lying);
         for (int i = 0; i < count; i++) {
             Vector3f center = new Vector3f((min.x + max.x) / 2.0F, (min.y + max.y) / 2.0F, min.z + length * (i + 0.5F));
-            boxes.add(new Box(index, center, (extent.x + extent.z) / 2.0F, extent.y, region));
+            boxes.add(new Box(index, center, standingSize, lyingSize, region));
         }
     }
 
-    /** @param center position in the unposed model, in pixels like the size */
-    public record Box(int bone, Vector3f center, float width, float height, HitRegion region) {
+    /** @param center position in the unposed model, in pixels like the sizes */
+    public record Box(int bone, Vector3f center, Size standing, Size lying, HitRegion region) {
+    }
+
+    public record Size(float width, float height) {
+        /** Fits an upright box around a tilted one. */
+        private static Size around(float x, float y, float z, Matrix4f tilt) {
+            Vector3f extent = tilt.transformDirection(new Vector3f(x, 0.0F, 0.0F)).absolute()
+                .add(tilt.transformDirection(new Vector3f(0.0F, y, 0.0F)).absolute())
+                .add(tilt.transformDirection(new Vector3f(0.0F, 0.0F, z)).absolute());
+            return new Size((extent.x + extent.z) / 2.0F, extent.y);
+        }
     }
 }

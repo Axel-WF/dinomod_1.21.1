@@ -4,6 +4,7 @@ import dev.architectury.core.item.ArchitecturySpawnEggItem;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.axelwf.dinomod.DinoMod;
+import net.axelwf.dinomod.item.TranquilizerArrowItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.Item;
 
@@ -13,6 +14,12 @@ public final class ModItems {
     public static final RegistrySupplier<Item> TYRANNOSAURUS_SPAWN_EGG = ITEMS.register(
         "tyrannosaurus_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.TYRANNOSAURUS, 0x5E5538, 0x22231A,
             new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> NARCOTIC = ITEMS.register(
+        "narcotic", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> TRANQUILIZER_ARROW = ITEMS.register(
+        "tranquilizer_arrow", () -> new TranquilizerArrowItem(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
     private ModItems() {
     }
