@@ -5,6 +5,7 @@ import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.entity.MegalodonEntity;
+import net.axelwf.dinomod.entity.ParasaurolophusEntity;
 import net.axelwf.dinomod.entity.PteranodonEntity;
 import net.axelwf.dinomod.entity.SpinosaurusEntity;
 import net.axelwf.dinomod.entity.TriceratopsEntity;
@@ -71,6 +72,15 @@ public final class ModEntityTypes {
             .clientTrackingRange(10)
             .build("triceratops"));
 
+    /** At scale 1. Its normal scale makes it about 1.3 blocks wide and 3.4 high, up to its back. The crest is higher, and so is the name. */
+    public static final RegistrySupplier<EntityType<ParasaurolophusEntity>> PARASAUROLOPHUS = ENTITY_TYPES.register(
+        "parasaurolophus", () -> EntityType.Builder.of(ParasaurolophusEntity::new, MobCategory.CREATURE)
+            .sized(1.9F, 4.9F)
+            .eyeHeight(3.6F)
+            .nameTagOffset(6.2F)
+            .clientTrackingRange(10)
+            .build("parasaurolophus"));
+
     public static final RegistrySupplier<EntityType<TranquilizerArrow>> TRANQUILIZER_ARROW = ENTITY_TYPES.register(
         "tranquilizer_arrow", () -> EntityType.Builder.<TranquilizerArrow>of(TranquilizerArrow::new, MobCategory.MISC)
             .sized(0.5F, 0.5F)
@@ -90,5 +100,6 @@ public final class ModEntityTypes {
         EntityAttributeRegistry.register(SPINOSAURUS, SpinosaurusEntity::createAttributes);
         EntityAttributeRegistry.register(MEGALODON, MegalodonEntity::createAttributes);
         EntityAttributeRegistry.register(TRICERATOPS, TriceratopsEntity::createAttributes);
+        EntityAttributeRegistry.register(PARASAUROLOPHUS, ParasaurolophusEntity::createAttributes);
     }
 }

@@ -36,6 +36,10 @@ public final class ModItems {
         "triceratops_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.TRICERATOPS, 0x7A5A40, 0xD0582A,
             new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
+    public static final RegistrySupplier<Item> PARASAUROLOPHUS_SPAWN_EGG = ITEMS.register(
+        "parasaurolophus_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.PARASAUROLOPHUS, 0x6E7A3C, 0x9C2F34,
+            new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
     public static final RegistrySupplier<Item> NARCOTIC = ITEMS.register(
         "narcotic", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
@@ -59,6 +63,9 @@ public final class ModItems {
 
     public static final RegistrySupplier<Item> TRICERATOPS_SADDLE = ITEMS.register(
         "triceratops_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.TRICERATOPS, new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> PARASAUROLOPHUS_SADDLE = ITEMS.register(
+        "parasaurolophus_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.PARASAUROLOPHUS, new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
 
     private ModItems() {
     }

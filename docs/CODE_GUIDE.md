@@ -4,7 +4,7 @@ The step after [MODEL_GUIDE.md](MODEL_GUIDE.md): model, skin, animations and sad
 
 ## Checklist
 
-Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own, `UtahraptorEntity` for a pack, `TriceratopsEntity` for a plant eater, `SpinosaurusEntity` for a swimmer, `PteranodonEntity` for a flyer, `MegalodonEntity` for the sea.
+Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own, `UtahraptorEntity` for a pack, `TriceratopsEntity` for a plant eater that fights, `ParasaurolophusEntity` for one that runs away, `SpinosaurusEntity` for a swimmer, `PteranodonEntity` for a flyer, `MegalodonEntity` for the sea.
 
 - `entity/<Species>Entity.java`: `SPECIES`, attributes, goals, colors, sounds, hit regions
 - `ModEntityTypes` (type **and** attributes), `ModItems` (spawn egg and saddle), `DinoModClient` (renderer)
@@ -30,13 +30,17 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 
 - `Attacks` says what a species does on the ground, and both riders and `HuntGoal` use it. A new move is a new `DinosaurAction` with the ticks in which it hurts, plus one line in `Attacks`.
 - **New actions and colors go at the end of their enum.** Clients and servers exchange the position in the list.
-- Only regions with `HitRegion.strikes()` hurt during an attack, and those are head and horns. A tail whip needs the tail to count for that attack alone, or his other attacks would hurt behind him too. Without a rider he also has to turn his back to the target first.
+- `DinosaurAction.strikesWith` says which regions hurt during an attack: head and horns, only the front legs for a stomp, and only the tail for a whip. Add a line there for anything new.
+- A tail is too fast to check what it touches in every tick, so `Attacks.Whip` also has a box behind him, which counts with and without a rider.
 - A rider's attack also hits everything in `Mount.BiteArea`, which is a box in front of him. A spin needs one around him.
 - Rooted actions (`isRooted`) stop him, and only the `root` bone moves him then. The others play on top of walking.
 
 ## Traps
 
 - **With a rider, the rider's game moves him, not the server.** The server only gets positions. So `getDeltaMovement` is wrong there: use `moved()`, and smooth it, because positions do not arrive evenly. To change his speed from the server, tell the rider's game, like `Charging` does with an entity event.
+- **An action that plays while he moves replaces the bones it uses, it is not added to them.** So its animation needs the whole pose of those bones. Only `groggy`, `stir` and `jump_land` are added.
+- **A rider switches off every goal that uses a flag.** What he has to do with a rider as well, like warning him, needs a goal without flags (`AlarmGoal`).
+- **`Entity.playSound` leaves the sound where it started.** Right for steps, but a call that lasts a few seconds stays behind him. `play` in `DinosaurEntity` lets it move along.
 - **The server still runs his `MoveControl` while he is ridden.** Anything that moves him there needs a check for `riding().rider() == null`. Without it the Triceratops was steered by two sides at once, sped up twice as fast and turned badly.
 - **`registerGoals` runs before the fields of `DinosaurEntity` are set.** A goal must not ask for `charging()`, `pack()` and so on in its constructor, only later.
 - `updateControlFlags` switches his goals off with a rider, but goals that already run get `stop()`. Clean up there.

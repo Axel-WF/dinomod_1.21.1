@@ -127,6 +127,7 @@ They are in `tools\baby_<species>`.
 - **Heads of 1.6.** They were in the ground in most bites, and those of the Triceratops even while he just stood there.
 - **Smaller sail pieces.** Gaps. That is why sinking exists.
 - **The same size for four legs.** The back tips over.
+- **Shrinking a crest at its foot.** The foot of the Parasaurolophus' crest covers his forehead, so a smaller one left a gap above the bill. It keeps the size of the head, and the tube behind it gets smaller piece by piece.
 - **A size per axis,** like only narrower. It skews everything that hangs on the bone as soon as it turns sideways: necks by 7°, arms by 15°. Do not add that.
 - **A step behind the head of the Megalodon.** He has no neck, so the end of his trunk (`neck_upper` 1.12) has to grow a bit with the head.
 - **Believing a strange result.** Babies that floated too low were stuck under the glass lid of my own test tank. A shark that did not move had an owner who did not notice the water. Look at the picture before you change the code.
@@ -141,4 +142,5 @@ They are in `tools\baby_<species>`.
 | Utahraptor | 1.4 | 1.75 | 0.85 | 0.8 | 0.8 | 0.75 | Crest 0.7, wing feathers 0.5 |
 | Triceratops | 1.25 | 1.6 | 0.85 | 0.8 | 0.782 | 0.75 | Horns 0.35, nose horn 0.5, frill 0.75 |
 | Pteranodon | 1.4 | 1.75 | 0.85 | 0.8 | 0.844 | 0.75 | Crest 0.5 |
+| Parasaurolophus | 1.4 | 1.75 | 0.85 | 0.8 | 0.762 | 0.75 | Crest tube 1.2, 1.0 and 0.55 for `crest_1`, `crest_2` and `crest_3` |
 | Megalodon | 1.25 | 1.7 | 1, `neck_upper` 1.12 | | | 0.85 | Back fin 0.8, side fins 0.85 |

@@ -1,5 +1,7 @@
 package net.axelwf.dinomod.entity;
 
+import net.axelwf.dinomod.entity.hitbox.HitRegion;
+
 /** One-off animations that play over standing, walking, running or sleeping. */
 public enum DinosaurAction {
     NONE("none", false),
@@ -50,7 +52,17 @@ public enum DinosaurAction {
     /** Throwing something out of its way without stopping. */
     TOSS("toss", false),
     /** Reeling after running into a wall. */
-    DAZED("dazed", true);
+    DAZED("dazed", true),
+    /** Rearing up and coming down on something with both front feet. */
+    STOMP("stomp", true, 8, 11),
+    /** Sweeping its tail over whatever is behind it. */
+    TAIL_WHIP("tail_whip", true, 8, 11),
+    /** The same without slowing down. Only moves the tail. */
+    TAIL_WHIP_RUN("tail_whip_run", false, 6, 9),
+    /** Hooting to warn of danger. Only moves the neck and the head, so it can do it while it runs. */
+    WARN("warn", false),
+    /** Pulling up some grass and chewing it. */
+    GRAZE("graze", true);
 
     /** When the body hits the ground while passing out. */
     public static final int FALL_IMPACT_TICK = 31;
@@ -99,6 +111,21 @@ public enum DinosaurAction {
     /** The tick of the animation it starts at. */
     public int firstTick() {
         return this == CRASH ? FALL_IMPACT_TICK : 0;
+    }
+
+    /** Whether it stops doing this for anything else. */
+    public boolean isIdle() {
+        return this == GRAZE;
+    }
+
+    /** Whether it hits what is behind it instead of what is in front. */
+    public boolean isWhip() {
+        return this == TAIL_WHIP || this == TAIL_WHIP_RUN;
+    }
+
+    /** Whether this part of its body hurts what it touches. */
+    public boolean strikesWith(HitRegion region) {
+        return isWhip() ? region == HitRegion.TAIL : this == STOMP ? region == HitRegion.LEG : region.strikes();
     }
 
     /** Whether it goes for a target with this. */

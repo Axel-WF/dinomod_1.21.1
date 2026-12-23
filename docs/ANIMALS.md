@@ -42,7 +42,7 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 | 13 | Stegosaurus | Late Jurassic | 9 m | 1.9x | **17.1 blocks** | Tail spikes, back plates block arrows |
 | 14 | Ankylosaurus | Late Cretaceous | 8 m | 1.9x | **15.2 blocks** | Mines ore with its tail |
 | 15 | Brachiosaurus | Late Jurassic | 22 m | 1.9x | **41.8 blocks** | Walking base, rare, open plains only |
-| 16 | Parasaurolophus | Late Cretaceous | 9 m | 1.1x | **10.0 blocks** | First mount, warns of predators |
+| 16 | Parasaurolophus (in the mod) | Late Cretaceous | 9 m | 1.1x | **10.0 blocks** | First mount, warns of predators |
 | 17 | Therizinosaurus | Late Cretaceous | 10 m | 1.9x | **19.0 blocks** | Harvests with its claws, very territorial |
 | 18 | Pachycephalosaurus | Late Cretaceous | 4.5 m | 1.9x | **8.6 blocks** | Headbutt that stuns |
 | 19 | Gallimimus | Late Cretaceous | 6 m | 1.9x | **11.4 blocks** | Fastest land mount |

@@ -31,8 +31,9 @@ They live in `C:\Users\Axt_e\Documents\Blockbench-models\tools`, outside the rep
 | `paint_spinosaurus.py`, `paint_utahraptor.py` | Paint the texture and the region map, with checks and previews. |
 | `animate_spinosaurus.py`, `animate_utahraptor.py`, `raptor_rig.py` | Animations with leg IK, contact sheets and checks. |
 | `build_triceratops.py`, `paint_triceratops.py`, `animate_triceratops.py` | The shortest ones, because they import the parts of the Spinosaurus scripts that do not depend on the animal. **Start from these for anything on four legs**, and look at how they set the `kit` values before using it. |
+| `build_parasaurolophus.py`, `paint_parasaurolophus.py`, `animate_parasaurolophus.py` | The newest ones, on top of those of the Triceratops. Start from these for anything that walks on four legs and runs on two. |
 | `ptera/` | The same for the Pteranodon, who flies. |
-| `build_*_saddle.py`, `paint_*_saddle.py` | Saddles. The Triceratops' ones are the newest. |
+| `build_*_saddle.py`, `paint_*_saddle.py` | Saddles. The Parasaurolophus' ones are the newest. |
 | `baby_test.py` | Checks and photographs the babies of any species in the game, see [BABY_GUIDE.md](BABY_GUIDE.md). |
 | `paint_wounds.py` | Paints the wound map of every species from its finished model and skin. Nothing to change for a new one except its colors in `LOOKS`. |
 | `preview_tex.py` | Draws a model from any side, in any pose, tinted like in the game. |
@@ -79,6 +80,7 @@ For Blockbench there is an MCP server at `http://localhost:3000/bb-mcp` while th
 | Utahraptor | 194 with tail feathers (shown at scale 0.7) | 75 | 107 | 256 x 256 | 512 x 512 |
 | Spinosaurus | 433 | 81 | 179 | 512 x 1024 | 1024 x 2048 |
 | Triceratops | 257, and 28 more for the horns | 104 | 200 | 512 x 1024 | 1024 x 2048 |
+| Parasaurolophus | 229 (shown at scale 0.7) | 72 | 136 | 512 x 512 | 1024 x 1024 |
 
 More cubes are fine where they carry shape: body, limbs, head. Save them on large flat parts.
 
@@ -98,6 +100,7 @@ Side, front, top, three quarters from front and back, close-ups of head, arms an
 - The line between upper and lower coat is one clean, gently wavy line from jaw to tail tip. No cream islands behind arms or legs.
 - Stripes are few, broad wedges with a rhythm, long and short ones taking turns, and they reach onto thighs, calves and arms.
 - One strong accent carries the animal: red feathers, orange sail.
+- **The game lights whatever points up almost twice as much as flanks, and Blockbench does not show that.** Where a cube sticks out of the next one by less than a pixel, its edge becomes a bright line. `darken_steps` in `paint_parasaurolophus.py` gives those edges darker shades.
 - Feathers and sails need big shapes. Too many fine lines look like fur.
 - Face: an iris of only a few skin pixels in a dark rim, slit pupil, one glint. Dark nostril, pale lip line, dark red mouth, pink tongue. **Everything on the center line is exactly mirrored,** front teeth above all.
 
@@ -138,7 +141,7 @@ Names, lengths and key moments are fixed, because all species share the code. Th
 | `fall` | Body hits the ground at 1.55 s, ends in the first pose of `sleep` |
 | `wake` | Starts in the first pose of `sleep`, ends standing |
 
-- **Plant eaters do not bite.** Attack plays a move of their own that uses what makes them special: the Triceratops an uppercut with his horns, the Brachiosaurus a whip with his neck, the Ankylosaurus a spin that ends in a tail whip. They have no `bite`, `bite_low` and `bite_run`.
+- **Plant eaters do not bite.** Attack plays a move of their own that uses what makes them special: the Triceratops an uppercut with his horns, the Parasaurolophus a kick with his front feet and a tail whip, the Brachiosaurus a whip with his neck, the Ankylosaurus a spin that ends in a tail whip. They have no `bite`, `bite_low` and `bite_run`.
 - **Weight:** something moves before every strike, overshoots and settles after it. The tail balances with a delay.
 - Feet stay planted: less than half a pixel of sliding and floating.
 - **Joints bend like real ones.** Knees point forward and heels are off the ground. Hands on the ground point forward with the palm down, and a wrist bends 80 degrees at most.
@@ -186,10 +189,9 @@ The owner picks. These were suggested, and much of what they need is there alrea
 
 | Animal | What to build on |
 |---|---|
-| Parasaurolophus | The herd of the Triceratops, for someone who runs away and warns the others instead of fighting |
 | Allosaurus | The pack of the Utahraptor, without the pounce |
 | Carnotaurus | `Charge`, with a lighter body and quicker turns |
 | Baryonyx | The swimming and fishing of the Spinosaurus |
-| Ankylosaurus, Brachiosaurus | `Attacks`, with the tail spin and the neck whip from [Animations](#animations). Both hit with something other than the head, see [CODE_GUIDE.md](CODE_GUIDE.md#attacks) |
+| Ankylosaurus, Brachiosaurus | `Attacks` and the tail whip of the Parasaurolophus (`Attacks.Whip`), with the tail spin and the neck whip from [Animations](#animations). Both hit with something other than the head, see [CODE_GUIDE.md](CODE_GUIDE.md#attacks) |
 
 Every species also has babies. They use the same model with other proportions, which takes no modeling, only a few numbers: [BABY_GUIDE.md](BABY_GUIDE.md). It helps if eyes and eyelids are bones of their own, and if a crest or horn is one chain of bones. Later dinosaurs also grow and spawn in the world on their own. Neither does yet.

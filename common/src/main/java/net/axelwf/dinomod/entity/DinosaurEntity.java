@@ -146,6 +146,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** When its feet come down on landing. */
     private static final int TOUCH_DOWN_TICK = 4;
     private static final int CALL_SOUND_TICK = 4;
+    /** When it hoots twice, and when it pulls up a tuft of grass. */
+    private static final Set<Integer> WARN_SOUND_TICKS = Set.of(6, 15);
+    private static final Set<Integer> GRAZE_SOUND_TICKS = Set.of(31, 53, 75);
+    /** Younger hunters than this scare nobody. */
+    private static final float SCARY_AGE = 0.5F;
 
     private final DinosaurSpecies species;
     private final DinosaurAnimator animator;
@@ -374,7 +379,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     /** Starts an action on the server. Does nothing while another one is playing, or if its species cannot do this. */
     public boolean perform(DinosaurAction action) {
-        if (isActing() || isKnockedOut() || !isAlive() || action.isRooted() && !hasHold() || !species.animations().has(action.animation())) {
+        if (isActing() && !action().isIdle() || isKnockedOut() || !isAlive() || action.isRooted() && !hasHold() || !species.animations().has(action.animation())) {
             return false;
         }
         start(action);
@@ -390,6 +395,13 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     void start(DinosaurAction action) {
         bitten.clear();
         entityData.set(ACTION, (byte) action.ordinal());
+    }
+
+    /** Stops an action that can be interrupted. */
+    public void stopIdling() {
+        if (action().isIdle()) {
+            start(DinosaurAction.NONE);
+        }
     }
 
     public Growth growth() {
@@ -459,6 +471,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     public Attacks attacks() {
         return species.attacks();
+    }
+
+    /** Whether plant eaters run from it: it eats meat, is awake and old enough, and too big to fly. */
+    public boolean isScary() {
+        return species.attacks() == Attacks.BITES && !flying.canFly() && !isKnockedOut() && isAlive() && growth.share() >= SCARY_AGE;
     }
 
     public Pouncing pouncing() {
@@ -1175,6 +1192,10 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             play(species.sounds().roar());
         } else if (action == DinosaurAction.CALL && tick == CALL_SOUND_TICK) {
             play(species.sounds().roar());
+        } else if (action == DinosaurAction.WARN && WARN_SOUND_TICKS.contains(tick)) {
+            play(species.sounds().warning());
+        } else if (action == DinosaurAction.GRAZE && GRAZE_SOUND_TICKS.contains(tick)) {
+            play(species.sounds().eat());
         } else if (action == DinosaurAction.FALL && tick == DinosaurAction.FALL_IMPACT_TICK) {
             hitGround();
         } else if (action == DinosaurAction.TAKE_OFF && tick == Flying.LIFT_OFF_TICK) {
@@ -1193,8 +1214,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         }
     }
 
+    /** The sound moves along with it. */
     private void play(DinosaurSounds.Sound sound) {
-        playSound(sound.event(), sound.volume(), sound.pitch());
+        if (!isSilent()) {
+            level().playSound(null, this, sound.event(), getSoundSource(), sound.volume(), sound.pitch());
+        }
     }
 
     void playBiteSound() {
@@ -1216,11 +1240,12 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         }
     }
 
-    /** Hurts whatever the head is touching, or whatever its rider aims at, once per bite. */
+    /** Hurts whatever the head, or what else it attacks with, is touching, or whatever its rider aims at, once per bite. A stomp takes only the front legs. */
     private void bite() {
-        riding.biteTargets().forEach(this::biteOnce);
+        DinosaurAction action = action();
+        (action.isWhip() ? riding.whipTargets(attacks().whip().area()) : riding.biteTargets()).forEach(this::biteOnce);
         for (DinosaurPart part : parts) {
-            if (!part.region().strikes()) {
+            if (!action.strikesWith(part.region()) || action == DinosaurAction.STOMP && part.position().subtract(position()).dot(forward()) < 0.0) {
                 continue;
             }
             AABB reach = part.getBoundingBox().inflate(physique().biteMargin() * getScale());

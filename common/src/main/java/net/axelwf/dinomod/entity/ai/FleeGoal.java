@@ -1,6 +1,8 @@
 package net.axelwf.dinomod.entity.ai;
 
 import java.util.EnumSet;
+import net.axelwf.dinomod.entity.Attacks;
+import net.axelwf.dinomod.entity.DinosaurAction;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -8,7 +10,10 @@ import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/** Runs from a threat until it is far away and nothing hits it anymore, through trees if it has to. */
+/**
+ * Runs from a threat until it is far away and nothing hits it anymore, through trees if it has to.
+ * Species that can use their tail whip whoever is right behind them, and turn around to kick when they are boxed in.
+ */
 public final class FleeGoal extends Goal {
     /** In blocks. Beyond the distance at which it notices or keeps hunting anyone. */
     private static final double SAFE_DISTANCE = 72.0;
@@ -22,12 +27,17 @@ public final class FleeGoal extends Goal {
     private static final double KEEP_DIRECTION = 0.3;
     private static final int DETOUR_DISTANCE = 32;
     private static final int DETOUR_HEIGHT = 8;
+    /** How close in front of it a threat has to be for a kick, in blocks at scale 1, and how exactly in front or behind, from 0 to 1. */
+    private static final double KICK_DISTANCE = 4.5;
+    private static final double AIMED = 0.7;
+    private static final int DEFEND_INTERVAL = 60;
 
     private final DinosaurEntity dinosaur;
     private final double speed;
     private @Nullable Vec3 way;
     private int endAt;
     private int nextLook;
+    private int nextDefense;
 
     public FleeGoal(DinosaurEntity dinosaur, double speed) {
         this.dinosaur = dinosaur;
@@ -78,6 +88,9 @@ public final class FleeGoal extends Goal {
             nextLook = dinosaur.tickCount + LOOK_INTERVAL;
             way = findWay(threat.position());
         }
+        if (dinosaur.attacks().whip() != null && dinosaur.tickCount >= nextDefense && defend(threat, dinosaur.attacks().whip())) {
+            return;
+        }
         if (way != null) {
             dinosaur.getNavigation().stop();
             dinosaur.getMoveControl().setWantedPosition(way.x, way.y, way.z, speed);
@@ -86,6 +99,33 @@ public final class FleeGoal extends Goal {
             if (detour != null) {
                 dinosaur.getNavigation().moveTo(detour.x, detour.y, detour.z, speed);
             }
+        }
+    }
+
+    /** Hits a threat that has caught up with it. Returns whether it stands its ground for that, because there is no way out. */
+    private boolean defend(LivingEntity threat, Attacks.Whip whip) {
+        Vec3 gap = DinosaurEntity.closestPoint(threat, dinosaur.position()).subtract(dinosaur.position()).multiply(1.0, 0.0, 1.0);
+        double distance = gap.length() / dinosaur.getScale();
+        double facing = gap.normalize().dot(dinosaur.forward());
+        boolean cornered = way == null;
+        if (facing < -AIMED && distance <= whip.area().far()) {
+            hit(cornered ? DinosaurAction.TAIL_WHIP : DinosaurAction.TAIL_WHIP_RUN);
+            return cornered;
+        }
+        if (!cornered || distance > KICK_DISTANCE) {
+            return false;
+        }
+        dinosaur.getNavigation().stop();
+        dinosaur.turnTowards(threat.position());
+        if (facing > AIMED) {
+            hit(dinosaur.attacks().high());
+        }
+        return true;
+    }
+
+    private void hit(DinosaurAction attack) {
+        if (dinosaur.perform(attack)) {
+            nextDefense = dinosaur.tickCount + DEFEND_INTERVAL;
         }
     }
 

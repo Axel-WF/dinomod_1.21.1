@@ -27,6 +27,8 @@ public final class Riding {
     private static final String SADDLE_TAG = "SaddleItem";
     /** Looking further down than this means biting the ground, in degrees. */
     private static final float LOOKING_DOWN = 25.0F;
+    /** Looking further away than this from where it faces means whipping its tail, in degrees. */
+    private static final float LOOKING_BACK = 110.0F;
     /** Where to get off, in degrees from the way it faces. The left side comes first, like with a horse. */
     private static final float[] DISMOUNT_ANGLES = {-90.0F, 90.0F, -135.0F, 135.0F, -45.0F, 45.0F, 180.0F};
     private static final int DISMOUNT_HEIGHT = 6;
@@ -85,7 +87,9 @@ public final class Riding {
     /** Attacks where the rider looks. */
     public void bite() {
         Player rider = rider();
-        if (rider != null) {
+        if (rider != null && dinosaur.attacks().whip() != null && (isSprinting() || isLookingBack(rider))) {
+            dinosaur.perform(isSprinting() ? DinosaurAction.TAIL_WHIP_RUN : DinosaurAction.TAIL_WHIP);
+        } else if (rider != null) {
             dinosaur.perform(dinosaur.isAirborne() ? DinosaurAction.BITE_FLY
                 : dinosaur.diving().isAquatic() ? isSprinting() || dinosaur.isStranded() ? DinosaurAction.BITE_SWIM : DinosaurAction.BITE
                 : dinosaur.diving().isSwimming() ? DinosaurAction.BITE_SWIM
@@ -136,7 +140,20 @@ public final class Riding {
         if (dinosaur.isDiving()) {
             return divingBiteTargets(rider, bite, scale);
         }
-        Vec3 ahead = Vec3.directionFromRotation(0.0F, headYaw(rider));
+        return targetsIn(Vec3.directionFromRotation(0.0F, headYaw(rider)), bite, scale);
+    }
+
+    /** Everything its tail would hit right now, with or without a rider. */
+    List<LivingEntity> whipTargets(Mount.BiteArea behind) {
+        return targetsIn(dinosaur.forward().reverse(), behind, dinosaur.getScale());
+    }
+
+    private boolean isLookingBack(Player rider) {
+        return Mth.degreesDifferenceAbs(rider.getYRot(), dinosaur.yBodyRot) > LOOKING_BACK;
+    }
+
+    /** @param ahead the way the area leads from its centre */
+    private List<LivingEntity> targetsIn(Vec3 ahead, Mount.BiteArea bite, float scale) {
         double length = (bite.far() - bite.near()) * scale;
         double bottom = dinosaur.getY() - bite.depth() * scale * (dinosaur.isAirborne() ? AIR_DEPTH : 1.0);
         double top = dinosaur.getY() + bite.height() * scale;
