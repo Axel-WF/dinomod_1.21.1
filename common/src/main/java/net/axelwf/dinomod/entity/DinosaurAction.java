@@ -40,7 +40,17 @@ public enum DinosaurAction {
     /** Falling out of the sky unconscious, until it hits the ground. */
     TUMBLE("tumble", true),
     /** Hitting the ground after that. The end of {@link #FALL}. */
-    CRASH("fall", true);
+    CRASH("fall", true),
+    /** Sweeping its horns up from the ground, for targets of any size. */
+    UPPERCUT("uppercut", true, 8, 11),
+    /** Like {@link #BITE_RUN}, with its horns. */
+    UPPERCUT_RUN("uppercut_run", false, 6, 9),
+    /** Digging up the ground with a foot before it runs off, see {@link Charging}. */
+    SCRAPE("scrape", true),
+    /** Throwing something out of its way without stopping. */
+    TOSS("toss", false),
+    /** Reeling after running into a wall. */
+    DAZED("dazed", true);
 
     /** When the body hits the ground while passing out. */
     public static final int FALL_IMPACT_TICK = 31;
@@ -54,7 +64,7 @@ public enum DinosaurAction {
         this(animation, rooted, 0, -1);
     }
 
-    /** The bite ticks run from the jaws reaching the target to them closing. */
+    /** The bite ticks run from the jaws reaching the target to them closing. For other attacks they are the ticks in which the head hurts. */
     DinosaurAction(String animation, boolean rooted, int firstBiteTick, int lastBiteTick) {
         this.animation = animation;
         this.rooted = rooted;
@@ -73,7 +83,7 @@ public enum DinosaurAction {
 
     /** Whether this happens to the dinosaur, instead of it choosing to. It cannot do anything else meanwhile. */
     public boolean isInvoluntary() {
-        return this == FALL || this == WAKE || this == TUMBLE || this == CRASH;
+        return this == FALL || this == WAKE || this == TUMBLE || this == CRASH || this == DAZED;
     }
 
     /** Whether it slides on while its body does this. */

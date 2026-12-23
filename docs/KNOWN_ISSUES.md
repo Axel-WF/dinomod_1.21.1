@@ -14,7 +14,7 @@
 
 **Status:** open. Affects every dinosaur.
 
-**What happens:** bites land about 5 to 13 blocks from the centre of the Tyrannosaurus, and 7 to 16 from that of the Spinosaurus. When a target stands closer than 7 blocks, or 9 for the Spinosaurus, he backs up first, so someone who stays between his legs is hard to hit. For the Utahraptor and the Pteranodon it is 2 to 4 blocks, but the Utahraptor can also circle away and come back. The Megalodon swims on and turns around instead.
+**What happens:** bites land about 5 to 13 blocks from the centre of the Tyrannosaurus, and 7 to 16 from that of the Spinosaurus. When a target stands closer than 7 blocks, 9 for the Spinosaurus or 6 for the Triceratops, he backs up first, so someone who stays between his legs is hard to hit. For the Utahraptor and the Pteranodon it is 2 to 4 blocks, but the Utahraptor can also circle away and come back. The Megalodon swims on and turns around instead.
 
 **What we want:** a stomp or tail attack for targets that are too close.
 

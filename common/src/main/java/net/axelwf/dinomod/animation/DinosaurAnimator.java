@@ -15,6 +15,8 @@ public final class DinosaurAnimator {
     private static final int FADE_OUT_TICKS = 5;
     /** How much an action keeps the dinosaur from looking around. While it can still walk, it keeps aiming sideways. */
     private static final float ACTION_FOCUS = 0.8F;
+    /** The same for charging, which needs its horns pointing ahead. */
+    private static final float CHARGE_FOCUS = 0.85F;
     /** How much faster it breathes right before waking up. */
     private static final float RESTLESS_BREATHING = 1.2F;
     private static final float GROGGY_BLEND_SPEED = 0.05F;
@@ -49,12 +51,13 @@ public final class DinosaurAnimator {
 
     /** @param walkStride blocks one walk cycle covers, or 0 if it has no legs
      *  @param runStride blocks one run cycle covers
+     *  @param chargeStride blocks one charge cycle covers, or 0 if it never charges
      *  @param swimStride blocks one swimming cycle covers
      *  @param diveStride the same under water, or 0 if it does not dive
      *  @param flightSpeed blocks per tick it normally flies, or 0 if it does not */
-    public DinosaurAnimator(AnimationSet animations, int[] neck, float walkStride, float runStride, float swimStride, float diveStride, float flightSpeed) {
+    public DinosaurAnimator(AnimationSet animations, int[] neck, float walkStride, float runStride, float chargeStride, float swimStride, float diveStride, float flightSpeed) {
         this.animations = animations;
-        this.gait = walkStride > 0.0F ? new Gait(animations, walkStride, runStride) : null;
+        this.gait = walkStride > 0.0F ? new Gait(animations, walkStride, runStride, chargeStride) : null;
         this.flopping = gait == null ? new Flopping() : null;
         this.airtime = animations.has("jump") ? new Airtime() : null;
         this.swimming = new Swimming(swimStride, diveStride, animations.get("swim").length() * TICKS_PER_SECOND);
@@ -72,9 +75,10 @@ public final class DinosaurAnimator {
     }
 
     /** @param distance blocks walked this tick at scale 1, negative when backing up
+     *  @param charging whether it runs with its head down
      *  @param torpor share of the maximum
      *  @param breath share of what it has in the water. Only for species that live there */
-    public void tick(float distance, boolean knockedOut, float torpor, float breath) {
+    public void tick(float distance, boolean charging, boolean knockedOut, float torpor, float breath) {
         this.knockedOut = knockedOut;
         groggyO = groggy;
         groggy = Mth.approach(groggy, Torpor.grogginess(torpor), GROGGY_BLEND_SPEED);
@@ -85,7 +89,7 @@ public final class DinosaurAnimator {
         }
         actionWeightO = actionWeight;
         if (gait != null) {
-            gait.tick(distance, isFlying());
+            gait.tick(distance, isFlying(), charging);
         } else {
             flopping.tick(breath);
         }
@@ -246,8 +250,9 @@ public final class DinosaurAnimator {
             return;
         }
         float attention = 1.0F - (action.isInvoluntary() ? 1.0F : ACTION_FOCUS) * weight;
-        float pitch = headPitch * attention / neck.length;
-        float yaw = headYaw * (action.isRooted() ? attention : 1.0F) / neck.length;
+        float freedom = gait == null ? 1.0F : 1.0F - CHARGE_FOCUS * gait.charging(partialTick);
+        float pitch = headPitch * attention * freedom / neck.length;
+        float yaw = headYaw * (action.isRooted() ? attention : 1.0F) * freedom / neck.length;
         for (int bone : neck) {
             pose.rotate(bone, pitch, yaw, 0.0F);
         }

@@ -27,6 +27,8 @@ abstract class EntityRenderDispatcherMixin {
                 case LEG -> 0xFFD030;
                 case TAIL -> 0x30A0FF;
                 case WING -> 0xC050FF;
+                case HORN -> 0xF0F0F0;
+                case FRILL -> 0xFF8020;
             };
             LevelRenderer.renderLineBox(pose, lines, part.getBoundingBox().move(entity.position().reverse()),
                 (color >> 16 & 0xFF) / 255.0F, (color >> 8 & 0xFF) / 255.0F, (color & 0xFF) / 255.0F, 1.0F);

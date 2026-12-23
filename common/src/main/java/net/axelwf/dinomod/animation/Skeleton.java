@@ -54,6 +54,10 @@ public final class Skeleton {
         return bones;
     }
 
+    public boolean has(String bone) {
+        return indices.containsKey(bone);
+    }
+
     public int index(String bone) {
         Integer index = indices.get(bone);
         if (index == null) {

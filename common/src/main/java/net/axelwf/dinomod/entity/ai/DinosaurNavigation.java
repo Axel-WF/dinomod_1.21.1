@@ -57,6 +57,11 @@ public final class DinosaurNavigation extends GroundPathNavigation {
         return !Double.isNaN(footing.walkStraight(mob.position(), place));
     }
 
+    /** Whether something too high to climb stands on the straight way there, before any cliff or deep water. */
+    public boolean hasWall(Vec3 place) {
+        return footing.hasWall(mob.position(), place);
+    }
+
     @Override
     protected void followThePath() {
         Vec3 here = mob.position();

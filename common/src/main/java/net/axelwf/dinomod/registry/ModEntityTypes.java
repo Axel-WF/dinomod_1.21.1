@@ -7,6 +7,7 @@ import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.entity.MegalodonEntity;
 import net.axelwf.dinomod.entity.PteranodonEntity;
 import net.axelwf.dinomod.entity.SpinosaurusEntity;
+import net.axelwf.dinomod.entity.TriceratopsEntity;
 import net.axelwf.dinomod.entity.TyrannosaurusEntity;
 import net.axelwf.dinomod.entity.UtahraptorEntity;
 import net.axelwf.dinomod.entity.projectile.TranquilizerArrow;
@@ -61,6 +62,15 @@ public final class ModEntityTypes {
             .clientTrackingRange(10)
             .build("megalodon"));
 
+    /** Reaches the middle of each foot and up to its back. The frill is higher, and so is the name. */
+    public static final RegistrySupplier<EntityType<TriceratopsEntity>> TRICERATOPS = ENTITY_TYPES.register(
+        "triceratops", () -> EntityType.Builder.of(TriceratopsEntity::new, MobCategory.CREATURE)
+            .sized(3.0F, 7.0F)
+            .eyeHeight(5.6F)
+            .nameTagOffset(9.0F)
+            .clientTrackingRange(10)
+            .build("triceratops"));
+
     public static final RegistrySupplier<EntityType<TranquilizerArrow>> TRANQUILIZER_ARROW = ENTITY_TYPES.register(
         "tranquilizer_arrow", () -> EntityType.Builder.<TranquilizerArrow>of(TranquilizerArrow::new, MobCategory.MISC)
             .sized(0.5F, 0.5F)
@@ -79,5 +89,6 @@ public final class ModEntityTypes {
         EntityAttributeRegistry.register(PTERANODON, PteranodonEntity::createAttributes);
         EntityAttributeRegistry.register(SPINOSAURUS, SpinosaurusEntity::createAttributes);
         EntityAttributeRegistry.register(MEGALODON, MegalodonEntity::createAttributes);
+        EntityAttributeRegistry.register(TRICERATOPS, TriceratopsEntity::createAttributes);
     }
 }

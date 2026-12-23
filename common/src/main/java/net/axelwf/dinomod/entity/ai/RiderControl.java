@@ -48,6 +48,12 @@ public final class RiderControl {
     }
 
     public void tick(Player rider) {
+        if (dinosaur.charging().isActive()) {
+            dinosaur.charging().steer(rider.getYRot(), rider.zza < 0.0F);
+            speed = dinosaur.charging().input();
+            turn = 0.0F;
+            return;
+        }
         Physique.Agility agility = dinosaur.physique().agility();
         float ahead = Math.signum(rider.zza);
         float side = Math.signum(rider.xxa);
@@ -77,6 +83,6 @@ public final class RiderControl {
     /** Whether its action follows the rider's eyes. */
     private boolean isAiming() {
         DinosaurAction action = dinosaur.action();
-        return action == DinosaurAction.ROAR || action.isRooted() && action != DinosaurAction.LAND && action != DinosaurAction.PIN && dinosaur.actionTicks() < AIM_TICKS;
+        return action == DinosaurAction.ROAR || action.isRooted() && !action.isInvoluntary() && action != DinosaurAction.LAND && action != DinosaurAction.PIN && dinosaur.actionTicks() < AIM_TICKS;
     }
 }

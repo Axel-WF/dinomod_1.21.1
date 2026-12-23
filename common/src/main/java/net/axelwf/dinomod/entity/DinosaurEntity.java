@@ -94,6 +94,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** In percent. */
     private static final EntityDataAccessor<Byte> STAMINA = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> DIVING = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> CHARGING = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
     private static final DinosaurColor[] ALL_COLORS = DinosaurColor.values();
     private static final String COLORS_TAG = "Colors";
     private static final DinosaurAction[] ACTIONS = DinosaurAction.values();
@@ -159,6 +160,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private final Pouncing pouncing;
     private final Flying flying;
     private final Diving diving;
+    private final Charging charging;
     private final Stranding stranding = new Stranding(this);
     private final Attitude attitude = new Attitude();
     private final int rootBone;
@@ -184,7 +186,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         super(type, level);
         this.species = species;
         this.animator = new DinosaurAnimator(species.animations(), NECK_BONES.stream().mapToInt(species.skeleton()::index).toArray(),
-            species.walkStride(), species.runStride(), species.swimStride(), species.dive() == null ? 0.0F : species.dive().stride(),
+            species.walkStride(), species.runStride(), species.charge() == null ? 0.0F : species.charge().stride(), species.swimStride(), species.dive() == null ? 0.0F : species.dive().stride(),
             species.flight() == null ? 0.0F : species.flight().motion().speed() / TICKS_PER_SECOND);
         this.torpor = new Torpor(this, species.maxTorpor());
         this.stamina = new Stamina(this, species.maxStamina());
@@ -192,6 +194,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         this.pouncing = new Pouncing(this, species.pounce());
         this.flying = new Flying(this, species.flight());
         this.diving = new Diving(this, species.dive());
+        this.charging = new Charging(this, species.charge());
         this.pack = new Pack(this, species.social());
         this.pose = new Pose(species.skeleton());
         this.frames = species.skeleton().createFrames();
@@ -225,6 +228,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         builder.define(AIRBORNE, false);
         builder.define(STAMINA, (byte) 100);
         builder.define(DIVING, false);
+        builder.define(CHARGING, false);
     }
 
     @Override
@@ -243,6 +247,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             if (!isDiving()) {
                 riding.control().resume(diving.isAquatic() ? 0.0F : swimmingPace());
             }
+        } else if (CHARGING.equals(key) && isCharging()) {
+            charging.begin();
         }
     }
 
@@ -382,6 +388,10 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return species.physique();
     }
 
+    public Attacks attacks() {
+        return species.attacks();
+    }
+
     public Pouncing pouncing() {
         return pouncing;
     }
@@ -396,6 +406,18 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     public Diving diving() {
         return diving;
+    }
+
+    public Charging charging() {
+        return charging;
+    }
+
+    boolean isCharging() {
+        return entityData.get(CHARGING);
+    }
+
+    void setCharging(boolean charging) {
+        entityData.set(CHARGING, charging);
     }
 
     /** Whether it moves up and down as it likes, in the air or under water. */
@@ -581,6 +603,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     protected void addPassenger(Entity passenger) {
         super.addPassenger(passenger);
         riding.control().reset();
+        charging.setWanted(false);
         diving.setCarrying(passenger, true);
         updateSeat();
         if (!level().isClientSide) {
@@ -594,6 +617,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     @Override
     protected void removePassenger(Entity passenger) {
         super.removePassenger(passenger);
+        charging.setWanted(false);
         diving.setCarrying(passenger, false);
     }
 
@@ -1008,7 +1032,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         float distance = coveredDistance(moved, afloat) / getScale();
         animator.tickAir((float) moved.y, onGround() || isInWater(), (float) jumpSpeed());
         animator.tickWater(distance, afloat, afloat && horizontalCollision, diving.submersion());
-        animator.tick(afloat ? 0.0F : distance, isKnockedOut(), torporShare(), stranding.breath());
+        animator.tick(afloat ? 0.0F : distance, isCharging(), isKnockedOut(), torporShare(), stranding.breath());
         animator.tickFlight((float) moved.length(), (float) moved.y, isAirborne());
         attitude.tick(moved, Mth.wrapDegrees(yBodyRot - yBodyRotO), isFree());
         updateParts();
@@ -1039,6 +1063,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             }
             pouncing.tick();
             stranding.tick();
+            charging.tick();
         }
         flying.tick(moved);
         diving.tick();
@@ -1125,7 +1150,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private void bite() {
         riding.biteTargets().forEach(this::biteOnce);
         for (DinosaurPart part : parts) {
-            if (part.region() != HitRegion.HEAD) {
+            if (!part.region().strikes()) {
                 continue;
             }
             AABB reach = part.getBoundingBox().inflate(physique().biteMargin() * getScale());
@@ -1134,8 +1159,18 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     }
 
     private void biteOnce(LivingEntity target) {
-        if (bitten.add(target)) {
-            doHurtTarget(target);
+        if (bitten.add(target) && doHurtTarget(target) && attacks().lift() > 0.0F) {
+            target.push(0.0, attacks().lift() * (1.0 - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)), 0.0);
+            target.hurtMarked = true;
+        }
+    }
+
+    @Override
+    public void handleEntityEvent(byte event) {
+        if (event == Charging.SLOWED_EVENT || event == Charging.STOPPED_EVENT) {
+            charging.lose(Charging.lossOf(event));
+        } else {
+            super.handleEntityEvent(event);
         }
     }
 

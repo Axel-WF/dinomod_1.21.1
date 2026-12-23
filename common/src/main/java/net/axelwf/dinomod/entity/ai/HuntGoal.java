@@ -129,7 +129,7 @@ public class HuntGoal extends Goal {
         Vec3 point = DinosaurEntity.closestPoint(target, dinosaur.getEyePosition());
         if (dinosaur.isRooted()) {
             dinosaur.getNavigation().stop();
-            if (dinosaur.action() == DinosaurAction.ROAR || dinosaur.actionTicks() < AIM_TICKS) {
+            if (dinosaur.action() == DinosaurAction.ROAR || dinosaur.action() == DinosaurAction.SCRAPE || dinosaur.actionTicks() < AIM_TICKS) {
                 dinosaur.turnTowards(point);
             }
         } else {
@@ -184,7 +184,7 @@ public class HuntGoal extends Goal {
             dinosaur.getMoveControl().strafe(BACK_UP_SPEED, 0.0F);
         } else if (angle <= MAX_ANGLE && canBite()) {
             double top = (target.getBoundingBox().maxY - dinosaur.getY()) / dinosaur.getScale();
-            dinosaur.perform(top < lowBiteHeight ? DinosaurAction.BITE_LOW : DinosaurAction.BITE);
+            dinosaur.perform(top < lowBiteHeight ? dinosaur.attacks().low() : dinosaur.attacks().high());
         }
     }
 
@@ -195,7 +195,7 @@ public class HuntGoal extends Goal {
     /** Runs at the target, or at where it is heading, and snaps at it on the way. */
     protected void charge(LivingEntity target, Vec3 point) {
         if (canBite() && snapWouldLand(point) && !savesItself(target)) {
-            dinosaur.perform(DinosaurAction.BITE_RUN);
+            dinosaur.perform(dinosaur.attacks().running());
         }
         double topSpeed = dinosaur.groundSpeed(speed);
         Vec3 ahead = target.position().add(targetVelocity.scale(Math.min(target.position().subtract(dinosaur.position()).horizontalDistance() / topSpeed, MAX_LEAD)));

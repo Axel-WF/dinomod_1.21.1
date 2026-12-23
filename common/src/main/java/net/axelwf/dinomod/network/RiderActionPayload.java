@@ -28,6 +28,8 @@ public record RiderActionPayload(Order order) implements CustomPacketPayload {
                     case SLAM -> dinosaur.flying().touchDown(true);
                     case SINK -> dinosaur.diving().setSinking(true);
                     case STOP_SINKING -> dinosaur.diving().setSinking(false);
+                    case CHARGE -> dinosaur.charging().setWanted(true);
+                    case STOP_CHARGING -> dinosaur.charging().setWanted(false);
                 }
             }
         }));
@@ -47,6 +49,9 @@ public record RiderActionPayload(Order order) implements CustomPacketPayload {
         SLAM,
         /** While its rider holds the key to dive. */
         SINK,
-        STOP_SINKING
+        STOP_SINKING,
+        /** While its rider holds the key to charge. */
+        CHARGE,
+        STOP_CHARGING
     }
 }

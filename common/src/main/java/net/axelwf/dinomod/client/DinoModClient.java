@@ -8,6 +8,7 @@ import net.axelwf.dinomod.client.screen.DinosaurScreen;
 import net.axelwf.dinomod.entity.MegalodonEntity;
 import net.axelwf.dinomod.entity.PteranodonEntity;
 import net.axelwf.dinomod.entity.SpinosaurusEntity;
+import net.axelwf.dinomod.entity.TriceratopsEntity;
 import net.axelwf.dinomod.entity.TyrannosaurusEntity;
 import net.axelwf.dinomod.entity.UtahraptorEntity;
 import net.axelwf.dinomod.registry.ModEntityTypes;
@@ -29,6 +30,7 @@ public final class DinoModClient {
         EntityRendererRegistry.register(ModEntityTypes.PTERANODON, context -> new DinosaurRenderer<>(context, PteranodonEntity.SPECIES, 1.5F));
         EntityRendererRegistry.register(ModEntityTypes.SPINOSAURUS, context -> new DinosaurRenderer<>(context, SpinosaurusEntity.SPECIES, 3.5F));
         EntityRendererRegistry.register(ModEntityTypes.MEGALODON, context -> new DinosaurRenderer<>(context, MegalodonEntity.SPECIES, 3.5F));
+        EntityRendererRegistry.register(ModEntityTypes.TRICERATOPS, context -> new DinosaurRenderer<>(context, TriceratopsEntity.SPECIES, 3.0F));
         EntityRendererRegistry.register(ModEntityTypes.TRANQUILIZER_ARROW, TranquilizerArrowRenderer::new);
         RiderKeys.register();
         StaminaBar.register();

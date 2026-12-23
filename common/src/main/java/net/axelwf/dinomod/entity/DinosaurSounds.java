@@ -8,7 +8,7 @@ import net.minecraft.sounds.SoundEvent;
  * @param step one footstep while walking. Running ones are twice as loud
  * @param swim one beat of the tail in the water
  * @param breath one breath while asleep
- * @param bite the jaws snapping shut
+ * @param bite the jaws snapping shut, or whatever else it attacks with
  * @param collapse passing out
  * @param impact the body hitting the ground after that
  */

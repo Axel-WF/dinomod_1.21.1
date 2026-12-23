@@ -47,6 +47,13 @@ public final class DinosaurMoveControl extends MoveControl {
             speed = dinosaur.swimmingPace();
             return;
         }
+        if (dinosaur.charging().isActive() && dinosaur.riding().rider() == null) {
+            operation = Operation.WAIT;
+            dinosaur.charging().steerAhead();
+            speed = dinosaur.charging().input();
+            dinosaur.setSpeed(speed);
+            return;
+        }
         Physique.Agility agility = dinosaur.physique().agility();
         double x = wantedX - dinosaur.getX();
         double z = wantedZ - dinosaur.getZ();
@@ -91,6 +98,11 @@ public final class DinosaurMoveControl extends MoveControl {
     public void halt() {
         operation = Operation.WAIT;
         speed = 0.0F;
+    }
+
+    /** Goes on at this speed, after something else has moved it. */
+    public void resume(float speed) {
+        this.speed = speed;
     }
 
     /** Whether the ground right in front is safe to run onto. */

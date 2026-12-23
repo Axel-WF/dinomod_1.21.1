@@ -46,6 +46,10 @@ public final class RiderKeys {
                     dinosaur.diving().setSinking(DIVE.isDown());
                     NetworkManager.sendToServer(new RiderActionPayload(DIVE.isDown() ? RiderActionPayload.Order.SINK : RiderActionPayload.Order.STOP_SINKING));
                 }
+                if (dinosaur.charging().canCharge() && dinosaur.charging().isWanted() != POUNCE.isDown()) {
+                    dinosaur.charging().setWanted(POUNCE.isDown());
+                    NetworkManager.sendToServer(new RiderActionPayload(POUNCE.isDown() ? RiderActionPayload.Order.CHARGE : RiderActionPayload.Order.STOP_CHARGING));
+                }
             }
             updateCamera(minecraft);
         });

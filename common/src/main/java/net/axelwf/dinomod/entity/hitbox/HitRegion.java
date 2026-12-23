@@ -1,12 +1,15 @@
 package net.axelwf.dinomod.entity.hitbox;
 
-/** Where a hit landed, and how much of its damage counts. */
+/** Where a hit landed, and how much of its damage counts. The same goes for the drug of a tranquilizer arrow. */
 public enum HitRegion {
     HEAD(2.0F),
     BODY(1.0F),
     LEG(0.75F),
     TAIL(0.5F),
-    WING(0.5F);
+    WING(0.5F),
+    HORN(0.5F),
+    /** A shield of bone in front of the neck. */
+    FRILL(0.5F);
 
     private final float damageMultiplier;
 
@@ -16,5 +19,10 @@ public enum HitRegion {
 
     public float damageMultiplier() {
         return damageMultiplier;
+    }
+
+    /** Whether it attacks with this. */
+    public boolean strikes() {
+        return this == HEAD || this == HORN;
     }
 }

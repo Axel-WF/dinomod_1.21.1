@@ -38,7 +38,7 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 
 | # | Animal | Lived in | Real size | Scale | Size in game | Role |
 |---|---|---|---|---|---|---|
-| 12 | Triceratops | Late Cretaceous | 8.5 m | 1.9x | **16.2 blocks** | Tank, charges, protects its herd |
+| 12 | Triceratops (in the mod) | Late Cretaceous | 8.5 m | 1.9x | **16.2 blocks** | Tank, charges, protects its herd |
 | 13 | Stegosaurus | Late Jurassic | 9 m | 1.9x | **17.1 blocks** | Tail spikes, back plates block arrows |
 | 14 | Ankylosaurus | Late Cretaceous | 8 m | 1.9x | **15.2 blocks** | Mines ore with its tail |
 | 15 | Brachiosaurus | Late Jurassic | 22 m | 1.9x | **41.8 blocks** | Walking base, rare, open plains only |

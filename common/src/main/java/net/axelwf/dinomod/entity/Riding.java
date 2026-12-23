@@ -89,12 +89,12 @@ public final class Riding {
             dinosaur.perform(dinosaur.isAirborne() ? DinosaurAction.BITE_FLY
                 : dinosaur.diving().isAquatic() ? isSprinting() || dinosaur.isStranded() ? DinosaurAction.BITE_SWIM : DinosaurAction.BITE
                 : dinosaur.diving().isSwimming() ? DinosaurAction.BITE_SWIM
-                : isSprinting() ? DinosaurAction.BITE_RUN : standingBite(rider));
+                : isSprinting() || dinosaur.charging().isActive() ? dinosaur.attacks().running() : standingBite(rider));
         }
     }
 
     public void roar() {
-        if (rider() != null) {
+        if (rider() != null && !dinosaur.charging().isActive()) {
             dinosaur.perform(dinosaur.isAirborne() ? DinosaurAction.CALL : DinosaurAction.ROAR);
         }
     }
@@ -122,7 +122,7 @@ public final class Riding {
             .min(Comparator.comparingDouble(dinosaur::distanceToSqr))
             .map(target -> target.getBoundingBox().maxY - dinosaur.getY() < mount.lowBiteHeight() * dinosaur.getScale())
             .orElse(rider.getXRot() > LOOKING_DOWN);
-        return low ? DinosaurAction.BITE_LOW : DinosaurAction.BITE;
+        return low ? dinosaur.attacks().low() : dinosaur.attacks().high();
     }
 
     /** Everything a bite would hit right now, as far to the side as the head can turn. Nothing without a rider. */

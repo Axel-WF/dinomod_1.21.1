@@ -1,5 +1,7 @@
 package net.axelwf.dinomod.animation;
 
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
@@ -10,7 +12,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
 
-/** Bends the legs so each foot rests on the ground under it. Only for looks, so only clients run it. */
+/** Bends the legs, two or four of them, so each foot rests on the ground under it. Only for looks, so only clients run it. */
 public final class FootPlanter {
     private static final float SPEED = 0.25F;
     private static final float PIXELS = 16.0F;
@@ -20,9 +22,11 @@ public final class FootPlanter {
      */
     private static final float MIN_KNEE_ANGLE = 75.0F * Mth.DEG_TO_RAD;
     private static final float MAX_THIGH_ANGLE = 65.0F * Mth.DEG_TO_RAD;
+    /** Fingers this close above the toes stand on the ground, in pixels. */
+    private static final float ON_THE_GROUND = 8.0F;
 
     private final Skeleton skeleton;
-    private final Leg[] legs;
+    private final List<Leg> legs = new ArrayList<>();
     private final int body;
     private final Matrix4f[] frames;
     private final float reach;
@@ -33,7 +37,16 @@ public final class FootPlanter {
         this.skeleton = skeleton;
         this.body = skeleton.index("body");
         this.frames = skeleton.createFrames();
-        this.legs = new Leg[] {new Leg(skeleton, "left_"), new Leg(skeleton, "right_")};
+        for (String side : List.of("left_", "right_")) {
+            Leg hind = new Leg(side + "thigh", side + "shin", side + "metatarsus", side + "foot", side + "toe_middle", true);
+            legs.add(hind);
+            if (skeleton.has(side + "finger_middle")) {
+                Leg front = new Leg(side + "arm", side + "forearm", side + "hand", side + "hand", side + "finger_middle", false);
+                if (front.restingToeHeight < hind.restingToeHeight + ON_THE_GROUND) {
+                    legs.add(front);
+                }
+            }
+        }
     }
 
     /** Looks for ground under the feet of the pose in {@code posed}, unless it does not stand on them. */
@@ -65,11 +78,13 @@ public final class FootPlanter {
     /** Lowers the hips to the lowest foot, then folds the legs of the higher ones. */
     public void apply(Pose pose, float scale, float partialTick) {
         float drop = 0.0F;
+        boolean level = true;
         for (Leg leg : legs) {
             leg.pixels = Mth.lerp(partialTick, leg.liftO, leg.lift) * PIXELS / scale;
             drop = Math.min(drop, leg.pixels);
+            level &= leg.pixels == 0.0F;
         }
-        if (drop == 0.0F && legs[0].pixels == 0.0F && legs[1].pixels == 0.0F) {
+        if (level) {
             return;
         }
         pose.raise(body, drop);
@@ -86,19 +101,22 @@ public final class FootPlanter {
         private final int ankle;
         private final int foot;
         private final int toe;
+        /** Elbows point backwards. */
+        private final boolean kneeInFront;
         private final float restingToeHeight;
         private float lift;
         private float liftO;
         private float pixels;
 
-        private Leg(Skeleton skeleton, String side) {
-            thigh = skeleton.index(side + "thigh");
-            shin = skeleton.index(side + "shin");
-            ankle = skeleton.index(side + "metatarsus");
-            foot = skeleton.index(side + "foot");
-            toe = skeleton.index(side + "toe_middle");
+        private Leg(String thigh, String shin, String ankle, String foot, String toe, boolean kneeInFront) {
+            this.thigh = skeleton.index(thigh);
+            this.shin = skeleton.index(shin);
+            this.ankle = skeleton.index(ankle);
+            this.foot = skeleton.index(foot);
+            this.toe = skeleton.index(toe);
+            this.kneeInFront = kneeInFront;
             skeleton.apply(new Pose(skeleton), frames);
-            restingToeHeight = joint(toe).y;
+            restingToeHeight = joint(this.toe).y;
         }
 
         private Vector3f pivot(int bone) {
@@ -116,7 +134,7 @@ public final class FootPlanter {
             return joint(toe).y - restingToeHeight;
         }
 
-        /** Raises the ankle, keeping the foot's angle and the knee in front. */
+        /** Raises the ankle, keeping the foot's angle and the knee on its side. */
         private void fold(Pose pose, float raise) {
             if (raise <= 0.0F) {
                 return;
@@ -134,8 +152,8 @@ public final class FootPlanter {
             float distance = Mth.clamp(reach.length(), shortest, upperLength + lowerLength);
             float bend = (float) Math.acos(Mth.clamp(
                 (upperLength * upperLength + distance * distance - lowerLength * lowerLength) / (2.0F * upperLength * distance), -1.0F, 1.0F));
-            // Knees point forward, which is -z: past straight down, going from up through +z.
-            float upperAngle = angle(reach) + bend;
+            // Forward is -z: past straight down, going from up through +z.
+            float upperAngle = angle(reach) + (kneeInFront ? bend : -bend);
             float forward = turn(Mth.PI, upperAngle);
             float limit = Math.max(MAX_THIGH_ANGLE, turn(Mth.PI, angle(upper)));
             if (forward > limit) {

@@ -29,6 +29,8 @@ final class Footing {
     private final Long2DoubleOpenHashMap surfaces = new Long2DoubleOpenHashMap();
     private boolean swimming;
     private boolean jumping;
+    /** Whether what blocked the last walk was something solid. */
+    private boolean walled;
 
     Footing(DinosaurEntity dinosaur) {
         this.dinosaur = dinosaur;
@@ -41,6 +43,11 @@ final class Footing {
         return jumping;
     }
 
+    /** Whether something solid blocks the way. */
+    boolean hasWall(Vec3 from, Vec3 to) {
+        return Double.isNaN(walkStraight(from, to)) && walled;
+    }
+
     /** The height the walk ends at, or NaN if something is in the way. Deep water is, unless the dinosaur is already in it or likes it there. */
     double walkStraight(Vec3 from, Vec3 to) {
         columns.clear();
@@ -50,6 +57,7 @@ final class Footing {
         double step = dinosaur.getAttributeValue(Attributes.STEP_HEIGHT);
         double climb = dinosaur.climbFromHere();
         jumping = false;
+        walled = false;
         swimming = dinosaur.isInDeepWater() || dinosaur.diving().canDive();
         int steps = Mth.ceil(to.subtract(from).horizontalDistance() / STRIDE);
         for (int i = 1; i <= steps; i++) {
@@ -68,6 +76,7 @@ final class Footing {
                 }
             }
             if (ground > y + climb || ground < y - MAX_DROP) {
+                walled |= ground > y + climb && ground != BLOCKED;
                 return Double.NaN;
             }
             jumping |= surface == NO_GROUND && ground > y + step;
@@ -105,6 +114,7 @@ final class Footing {
                     top = above + shape.max(Direction.Axis.Y);
                 }
                 if (top > y + climb || dinosaur.canJump() && top > y + dinosaur.getAttributeValue(Attributes.STEP_HEIGHT) && !hasRoom(level, pos, top)) {
+                    walled = true;
                     return BLOCKED;
                 }
                 return water - top > dinosaur.paddleDepth() ? swimmingHeight(x, z, top, water) : top;
