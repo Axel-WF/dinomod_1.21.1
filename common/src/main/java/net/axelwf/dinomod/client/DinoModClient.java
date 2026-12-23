@@ -8,6 +8,7 @@ import dev.architectury.registry.menu.MenuRegistry;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.client.renderer.DinosaurRenderer;
 import net.axelwf.dinomod.client.renderer.EggRenderer;
+import net.axelwf.dinomod.client.renderer.NestRenderer;
 import net.axelwf.dinomod.client.renderer.TranquilizerArrowRenderer;
 import net.axelwf.dinomod.client.screen.DinosaurScreen;
 import net.axelwf.dinomod.egg.DinosaurEgg;
@@ -47,6 +48,7 @@ public final class DinoModClient {
         EntityRendererRegistry.register(ModEntityTypes.ANKYLOSAURUS, context -> new DinosaurRenderer<>(context, AnkylosaurusEntity.SPECIES, 3.0F));
         EntityRendererRegistry.register(ModEntityTypes.TRANQUILIZER_ARROW, TranquilizerArrowRenderer::new);
         ModBlocks.EGG_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, EggRenderer::new));
+        ModBlocks.NEST_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, NestRenderer::new));
         ColorHandlerRegistry.registerItemColors((stack, layer) -> {
             DinosaurEgg egg = DinosaurEgg.from(stack);
             return FastColor.ARGB32.opaque(egg == null ? DinosaurColor.CREAM.rgb() : egg.shellColor(layer + 1).rgb());

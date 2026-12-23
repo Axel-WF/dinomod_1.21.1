@@ -1,6 +1,6 @@
 # Spawning
 
-**Status:** the [switch for vanilla mobs](#vanilla-mobs) works, and the three nest models are done. The spawner and the nests in the world are planned, nothing of them is built yet.
+**Status:** the [switch for vanilla mobs](#vanilla-mobs) and the [nest as a block](#the-block) work. The spawner and the nests in the world are planned, nothing of them is built yet.
 
 The Overworld belongs to the dinosaurs. Our own spawner replaces vanilla's, with a list of species per biome like in Cobblemon. Rare nests hold a family and its eggs.
 
@@ -95,12 +95,21 @@ Deserts, snow, mushroom islands and caves have nobody yet. Without monsters nigh
 - **Every egg is 90 to 110% as big as its model.** The size is rolled when it is laid and stays with the egg. The renderer sets it on the egg's bone, whose pivot is at the bottom, so the egg stays on the ground of the nest.
 - `BedrockGeometry` loads the models as they are.
 
+### The block
+
+- `NestBlock` for each size, in the creative tab. `/dinomod nest <place> <species> <eggs>` builds one with eggs of that species.
+- **The block in the middle holds everything and draws everything** (`NestBlockEntity`, `NestRenderer`). Invisible parts around it have the shape of the bowl: 9 for a small one, 21 and 45 for the others. When one of them goes, all go.
+- It needs level, dry ground under all of its parts (`fits`). `build` puts it down without asking.
+- **Sneak and right-click with both hands empty** takes the egg you look at. Into a large one you have to climb for that, it is too wide to reach the eggs from outside.
+- **Right-click with an egg** puts it into the closest free spot, if it has the size of the nest. Eggs keep their care in there and do not get older.
+- The first egg or `setSpecies` decides whose nest it is. Only then old eggshells lie around it, and bones at those of meat eaters.
+- Breaking one takes 9 seconds by hand and 1.5 with an iron axe. It drops sticks, and the eggs in it are lost.
+
 ### In the world
 
 - One structure per species in the biomes of that species, placed by vanilla's `random_spread`. That keeps them apart, and `/locate` finds them.
 - Small and medium ones about every 40 chunks, those of the Tyrannosaurus and the Spinosaurus about every 64. For comparison, villages are about 34 chunks apart.
 - The structure flattens the ground and adds the clues from [TAMING.md](TAMING.md#nests): tracks, eggshells and bones on the way there.
-- The nest is one block in the middle that draws everything, with invisible blocks around it to stand on, like the second half of a bed.
 - Not from this: Pteranodons need a cliff, and the Megalodon has no nest.
 
 ### The family
@@ -129,7 +138,7 @@ Deserts, snow, mushroom islands and caves have nobody yet. Without monsters nigh
 
 ## Order
 
-1. **The nest as a block:** the three sizes, the four modes, colors of the eggs, in the creative tab.
+1. **The nest as a block:** done.
 2. **The spawner** with the table above.
 3. **Nests in the world,** with family and new eggs.
 4. Stealing, the hunt for the thief and hatching, see [TAMING.md](TAMING.md).

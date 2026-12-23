@@ -16,18 +16,26 @@ import java.util.function.Supplier;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.config.DinoModConfig;
 import net.axelwf.dinomod.egg.DinosaurEgg;
+import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.entity.ColorPalette;
 import net.axelwf.dinomod.entity.DinosaurAction;
 import net.axelwf.dinomod.entity.DinosaurColor;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.DinosaurSpecies;
 import net.axelwf.dinomod.entity.TorporLog;
+import net.axelwf.dinomod.nest.NestBlock;
+import net.axelwf.dinomod.nest.NestBlockEntity;
+import net.axelwf.dinomod.registry.ModBlocks;
 import net.axelwf.dinomod.registry.ModEntityTypes;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.commands.arguments.coordinates.Coordinates;
 import net.minecraft.commands.arguments.selector.EntitySelector;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -45,6 +53,7 @@ import net.minecraft.world.item.ItemStack;
  * <li>{@code /dinomod food set <targets> <percent>} makes dinosaurs hungry or full. 0 is starving, 100 is full.
  * <li>{@code /dinomod color <targets> random} gives dinosaurs a new coat like one from the wild.
  * <li>{@code /dinomod color <targets> <region> <color>} changes one color region.
+ * <li>{@code /dinomod nest <place> <species> <eggs>} builds a nest.
  * <li>{@code /dinomod reload} reads the config again.
  * </ul>
  */
@@ -54,6 +63,7 @@ public final class DinoModCommand {
     private static final String PERCENT = "percent";
     private static final String ENABLED = "enabled";
     private static final String REGION = "region";
+    private static final String PLACE = "place";
 
     private DinoModCommand() {
     }
@@ -77,10 +87,13 @@ public final class DinoModCommand {
             }));
         }
         LiteralArgumentBuilder<CommandSourceStack> egg = Commands.literal("egg");
+        RequiredArgumentBuilder<CommandSourceStack, Coordinates> nest = Commands.argument(PLACE, BlockPosArgument.blockPos());
         for (Supplier<? extends EntityType<? extends DinosaurEntity>> type : ModEntityTypes.dinosaurs()) {
             DinosaurSpecies species = DinosaurSpecies.of(type.get());
             if (species.eggs() != null) {
                 egg.then(Commands.literal(species.name()).executes(context -> giveEgg(context, type.get())));
+                nest.then(Commands.literal(species.name()).then(Commands.argument(AMOUNT, IntegerArgumentType.integer(0, NestBlockEntity.MOST_EGGS))
+                    .executes(context -> placeNest(context, type.get(), species.eggs().size()))));
             }
         }
         dispatcher.register(Commands.literal(DinoMod.MOD_ID)
@@ -88,6 +101,7 @@ public final class DinoModCommand {
             .then(Commands.literal("reload").executes(DinoModCommand::reload))
             .then(Commands.literal("animate").then(targets))
             .then(egg)
+            .then(Commands.literal("nest").then(nest))
             .then(Commands.literal("tame").then(Commands.argument(TARGETS, EntityArgument.entities()).executes(DinoModCommand::tame)))
             .then(Commands.literal("growth").then(Commands.literal("set").then(Commands.argument(TARGETS, EntityArgument.entities())
                 .then(Commands.argument(PERCENT, FloatArgumentType.floatArg(0.0F, 100.0F)).executes(DinoModCommand::setGrowth)))))
@@ -119,6 +133,25 @@ public final class DinoModCommand {
         if (!player.addItem(stack)) {
             player.drop(stack, false);
         }
+        return 1;
+    }
+
+    private static int placeNest(CommandContext<CommandSourceStack> context, EntityType<?> type, EggTraits.Size size) throws CommandSyntaxException {
+        ServerLevel level = context.getSource().getLevel();
+        BlockPos place = BlockPosArgument.getLoadedBlockPos(context, PLACE);
+        NestBlock block = ModBlocks.NESTS.get(size).get();
+        if (!block.fits(level, place)) {
+            context.getSource().sendFailure(Component.translatable("nest.dinomod.no_room"));
+            return 0;
+        }
+        block.build(level, place);
+        if (level.getBlockEntity(place) instanceof NestBlockEntity nest) {
+            nest.setSpecies(type);
+            for (int egg = IntegerArgumentType.getInteger(context, AMOUNT); egg > 0; egg--) {
+                nest.lay(DinosaurEgg.natural(type, level.random));
+            }
+        }
+        context.getSource().sendSuccess(() -> Component.translatable("commands.dinomod.nest.success", type.getDescription()), true);
         return 1;
     }
 

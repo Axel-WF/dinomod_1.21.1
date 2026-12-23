@@ -9,6 +9,7 @@ import net.axelwf.dinomod.item.DinosaurSaddleItem;
 import net.axelwf.dinomod.item.TranquilizerArrowItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 
 public final class ModItems {
@@ -52,6 +53,10 @@ public final class ModItems {
 
     public static final RegistrySupplier<Item> THERMOMETER = ITEMS.register(
         "thermometer", () -> new Item(new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
+
+    static {
+        ModBlocks.NESTS.forEach((size, nest) -> ITEMS.register("nest_" + size.getSerializedName(), () -> new BlockItem(nest.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN))));
+    }
 
     public static final RegistrySupplier<Item> NARCOTIC = ITEMS.register(
         "narcotic", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));

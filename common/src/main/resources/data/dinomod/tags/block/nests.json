@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "dinomod:nest_small",
+    "dinomod:nest_medium",
+    "dinomod:nest_large"
+  ]
+}
