@@ -58,7 +58,7 @@ public class TriceratopsEntity extends DinosaurEntity {
 
     private static DinosaurSounds sounds() {
         return new DinosaurSounds(
-            new Sound(SoundEvents.RAVAGER_STEP, 1.5F, 0.55F),
+            new Sound(SoundEvents.HOGLIN_STEP, 1.5F, 0.55F),
             new Sound(SoundEvents.GENERIC_SWIM, 0.6F, 0.5F),
             new Sound(SoundEvents.HORSE_BREATHE, 1.5F, 0.45F),
             new Sound(SoundEvents.RAVAGER_ROAR, 4.0F, 0.6F),

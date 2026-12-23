@@ -57,7 +57,7 @@ public class PteranodonEntity extends DinosaurEntity {
 
     private static DinosaurSounds sounds() {
         return new DinosaurSounds(
-            new Sound(SoundEvents.RAVAGER_STEP, 0.25F, 1.6F),
+            new Sound(SoundEvents.POLAR_BEAR_STEP, 0.3F, 1.6F),
             new Sound(SoundEvents.GENERIC_SWIM, 0.25F, 1.2F),
             new Sound(SoundEvents.HORSE_BREATHE, 0.5F, 1.3F),
             new Sound(SoundEvents.PHANTOM_DEATH, 3.0F, 0.7F),

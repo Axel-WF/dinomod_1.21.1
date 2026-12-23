@@ -63,7 +63,7 @@ public class ParasaurolophusEntity extends DinosaurEntity {
 
     private static DinosaurSounds sounds() {
         return new DinosaurSounds(
-            new Sound(SoundEvents.RAVAGER_STEP, 0.7F, 1.0F),
+            new Sound(SoundEvents.HOGLIN_STEP, 0.7F, 1.0F),
             new Sound(SoundEvents.GENERIC_SWIM, 0.5F, 0.75F),
             new Sound(SoundEvents.HORSE_BREATHE, 1.0F, 0.7F),
             new Sound(SoundEvents.GOAT_HORN_SOUND_VARIANTS.get(CALL_VARIANT).value(), 4.0F, 0.7F),

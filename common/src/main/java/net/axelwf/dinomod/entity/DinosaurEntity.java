@@ -1209,13 +1209,13 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         }
         if (level().isClientSide) {
             if (animator.landed() && onGround()) {
-                playLocally(species.sounds().step(), LANDING_LOUDNESS);
+                playLocally(stepSound(), LANDING_LOUDNESS);
             } else if (animator.stroked()) {
                 playLocally(species.sounds().swim(), 1.0F);
             } else if (animator.flapped()) {
                 playLocally(species.flight().flap(), 1.0F);
             } else if (animator.stepped() && onGround() && !animator.isSwimming()) {
-                playLocally(species.sounds().step(), 1.0F + animator.running());
+                playLocally(stepSound(), 1.0F + animator.running());
             }
             if (animator.breathed() && !isSilent()) {
                 DinosaurSounds.Sound breath = species.sounds().breath();
@@ -1251,6 +1251,12 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         yBodyRot = Mth.wrapDegrees(actionYaw + currentAnimation().turn(animator.actionTicks() / TICKS_PER_SECOND));
         setYRot(yBodyRot);
         setYHeadRot(yBodyRot + head);
+    }
+
+    /** Its harness jingles with a saddle on. The steps of a ravager, which wears one as well, have that in them. */
+    private DinosaurSounds.Sound stepSound() {
+        DinosaurSounds.Sound step = species.sounds().step();
+        return isSaddled() && species.hasLegs() ? new DinosaurSounds.Sound(SoundEvents.RAVAGER_STEP, step.volume(), step.pitch()) : step;
     }
 
     /** For sounds that follow the animation, which each client times for itself. */
@@ -1294,7 +1300,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         } else if (action == DinosaurAction.TAKE_OFF && tick == Flying.LIFT_OFF_TICK) {
             setAirborne(true);
         } else if (action == DinosaurAction.TOUCH_DOWN && tick == TOUCH_DOWN_TICK) {
-            play(species.sounds().step());
+            play(stepSound());
         } else if (action == DinosaurAction.TUMBLE && (onGround() || isInWater())) {
             start(DinosaurAction.CRASH);
             hitGround();
@@ -1331,7 +1337,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     /** Its body comes down on the ground after a hop. */
     void slap(float loudness) {
-        DinosaurSounds.Sound step = species.sounds().step();
+        DinosaurSounds.Sound step = stepSound();
         playSound(step.event(), step.volume() * loudness * growth.loudness(), step.pitch() * growth.pitch() + random.nextFloat() * 0.1F);
     }
 

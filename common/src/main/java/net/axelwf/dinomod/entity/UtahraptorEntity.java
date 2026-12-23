@@ -57,7 +57,7 @@ public class UtahraptorEntity extends DinosaurEntity {
 
     private static DinosaurSounds sounds() {
         return new DinosaurSounds(
-            new Sound(SoundEvents.RAVAGER_STEP, 0.4F, 1.35F),
+            new Sound(SoundEvents.POLAR_BEAR_STEP, 0.5F, 1.35F),
             new Sound(SoundEvents.GENERIC_SWIM, 0.3F, 1.0F),
             new Sound(SoundEvents.HORSE_BREATHE, 0.7F, 1.05F),
             new Sound(SoundEvents.RAVAGER_ROAR, 3.0F, 1.85F),
