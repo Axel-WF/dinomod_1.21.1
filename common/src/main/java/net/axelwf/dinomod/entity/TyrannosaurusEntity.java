@@ -12,7 +12,9 @@ import net.axelwf.dinomod.entity.ai.AttackOnSightGoal;
 import net.axelwf.dinomod.entity.ai.FleeGoal;
 import net.axelwf.dinomod.entity.ai.FollowGoal;
 import net.axelwf.dinomod.entity.ai.HuntGoal;
+import net.axelwf.dinomod.entity.ai.HuntPreyGoal;
 import net.axelwf.dinomod.entity.ai.LeaveWaterGoal;
+import net.axelwf.dinomod.entity.ai.ScavengeGoal;
 import net.axelwf.dinomod.entity.ai.StrollGoal;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
 import net.minecraft.sounds.SoundEvents;
@@ -36,7 +38,7 @@ public class TyrannosaurusEntity extends DinosaurEntity {
     private static final float RUN_SPEED = 1.925F;
     /** Targets that do not stand taller than this are bitten at the ground, in blocks. */
     private static final float LOW_BITE_HEIGHT = 3.5F;
-    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("tyrannosaurus", 6.653F, 10.75F, 9.6F, 900.0F, 200.0F, 30, naturalColors(),
+    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("tyrannosaurus", 6.653F, 10.75F, 9.6F, 900.0F, 200.0F, 20.0F, 30, naturalColors(),
         new Physique(1.25F, 1.25F, 3.0F, 0.6F, 0.5F, 12.0F, 1.0F, 114.0F / 16.0F, 0.13F, 0.0F, 200, true, new Physique.Agility(6.0F, 1.5F, 0.025F, 0.05F)), sounds(),
         new Mount("torso", new Vector3f(0.0F, 138.93F, -26.0F), 1.2F, RUN_SPEED,
             new Mount.BiteArea(1.5F, 10.5F, 7.0F, 7.0F, 2.0F), LOW_BITE_HEIGHT, 3.5F, 14.0F), Attacks.BITES, null, null, null, null, false, hitRegions(),
@@ -105,6 +107,8 @@ public class TyrannosaurusEntity extends DinosaurEntity {
         goalSelector.addGoal(2, new FleeGoal(this, RUN_SPEED));
         goalSelector.addGoal(3, new HuntGoal(this, RUN_SPEED, new HuntGoal.Reach(7.0F, 12.0F), new HuntGoal.Reach(5.0F, 10.0F), LOW_BITE_HEIGHT, 6.5F));
         goalSelector.addGoal(4, new SitWhenOrderedToGoal(this));
+        goalSelector.addGoal(4, new ScavengeGoal(this, 1.3, new HuntGoal.Reach(7.0F, 12.0F), true));
+        goalSelector.addGoal(4, new ScavengeGoal(this, 1.3, new HuntGoal.Reach(7.0F, 12.0F), false));
         goalSelector.addGoal(5, new FollowGoal(this, 1.6));
         goalSelector.addGoal(6, new StrollGoal(this, 1.0));
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 32.0F));
@@ -113,6 +117,7 @@ public class TyrannosaurusEntity extends DinosaurEntity {
         targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));
         targetSelector.addGoal(3, new HurtByTargetGoal(this));
         targetSelector.addGoal(4, new AttackOnSightGoal(this, 20.0));
+        targetSelector.addGoal(5, new HuntPreyGoal(this));
     }
 
     @Override

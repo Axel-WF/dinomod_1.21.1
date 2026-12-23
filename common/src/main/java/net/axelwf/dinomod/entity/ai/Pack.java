@@ -33,7 +33,7 @@ public final class Pack {
     }
 
     /** Mates within this many blocks that are awake. */
-    List<DinosaurEntity> mates(double distance) {
+    public List<DinosaurEntity> mates(double distance) {
         return ((DinosaurTracker) dinosaur.level()).dinomod$dinosaurs().stream()
             .filter(other -> isMate(other) && other.isAlive() && !other.isKnockedOut() && other.closerThan(dinosaur, distance)).toList();
     }

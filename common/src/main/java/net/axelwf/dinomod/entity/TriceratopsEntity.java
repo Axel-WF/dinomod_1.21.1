@@ -11,10 +11,12 @@ import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
 import net.axelwf.dinomod.entity.ai.ChargeGoal;
 import net.axelwf.dinomod.entity.ai.FleeGoal;
 import net.axelwf.dinomod.entity.ai.FollowGoal;
+import net.axelwf.dinomod.entity.ai.GrazeGoal;
 import net.axelwf.dinomod.entity.ai.HerdGoal;
 import net.axelwf.dinomod.entity.ai.HuntGoal;
 import net.axelwf.dinomod.entity.ai.JoinPackGoal;
 import net.axelwf.dinomod.entity.ai.LeaveWaterGoal;
+import net.axelwf.dinomod.entity.ai.ScavengeGoal;
 import net.axelwf.dinomod.entity.ai.StrollGoal;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
 import net.minecraft.sounds.SoundEvents;
@@ -39,7 +41,9 @@ public class TriceratopsEntity extends DinosaurEntity {
     private static final float RUN_SPEED = 1.83F;
     /** What a running uppercut still reaches, in blocks. */
     private static final float LOW_ATTACK_HEIGHT = 5.0F;
-    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("triceratops", 4.0F, 6.0F, 4.0F, 800.0F, 180.0F, 25, naturalColors(),
+    /** How far in front of his centre his beak reaches the ground. */
+    private static final double MOUTH_DISTANCE = 6.0;
+    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("triceratops", 4.0F, 6.0F, 4.0F, 800.0F, 180.0F, 16.0F, 25, naturalColors(),
         new Physique(2.2F, 1.0F, 5.0F, 0.5F, 0.5F, 11.0F, 1.0F, 82.0F / 16.0F, 0.11F, 0.0F, 200, true, new Physique.Agility(5.0F, 1.2F, 0.025F, 0.04F)), sounds(),
         new Mount("torso", new Vector3f(0.0F, 113.0F, -2.0F), 1.2F, RUN_SPEED,
             new Mount.BiteArea(1.5F, 10.5F, 6.5F, 9.0F, 2.0F), LOW_ATTACK_HEIGHT, 3.5F, 13.0F), Attacks.UPPERCUTS, null, null, null,
@@ -114,11 +118,15 @@ public class TriceratopsEntity extends DinosaurEntity {
         goalSelector.addGoal(2, new FleeGoal(this, RUN_SPEED));
         goalSelector.addGoal(3, new ChargeGoal(this, RUN_SPEED, new HuntGoal.Reach(6.0F, 10.0F), new HuntGoal.Reach(4.5F, 8.5F), LOW_ATTACK_HEIGHT, 8.0F));
         goalSelector.addGoal(4, new SitWhenOrderedToGoal(this));
+        goalSelector.addGoal(4, new GrazeGoal(this, MOUTH_DISTANCE, true));
+        goalSelector.addGoal(4, new ScavengeGoal(this, 1.3, new HuntGoal.Reach(5.0F, 7.0F), true));
+        goalSelector.addGoal(4, new ScavengeGoal(this, 1.3, new HuntGoal.Reach(5.0F, 7.0F), false));
         goalSelector.addGoal(5, new FollowGoal(this, RUN_SPEED));
         goalSelector.addGoal(6, new HerdGoal(this, 1.1));
-        goalSelector.addGoal(7, new StrollGoal(this, 1.0));
-        goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 24.0F));
-        goalSelector.addGoal(9, new RandomLookAroundGoal(this));
+        goalSelector.addGoal(7, new GrazeGoal(this, MOUTH_DISTANCE, false));
+        goalSelector.addGoal(8, new StrollGoal(this, 1.0));
+        goalSelector.addGoal(9, new LookAtPlayerGoal(this, Player.class, 24.0F));
+        goalSelector.addGoal(10, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new OwnerHurtByTargetGoal(this));
         targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));
         targetSelector.addGoal(3, new HurtByTargetGoal(this));

@@ -23,6 +23,7 @@ import org.jetbrains.annotations.Nullable;
  * @param swimStride blocks one beat of the tail covers in the water, to one side and back
  * @param maxTorpor torpor at which it passes out
  * @param maxStamina its base stamina. A second of sprinting with a rider costs 5
+ * @param maxFood whole meals that fill an adult
  * @param diet what it eats, and how much of it to be tamed
  * @param palette its colors in the wild
  * @param physique how big it is and what its body can do
@@ -36,7 +37,7 @@ import org.jetbrains.annotations.Nullable;
  * @param social whether it lives in packs or herds, which fight together
  * @param newborn how its babies differ from the model
  */
-public record DinosaurSpecies(String name, float walkStride, float runStride, float swimStride, float maxTorpor, float maxStamina, Diet diet, ColorPalette palette,
+public record DinosaurSpecies(String name, float walkStride, float runStride, float swimStride, float maxTorpor, float maxStamina, float maxFood, Diet diet, ColorPalette palette,
                               Physique physique, DinosaurSounds sounds, Mount mount, Attacks attacks,
                               @Nullable Pounce pounce, @Nullable Flight flight, @Nullable Dive dive, @Nullable Charge charge, boolean social,
                               Skeleton skeleton, NewbornShape newborn, HitboxRig hitboxes, AnimationSet animations) {
@@ -45,7 +46,7 @@ public record DinosaurSpecies(String name, float walkStride, float runStride, fl
      *
      * @param newborn how its babies differ from the model
      */
-    public static DinosaurSpecies load(String name, float walkStride, float runStride, float swimStride, float maxTorpor, float maxStamina, int mealsToTame, ColorPalette palette,
+    public static DinosaurSpecies load(String name, float walkStride, float runStride, float swimStride, float maxTorpor, float maxStamina, float maxFood, int mealsToTame, ColorPalette palette,
                                        Physique physique, DinosaurSounds sounds, Mount mount, Attacks attacks,
                                        @Nullable Pounce pounce, @Nullable Flight flight, @Nullable Dive dive, @Nullable Charge charge,
                                        boolean social, Map<String, HitRegion> regions, NewbornShape.Parts newborn) {
@@ -53,7 +54,7 @@ public record DinosaurSpecies(String name, float walkStride, float runStride, fl
         AnimationSet animations = AnimationSet.read(readBundled(animationPath(name)), skeleton);
         String free = flight != null ? "glide" : dive != null ? "dive" : null;
         HitboxRig hitboxes = new HitboxRig(skeleton, animations.firstPose("sleep", skeleton), free == null ? null : animations.firstPose(free, skeleton), regions);
-        return new DinosaurSpecies(name, walkStride, runStride, swimStride, maxTorpor, maxStamina, Diet.of(name, mealsToTame), palette, physique, sounds, mount, attacks,
+        return new DinosaurSpecies(name, walkStride, runStride, swimStride, maxTorpor, maxStamina, maxFood, Diet.of(name, mealsToTame, animations.has("graze")), palette, physique, sounds, mount, attacks,
             pounce, flight, dive, charge, social, skeleton, new NewbornShape(skeleton, newborn), hitboxes, animations);
     }
 

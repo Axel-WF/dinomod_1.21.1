@@ -16,6 +16,8 @@ import net.axelwf.dinomod.entity.ai.FollowGoal;
 import net.axelwf.dinomod.entity.ai.Haunt;
 import net.axelwf.dinomod.entity.ai.HauntWaterGoal;
 import net.axelwf.dinomod.entity.ai.HuntGoal;
+import net.axelwf.dinomod.entity.ai.HuntPreyGoal;
+import net.axelwf.dinomod.entity.ai.ScavengeGoal;
 import net.axelwf.dinomod.entity.ai.ShoreStrollGoal;
 import net.axelwf.dinomod.entity.ai.SwimAfterOwnerGoal;
 import net.axelwf.dinomod.entity.ai.SwimHuntGoal;
@@ -50,7 +52,7 @@ public class SpinosaurusEntity extends DinosaurEntity {
     private static final double SIGHT = 16.0;
     private static final double WATER_SIGHT = 28.0;
     private static final float HEALTH_PER_FISH = 5.0F;
-    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("spinosaurus", 6.25F, 10.2F, 18.0F, 850.0F, 180.0F, 25, naturalColors(),
+    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("spinosaurus", 6.25F, 10.2F, 18.0F, 850.0F, 180.0F, 18.0F, 25, naturalColors(),
         new Physique(1.2F, 1.25F, 3.0F, 0.5F, 0.5F, 14.0F, 1.0F, 117.0F / 16.0F, 0.25F, 0.0F, 200, true, new Physique.Agility(5.0F, 1.3F, 0.025F, 0.05F)), sounds(),
         new Mount("chest", new Vector3f(0.0F, 131.5F, -71.0F), 1.2F, RUN_SPEED,
             new Mount.BiteArea(3.0F, 14.5F, 7.0F, 8.5F, 2.0F), LOW_BITE_HEIGHT, 3.5F, 16.0F), Attacks.BITES, null, null,
@@ -124,6 +126,8 @@ public class SpinosaurusEntity extends DinosaurEntity {
         goalSelector.addGoal(2, new SwimHuntGoal(this, RUN_SPEED, new HuntGoal.Reach(9.0F, 14.5F), new HuntGoal.Reach(7.5F, 12.5F), new HuntGoal.Reach(8.0F, 13.0F), LOW_BITE_HEIGHT, 6.0F));
         goalSelector.addGoal(3, new FloatInPlaceGoal(this));
         goalSelector.addGoal(4, new SitWhenOrderedToGoal(this));
+        goalSelector.addGoal(4, new ScavengeGoal(this, 1.3, new HuntGoal.Reach(9.0F, 14.5F), true));
+        goalSelector.addGoal(4, new ScavengeGoal(this, 1.3, new HuntGoal.Reach(9.0F, 14.5F), false));
         goalSelector.addGoal(5, new SwimAfterOwnerGoal(this));
         goalSelector.addGoal(6, new FollowGoal(this, 1.6));
         goalSelector.addGoal(7, new HauntWaterGoal(this, haunt));
@@ -135,6 +139,7 @@ public class SpinosaurusEntity extends DinosaurEntity {
         targetSelector.addGoal(3, new HurtByTargetGoal(this));
         targetSelector.addGoal(4, new AttackOnSightGoal(this, SIGHT, WATER_SIGHT));
         targetSelector.addGoal(5, new FishGoal(this));
+        targetSelector.addGoal(6, new HuntPreyGoal(this));
     }
 
     /** Several of them often share the same water. Left alone, they snap past each other there, or every fish would end in a fight. */
@@ -146,8 +151,9 @@ public class SpinosaurusEntity extends DinosaurEntity {
     /** A wild one swallows its fish whole. */
     @Override
     public boolean killedEntity(ServerLevel level, LivingEntity victim) {
+        boolean drops = super.killedEntity(level, victim);
         if (isTame() || !(victim instanceof AbstractFish)) {
-            return super.killedEntity(level, victim);
+            return drops;
         }
         chew(new ItemStack(Items.COD));
         heal(HEALTH_PER_FISH);

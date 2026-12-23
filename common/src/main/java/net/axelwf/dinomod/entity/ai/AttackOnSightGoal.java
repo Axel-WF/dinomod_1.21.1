@@ -10,6 +10,7 @@ import net.minecraft.world.entity.player.Player;
 
 /**
  * Goes after players that come close enough to be noticed. It has to see them, and sneaking shortens the distance.
+ * On land it leaves them alone when it is not hungry, unless they come really close.
  * Once the hunt is on, they have to get much farther away to escape.
  */
 public final class AttackOnSightGoal extends NearestAttackableTargetGoal<Player> {
@@ -17,6 +18,8 @@ public final class AttackOnSightGoal extends NearestAttackableTargetGoal<Player>
     private static final int MEMORY_TICKS = 200;
     /** This close to water a player is as easy to notice as in it, in blocks. */
     private static final int SHORE_WIDTH = 2;
+    /** How close to its body it tolerates players when it is not hungry, in blocks. */
+    private static final double TOLERANCE = 8.0;
 
     private final DinosaurEntity dinosaur;
 
@@ -24,7 +27,7 @@ public final class AttackOnSightGoal extends NearestAttackableTargetGoal<Player>
     public AttackOnSightGoal(DinosaurEntity dinosaur, double distance) {
         super(dinosaur, Player.class, true);
         this.dinosaur = dinosaur;
-        targetConditions.range(distance);
+        targetConditions.range(distance).selector(this::bothers);
         setUnseenMemoryTicks(MEMORY_TICKS);
     }
 
@@ -34,8 +37,13 @@ public final class AttackOnSightGoal extends NearestAttackableTargetGoal<Player>
         targetConditions.selector(player -> {
             double seen = distance * player.getVisibilityPercent(dinosaur);
             double away = dinosaur.distanceToSqr(player);
-            return away <= seen * seen || away <= waterDistance * waterDistance && isAtWater(player);
+            return (away <= seen * seen || away <= waterDistance * waterDistance && isAtWater(player)) && bothers(player);
         });
+    }
+
+    /** What lives in the sea is always out for prey. */
+    private boolean bothers(LivingEntity player) {
+        return dinosaur.diving().isAquatic() || dinosaur.food().isHunting() || dinosaur.closestPoint(player.position()).closerThan(player.position(), TOLERANCE);
     }
 
     private static boolean isAtWater(LivingEntity target) {

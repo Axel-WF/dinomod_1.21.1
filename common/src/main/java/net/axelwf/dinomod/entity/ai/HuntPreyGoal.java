@@ -1,0 +1,101 @@
+package net.axelwf.dinomod.entity.ai;
+
+import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.monster.Enemy;
+
+/** Hunts animals and other dinosaurs while it is hungry, also those that belong to somebody. Leaves alone what is too strong for it and its pack. */
+public final class HuntPreyGoal extends NearestAttackableTargetGoal<LivingEntity> {
+    /** On average, in ticks. */
+    private static final int LOOK_INTERVAL = 40;
+    private static final double DISTANCE = 32.0;
+    /** How long it keeps hunting what it lost sight of. */
+    private static final int MEMORY_TICKS = 200;
+    /** When it has not hurt its prey for this long it gives up, and looks for something else after a while. */
+    private static final int PATIENCE = 600;
+    private static final int GIVE_UP_TICKS = 600;
+    /** How much health prey may have for each point of its own and its pack's. */
+    private static final float PREY_STRENGTH = 0.8F;
+    /** The same for dinosaurs that fight back. A half-grown Triceratops already kills a Tyrannosaurus. */
+    private static final float FIGHTER_STRENGTH = 0.33F;
+
+    private final DinosaurEntity dinosaur;
+    /** Its own and its pack's, added up before each look. */
+    private float strength;
+    private int startedAt;
+    private int nextHunt;
+
+    public HuntPreyGoal(DinosaurEntity dinosaur) {
+        super(dinosaur, LivingEntity.class, LOOK_INTERVAL, true, false, null);
+        this.dinosaur = dinosaur;
+        targetConditions.selector(this::isPrey);
+        setUnseenMemoryTicks(MEMORY_TICKS);
+    }
+
+    @Override
+    public boolean canUse() {
+        if (dinosaur.isTame() || !dinosaur.food().isHunting() || dinosaur.tickCount < nextHunt) {
+            return false;
+        }
+        strength = strength(dinosaur);
+        return super.canUse();
+    }
+
+    @Override
+    public boolean canContinueToUse() {
+        return !dinosaur.isTame() && dinosaur.food().isHunting() && !isStuck() && super.canContinueToUse();
+    }
+
+    private boolean isStuck() {
+        return dinosaur.tickCount - Math.max(startedAt, dinosaur.getLastHurtMobTimestamp()) > PATIENCE;
+    }
+
+    @Override
+    public void start() {
+        super.start();
+        startedAt = dinosaur.tickCount;
+    }
+
+    @Override
+    public void stop() {
+        if (isStuck()) {
+            nextHunt = dinosaur.tickCount + GIVE_UP_TICKS;
+        }
+        super.stop();
+    }
+
+    /** Once the hunt is on, prey has to get much farther away to escape. */
+    @Override
+    protected double getFollowDistance() {
+        return mob.getTarget() == null ? DISTANCE : super.getFollowDistance();
+    }
+
+    private boolean isPrey(LivingEntity target) {
+        if (!(target instanceof Animal) || target instanceof Enemy || target.getType() == dinosaur.getType() || !dinosaur.canHuntIn(target)) {
+            return false;
+        }
+        if (target instanceof DinosaurEntity other) {
+            return strength(other) <= strength * (other.defendsMates() ? FIGHTER_STRENGTH : PREY_STRENGTH);
+        }
+        return !isPet(target) && target.getMaxHealth() <= strength * PREY_STRENGTH;
+    }
+
+    /** Dogs, cats and horses. */
+    private static boolean isPet(LivingEntity target) {
+        return target instanceof OwnableEntity pet && pet.getOwnerUUID() != null;
+    }
+
+    /** The health of an adult or a baby like this one, and of everyone who would fight at its side. */
+    private static float strength(DinosaurEntity dinosaur) {
+        float strength = dinosaur.getMaxHealth();
+        if (dinosaur.defendsMates()) {
+            for (DinosaurEntity mate : dinosaur.pack().mates(Pack.CALL_DISTANCE)) {
+                strength += mate.getMaxHealth();
+            }
+        }
+        return strength;
+    }
+}

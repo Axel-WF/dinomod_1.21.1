@@ -16,7 +16,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
-/** A dinosaur's inventory, with its taming progress or health. */
+/** A dinosaur's inventory, with its taming progress, or its health and food. */
 public final class DinosaurMenu extends AbstractContainerMenu {
     public static final int FORCE_FEED_BUTTON = 0;
     public static final int STAY_BUTTON = 1;
@@ -29,7 +29,8 @@ public final class DinosaurMenu extends AbstractContainerMenu {
     private static final int SHARE_DATA = 2;
     private static final int STAYING_DATA = 3;
     private static final int SPECIES_DATA = 4;
-    private static final int DATA_COUNT = 5;
+    private static final int FOOD_DATA = 5;
+    private static final int DATA_COUNT = 6;
     private static final int COLUMNS = 9;
     private static final int ROWS = DinosaurEntity.INVENTORY_SIZE / COLUMNS;
     private static final int SLOT_SIZE = 18;
@@ -82,6 +83,7 @@ public final class DinosaurMenu extends AbstractContainerMenu {
                     case KNOCKED_OUT_DATA -> dinosaur.isKnockedOut() ? 1 : 0;
                     case STAYING_DATA -> dinosaur.isOrderedToSit() ? 1 : 0;
                     case SPECIES_DATA -> BuiltInRegistries.ENTITY_TYPE.getId(dinosaur.getType());
+                    case FOOD_DATA -> Math.round(SHARE_STEPS * dinosaur.food().share());
                     default -> Math.round(SHARE_STEPS * (dinosaur.isTame()
                         ? dinosaur.getHealth() / dinosaur.getMaxHealth() : dinosaur.taming().progress()));
                 };
@@ -110,6 +112,11 @@ public final class DinosaurMenu extends AbstractContainerMenu {
     /** Taming progress of a wild dinosaur or health of a tame one, from 0 to 1. */
     public float share() {
         return data.get(SHARE_DATA) / SHARE_STEPS;
+    }
+
+    /** How full its stomach is, from 0 to 1. */
+    public float food() {
+        return data.get(FOOD_DATA) / SHARE_STEPS;
     }
 
     /** Whether it is tame and awake, so it can be told to stay or follow. */

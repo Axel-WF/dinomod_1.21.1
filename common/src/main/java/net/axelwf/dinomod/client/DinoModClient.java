@@ -35,7 +35,7 @@ public final class DinoModClient {
         EntityRendererRegistry.register(ModEntityTypes.PARASAUROLOPHUS, context -> new DinosaurRenderer<>(context, ParasaurolophusEntity.SPECIES, 2.0F));
         EntityRendererRegistry.register(ModEntityTypes.TRANQUILIZER_ARROW, TranquilizerArrowRenderer::new);
         RiderKeys.register();
-        StaminaBar.register();
+        MountBars.register();
         // NeoForge creates the menu type after this runs, but still in time for screens.
         ModMenus.DINOSAUR.listen(type -> MenuRegistry.registerScreenFactory(type, DinosaurScreen::new));
     }

@@ -36,15 +36,17 @@ public final class Growth {
         return share() >= 1.0F;
     }
 
-    /** Makes it younger or older. It stays as hurt, drugged and tired as it was. */
+    /** Makes it younger or older. It stays as hurt, drugged, tired and hungry as it was. */
     public void set(float share) {
         float health = dinosaur.getHealth() / dinosaur.getMaxHealth();
         float torpor = dinosaur.torpor().amount() / dinosaur.torpor().max();
         float stamina = dinosaur.stamina().share();
+        float food = dinosaur.food().amount() / dinosaur.food().max();
         apply(share);
         dinosaur.setHealth(health * dinosaur.getMaxHealth());
         dinosaur.torpor().set(torpor * dinosaur.torpor().max());
         dinosaur.stamina().fill(stamina);
+        dinosaur.food().fill(food);
     }
 
     private void apply(float share) {
@@ -87,7 +89,7 @@ public final class Growth {
         return Mth.sqrt(size());
     }
 
-    /** What it has of an adult's health, damage and resistance to torpor. */
+    /** What it has of an adult's health, damage, stomach and resistance to torpor. */
     float strength() {
         return part(NEWBORN_STRENGTH);
     }

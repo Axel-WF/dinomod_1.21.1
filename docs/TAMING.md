@@ -1,6 +1,6 @@
 # Taming by egg
 
-**Status:** decided in outline, nothing is built yet. [Growing](GROWING.md) comes first. Until nests work, knocking out still tames, so the mod stays playable.
+**Status:** decided in outline. Only [hunger](#hunger) is built. [Growing](GROWING.md) comes first. Until nests work, knocking out still tames, so the mod stays playable.
 
 Find a nest, steal an egg, hatch it, raise the baby. Knocking out no longer tames anyone. It becomes a tool for the theft.
 
@@ -51,9 +51,19 @@ Good care gives up to about 10% better stats, and that is possible with every se
 
 ## Hunger
 
-- One value from 0 (fed) to 1 (starving) for every dinosaur, of any age, not only for babies. Clients know it, because the look and the way it moves follow it smoothly.
-- The look needs a width per bone, see [GROWING.md](GROWING.md#shape).
-- How fast it gets hungry, and how long a dinosaur survives alone, is open. An adult took hours to raise, so give its owner plenty of time and clear signs.
+Built, see [food in the README](../README.md#food). Decided by the owner:
+
+- A bar like stamina. Meat eaters fill up a lot per hunt, plant eaters have to graze all the time.
+- With an empty stomach a tame one dies after about one more hour, at any age. Wild ones never starve.
+- Grazing turns grass to dirt, and hungry ones come for food on the ground.
+- Plant eaters graze until they are full, then rest until they are hungry again.
+- Wild hunters [hunt](../README.md#hunting) when they are hungry, also tame dinosaurs, and leave players alone when they are full.
+
+For the look of starving ones there is one value from 0 (full) to 1 (starving), `DinosaurEntity.hunger()`. Clients know it. Wild ones never get past 0.75.
+
+Still to come:
+
+- The thin look. It needs a width per bone, see [GROWING.md](GROWING.md#shape).
 
 ## Babies
 

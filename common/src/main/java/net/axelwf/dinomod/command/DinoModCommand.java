@@ -31,6 +31,7 @@ import net.minecraft.world.entity.Entity;
  * <li>{@code /dinomod torpor log <enabled>} turns the torpor and taming messages in the chat on or off.
  * <li>{@code /dinomod tame <targets>} makes dinosaurs yours right away.
  * <li>{@code /dinomod growth set <targets> <percent>} makes dinosaurs younger or older. 0 is a newborn, 100 an adult.
+ * <li>{@code /dinomod food set <targets> <percent>} makes dinosaurs hungry or full. 0 is starving, 100 is full.
  * <li>{@code /dinomod color <targets> random} gives dinosaurs a new coat like one from the wild.
  * <li>{@code /dinomod color <targets> <region> <color>} changes one color region.
  * </ul>
@@ -69,6 +70,8 @@ public final class DinoModCommand {
             .then(Commands.literal("tame").then(Commands.argument(TARGETS, EntityArgument.entities()).executes(DinoModCommand::tame)))
             .then(Commands.literal("growth").then(Commands.literal("set").then(Commands.argument(TARGETS, EntityArgument.entities())
                 .then(Commands.argument(PERCENT, FloatArgumentType.floatArg(0.0F, 100.0F)).executes(DinoModCommand::setGrowth)))))
+            .then(Commands.literal("food").then(Commands.literal("set").then(Commands.argument(TARGETS, EntityArgument.entities())
+                .then(Commands.argument(PERCENT, FloatArgumentType.floatArg(0.0F, 100.0F)).executes(DinoModCommand::setFood)))))
             .then(Commands.literal("color").then(Commands.argument(TARGETS, EntityArgument.entities())
                 .then(Commands.literal("random").executes(context -> change(context, "color", DinosaurEntity::randomizeColors)))
                 .then(region)))
@@ -86,6 +89,11 @@ public final class DinoModCommand {
     private static int setGrowth(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         float percent = FloatArgumentType.getFloat(context, PERCENT);
         return change(context, "growth", dinosaur -> dinosaur.growth().set(percent / 100.0F), percent);
+    }
+
+    private static int setFood(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        float percent = FloatArgumentType.getFloat(context, PERCENT);
+        return change(context, "food", dinosaur -> dinosaur.food().fill(percent / 100.0F), percent);
     }
 
     private static int tame(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {

@@ -20,15 +20,21 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
     private static final int BAR_Y = 18;
     private static final int BAR_WIDTH = 160;
     private static final int BAR_HEIGHT = 11;
-    /** The filled bars lie under the background in the texture. */
-    private static final int TAMING_BAR_V = 208;
-    private static final int HEALTH_BAR_V = TAMING_BAR_V + BAR_HEIGHT;
+    /** A tame one has two shorter bars next to each other, for its health and its food. */
+    private static final int HALF_WIDTH = 78;
+    private static final int FOOD_X = BAR_X + BAR_WIDTH - HALF_WIDTH;
+    /** The filled bars lie under the background in the texture. Taming is feeding, so both have the same color. */
+    private static final int FOOD_BAR_V = 208;
+    private static final int HEALTH_BAR_V = FOOD_BAR_V + BAR_HEIGHT;
     private static final int BUTTON_Y = 32;
     private static final int BUTTON_HEIGHT = 18;
     private static final int BUTTON_WIDTH = 140;
     /** The saddle slot's frame lies right of the background in the texture, first plain, then with a picture. */
     private static final int SLOT_U = 176;
     private static final int SLOT_SIZE = 18;
+    /** Right of those is what splits the bar in two, with its frame. */
+    private static final int DIVIDER_U = SLOT_U + 2 * SLOT_SIZE;
+    private static final int DIVIDER_WIDTH = BAR_WIDTH - 2 * HALF_WIDTH;
 
     private Button order;
 
@@ -65,8 +71,8 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
         super.render(graphics, mouseX, mouseY, partialTick);
         renderTooltip(graphics, mouseX, mouseY);
         if (isHovering(BAR_X, BAR_Y, BAR_WIDTH, BAR_HEIGHT, mouseX, mouseY)) {
-            Component hint = menu.isTame() ? Component.translatable("container.dinomod.health.hint")
-                : Component.translatable("container.dinomod.taming.hint", ComponentUtils.formatList(favorites(), Component.literal(", ")));
+            Component hint = menu.isTame() && mouseX < leftPos + FOOD_X ? Component.translatable("container.dinomod.health.hint")
+                : Component.translatable("container.dinomod." + (menu.isTame() ? "food" : "taming") + ".hint", ComponentUtils.formatList(favorites(), Component.literal(", ")));
             graphics.renderTooltip(font, font.split(hint, BAR_WIDTH), mouseX, mouseY);
         } else if (menu.isTame() && !menu.hasSaddle() && menu.getCarried().isEmpty() && isHovering(DinosaurMenu.SADDLE_X, DinosaurMenu.SADDLE_Y, 16, 16, mouseX, mouseY)) {
             graphics.renderTooltip(font, Component.translatable("container.dinomod.saddle.hint"), mouseX, mouseY);
@@ -83,10 +89,17 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
         if (menu.isTame()) {
             graphics.blit(BACKGROUND, leftPos + DinosaurMenu.SADDLE_X - 1, topPos + DinosaurMenu.SADDLE_Y - 1,
                 menu.hasSaddle() ? SLOT_U : SLOT_U + SLOT_SIZE, 0, SLOT_SIZE, SLOT_SIZE);
+            graphics.blit(BACKGROUND, leftPos + BAR_X + HALF_WIDTH, topPos + BAR_Y - 1, DIVIDER_U, 0, DIVIDER_WIDTH, BAR_HEIGHT + 2);
+            drawBar(graphics, BAR_X, HALF_WIDTH, HEALTH_BAR_V, "health", menu.share());
+            drawBar(graphics, FOOD_X, HALF_WIDTH, FOOD_BAR_V, "food", menu.food());
+        } else {
+            drawBar(graphics, BAR_X, BAR_WIDTH, FOOD_BAR_V, "taming", menu.share());
         }
-        int filled = Mth.ceil(BAR_WIDTH * menu.share());
-        graphics.blit(BACKGROUND, leftPos + BAR_X, topPos + BAR_Y, 0, menu.isTame() ? HEALTH_BAR_V : TAMING_BAR_V, filled, BAR_HEIGHT);
-        Component label = Component.translatable("container.dinomod." + (menu.isTame() ? "health" : "taming"), Mth.floor(menu.share() * 100.0F));
-        graphics.drawCenteredString(font, label, leftPos + BAR_X + BAR_WIDTH / 2, topPos + BAR_Y + 2, 0xFFFFFF);
+    }
+
+    private void drawBar(GuiGraphics graphics, int x, int width, int v, String name, float share) {
+        graphics.blit(BACKGROUND, leftPos + x, topPos + BAR_Y, 0, v, Mth.ceil(width * share), BAR_HEIGHT);
+        Component label = Component.translatable("container.dinomod." + name, Mth.floor(share * 100.0F));
+        graphics.drawCenteredString(font, label, leftPos + x + width / 2, topPos + BAR_Y + 2, 0xFFFFFF);
     }
 }

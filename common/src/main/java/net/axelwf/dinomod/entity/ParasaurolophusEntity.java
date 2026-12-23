@@ -15,6 +15,7 @@ import net.axelwf.dinomod.entity.ai.GrazeGoal;
 import net.axelwf.dinomod.entity.ai.HerdGoal;
 import net.axelwf.dinomod.entity.ai.HuntGoal;
 import net.axelwf.dinomod.entity.ai.LeaveWaterGoal;
+import net.axelwf.dinomod.entity.ai.ScavengeGoal;
 import net.axelwf.dinomod.entity.ai.StrollGoal;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
 import net.minecraft.sounds.SoundEvents;
@@ -45,7 +46,9 @@ public class ParasaurolophusEntity extends DinosaurEntity {
     /** Which goat horn it sounds like. */
     private static final int CALL_VARIANT = 5;
     private static final float LOW_ATTACK_HEIGHT = 2.2F / SCALE;
-    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("parasaurolophus", 3.25F, 8.2F, 3.6F, 200.0F, 220.0F, 12, naturalColors(),
+    /** How far in front of his centre his bill reaches the ground. */
+    private static final double MOUTH_DISTANCE = 4.0;
+    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("parasaurolophus", 3.25F, 8.2F, 3.6F, 200.0F, 220.0F, 10.0F, 12, naturalColors(),
         new Physique(1.7F, 1.0F, 3.4F, 0.3F, 0.35F, 4.0F / SCALE, 1.1F / SCALE, 60.0F / 16.0F, 0.1F, 0.0F, 100, false, new Physique.Agility(8.0F, 2.2F, 0.05F, 0.07F)), sounds(),
         new Mount("torso", new Vector3f(0.0F, 76.3F, 1.0F), 1.3F, RUN_SPEED,
             new Mount.BiteArea(0.6F / SCALE, 4.6F / SCALE, 3.5F / SCALE, 3.5F / SCALE, 1.5F / SCALE), LOW_ATTACK_HEIGHT, 2.8F, 7.5F / SCALE),
@@ -122,9 +125,12 @@ public class ParasaurolophusEntity extends DinosaurEntity {
         goalSelector.addGoal(3, new FleeGoal(this, RUN_SPEED));
         goalSelector.addGoal(4, new HuntGoal(this, RUN_SPEED, new HuntGoal.Reach(2.2F, 4.2F), new HuntGoal.Reach(2.2F, 4.2F), LOW_ATTACK_HEIGHT, 3.0F));
         goalSelector.addGoal(5, new SitWhenOrderedToGoal(this));
+        goalSelector.addGoal(5, new GrazeGoal(this, MOUTH_DISTANCE, true));
+        goalSelector.addGoal(5, new ScavengeGoal(this, 1.5, new HuntGoal.Reach(3.0F, 5.0F), true));
+        goalSelector.addGoal(5, new ScavengeGoal(this, 1.5, new HuntGoal.Reach(3.0F, 5.0F), false));
         goalSelector.addGoal(6, new FollowGoal(this, RUN_SPEED));
         goalSelector.addGoal(7, new HerdGoal(this, 1.2));
-        goalSelector.addGoal(8, new GrazeGoal(this));
+        goalSelector.addGoal(8, new GrazeGoal(this, MOUTH_DISTANCE, false));
         goalSelector.addGoal(9, new StrollGoal(this, 1.0));
         goalSelector.addGoal(10, new LookAtPlayerGoal(this, Player.class, 24.0F));
         goalSelector.addGoal(11, new RandomLookAroundGoal(this));
@@ -145,6 +151,12 @@ public class ParasaurolophusEntity extends DinosaurEntity {
             AlarmGoal.raise(this, attacker, DinosaurAction.WARN);
         }
         return hurt;
+    }
+
+    /** They all run away instead. */
+    @Override
+    public boolean defendsMates() {
+        return false;
     }
 
     @Override

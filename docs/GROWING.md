@@ -10,7 +10,7 @@ Babies like in ARK: a big head on a small body, slowly growing into the full ani
 - It grows a little all the time, without jumps, until it looks exactly like an adult today.
 - It keeps its colors for life.
 - It needs protection. It never teleports to its owner, like every other tame.
-- A neglected baby loses health and can die for good, slowly and with clear signs. Its [wounds](../README.md#wounds) already show lost health, because it wears the skin of an adult. Cold and hunger come with hatching, see [TAMING.md](TAMING.md#babies).
+- A neglected baby loses health and can die for good, slowly and with clear signs. Its [wounds](../README.md#wounds) already show lost health, because it wears the skin of an adult. [Hunger](../README.md#food) works, cold comes with hatching, see [TAMING.md](TAMING.md#babies).
 
 | Stage | Grown | What it can do |
 |---|---|---|
@@ -31,6 +31,7 @@ All of them are first values, to tune by eye and by playing.
 | Spinosaurus | 2 hours | 6.4 | 16.4 | 27.0 |
 | Triceratops | 2 hours | 3.8 | 10.2 | 17.8 |
 | Utahraptor | 45 minutes | 1.9 | 5.1 | 8.5 |
+| Parasaurolophus | 45 minutes | 2.3 | 5.9 | 10.0 |
 | Pteranodon, standing | 45 minutes | 1.7 | 4.2 | 6.4 |
 | Megalodon | 2 hours | about 6 | about 16 | 25.0 |
 
@@ -60,7 +61,7 @@ Big head and eyes, short neck, legs and tail, and hardly any crest, horns or sai
 - **Do not use vanilla's age for growing.** Its clients only know baby or not, and it would be a second truth. Override `isBaby()` (share below 1), `setBaby(baby)` (sets it to 0 or 1), and `getAgeScale()` (always 1, or vanilla halves the box and the shadow again). Vanilla's age stays free for the breeding pause.
 - `AgeableMob.finalizeSpawn` turns some animals of a natural group into babies with `setAge`. Pass a group with `new AgeableMobGroupData(false)`, so that only nests and herds decide this.
 - `getBreedOffspring` returns a new dinosaur of the same type, once in `DinosaurEntity` instead of in all six species. Then a spawn egg used on an adult gives a baby, like for cows.
-- `load` has to run before those of torpor and stamina, because both clamp to the maximum.
+- `load` has to run before those of torpor, stamina and food, because they clamp to the maximum.
 - The game rule needs two small `@Invoker` mixins (`GameRules.register` and `IntegerValue.create`). Both are not public, and Architectury has nothing for it.
 
 ### Size and strength

@@ -111,9 +111,24 @@ Watch one in-game with `/dinomod animate @e[type=dinomod:tyrannosaurus,limit=1,s
 - The Tyrannosaurus needs 30 meals, about 15 minutes, and the Utahraptor 10, about 5 minutes. The Pteranodon needs 10 as well, the Spinosaurus 25 and the Megalodon 35. Beef, porkchop and mutton are whole meals, other raw or cooked meat is half of one. The Pteranodon only eats fish: raw cod and salmon are whole meals, tropical and cooked fish half of one. The same goes for the Spinosaurus, who also takes raw meat for half a meal. For the Megalodon fish is only half a meal. The Triceratops needs 25 and eats plants: hay bales, pumpkins and melons are whole meals, wheat, carrots, potatoes, beetroots, melon slices and apples half of one. The Parasaurolophus needs 12: hay bales, apples and pumpkins are whole meals, wheat, carrots, potatoes, beetroots, melon slices, berries and kelp half of one. The lists are the item tags `dinomod:<species>_favorites` and `dinomod:<species>_foods`.
 - They only sleep for 10 minutes, so the Tyrannosaurus needs narcotics: use the button in his inventory, or right-click him with one. Each adds 90 torpor, one more minute for him and more for smaller animals.
 - Hurting him sets the taming back, and waking up undoes it. He goes to the player who last fed him or opened his inventory.
-- Once tame, right-click switches between staying and following, and sneaking + right-click opens his inventory. With a saddle on, right-click gets on him instead. He fights for his owner and eats from his inventory to heal. He never teleports to his owner: looking after him is part of the game.
+- Once tame, right-click switches between staying and following, and sneaking + right-click opens his inventory. With a saddle on, right-click gets on him instead. He fights for his owner, and eats from his inventory when he is [hungry](#food) or hurt. He never teleports to his owner: looking after him is part of the game.
 - Following, he keeps a distance that fits his size, counted from the end of his body: 4 to 7 blocks of room between him and you. Several of them spread out around you, each in a place of its own, and stroll without walking over you. Stand under one for more than a second or two and he steps aside. He waits longer while you look at him, and stays while you use his inventory (`FollowGoal`, `Company`).
 - `/dinomod tame <targets>` tames dinosaurs right away.
+
+## Food
+
+- Every dinosaur has a food bar: next to the health bar in the inventory, and orange above the stamina while riding. It only empties while the dinosaur is loaded.
+- A full stomach lasts 2 hours for a meat eater and 1 hour for a plant eater. A newborn gets hungry twice as fast, but fills up with a tenth of the food.
+- Below 75% it looks for food, and eats until it is almost full:
+  - **From its inventory**, best food first. Only tame ones do this. Any whole meal also heals 10 health.
+  - **From the ground.** Throw a steak and it comes from up to 16 blocks away. One that was told to stay only takes what it can reach.
+  - **Whatever it kills**, for meat eaters. A cow is 2.5 meals. Monsters and golems give nothing. A pack shares it.
+  - **Grass**, for the Triceratops and the Parasaurolophus. They graze for about 5 minutes until they are full, and then rest for about 12. Each mouthful is only 1% and turns the grass block to dirt, so a herd needs space. Tall grass and ferns go first. They also graze when told to stay, as far as the head reaches. With the game rule `mobGriefing` off the grass stays, but still feeds them.
+- A full stomach holds this many whole meals: Megalodon 25, Tyrannosaurus 20, Spinosaurus 18, Triceratops 16, Parasaurolophus 10, Utahraptor 6, Pteranodon 5.
+- Below 25% it gets slower and weaker bit by bit, down to 70% of its speed and half its damage. Its owner gets a message, and another one when the stomach is empty.
+- A tame one with an empty stomach loses a sixtieth of its health every minute, so it dies after an hour. Not on peaceful. Wild ones get hungry as well, but always find enough to not get weak.
+- `/dinomod food set <targets> <percent>` makes dinosaurs hungry or full. 0 is starving, 100 is full.
+- `maxFood` in `DinosaurSpecies.load` is the stomach of a species, and `Food` does the rest. A species with a `graze` animation eats grass and needs the `GrazeGoal`. `DinosaurEntity.hunger()` goes from 0 for full to 1 for starving.
 
 ## Growing
 
@@ -129,7 +144,7 @@ Not finished: nothing grows by itself yet, and babies still behave like adults. 
 - Craft the Tyrannosaurus saddle from 5 leather, 2 iron ingots, wool and string, the Spinosaurus saddle from the same with dried kelp instead of string, the Megalodon saddle from 3 leather, 2 barrels, 2 iron ingots, wool and dried kelp, the Utahraptor saddle from 3 leather, 1 iron ingot, wool and string, the Pteranodon saddle from 3 leather, 1 iron ingot, wool and 2 string, the Triceratops saddle from 3 leather, 2 iron ingots, 2 gold ingots, wool and a hay bale, and the Parasaurolophus saddle from 3 leather, 2 iron ingots, wool, 2 string and a chest. Put it on with a right-click, or in the saddle slot of his inventory. Only his owner can ride him.
 - Right-click to get on, sneak to get off. With a saddle on, the button in his inventory switches between staying and following.
 - The movement keys walk him to where you look, and sprint makes him run. He turns in curves (`RiderControl`), and only while walking, so you can look around and shoot while he stands.
-- Sprinting costs 5 stamina per second. That is the blue bar above the food. The Tyrannosaurus has 200, so he runs for 40 seconds, the Megalodon and the Parasaurolophus 220 for 44 seconds, the Spinosaurus and the Triceratops 180 for 36 seconds, the Utahraptor 150 for 30 seconds and the Pteranodon 100 for 20. It comes back in 10 seconds while they stand or walk. Once it is empty they need a quarter of it to sprint again.
+- Sprinting costs 5 stamina per second. That is the blue bar above your own food. The Tyrannosaurus has 200, so he runs for 40 seconds, the Megalodon and the Parasaurolophus 220 for 44 seconds, the Spinosaurus and the Triceratops 180 for 36 seconds, the Utahraptor 150 for 30 seconds and the Pteranodon 100 for 20. It comes back in 10 seconds while they stand or walk. Once it is empty they need a quarter of it to sprint again.
 - `maxStamina` in `DinosaurSpecies.load` is the base of a species, and `Stamina.max()` what a single dinosaur has. Only riders use it up: hunting and fleeing are free.
 - The rider's body leans with the saddle, while the head keeps pointing where he looks (`RiderLean`).
 - Getting on switches to third person, and getting off back to first. The camera key still works.
@@ -165,7 +180,7 @@ Not finished: nothing grows by itself yet, and babies still behave like adults. 
 - Pteranodons, unconscious hunters and those that are less than half grown scare nobody. A Megalodon only does right at the shore.
 - It runs 10.2 blocks per second, a bit faster than a Tyrannosaurus and slower than a Utahraptor. Whatever catches up gets the tail. When there is no way out, it turns around and kicks (`FleeGoal`).
 - A tame one stays and warns its owner instead, also with a rider: it hoots when a hunter comes closer than 40 blocks, even behind a hill, and when a mob within 24 blocks is after it or its owner. It leaves out your own dinosaurs, waits 10 seconds between two warnings, and mentions the same hunter again after a minute.
-- When calm, it grazes now and then (`GrazeGoal`). The grass stays as it is.
+- When calm, it grazes, see [food](#food).
 
 ## Flying
 
@@ -203,6 +218,10 @@ Not finished: nothing grows by itself yet, and babies still behave like adults. 
 ## Hunting
 
 - The Tyrannosaurus attacks players he sees within 20 blocks of his centre, or 16 if they sneak, and anything that hits him. He gives up beyond 64 blocks, or 10 seconds after losing sight. For the Utahraptor it is 24, 19 and 48 blocks. The Spinosaurus notices players within 16 blocks, or 28 if they are in the water or right next to it.
+- That goes for hungry ones. A full Tyrannosaurus, Utahraptor or Spinosaurus leaves players alone who stay more than 8 blocks away from its body.
+- Wild ones of these three go hunting when their [food](#food) drops below 60%, and stop when they are full (`HuntPreyGoal`). After that they are peaceful for about 40 minutes. They look for animals and other dinosaurs within 32 blocks, **also for tame dinosaurs**, but not for dogs, cats and horses that belong to somebody, or for villagers.
+- They only pick a fight they can win: the prey may have up to 80% of the hunter's health, and only a third if it is a dinosaur that fights back. That is all of them except the Parasaurolophus. Raptors add up the health of their pack. Prey that defends its herd counts its mates within 32 blocks as well, so a Tyrannosaurus only goes for a Triceratops when it is less than a quarter grown and alone.
+- A wild hunter eats animals whole, so they drop nothing. Dinosaurs that belong to somebody still drop their inventory. When it cannot reach its prey for 30 seconds it gives up.
 - `HuntGoal` charges in a straight line at where the target is heading and bites on the run. Targets that stand still get the lunging bites.
 - The Utahraptor jumps onto ledges up to 2 blocks high, and over fences and walls, when they are in his way (`Footing`, `DinosaurMoveControl`).
 - The Spinosaurus follows into deep water and bites there, from below if he has to (`SwimHuntGoal`). The others stay out of water more than 1 block deep, and go around or wait at the shore. If they end up in it, `LeaveWaterGoal` takes them to the nearest shore. They climb banks up to 2 blocks high.

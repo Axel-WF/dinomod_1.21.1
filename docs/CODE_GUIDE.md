@@ -15,7 +15,8 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 - `textures/entity/<species>_wounds.png`, or the game stops while loading
 - The shape of its babies, the last argument of `DinosaurSpecies.load`, see [BABY_GUIDE.md](BABY_GUIDE.md)
 - `blockbench/<species>.bbmodel`
-- README (colors, water line, eyelids, torpor, taming, saddle, stamina, behavior), `ANIMALS.md` "(in the mod)", `KNOWN_ISSUES.md`
+- `GrazeGoal` for plant eaters, twice: once for staying. `ScavengeGoal` for everybody on land, also twice. `HuntPreyGoal` for hunters
+- README (colors, water line, eyelids, torpor, taming, food, saddle, stamina, behavior), `ANIMALS.md` "(in the mod)", `KNOWN_ISSUES.md`
 
 ## Numbers
 

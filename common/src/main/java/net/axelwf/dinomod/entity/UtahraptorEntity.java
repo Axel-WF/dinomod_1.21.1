@@ -13,9 +13,11 @@ import net.axelwf.dinomod.entity.ai.FleeGoal;
 import net.axelwf.dinomod.entity.ai.FollowGoal;
 import net.axelwf.dinomod.entity.ai.HerdGoal;
 import net.axelwf.dinomod.entity.ai.HuntGoal;
+import net.axelwf.dinomod.entity.ai.HuntPreyGoal;
 import net.axelwf.dinomod.entity.ai.JoinPackGoal;
 import net.axelwf.dinomod.entity.ai.LeaveWaterGoal;
 import net.axelwf.dinomod.entity.ai.PackHuntGoal;
+import net.axelwf.dinomod.entity.ai.ScavengeGoal;
 import net.axelwf.dinomod.entity.ai.StrollGoal;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
 import net.minecraft.sounds.SoundEvents;
@@ -41,7 +43,7 @@ public class UtahraptorEntity extends DinosaurEntity {
     private static final float RUN_SPEED = 2.12F;
     /** Targets that do not stand taller than this are bitten at the ground. A player does not. */
     private static final float LOW_BITE_HEIGHT = 2.2F / SCALE;
-    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("utahraptor", 3.6F, 7.5F, 5.0F, 250.0F, 150.0F, 10, naturalColors(),
+    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("utahraptor", 3.6F, 7.5F, 5.0F, 250.0F, 150.0F, 6.0F, 10, naturalColors(),
         new Physique(0.5F, 0.8F, 1.7F, 0.25F, 0.35F, 5.0F / SCALE, 1.1F / SCALE, 41.0F / 16.0F, 0.09F, 2.5F / SCALE, 60, false, new Physique.Agility(10.0F, 3.0F, 0.06F, 0.09F)), sounds(),
         new Mount("torso", new Vector3f(0.0F, 49.5F, -9.0F), 1.2F, RUN_SPEED,
             new Mount.BiteArea(0.6F / SCALE, 5.6F / SCALE, 4.0F / SCALE, 3.5F / SCALE, 1.5F / SCALE), LOW_BITE_HEIGHT, 2.0F, 6.5F / SCALE), Attacks.BITES,
@@ -111,6 +113,8 @@ public class UtahraptorEntity extends DinosaurEntity {
         goalSelector.addGoal(2, new FleeGoal(this, RUN_SPEED));
         goalSelector.addGoal(3, new PackHuntGoal(this, RUN_SPEED, new HuntGoal.Reach(3.3F, 6.2F), new HuntGoal.Reach(2.6F, 4.7F), LOW_BITE_HEIGHT, 3.0F));
         goalSelector.addGoal(4, new SitWhenOrderedToGoal(this));
+        goalSelector.addGoal(4, new ScavengeGoal(this, 1.5, new HuntGoal.Reach(3.3F, 6.2F), true));
+        goalSelector.addGoal(4, new ScavengeGoal(this, 1.5, new HuntGoal.Reach(3.3F, 6.2F), false));
         goalSelector.addGoal(5, new FollowGoal(this, 1.8));
         goalSelector.addGoal(6, new HerdGoal(this, 1.2));
         goalSelector.addGoal(7, new StrollGoal(this, 1.0));
@@ -121,6 +125,7 @@ public class UtahraptorEntity extends DinosaurEntity {
         targetSelector.addGoal(3, new HurtByTargetGoal(this));
         targetSelector.addGoal(4, new JoinPackGoal(this));
         targetSelector.addGoal(5, new AttackOnSightGoal(this, 24.0));
+        targetSelector.addGoal(6, new HuntPreyGoal(this));
     }
 
     @Override

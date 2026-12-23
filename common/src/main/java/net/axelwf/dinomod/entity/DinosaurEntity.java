@@ -63,8 +63,10 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.BodyRotationControl;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
@@ -95,6 +97,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private static final EntityDataAccessor<Boolean> AIRBORNE = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
     /** In percent. */
     private static final EntityDataAccessor<Byte> STAMINA = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BYTE);
+    /** In percent. */
+    private static final EntityDataAccessor<Byte> FOOD = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> DIVING = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> CHARGING = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
     /** From 0 for a newborn to 1 for an adult. */
@@ -149,6 +153,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** When it hoots twice, and when it pulls up a tuft of grass. */
     private static final Set<Integer> WARN_SOUND_TICKS = Set.of(6, 15);
     private static final Set<Integer> GRAZE_SOUND_TICKS = Set.of(31, 53, 75);
+    /** Share of a full stomach that a new one has at least. */
+    private static final float LEAST_FOOD_IN_THE_WILD = 0.4F;
     /** Younger hunters than this scare nobody. */
     private static final float SCARY_AGE = 0.5F;
 
@@ -162,10 +168,13 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** Only on clients, and only with legs. */
     private final @Nullable FootPlanter footPlanter;
     private final Set<Entity> bitten = new HashSet<>();
+    /** Whether it bends down for food. On the server only. */
+    private boolean pickingUp;
     private final TreeBreaker trees = new TreeBreaker(this);
     private final Growth growth = new Growth(this);
     private final Torpor torpor;
     private final Stamina stamina;
+    private final Food food;
     private final Taming taming;
     private final Riding riding;
     private final Pouncing pouncing;
@@ -202,6 +211,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             species.flight() == null ? 0.0F : species.flight().motion().speed() / TICKS_PER_SECOND);
         this.torpor = new Torpor(this, species.maxTorpor());
         this.stamina = new Stamina(this, species.maxStamina());
+        this.food = new Food(this, species.maxFood(), species.diet());
         this.taming = new Taming(this, species.diet());
         this.pouncing = new Pouncing(this, species.pounce());
         this.flying = new Flying(this, species.flight());
@@ -240,6 +250,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         builder.define(PREY, NO_PREY);
         builder.define(AIRBORNE, false);
         builder.define(STAMINA, (byte) 100);
+        builder.define(FOOD, (byte) 100);
         builder.define(DIVING, false);
         builder.define(CHARGING, false);
         builder.define(GROWN, 1.0F);
@@ -276,6 +287,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         growth.save(tag);
         torpor.save(tag);
         stamina.save(tag);
+        food.save(tag);
         taming.save(tag);
         riding.save(tag);
         flying.save(tag);
@@ -290,6 +302,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         growth.load(tag);
         torpor.load(tag);
         stamina.load(tag);
+        food.load(tag);
         taming.load(tag);
         riding.load(tag);
         flying.load(tag);
@@ -394,7 +407,23 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** Starts an action whatever it was doing, or stops when given {@link DinosaurAction#NONE}. */
     void start(DinosaurAction action) {
         bitten.clear();
+        pickingUp = false;
         entityData.set(ACTION, (byte) action.ordinal());
+    }
+
+    /** Bends down to something on the ground. It moves like for a bite or for grazing, but hurts nobody. Works like {@link #perform}. */
+    public boolean pickUp() {
+        pickingUp = perform(species.diet().grazes() ? DinosaurAction.GRAZE : attacks().low());
+        return pickingUp;
+    }
+
+    public boolean isPickingUp() {
+        return pickingUp && isActing();
+    }
+
+    /** Whether its mouth takes something from the ground in this tick. */
+    public boolean isMouthDown() {
+        return action() == DinosaurAction.GRAZE ? GRAZE_SOUND_TICKS.contains(actionTicks()) : actionTicks() == action().lastBiteTick();
     }
 
     /** Stops an action that can be interrupted. */
@@ -459,6 +488,24 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     public Stamina stamina() {
         return stamina;
+    }
+
+    public Food food() {
+        return food;
+    }
+
+    /** From 0 when it is full to 1 when it starves. Known on every side. Wild ones never get past 0.75. */
+    public float hunger() {
+        return 1.0F - foodShare();
+    }
+
+    float foodShare() {
+        return entityData.get(FOOD) / 100.0F;
+    }
+
+    void syncFood(float share) {
+        // Allows for rounding, so half full is not 51 percent.
+        entityData.set(FOOD, (byte) Mth.ceil(share * 100.0F - 0.001F));
     }
 
     public ColorPalette palette() {
@@ -608,6 +655,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType type, @Nullable SpawnGroupData group) {
         randomizeColors();
+        food.fill(Mth.nextFloat(random, LEAST_FOOD_IN_THE_WILD, 1.0F));
         // Vanilla would turn some animals of a group into babies.
         return super.finalizeSpawn(level, difficulty, type, group == null ? new AgeableMobGroupData(false) : group);
     }
@@ -931,7 +979,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     /** What it has left of its movement speed attribute, from 1 when fresh. */
     public float vigor() {
-        return 1.0F - GROGGY_SLOWDOWN * grogginess();
+        return (1.0F - GROGGY_SLOWDOWN * grogginess()) * food.vigor();
     }
 
     /** How much it staggers, from 0 to 1. */
@@ -1144,6 +1192,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         } else {
             torpor.tick();
             taming.tick();
+            food.tick();
             trees.tick();
             if (isActing()) {
                 tickAction();
@@ -1183,7 +1232,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private void tickAction() {
         DinosaurAction action = action();
         int tick = animator.actionTicks();
-        if (action.bitesAt(tick)) {
+        if (action.bitesAt(tick) && !pickingUp) {
             bite();
         }
         if (tick == action.lastBiteTick()) {
@@ -1267,6 +1316,28 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         } else {
             super.handleEntityEvent(event);
         }
+    }
+
+    @Override
+    public boolean killedEntity(ServerLevel level, LivingEntity victim) {
+        food.feastOn(victim);
+        boolean drops = super.killedEntity(level, victim);
+        if (isTame() || food.grazes() || !(victim instanceof Animal) || victim instanceof OwnableEntity) {
+            return drops;
+        }
+        // A wild hunter leaves nothing of its prey.
+        chew(new ItemStack(Items.BEEF));
+        return false;
+    }
+
+    /** Whether it can follow prey to where it is now. */
+    public boolean canHuntIn(LivingEntity prey) {
+        return !prey.isInWater() || diving.canDive();
+    }
+
+    /** Whether it fights back when somebody attacks it, together with others of its kind nearby. */
+    public boolean defendsMates() {
+        return true;
     }
 
     /** Never its owner, its mates or its rider. By itself it also keeps off what another one holds down. */

@@ -6,20 +6,16 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
-import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * Feeding. A wild dinosaur that is knocked out eats what players put in its inventory, and is tamed once it had enough.
- * Waking up before that undoes everything. A tame one eats to heal.
+ * Waking up before that undoes everything. How a tame one eats is up to {@link Food}.
  */
 public final class Taming {
     private static final int MEAL_TICKS = 600;
     private static final int FIRST_MEAL_TICKS = 100;
-    private static final int HEAL_TICKS = 100;
-    private static final float HEALTH_PER_MEAL = 10.0F;
     /** How often it looks for food again after finding none. */
     private static final int RETRY_TICKS = 20;
     private static final String PROGRESS_TAG = "TamingProgress";
@@ -54,17 +50,8 @@ public final class Taming {
     }
 
     void tick() {
-        if (!dinosaur.isAlive()) {
-            return;
-        }
-        if (dinosaur.isTame()) {
-            if (dinosaur.getHealth() < dinosaur.getMaxHealth() && isHungry()) {
-                float meal = eat();
-                nextMeal = meal > 0.0F ? HEAL_TICKS : RETRY_TICKS;
-                dinosaur.heal(meal * HEALTH_PER_MEAL);
-            }
-        } else if (dinosaur.isLyingDown() && isHungry()) {
-            float meal = eat();
+        if (dinosaur.isAlive() && !dinosaur.isTame() && dinosaur.isLyingDown() && --nextMeal <= 0) {
+            float meal = dinosaur.food().eatFromInventory();
             nextMeal = meal > 0.0F ? MEAL_TICKS : RETRY_TICKS;
             if (meal > 0.0F) {
                 progress += meal / diet.mealsToTame();
@@ -75,29 +62,6 @@ public final class Taming {
                 }
             }
         }
-    }
-
-    private boolean isHungry() {
-        return --nextMeal <= 0;
-    }
-
-    /** Eats one item, the best there is, and returns its worth in whole meals. */
-    private float eat() {
-        Container inventory = dinosaur.inventory();
-        int bestSlot = -1;
-        float best = 0.0F;
-        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-            float value = diet.value(inventory.getItem(slot));
-            if (value > best) {
-                best = value;
-                bestSlot = slot;
-            }
-        }
-        if (bestSlot >= 0) {
-            ItemStack food = inventory.removeItem(bestSlot, 1);
-            dinosaur.chew(food);
-        }
-        return best;
     }
 
     /** Makes it belong to a player from now on. */

@@ -14,6 +14,7 @@ import net.axelwf.dinomod.entity.ai.FlyAwayGoal;
 import net.axelwf.dinomod.entity.ai.FollowGoal;
 import net.axelwf.dinomod.entity.ai.HuntGoal;
 import net.axelwf.dinomod.entity.ai.LeaveWaterGoal;
+import net.axelwf.dinomod.entity.ai.ScavengeGoal;
 import net.axelwf.dinomod.entity.ai.SoarGoal;
 import net.axelwf.dinomod.entity.ai.StrollGoal;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
@@ -41,7 +42,7 @@ public class PteranodonEntity extends DinosaurEntity {
     private static final float RUN_SPEED = 2.06F;
     /** Targets that do not stand taller than this are bitten at the ground. A player does not. */
     private static final float LOW_BITE_HEIGHT = 2.0F;
-    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("pteranodon", 2.0F, 4.0F, 2.4F, 170.0F, 100.0F, 10, naturalColors(),
+    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("pteranodon", 2.0F, 4.0F, 2.4F, 170.0F, 100.0F, 5.0F, 10, naturalColors(),
         new Physique(1.2F, 0.5F, 1.2F, 0.2F, 0.35F, 4.0F, 1.0F, 23.0F / 16.0F, 0.09F, 0.0F, 40, false, new Physique.Agility(9.0F, 2.5F, 0.05F, 0.08F)), sounds(),
         new Mount("torso", new Vector3f(0.0F, 33.33F, 0.46F), 1.2F, RUN_SPEED,
             new Mount.BiteArea(0.6F, 6.0F, 4.0F, 3.5F, 1.5F), LOW_BITE_HEIGHT, 2.2F, 7.5F), Attacks.BITES,
@@ -113,6 +114,8 @@ public class PteranodonEntity extends DinosaurEntity {
         goalSelector.addGoal(3, new FleeGoal(this, RUN_SPEED));
         goalSelector.addGoal(4, new HuntGoal(this, RUN_SPEED, new HuntGoal.Reach(3.2F, 5.8F), new HuntGoal.Reach(2.2F, 4.4F), LOW_BITE_HEIGHT, 3.0F));
         goalSelector.addGoal(5, new SitWhenOrderedToGoal(this));
+        goalSelector.addGoal(5, new ScavengeGoal(this, 1.5, new HuntGoal.Reach(3.2F, 5.8F), true));
+        goalSelector.addGoal(5, new ScavengeGoal(this, 1.5, new HuntGoal.Reach(3.2F, 5.8F), false));
         goalSelector.addGoal(6, new FlyAfterOwnerGoal(this));
         goalSelector.addGoal(7, new FollowGoal(this, 1.8));
         goalSelector.addGoal(8, new SoarGoal(this));
