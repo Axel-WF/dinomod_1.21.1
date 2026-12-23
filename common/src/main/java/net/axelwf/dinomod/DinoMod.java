@@ -5,6 +5,7 @@ import net.axelwf.dinomod.command.DinoModCommand;
 import net.axelwf.dinomod.registry.ModCreativeTabs;
 import net.axelwf.dinomod.registry.ModEntityTypes;
 import net.axelwf.dinomod.registry.ModItems;
+import net.axelwf.dinomod.registry.ModMenus;
 import net.minecraft.resources.ResourceLocation;
 
 public final class DinoMod {
@@ -23,6 +24,7 @@ public final class DinoMod {
         ModEntityTypes.register();
         ModCreativeTabs.register();
         ModItems.register();
+        ModMenus.register();
         CommandRegistrationEvent.EVENT.register((dispatcher, registry, selection) -> DinoModCommand.register(dispatcher));
     }
 

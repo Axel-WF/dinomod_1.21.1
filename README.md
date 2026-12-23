@@ -34,7 +34,7 @@ Sources live in `blockbench/` as Bedrock Entity projects.
 
 Animate in the same Blockbench project, then export with **Animation > Export Animations** to `common/src/main/resources/assets/dinomod/animations/entity/<species>.animation.json`.
 
-- Needed: `animation.<species>.idle`, `walk`, `run`, `roar`, `bite`, `bite_low`, `bite_run`, `fall`, `sleep`, `wake`, `stir` and `groggy`.
+- Needed: `animation.<species>.idle`, `walk`, `run`, `roar`, `bite`, `bite_low`, `bite_run`, `eat`, `fall`, `sleep`, `wake`, `stir` and `groggy`.
 - Only rotation and position keyframes with plain numbers work, linear or smooth. No scale, no Molang.
 - Walk and run stay in place, and both start as the right foot lands. The species' `walkStride` and `runStride` say how many blocks one cycle covers; the game speeds the cycle up or down to match how fast the dinosaur really moves, and mixes from walk to run as he gets faster.
 - In attacks, moving the `root` bone forward moves the dinosaur itself. The bites use this to lunge.
@@ -43,6 +43,7 @@ Animate in the same Blockbench project, then export with **Animation > Export An
 - `fall` has to end, and `wake` has to start, in the first pose of `sleep`. Those three need a key for every bone that any walking or idle animation moves. Lying hitboxes are sized from that same pose.
 - `stir` is added on top of `sleep` when he is about to wake up, and `groggy` on top of standing and walking when he is about to pass out.
 - Eyelids (`left_eyelid`, `right_eyelid`) hide inside the head. To close them, move them 0.7 outwards and 4 down.
+- `eat` only moves the jaw, because it plays both standing and lying down.
 - F3+T reloads animations for looks. Hitboxes and lunges need a restart.
 
 Watch one in-game with `/dinomod animate @e[type=dinomod:tyrannosaurus,limit=1,sort=nearest] roar` (or `bite`, `bite_low`, `bite_run`).
@@ -55,6 +56,15 @@ Watch one in-game with `/dinomod animate @e[type=dinomod:tyrannosaurus,limit=1,s
 - The signs: from half way he staggers, hangs his head and slows down. Asleep, he breathes faster, twitches and blinks when he is about to wake up.
 - `/dinomod torpor set <targets> <amount>` changes it, and `/dinomod torpor log <true|false>` switches the chat messages.
 - Narcotic: rotten flesh + poppy. Tranquilizer arrow: arrow + narcotic.
+
+## Taming
+
+- Right-click a knocked out dinosaur to open its inventory. It eats one item every 30 seconds, best food first.
+- The Tyrannosaurus needs 30 meals, about 15 minutes. Beef, porkchop and mutton are whole meals, other raw or cooked meat is half of one. The lists are the item tags `dinomod:<species>_favorites` and `dinomod:<species>_foods`.
+- He only sleeps for 10 minutes, so he needs narcotics: use the button in his inventory, or right-click him with one. Each adds 90 torpor, one more minute.
+- Hurting him sets the taming back, and waking up undoes it. He goes to the player who last fed him or opened his inventory.
+- Once tame, right-click switches between staying and following, and sneaking + right-click opens his inventory. He fights for his owner and eats from his inventory to heal. He never teleports to his owner: looking after him is part of the game.
+- `/dinomod tame <targets>` tames dinosaurs right away.
 
 ## Hunting
 

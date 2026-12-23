@@ -10,6 +10,8 @@ public enum DinosaurAction {
     BITE_LOW("bite_low", true, 8, 11),
     /** Down to the ground without slowing down, for targets that run. Only moves the front of the body. */
     BITE_RUN("bite_run", false, 6, 9),
+    /** Only moves the jaw, so it can do it lying down too. */
+    EAT("eat", false),
     /** Passing out. Ends lying on its side. */
     FALL("fall", true),
     /** Coming to. Ends standing. */

@@ -1,5 +1,6 @@
 package net.axelwf.dinomod.entity;
 
+import dev.architectury.registry.menu.MenuRegistry;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -16,29 +17,42 @@ import net.axelwf.dinomod.entity.hitbox.DinosaurPart;
 import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
 import net.axelwf.dinomod.entity.hitbox.HitboxRig;
+import net.axelwf.dinomod.inventory.DinosaurMenu;
 import net.axelwf.dinomod.mixin.EntityAccessor;
+import net.axelwf.dinomod.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -52,6 +66,7 @@ import org.joml.Vector3f;
  * attacks, projectiles, potions and clicks land on its {@link DinosaurPart}s, which follow the animation.
  */
 public abstract class DinosaurEntity extends TamableAnimal {
+    public static final int INVENTORY_SIZE = 27;
     /** Bones that share the head turn, from the shoulders up. Every dinosaur model has them. */
     private static final List<String> NECK_BONES = List.of("neck_lower", "neck_upper", "head");
     private static final EntityDataAccessor<Byte> ACTION = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BYTE);
@@ -78,6 +93,10 @@ public abstract class DinosaurEntity extends TamableAnimal {
     private static final float HIP_RADIUS = 1.25F;
     private static final float BITE_MARGIN = 0.5F;
     private static final int ROAR_SOUND_TICK = 11;
+    /** Torpor from one narcotic. For a Tyrannosaurus that is one more minute of sleep. */
+    private static final float NARCOTIC_DOSE = 90.0F;
+    /** How close a player has to be to any part of the body to use the inventory. */
+    private static final double INVENTORY_REACH = 8.0;
     /** When the body hits the ground while passing out. */
     private static final int FALL_IMPACT_TICK = 31;
     /** Height of the movement box while lying down, in blocks. */
@@ -94,6 +113,8 @@ public abstract class DinosaurEntity extends TamableAnimal {
     private final Set<Entity> bitten = new HashSet<>();
     private final TreeBreaker trees = new TreeBreaker(this);
     private final Torpor torpor;
+    private final Taming taming;
+    private final SimpleContainer inventory = new SimpleContainer(INVENTORY_SIZE);
     private @Nullable AABB partBounds;
     private @Nullable DinosaurPart struckPart;
     private @Nullable LivingEntity threat;
@@ -106,6 +127,7 @@ public abstract class DinosaurEntity extends TamableAnimal {
         this.animator = new DinosaurAnimator(species.animations(), NECK_BONES.stream().mapToInt(species.skeleton()::index).toArray(),
             species.walkStride(), species.runStride());
         this.torpor = new Torpor(this, species.maxTorpor());
+        this.taming = new Taming(this, species.diet());
         this.pose = new Pose(species.skeleton());
         this.frames = species.skeleton().createFrames();
         this.footPlanter = level.isClientSide ? new FootPlanter(species.skeleton()) : null;
@@ -143,12 +165,16 @@ public abstract class DinosaurEntity extends TamableAnimal {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         torpor.save(tag);
+        taming.save(tag);
+        ContainerHelper.saveAllItems(tag, inventory.getItems(), registryAccess());
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         torpor.load(tag);
+        taming.load(tag);
+        ContainerHelper.loadAllItems(tag, inventory.getItems(), registryAccess());
     }
 
     @Override
@@ -243,6 +269,81 @@ public abstract class DinosaurEntity extends TamableAnimal {
         return torpor;
     }
 
+    public Taming taming() {
+        return taming;
+    }
+
+    public SimpleContainer inventory() {
+        return inventory;
+    }
+
+    /** Anyone can tend to a wild dinosaur that is out. A tame one only lets its owner. */
+    public boolean canUseInventory(Player player) {
+        return isAlive() && (isTame() ? isOwnedBy(player) : isLyingDown())
+            && closestPoint(player.getEyePosition()).closerThan(player.getEyePosition(), INVENTORY_REACH);
+    }
+
+    @Override
+    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (!canUseInventory(player)) {
+            return InteractionResult.PASS;
+        }
+        if (!level().isClientSide) {
+            ItemStack stack = player.getItemInHand(hand);
+            if (isLyingDown() && stack.is(ModItems.NARCOTIC.get())) {
+                taming.tendedBy(player);
+                forceFeed(stack.copyWithCount(1));
+                stack.consume(1, player);
+            } else if (isKnockedOut() || player.isSecondaryUseActive()) {
+                taming.tendedBy(player);
+                MenuRegistry.openMenu((ServerPlayer) player, new SimpleMenuProvider((id, playerInventory, user) -> new DinosaurMenu(id, playerInventory, this), getName()));
+            } else {
+                setOrderedToSit(!isOrderedToSit());
+                getNavigation().stop();
+                player.displayClientMessage(Component.translatable("taming.dinomod." + (isOrderedToSit() ? "stay" : "follow"), getName()), true);
+            }
+        }
+        return InteractionResult.sidedSuccess(level().isClientSide);
+    }
+
+    public void forceFeed(ItemStack narcotic) {
+        chew(narcotic);
+        torpor.add(NARCOTIC_DOSE);
+    }
+
+    void chew(ItemStack food) {
+        if (!isActing()) {
+            start(DinosaurAction.EAT);
+        }
+        playSound(SoundEvents.GENERIC_EAT, 1.5F, 0.6F);
+        if (level() instanceof ServerLevel serverLevel) {
+            parts.stream().filter(part -> part.region() == HitRegion.HEAD).findFirst().ifPresent(mouth ->
+                serverLevel.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, food), mouth.getX(), mouth.getY(0.5), mouth.getZ(), 16, 0.6, 0.4, 0.6, 0.08));
+        }
+    }
+
+    @Override
+    protected void dropEquipment() {
+        super.dropEquipment();
+        inventory.removeAllItems().forEach(this::spawnAtLocation);
+    }
+
+    /** It is too big to pop up next to its owner. */
+    @Override
+    public boolean shouldTryTeleportToOwner() {
+        return false;
+    }
+
+    /** Leaves its owner's other animals alone. */
+    @Override
+    public boolean wantsToAttack(LivingEntity target, LivingEntity owner) {
+        return !hasSameOwner(target);
+    }
+
+    private boolean hasSameOwner(LivingEntity other) {
+        return getOwnerUUID() != null && other instanceof OwnableEntity pet && getOwnerUUID().equals(pet.getOwnerUUID());
+    }
+
     void syncTorpor(float share) {
         entityData.set(TORPOR, (byte) Mth.ceil(share * 100.0F));
     }
@@ -270,8 +371,12 @@ public abstract class DinosaurEntity extends TamableAnimal {
         entityData.set(KNOCKED_OUT, knockedOut);
     }
 
-    /** Drops the fight and runs. */
+    /** Drops the fight and runs. A tame one only drops the fight. */
     public void fleeFrom(LivingEntity threat) {
+        if (isTame()) {
+            setTarget(null);
+            return;
+        }
         if (this.threat == null) {
             TorporLog.report(this, "fleeing");
         }
@@ -425,6 +530,7 @@ public abstract class DinosaurEntity extends TamableAnimal {
             }
         } else {
             torpor.tick();
+            taming.tick();
             trees.tick();
             if (isActing()) {
                 tickAction();
@@ -486,7 +592,7 @@ public abstract class DinosaurEntity extends TamableAnimal {
     }
 
     private boolean canBite(LivingEntity target) {
-        return target != this && target.isAlive() && !isAlliedTo(target) && !isPassengerOfSameVehicle(target);
+        return target != this && target.isAlive() && !isAlliedTo(target) && !hasSameOwner(target) && !isPassengerOfSameVehicle(target);
     }
 
     private Animation currentAnimation() {
@@ -574,10 +680,14 @@ public abstract class DinosaurEntity extends TamableAnimal {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         DinosaurPart part = hitPart(source);
-        if (part == null) {
-            return super.hurt(source, amount);
+        float damage = part == null ? amount : amount * part.region().damageMultiplier();
+        boolean hurt = super.hurt(source, damage);
+        if (hurt) {
+            taming.hurt(damage);
         }
-        boolean hurt = super.hurt(source, amount * part.region().damageMultiplier());
+        if (part == null) {
+            return hurt;
+        }
         if (hurt && part.region() == HitRegion.HEAD && level() instanceof ServerLevel serverLevel) {
             double spread = part.getBbWidth() / 3.0;
             serverLevel.sendParticles(ParticleTypes.CRIT, part.getX(), part.getY(0.5), part.getZ(), 24, spread, spread, spread, 0.3);

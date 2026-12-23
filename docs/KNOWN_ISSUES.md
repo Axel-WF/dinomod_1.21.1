@@ -27,3 +27,9 @@
 **Status:** open. Affects the Tyrannosaurus.
 
 **What happens:** he always lies flat, so on a slope or next to a wall parts of him sink into blocks or hang in the air. He also stays put if water flows over him, and can drown.
+
+## 5. Tame dinosaurs get stuck in forests
+
+**Status:** open. Affects every dinosaur.
+
+**What happens:** dinosaurs only break trees while hunting or fleeing. A tame one that follows its owner has to walk around every tree, and stops when there is no way.

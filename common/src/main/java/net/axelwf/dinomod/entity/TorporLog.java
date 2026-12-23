@@ -5,7 +5,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 
-/** Tells nearby players about torpor in the chat while the system is being balanced. Switched with {@code /dinomod torpor log}. */
+/** Tells nearby players about torpor and taming in the chat while the system is being balanced. Switched with {@code /dinomod torpor log}. */
 public final class TorporLog {
     private static final double DISTANCE = 64.0;
 

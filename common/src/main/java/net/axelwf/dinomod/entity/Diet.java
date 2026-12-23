@@ -1,0 +1,32 @@
+package net.axelwf.dinomod.entity;
+
+import net.axelwf.dinomod.DinoMod;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * What a species eats.
+ *
+ * @param favorites count as a whole meal
+ * @param foods count as half a meal
+ * @param mealsToTame whole meals until it trusts whoever feeds it
+ */
+public record Diet(TagKey<Item> favorites, TagKey<Item> foods, int mealsToTame) {
+    private static final float OTHER_FOOD_VALUE = 0.5F;
+
+    /** Reads the item tags {@code dinomod:<species>_favorites} and {@code dinomod:<species>_foods}. */
+    public static Diet of(String species, int mealsToTame) {
+        return new Diet(tag(species + "_favorites"), tag(species + "_foods"), mealsToTame);
+    }
+
+    private static TagKey<Item> tag(String name) {
+        return TagKey.create(Registries.ITEM, DinoMod.id(name));
+    }
+
+    /** In whole meals, 0 for anything it does not eat. */
+    public float value(ItemStack stack) {
+        return stack.is(favorites) ? 1.0F : stack.is(foods) ? OTHER_FOOD_VALUE : 0.0F;
+    }
+}
