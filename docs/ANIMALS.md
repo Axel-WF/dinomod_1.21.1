@@ -13,7 +13,7 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 | Under 50 cm | 5x or more, picked by hand so it ends up around 1 to 2.5 blocks |
 
 - Lengths run from nose to tail. Flying animals use their wingspan and the mammoth its shoulder height.
-- There are two exceptions. The Utahraptor's 1.3x was picked by eye in the game. The Megalodon keeps its real size, taken from the largest estimate, because it would be 46 blocks long at 1.9x.
+- There are three exceptions. The Utahraptor's 1.3x was picked by eye in the game. The Parasaurolophus is only 10 blocks long, so he stays handy as a first mount. The Megalodon keeps its real size, taken from the largest estimate, because it would be 46 blocks long at 1.9x.
 - Real sizes are rounded estimates for a large adult.
 - Decide the size before modeling. Changing it later means rebuilding the model to keep the skin's pixels right.
 - Roles are ideas, not final.
@@ -42,7 +42,7 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 | 13 | Stegosaurus | Late Jurassic | 9 m | 1.9x | **17.1 blocks** | Tail spikes, back plates block arrows |
 | 14 | Ankylosaurus | Late Cretaceous | 8 m | 1.9x | **15.2 blocks** | Mines ore with its tail |
 | 15 | Brachiosaurus | Late Jurassic | 22 m | 1.9x | **41.8 blocks** | Walking base, rare, open plains only |
-| 16 | Parasaurolophus | Late Cretaceous | 9 m | 1.9x | **17.1 blocks** | First mount, warns of predators |
+| 16 | Parasaurolophus | Late Cretaceous | 9 m | 1.1x | **10.0 blocks** | First mount, warns of predators |
 | 17 | Therizinosaurus | Late Cretaceous | 10 m | 1.9x | **19.0 blocks** | Harvests with its claws, very territorial |
 | 18 | Pachycephalosaurus | Late Cretaceous | 4.5 m | 1.9x | **8.6 blocks** | Headbutt that stuns |
 | 19 | Gallimimus | Late Cretaceous | 6 m | 1.9x | **11.4 blocks** | Fastest land mount |
