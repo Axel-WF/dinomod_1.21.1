@@ -30,6 +30,7 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 ## Attacks
 
 - `Attacks` says what a species does on the ground, and both riders and `HuntGoal` use it. A new move is a new `DinosaurAction` with the ticks in which it hurts, plus one line in `Attacks`.
+- Young ones do not do everything. `DinosaurAction.from` has to know a new move that is not an attack, and fixed damage has to be multiplied with `growth().strength()`.
 - **New actions and colors go at the end of their enum.** Clients and servers exchange the position in the list.
 - `DinosaurAction.strikesWith` says which regions hurt during an attack: head and horns, only the front legs for a stomp, and only the tail for a whip. Add a line there for anything new.
 - A tail is too fast to check what it touches in every tick, so `Attacks.Whip` also has a box behind him, which counts with and without a rider.

@@ -84,8 +84,9 @@ public final class Charging {
         this.charge = charge;
     }
 
+    /** Whether its species does this at all, and it is old enough. */
     public boolean canCharge() {
-        return charge != null;
+        return charge != null && dinosaur.growth().hasReached(DinosaurAction.SCRAPE.from());
     }
 
     public boolean isWanted() {
@@ -124,7 +125,7 @@ public final class Charging {
     }
 
     public boolean start() {
-        if (charge == null || isBusy() || !canGoOn() || !dinosaur.onGround()) {
+        if (!canCharge() || isBusy() || !canGoOn() || !dinosaur.onGround()) {
             return false;
         }
         if (dinosaur.moved().horizontalDistance() > RUNNING_START && !dinosaur.isRooted()) {
@@ -297,7 +298,7 @@ public final class Charging {
         float power = (float) Math.min(speed * TICKS_PER_SECOND / charge.speed(), 1.0);
         DamageSource source = dinosaur.damageSources().mobAttack(dinosaur);
         boolean shielded = target.isDamageSourceBlocked(source);
-        if (!target.hurt(source, Mth.lerp(power, charge.minDamage(), charge.maxDamage())) && !shielded) {
+        if (!target.hurt(source, Mth.lerp(power, charge.minDamage(), charge.maxDamage()) * dinosaur.growth().strength()) && !shielded) {
             return;
         }
         dinosaur.setLastHurtMob(target);

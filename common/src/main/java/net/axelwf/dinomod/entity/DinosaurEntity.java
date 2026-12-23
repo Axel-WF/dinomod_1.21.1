@@ -155,8 +155,6 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private static final Set<Integer> GRAZE_SOUND_TICKS = Set.of(31, 53, 75);
     /** Share of a full stomach that a new one has at least. */
     private static final float LEAST_FOOD_IN_THE_WILD = 0.4F;
-    /** Younger hunters than this scare nobody. */
-    private static final float SCARY_AGE = 0.5F;
 
     private final DinosaurSpecies species;
     private final DinosaurAnimator animator;
@@ -390,8 +388,13 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return animator.actionTicks();
     }
 
-    /** Starts an action on the server. Does nothing while another one is playing, or if its species cannot do this. */
+    /** Starts an action on the server. Does nothing while another one is playing, or if its species cannot do this or it is too young. */
     public boolean perform(DinosaurAction action) {
+        return growth.hasReached(action.from()) && animate(action);
+    }
+
+    /** The same at any age. */
+    public boolean animate(DinosaurAction action) {
         if (isActing() && !action().isIdle() || isKnockedOut() || !isAlive() || action.isRooted() && !hasHold() || !species.animations().has(action.animation())) {
             return false;
         }
@@ -411,9 +414,9 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         entityData.set(ACTION, (byte) action.ordinal());
     }
 
-    /** Bends down to something on the ground. It moves like for a bite or for grazing, but hurts nobody. Works like {@link #perform}. */
+    /** Bends down to something on the ground. It moves like for a bite or for grazing, but hurts nobody. Works like {@link #animate}. */
     public boolean pickUp() {
-        pickingUp = perform(species.diet().grazes() ? DinosaurAction.GRAZE : attacks().low());
+        pickingUp = animate(species.diet().grazes() ? DinosaurAction.GRAZE : attacks().low());
         return pickingUp;
     }
 
@@ -522,7 +525,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     /** Whether plant eaters run from it: it eats meat, is awake and old enough, and too big to fly. */
     public boolean isScary() {
-        return species.attacks() == Attacks.BITES && !flying.canFly() && !isKnockedOut() && isAlive() && growth.share() >= SCARY_AGE;
+        return species.attacks() == Attacks.BITES && !flying.canFly() && !isKnockedOut() && isAlive() && growth.hasReached(GrowthStage.ADOLESCENT);
     }
 
     public Pouncing pouncing() {
@@ -531,6 +534,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     public Pack pack() {
         return pack;
+    }
+
+    /** Whether it looks for prey and players by itself. The young ones only defend themselves. */
+    public boolean isWildHunter() {
+        return !isTame() && growth.hasReached(GrowthStage.ADOLESCENT);
     }
 
     public Flying flying() {
@@ -687,9 +695,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
                 stack.consume(1, player);
             } else if (isKnockedOut() || player.isSecondaryUseActive()) {
                 openCustomInventoryScreen(player);
-            } else if (isSaddled()) {
+            } else if (isSaddled() && riding.canCarry()) {
                 player.startRiding(this);
-            } else if (riding.accepts(stack)) {
+            } else if (riding.fits(stack) && !riding.canCarry()) {
+                player.displayClientMessage(Component.translatable("riding.dinomod.too_young", getName()), true);
+            } else if (riding.fits(stack)) {
                 riding.putOn(stack.consumeAndReturn(1, player));
             } else {
                 toggleStaying(player);
@@ -927,9 +937,9 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         entityData.set(KNOCKED_OUT, knockedOut);
     }
 
-    /** Drops the fight and runs. A tame one only drops the fight. */
+    /** Drops the fight and runs. A tame one only drops the fight, unless it is a baby. */
     public void fleeFrom(LivingEntity threat) {
-        if (isTame()) {
+        if (isTame() && growth.hasReached(GrowthStage.JUVENILE)) {
             setTarget(null);
             return;
         }
@@ -951,7 +961,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     @Override
     public boolean canAttack(LivingEntity target) {
-        return threat == null && super.canAttack(target);
+        return threat == null && growth.hasReached(GrowthStage.JUVENILE) && super.canAttack(target);
     }
 
     void passOut() {
@@ -975,6 +985,17 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         setKnockedOut(false);
         start(DinosaurAction.WAKE);
         play(species.sounds().wake());
+    }
+
+    /** Vanilla would only count adults. */
+    @Override
+    protected boolean shouldDropLoot() {
+        return growth.hasReached(GrowthStage.ADOLESCENT);
+    }
+
+    @Override
+    public boolean shouldDropExperience() {
+        return growth.hasReached(GrowthStage.ADOLESCENT);
     }
 
     /** What it has left of its movement speed attribute, from 1 when fresh. */
@@ -1187,7 +1208,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             }
             if (animator.breathed() && !isSilent()) {
                 DinosaurSounds.Sound breath = species.sounds().breath();
-                level().playLocalSound(getX(), getY(), getZ(), breath.event(), getSoundSource(), breath.volume(), breath.pitch(), false);
+                level().playLocalSound(getX(), getY(), getZ(), breath.event(), getSoundSource(), breath.volume() * growth.loudness(), breath.pitch() * growth.pitch(), false);
             }
         } else {
             torpor.tick();
@@ -1212,7 +1233,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** For sounds that follow the animation, which each client times for itself. */
     private void playLocally(DinosaurSounds.Sound sound, float loudness) {
         if (!isSilent()) {
-            level().playLocalSound(getX(), getY(), getZ(), sound.event(), getSoundSource(), sound.volume() * loudness, sound.pitch() + random.nextFloat() * 0.1F, false);
+            level().playLocalSound(getX(), getY(), getZ(), sound.event(), getSoundSource(), sound.volume() * loudness * growth.loudness(), sound.pitch() * growth.pitch() + random.nextFloat() * 0.1F, false);
         }
     }
 
@@ -1266,7 +1287,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** The sound moves along with it. */
     private void play(DinosaurSounds.Sound sound) {
         if (!isSilent()) {
-            level().playSound(null, this, sound.event(), getSoundSource(), sound.volume(), sound.pitch());
+            level().playSound(null, this, sound.event(), getSoundSource(), sound.volume() * growth.loudness(), sound.pitch() * growth.pitch());
         }
     }
 
@@ -1277,7 +1298,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** Its body comes down on the ground after a hop. */
     void slap(float loudness) {
         DinosaurSounds.Sound step = species.sounds().step();
-        playSound(step.event(), step.volume() * loudness, step.pitch() + random.nextFloat() * 0.1F);
+        playSound(step.event(), step.volume() * loudness * growth.loudness(), step.pitch() * growth.pitch() + random.nextFloat() * 0.1F);
     }
 
     void hitGround() {
@@ -1521,6 +1542,9 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         if (hurt) {
             taming.hurt(damage);
             pouncing.hurt(damage);
+            if (!growth.hasReached(GrowthStage.JUVENILE) && isAlive() && !isKnockedOut() && source.getEntity() instanceof LivingEntity attacker && !isOwnedBy(attacker)) {
+                fleeFrom(attacker);
+            }
         }
         if (part == null) {
             return hurt;

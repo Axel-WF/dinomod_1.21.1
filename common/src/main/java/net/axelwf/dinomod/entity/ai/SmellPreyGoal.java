@@ -26,7 +26,7 @@ public final class SmellPreyGoal extends NearestAttackableTargetGoal<LivingEntit
 
     @Override
     public boolean canUse() {
-        if (dinosaur.isTame() || !dinosaur.isDiving()) {
+        if (!dinosaur.isWildHunter() || !dinosaur.isDiving()) {
             return false;
         }
         hungry = dinosaur.getRandom().nextInt(APPETITE / INTERVAL) == 0;

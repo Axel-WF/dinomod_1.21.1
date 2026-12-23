@@ -1,6 +1,6 @@
 # Growing dinosaurs
 
-**Status:** size, strength, speed and the shapes of all six species work, with `/dinomod growth set`. Nothing grows by itself yet, and babies still behave like adults.
+**Status:** size, strength, speed and the shapes of all six species work, with `/dinomod growth set`, and every stage behaves its age. Nothing grows by itself yet.
 
 Babies like in ARK: a big head on a small body, slowly growing into the full animal. How to get one is in [TAMING.md](TAMING.md). That builds on this, so this comes first.
 
@@ -50,7 +50,8 @@ Big head and eyes, short neck, legs and tail, and hardly any crest, horns or sai
 
 | Class | Job |
 |---|---|
-| `entity/Growth` | How far one dinosaur has grown, and its size and strength. Same pattern as `Torpor` and `Stamina`. Still to come: `tick` and `stage()` |
+| `entity/Growth` | How far one dinosaur has grown, and its size and strength. Same pattern as `Torpor` and `Stamina`. Still to come: `tick` |
+| `entity/GrowthStage` | The four stages. `Growth.hasReached` says whether it is old enough for something |
 | `animation/NewbornShape` | The shape of a newborn of one species. Comes from the last argument of `DinosaurSpecies.load` |
 | `animation/Proportions` | Turns the grown share into a size per bone, and keeps feet and head where they belong |
 
@@ -122,25 +123,29 @@ Those bites are for juveniles and older, whose heads are smaller already. Asleep
 
 ### Behavior
 
+`DinosaurAction.from` says from which stage on it does something by itself, and `perform` asks it. `animate` ignores the age.
+
 | What | Where | From |
 |---|---|---|
 | Fighting at all | `DinosaurEntity.canAttack`, which every target goal asks | Juvenile |
-| Running from whoever hurts it, also when tame | `hurt` calls `fleeFrom`, which only drops the fight for tame ones today | Only babies |
-| Attacking on sight and hunting | `AttackOnSightGoal`, `FishGoal`, `SmellPreyGoal` | Adolescent |
+| Running from whoever hurts it, also when tame | `hurt` calls `fleeFrom`. A tame one stops after 24 blocks and comes back to its owner | Only babies |
+| Helping mates, and babies that run | `JoinPackGoal` | Adolescent |
+| Attacking on sight and hunting | `isWildHunter`, for `AttackOnSightGoal`, `HuntPreyGoal`, `FishGoal`, `SmellPreyGoal` | Adolescent |
 | Roar, pounce, charge, take-off | `DinosaurEntity.perform`, `Pouncing.start`, `Charging`, `Flying` | Adolescent |
-| Saddle and riding | `Riding.accepts`, which the saddle slot and the right-click both use | Adolescent |
+| Saddle and riding | `Riding.canCarry` | Adolescent |
 | Breaking trees | `TreeBreaker.isActive` | Adult |
 
 - The Megalodon and the Spinosaurus swim from birth.
-- Sounds: all go through `play`, `playLocally`, `slap` and the breath in `tick`. Give them one factor each for pitch (up to 1.6) and volume (down to 0.4).
-- Loot: vanilla gives none for babies because of `isBaby`. That would also be true at 99%, so let `shouldDropLoot` and `shouldDropExperience` start at adolescent.
+- Sounds: all go through `play`, `playLocally`, `slap` and the breath in `tick`. They have one factor each for pitch (up to 1.6) and volume (down to 0.4).
+- Loot: vanilla gives none for babies because of `isBaby`. That would also be true at 99%, so `shouldDropLoot` and `shouldDropExperience` start at adolescent.
+- Damage that does not come from the attribute, like for charging and pouncing, is multiplied with `Growth.strength`.
 
 ## Order
 
 1. ✓ **Size and strength:** `Growth`, attributes, saving, sending, and `/dinomod growth set <targets> <percent>`. Now it can be tried without breeding.
 2. ✓ **Shape** on the Tyrannosaurus, with feet, head and steps. **Show it to the owner at 0, 10, 50 and 100% before going on.**
 3. ✓ **The other five**, and the speeds in `Flight` and `Dive`.
-4. **Behavior** per stage, sounds, following.
+4. ✓ **Behavior** per stage, sounds, following.
 5. **Time:** growing by itself, the game rule, walls.
 6. README.
 

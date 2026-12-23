@@ -8,8 +8,6 @@ import net.minecraft.world.phys.Vec3;
 
 /** Swims off into the deep until a threat is far away. For those that never leave the water. */
 public final class SwimAwayGoal extends Goal {
-    private static final double SAFE_DISTANCE = 72.0;
-    private static final int CALM_TICKS = 100;
     /** When it cannot get away by then, it goes back to fighting. */
     private static final int MAX_TICKS = 800;
     private static final double STEP = 32.0;
@@ -31,11 +29,7 @@ public final class SwimAwayGoal extends Goal {
     @Override
     public boolean canContinueToUse() {
         LivingEntity threat = dinosaur.threat();
-        if (threat == null || !threat.isAlive() || dinosaur.tickCount >= endAt) {
-            return false;
-        }
-        boolean calm = dinosaur.tickCount - dinosaur.getLastHurtByMobTimestamp() > CALM_TICKS;
-        return !calm || dinosaur.distanceToSqr(threat) < SAFE_DISTANCE * SAFE_DISTANCE;
+        return threat != null && threat.isAlive() && dinosaur.tickCount < endAt && !FleeGoal.isSafe(dinosaur, threat);
     }
 
     @Override

@@ -20,6 +20,8 @@ public final class FollowGoal extends Goal {
     /** How long it tries to step aside. */
     private static final int STEP_ASIDE_TICKS = 100;
     private static final double STEP_ASIDE_SPEED = 1.2;
+    /** Blocks per tick. Even a newborn keeps up with a player who walks. */
+    private static final double SLOWEST = 0.23;
     /** It is stuck when it does not get this many blocks further in that many ticks. */
     private static final double PROGRESS = 2.0;
     private static final int STUCK_TICKS = 60;
@@ -106,7 +108,7 @@ public final class FollowGoal extends Goal {
         }
         nextPath = dinosaur.tickCount + PATH_INTERVAL;
         Vec3 place = company.placeOnGround(owner);
-        double pace = steppingAside ? Math.min(speed, STEP_ASIDE_SPEED) : speed;
+        double pace = steppingAside ? Math.min(speed, STEP_ASIDE_SPEED) : Math.max(speed, dinosaur.speedModifierFor(SLOWEST));
         if (place != null) {
             dinosaur.getNavigation().moveTo(place.x, place.y, place.z, pace);
         } else if (company.isLeftBehind(owner)) {

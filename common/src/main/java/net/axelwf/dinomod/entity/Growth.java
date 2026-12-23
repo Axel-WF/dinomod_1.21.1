@@ -17,6 +17,9 @@ public final class Growth {
     private static final float NEWBORN_SIZE = 0.25F;
     private static final float NEWBORN_STRENGTH = 0.1F;
     private static final float NEWBORN_STAMINA = 0.5F;
+    /** What it does to its sounds. */
+    private static final float NEWBORN_PITCH = 1.6F;
+    private static final float NEWBORN_LOUDNESS = 0.4F;
     /** It has to get up a whole block, in blocks, or it could not follow anyone. */
     private static final double MIN_STEP = 1.0;
     private static final String TAG = "Grown";
@@ -33,7 +36,12 @@ public final class Growth {
     }
 
     public boolean isAdult() {
-        return share() >= 1.0F;
+        return hasReached(GrowthStage.ADULT);
+    }
+
+    /** Whether it is old enough for what this stage can do. */
+    public boolean hasReached(GrowthStage stage) {
+        return share() >= stage.start();
     }
 
     /** Makes it younger or older. It stays as hurt, drugged, tired and hungry as it was. */
@@ -47,6 +55,12 @@ public final class Growth {
         dinosaur.torpor().set(torpor * dinosaur.torpor().max());
         dinosaur.stamina().fill(stamina);
         dinosaur.food().fill(food);
+        if (!hasReached(GrowthStage.ADOLESCENT)) {
+            dinosaur.ejectPassengers();
+        }
+        if (!hasReached(GrowthStage.JUVENILE)) {
+            dinosaur.setTarget(null);
+        }
     }
 
     private void apply(float share) {
@@ -92,6 +106,15 @@ public final class Growth {
     /** What it has of an adult's health, damage, stomach and resistance to torpor. */
     float strength() {
         return part(NEWBORN_STRENGTH);
+    }
+
+    /** How much higher and quieter it sounds. */
+    float pitch() {
+        return part(NEWBORN_PITCH);
+    }
+
+    float loudness() {
+        return part(NEWBORN_LOUDNESS);
     }
 
     /** The same for stamina. */

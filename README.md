@@ -132,12 +132,24 @@ Watch one in-game with `/dinomod animate @e[type=dinomod:tyrannosaurus,limit=1,s
 
 ## Growing
 
-Not finished: nothing grows by itself yet, and babies still behave like adults. The plan is in [GROWING.md](docs/GROWING.md), and how to make the babies of a new species in [BABY_GUIDE.md](docs/BABY_GUIDE.md).
+Not finished: nothing grows by itself yet. The plan is in [GROWING.md](docs/GROWING.md), and how to make the babies of a new species in [BABY_GUIDE.md](docs/BABY_GUIDE.md).
 
 - `/dinomod growth set <targets> <percent>` makes dinosaurs younger or older. 0 is a newborn, 100 an adult.
 - A spawn egg used on an adult gives a newborn.
 - A newborn has a quarter of the size and a tenth of the health and damage. Both rise evenly until it is an adult.
-- Smaller ones run, fly and dive more slowly: half as fast as an adult at birth.
+- Smaller ones run, fly and dive more slowly: half as fast as an adult at birth. Tame ones still keep up with a player who walks.
+- What it can do depends on its stage (`GrowthStage`):
+
+| Stage | Grown | What it can do |
+|---|---|---|
+| Baby | 0 to 10% | Follows its owner. Cannot fight, and runs from whoever hurts it, also when it is tame |
+| Juvenile | 10 to 50% | Defends itself and its owner, but only bites weakly |
+| Adolescent | 50 to 100% | Hunts, roars, pounces, charges, flies, and carries a saddle and a rider |
+| Adult | 100% | Breaks trees |
+
+- When somebody hurts a baby, the adults of its herd or pack come to help. A Parasaurolophus herd runs away together instead.
+- The young sound higher and quieter, and scare no Parasaurolophus until they are half grown.
+- `/dinomod animate` plays any animation at any age.
 
 ## Riding
 
@@ -177,7 +189,7 @@ Not finished: nothing grows by itself yet, and babies still behave like adults. 
 ## Warning the others
 
 - A Parasaurolophus never attacks first. It notices meat eaters up to 32 blocks away when it can see them, and up to 14 when it cannot (`AlarmGoal`). It calls through its crest, and every one of the herd within 48 blocks runs away. When the hunter is close or already after somebody, it only hoots and runs at once. The same happens when somebody hurts one.
-- Pteranodons, unconscious hunters and those that are less than half grown scare nobody. A Megalodon only does right at the shore.
+- Pteranodons, unconscious hunters and the [young](#growing) scare nobody. A Megalodon only does right at the shore.
 - It runs 10.2 blocks per second, a bit faster than a Tyrannosaurus and slower than a Utahraptor. Whatever catches up gets the tail. When there is no way out, it turns around and kicks (`FleeGoal`).
 - A tame one stays and warns its owner instead, also with a rider: it hoots when a hunter comes closer than 40 blocks, even behind a hill, and when a mob within 24 blocks is after it or its owner. It leaves out your own dinosaurs, waits 10 seconds between two warnings, and mentions the same hunter again after a minute.
 - When calm, it grazes, see [food](#food).

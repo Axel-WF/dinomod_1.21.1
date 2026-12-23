@@ -36,6 +36,7 @@
   "taming.dinomod.done": "%s trusts you now",
   "taming.dinomod.stay": "%s stays here",
   "taming.dinomod.follow": "%s follows you",
+  "riding.dinomod.too_young": "%s is too young to carry you",
   "container.dinomod.force_feed": "Force-feed narcotic",
   "container.dinomod.stay": "Tell it to stay",
   "container.dinomod.follow": "Tell it to follow",

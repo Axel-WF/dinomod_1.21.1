@@ -73,7 +73,7 @@ public final class Pouncing {
     }
 
     private boolean isReady() {
-        return pounce != null && dinosaur.tickCount >= readyAt && dinosaur.onGround() && !dinosaur.isInDeepWater();
+        return pounce != null && dinosaur.growth().hasReached(DinosaurAction.POUNCE.from()) && dinosaur.tickCount >= readyAt && dinosaur.onGround() && !dinosaur.isInDeepWater();
     }
 
     /** Tells it where its prey is and how fast that moves, in blocks per tick. The leap goes to where the prey will be. Only counts while it crouches. */
@@ -180,16 +180,16 @@ public final class Pouncing {
             dinosaur.setPrey(prey);
         }
         dinosaur.start(held ? DinosaurAction.PIN : DinosaurAction.LAND);
-        prey.hurt(source, pounce.damage());
+        prey.hurt(source, pounce.damage() * dinosaur.growth().strength());
     }
 
     private void tickHold() {
         LivingEntity prey = dinosaur.prey();
-        if (prey == null || dinosaur.action() != DinosaurAction.PIN || pain >= pounce.grip() || !isDown(prey)) {
+        if (prey == null || dinosaur.action() != DinosaurAction.PIN || pain >= pounce.grip() * dinosaur.growth().strength() || !isDown(prey)) {
             release();
         } else if (BITE_TICKS.contains(dinosaur.actionTicks())) {
             dinosaur.playBiteSound();
-            prey.hurt(dinosaur.damageSources().mobAttack(dinosaur), pounce.biteDamage());
+            prey.hurt(dinosaur.damageSources().mobAttack(dinosaur), pounce.biteDamage() * dinosaur.growth().strength());
         }
     }
 

@@ -4,6 +4,7 @@ import java.util.EnumSet;
 import net.axelwf.dinomod.entity.Attacks;
 import net.axelwf.dinomod.entity.DinosaurAction;
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.GrowthStage;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
@@ -17,6 +18,8 @@ import org.jetbrains.annotations.Nullable;
 public final class FleeGoal extends Goal {
     /** In blocks. Beyond the distance at which it notices or keeps hunting anyone. */
     private static final double SAFE_DISTANCE = 72.0;
+    /** A tame baby does not lose its owner. */
+    private static final double TAME_SAFE_DISTANCE = 24.0;
     private static final int CALM_TICKS = 100;
     /** When it cannot get away by then, it goes back to fighting. */
     private static final int MAX_TICKS = 800;
@@ -53,11 +56,15 @@ public final class FleeGoal extends Goal {
     @Override
     public boolean canContinueToUse() {
         LivingEntity threat = dinosaur.threat();
-        if (threat == null || !threat.isAlive() || dinosaur.tickCount >= endAt) {
-            return false;
+        return threat != null && threat.isAlive() && dinosaur.tickCount < endAt && !isSafe(dinosaur, threat);
+    }
+
+    /** Whether it is far away, and a wild one also has to have calmed down. */
+    static boolean isSafe(DinosaurEntity dinosaur, LivingEntity threat) {
+        if (dinosaur.isTame()) {
+            return !dinosaur.closerThan(threat, TAME_SAFE_DISTANCE);
         }
-        boolean calm = dinosaur.tickCount - dinosaur.getLastHurtByMobTimestamp() > CALM_TICKS;
-        return !calm || dinosaur.distanceToSqr(threat) < SAFE_DISTANCE * SAFE_DISTANCE;
+        return dinosaur.tickCount - dinosaur.getLastHurtByMobTimestamp() > CALM_TICKS && !dinosaur.closerThan(threat, SAFE_DISTANCE);
     }
 
     @Override
@@ -88,7 +95,7 @@ public final class FleeGoal extends Goal {
             nextLook = dinosaur.tickCount + LOOK_INTERVAL;
             way = findWay(threat.position());
         }
-        if (dinosaur.attacks().whip() != null && dinosaur.tickCount >= nextDefense && defend(threat, dinosaur.attacks().whip())) {
+        if (dinosaur.attacks().whip() != null && dinosaur.growth().hasReached(GrowthStage.JUVENILE) && dinosaur.tickCount >= nextDefense && defend(threat, dinosaur.attacks().whip())) {
             return;
         }
         if (way != null) {

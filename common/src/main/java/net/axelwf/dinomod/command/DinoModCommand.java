@@ -144,7 +144,7 @@ public final class DinoModCommand {
     private static int animate(CommandContext<CommandSourceStack> context, DinosaurAction action) throws CommandSyntaxException {
         int started = 0;
         for (Entity entity : EntityArgument.getEntities(context, TARGETS)) {
-            if (entity instanceof DinosaurEntity dinosaur && dinosaur.perform(action)) {
+            if (entity instanceof DinosaurEntity dinosaur && dinosaur.animate(action)) {
                 started++;
             }
         }

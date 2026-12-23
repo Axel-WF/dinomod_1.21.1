@@ -65,8 +65,18 @@ public final class Riding {
         return saddle;
     }
 
-    public boolean accepts(ItemStack stack) {
+    /** Whether it is old enough for a rider. */
+    public boolean canCarry() {
+        return dinosaur.growth().hasReached(GrowthStage.ADOLESCENT);
+    }
+
+    /** Whether this is a saddle for its species. */
+    boolean fits(ItemStack stack) {
         return stack.getItem() instanceof DinosaurSaddleItem item && item.fits(dinosaur);
+    }
+
+    public boolean accepts(ItemStack stack) {
+        return fits(stack) && canCarry();
     }
 
     void putOn(ItemStack stack) {

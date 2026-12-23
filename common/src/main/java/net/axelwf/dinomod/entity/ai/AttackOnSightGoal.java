@@ -57,11 +57,11 @@ public final class AttackOnSightGoal extends NearestAttackableTargetGoal<Player>
 
     @Override
     public boolean canUse() {
-        return !dinosaur.isTame() && super.canUse();
+        return dinosaur.isWildHunter() && super.canUse();
     }
 
     @Override
     public boolean canContinueToUse() {
-        return !dinosaur.isTame() && super.canContinueToUse();
+        return dinosaur.isWildHunter() && super.canContinueToUse();
     }
 }

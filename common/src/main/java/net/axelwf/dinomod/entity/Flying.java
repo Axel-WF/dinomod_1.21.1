@@ -92,7 +92,7 @@ public final class Flying {
 
     /** Whether it could leave the ground right now. */
     public boolean canTakeOff() {
-        return flight != null && !dinosaur.isAirborne() && !dinosaur.isActing() && !dinosaur.isKnockedOut() && dinosaur.isAlive()
+        return flight != null && dinosaur.growth().hasReached(DinosaurAction.TAKE_OFF.from()) && !dinosaur.isAirborne() && !dinosaur.isActing() && !dinosaur.isKnockedOut() && dinosaur.isAlive()
             && (dinosaur.onGround() || dinosaur.isAfloat())
             && dinosaur.level().noBlockCollision(dinosaur, dinosaur.getBoundingBox().expandTowards(0.0, HEADROOM, 0.0));
     }

@@ -64,7 +64,7 @@ public final class TreeBreaker {
     }
 
     private boolean isActive() {
-        return dinosaur.physique().breaksTrees()
+        return dinosaur.physique().breaksTrees() && dinosaur.growth().isAdult()
             && (dinosaur.isAggressive() || dinosaur.threat() != null || dinosaur.tickCount < pushUntil || isSpurredOn())
             && dinosaur.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
     }

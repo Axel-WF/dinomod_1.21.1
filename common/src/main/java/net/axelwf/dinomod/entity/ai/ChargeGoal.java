@@ -67,6 +67,10 @@ public final class ChargeGoal extends HuntGoal {
     @Override
     protected void attack(LivingEntity target, Vec3 point) {
         Charging charging = dinosaur.charging();
+        if (!charging.canCharge()) {
+            super.attack(target, point);
+            return;
+        }
         if (charging.isActive()) {
             charged = true;
             run(target);

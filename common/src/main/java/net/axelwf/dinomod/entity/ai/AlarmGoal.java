@@ -90,8 +90,9 @@ public final class AlarmGoal extends Goal {
 
     /** Calls, and runs with every wild mate that hears it. */
     public static void raise(DinosaurEntity caller, LivingEntity danger, DinosaurAction call) {
-        if (caller.threat() == null) {
-            caller.perform(call);
+        if (caller.threat() == null && !caller.perform(call)) {
+            // A baby cannot call yet.
+            caller.perform(DinosaurAction.WARN);
         }
         caller.fleeFrom(danger);
         caller.pack().mates(CALL_DISTANCE).stream().filter(mate -> mate.threat() == null).forEach(mate -> mate.fleeFrom(danger));

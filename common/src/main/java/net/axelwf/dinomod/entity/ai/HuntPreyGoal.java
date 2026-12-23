@@ -37,7 +37,7 @@ public final class HuntPreyGoal extends NearestAttackableTargetGoal<LivingEntity
 
     @Override
     public boolean canUse() {
-        if (dinosaur.isTame() || !dinosaur.food().isHunting() || dinosaur.tickCount < nextHunt) {
+        if (!dinosaur.isWildHunter() || !dinosaur.food().isHunting() || dinosaur.tickCount < nextHunt) {
             return false;
         }
         strength = strength(dinosaur);
@@ -46,7 +46,7 @@ public final class HuntPreyGoal extends NearestAttackableTargetGoal<LivingEntity
 
     @Override
     public boolean canContinueToUse() {
-        return !dinosaur.isTame() && dinosaur.food().isHunting() && !isStuck() && super.canContinueToUse();
+        return dinosaur.isWildHunter() && dinosaur.food().isHunting() && !isStuck() && super.canContinueToUse();
     }
 
     private boolean isStuck() {

@@ -19,7 +19,7 @@ public final class FishGoal extends NearestAttackableTargetGoal<AbstractFish> {
 
     @Override
     public boolean canUse() {
-        return !dinosaur.isTame() && dinosaur.isInDeepWater() && super.canUse();
+        return dinosaur.isWildHunter() && dinosaur.isInDeepWater() && super.canUse();
     }
 
     @Override

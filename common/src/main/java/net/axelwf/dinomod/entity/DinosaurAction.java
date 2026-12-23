@@ -133,6 +133,14 @@ public enum DinosaurAction {
         return lastBiteTick > 0 || this == POUNCE || this == LAND || this == PIN;
     }
 
+    /** How old it has to be to do this by itself. */
+    GrowthStage from() {
+        return switch (this) {
+            case ROAR, CALL, POUNCE, TAKE_OFF, SCRAPE -> GrowthStage.ADOLESCENT;
+            default -> isAttack() ? GrowthStage.JUVENILE : GrowthStage.BABY;
+        };
+    }
+
     public boolean bitesAt(int tick) {
         return tick >= firstBiteTick && tick <= lastBiteTick;
     }
