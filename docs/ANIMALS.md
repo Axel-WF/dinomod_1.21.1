@@ -1,0 +1,97 @@
+# Animals
+
+Every animal planned for the mod, with its size in blocks. One block is one meter.
+
+## Scale
+
+| Real size | Scale |
+|---|---|
+| 3 m and up | 1.9x, the same as the Tyrannosaurus |
+| 1.5 to 3 m | 2.5x |
+| 80 cm to 1.5 m | 3x |
+| 50 to 80 cm | 4x |
+| Under 50 cm | 5x or more, picked by hand so it ends up around 1 to 2.5 blocks |
+
+- Lengths run from nose to tail. Flying animals use their wingspan and the mammoth its shoulder height.
+- Real sizes are rounded estimates for a large adult.
+- Decide the size before modeling. Changing it later means rebuilding the model to keep the skin's pixels right.
+- Roles are ideas, not final.
+
+## Carnivores
+
+| # | Animal | Lived in | Real size | Scale | Size in game | Role |
+|---|---|---|---|---|---|---|
+| 1 | Tyrannosaurus (in the mod) | Late Cretaceous | 12 m | 1.9x | **22.6 blocks** | Apex hunter, breaks trees, knockout tame |
+| 2 | Giganotosaurus | Late Cretaceous | 12.5 m | 1.9x | **23.8 blocks** | Apex with its own challenge tame |
+| 3 | Spinosaurus | Late Cretaceous | 14 m | 1.9x | **26.6 blocks** | River boss, strong in water |
+| 4 | Allosaurus | Late Jurassic | 9 m | 1.9x | **17.1 blocks** | Pack hunter, bleeding bite |
+| 5 | Carnotaurus | Late Cretaceous | 8 m | 1.9x | **15.2 blocks** | Fast charge, big knockback |
+| 6 | Yutyrannus | Early Cretaceous | 10 m | 1.9x | **19.0 blocks** | Feathered, snow biomes, fear roar |
+| 7 | Baryonyx | Early Cretaceous | 9 m | 1.9x | **17.1 blocks** | Fishing, swamp mount |
+| 8 | Utahraptor | Early Cretaceous | 6 m | 1.9x | **11.4 blocks** | Pounces and pins players |
+| 9 | Dilophosaurus | Early Jurassic | 7 m | 1.9x | **13.3 blocks** | Ambusher |
+| 10 | Troodon | Late Cretaceous | 3 m | 1.9x | **5.7 blocks** | Smart night packs |
+| 11 | Compsognathus | Late Jurassic | 1.25 m | 3x | **3.8 blocks** | Swarms, steals food, small pet |
+
+## Herbivores
+
+| # | Animal | Lived in | Real size | Scale | Size in game | Role |
+|---|---|---|---|---|---|---|
+| 12 | Triceratops | Late Cretaceous | 8.5 m | 1.9x | **16.2 blocks** | Tank, charges, protects its herd |
+| 13 | Stegosaurus | Late Jurassic | 9 m | 1.9x | **17.1 blocks** | Tail spikes, back plates block arrows |
+| 14 | Ankylosaurus | Late Cretaceous | 8 m | 1.9x | **15.2 blocks** | Mines ore with its tail |
+| 15 | Brachiosaurus | Late Jurassic | 22 m | 1.9x | **41.8 blocks** | Walking base, rare, open plains only |
+| 16 | Parasaurolophus | Late Cretaceous | 9 m | 1.9x | **17.1 blocks** | First mount, warns of predators |
+| 17 | Therizinosaurus | Late Cretaceous | 10 m | 1.9x | **19.0 blocks** | Harvests with its claws, very territorial |
+| 18 | Pachycephalosaurus | Late Cretaceous | 4.5 m | 1.9x | **8.6 blocks** | Headbutt that stuns |
+| 19 | Gallimimus | Late Cretaceous | 6 m | 1.9x | **11.4 blocks** | Fastest land mount |
+| 20 | Iguanodon | Early Cretaceous | 10 m | 1.9x | **19.0 blocks** | Farming, thumb-spike defense |
+| 21 | Amargasaurus | Early Cretaceous | 11 m | 1.9x | **20.9 blocks** | Smaller sauropod with neck spines |
+
+## Mammals
+
+| # | Animal | Lived in | Real size | Scale | Size in game | Role |
+|---|---|---|---|---|---|---|
+| 22 | Repenomamus | Early Cretaceous | 78 cm | 4x | **3.1 blocks** | Egg thief, attacks baby dinosaurs |
+| 23 | Didelphodon | Late Cretaceous | 75 cm | 4x | **3.0 blocks** | Guard pet, very strong bite |
+| 24 | Castorocauda | Middle Jurassic | 45 cm | 5x | **2.3 blocks** | Beaver-tailed swimmer, brings fish |
+| 25 | Volaticotherium | Middle Jurassic | 14 cm | 8x | **1.1 blocks** | Glider, shoulder pet, slows your fall |
+| 26 | Adalatherium | Late Cretaceous | 52 cm | 4x | **2.1 blocks** | Digs up seeds and roots |
+| 27 | Woolly mammoth | Ice Age | 3 m shoulder height | 1.9x | **5.7 blocks** shoulder height | Snow herds, wood gathering |
+| 28 | Smilodon | Ice Age | 1.75 m | 2.5x | **4.4 blocks** | Snow and mountain ambusher |
+| 29 | Doedicurus | Ice Age | 3.6 m | 1.9x | **6.8 blocks** | Mines stone, curls up when hurt |
+| 30 | Megatherium | Ice Age | 6 m | 1.9x | **11.4 blocks** | Giant sloth, strips trees |
+| 31 | Paraceratherium | Oligocene | 7.4 m | 1.9x | **14.1 blocks** | Caravan animal with a platform |
+
+## Air, water and swamp
+
+| # | Animal | Lived in | Real size | Scale | Size in game | Role |
+|---|---|---|---|---|---|---|
+| 32 | Pteranodon | Late Cretaceous | 6 m wingspan | 1.9x | **11.4 blocks** wingspan | First flying mount |
+| 33 | Quetzalcoatlus | Late Cretaceous | 10.5 m wingspan | 1.9x | **20.0 blocks** wingspan | Slow flying cargo |
+| 34 | Dimorphodon | Early Jurassic | 1.55 m wingspan, 1 m long | 3x | **4.7 blocks** wingspan, 3 long | Small flying attack pet |
+| 35 | Mosasaurus | Late Cretaceous | 12 m | 1.9x | **22.8 blocks** | Ocean apex |
+| 36 | Elasmosaurus | Late Cretaceous | 10.3 m | 1.9x | **19.6 blocks** | Long-necked sea mount |
+| 37 | Ichthyosaurus | Early Jurassic | 3 m | 1.9x | **5.7 blocks** | First sea mount |
+| 38 | Leedsichthys | Middle Jurassic | 16.5 m | 1.9x | **31.4 blocks** | Gentle giant fish, huge food source |
+| 39 | Archelon | Late Cretaceous | 4.6 m | 1.9x | **8.7 blocks** | Giant turtle, armored sea mount |
+| 40 | Sarcosuchus | Early Cretaceous | 9.5 m | 1.9x | **18.1 blocks** | River ambush, drags prey under |
+| 41 | Beelzebufo | Late Cretaceous | 23 cm | 10x | **2.3 blocks** | Giant frog, jumping swamp mount |
+
+## Bugs
+
+| # | Animal | Lived in | Real size | Scale | Size in game | Role |
+|---|---|---|---|---|---|---|
+| 42 | Meganeura | Carboniferous | 70 cm wingspan | 4x | **2.8 blocks** wingspan | Giant dragonfly, swamp swarms |
+| 43 | Arthropleura | Carboniferous to Permian | 2.5 m | 2.5x | **6.3 blocks** | Giant millipede, tunnel mount |
+| 44 | Pulmonoscorpius | Carboniferous | 70 cm | 4x | **2.8 blocks** | Sting adds torpor, drops venom |
+| 45 | Hell ant (Haidomyrmex) | Cretaceous | 8 mm | 150x | **1.2 blocks** | Nests and swarms, upward-snapping jaws |
+| 46 | Giant flea (Pseudopulex) | Jurassic to Cretaceous | 2.3 cm | 50x | **1.2 blocks** | Parasite that weakens dinosaurs |
+| 47 | Kalligramma | Jurassic to Cretaceous | 25 cm wingspan | 10x | **2.5 blocks** wingspan | Butterfly-like lacewing, pollinates |
+| 48 | Dung beetle | Cretaceous to today | 3 cm | 33x | **1.0 blocks** | Turns dung into fertilizer |
+
+## Items
+
+| Item | What it is | How to get it | Use |
+|---|---|---|---|
+| Amber Deinocroton | A Cretaceous tick preserved in amber, still full of dinosaur blood | Rare find while mining | Used when breeding, it gives the baby a chance at a mutated color, including ones that never appear in the wild |
