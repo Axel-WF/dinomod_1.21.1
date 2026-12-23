@@ -43,7 +43,7 @@ public class TriceratopsEntity extends DinosaurEntity {
     private static final float LOW_ATTACK_HEIGHT = 5.0F;
     /** How far in front of his centre his beak reaches the ground. */
     private static final double MOUTH_DISTANCE = 6.0;
-    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("triceratops", 4.0F, 6.0F, 4.0F, 800.0F, 180.0F, 16.0F, 25, naturalColors(),
+    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("triceratops", 4.0F, 6.0F, 4.0F, 800.0F, 180.0F, 16.0F, 120, 25, naturalColors(),
         new Physique(2.2F, 1.0F, 5.0F, 0.5F, 0.5F, 11.0F, 1.0F, 82.0F / 16.0F, 0.11F, 0.0F, 200, true, new Physique.Agility(5.0F, 1.2F, 0.025F, 0.04F)), sounds(),
         new Mount("torso", new Vector3f(0.0F, 113.0F, -2.0F), 1.2F, RUN_SPEED,
             new Mount.BiteArea(1.5F, 10.5F, 6.5F, 9.0F, 2.0F), LOW_ATTACK_HEIGHT, 3.5F, 13.0F), Attacks.UPPERCUTS, null, null, null,

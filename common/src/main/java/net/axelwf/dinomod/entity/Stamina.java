@@ -32,6 +32,10 @@ public final class Stamina {
         this.amount = base;
     }
 
+    public float amount() {
+        return amount;
+    }
+
     /** The most this one can have. */
     public float max() {
         return base * dinosaur.growth().endurance();

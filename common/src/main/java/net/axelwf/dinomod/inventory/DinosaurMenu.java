@@ -16,7 +16,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
-/** A dinosaur's inventory, with its taming progress, or its health and food. */
+/** A dinosaur's inventory, with its taming progress, or its health and food, and how far it has grown up. */
 public final class DinosaurMenu extends AbstractContainerMenu {
     public static final int FORCE_FEED_BUTTON = 0;
     public static final int STAY_BUTTON = 1;
@@ -30,7 +30,12 @@ public final class DinosaurMenu extends AbstractContainerMenu {
     private static final int STAYING_DATA = 3;
     private static final int SPECIES_DATA = 4;
     private static final int FOOD_DATA = 5;
-    private static final int DATA_COUNT = 6;
+    private static final int GROWN_DATA = 6;
+    /** Minutes until it is grown up, {@link #NEVER} or {@link #NO_ROOM}. */
+    private static final int GROWING_DATA = 7;
+    private static final int DATA_COUNT = 8;
+    private static final int NEVER = -1;
+    private static final int NO_ROOM = -2;
     private static final int COLUMNS = 9;
     private static final int ROWS = DinosaurEntity.INVENTORY_SIZE / COLUMNS;
     private static final int SLOT_SIZE = 18;
@@ -84,6 +89,9 @@ public final class DinosaurMenu extends AbstractContainerMenu {
                     case STAYING_DATA -> dinosaur.isOrderedToSit() ? 1 : 0;
                     case SPECIES_DATA -> BuiltInRegistries.ENTITY_TYPE.getId(dinosaur.getType());
                     case FOOD_DATA -> Math.round(SHARE_STEPS * dinosaur.food().share());
+                    // Rounded down, so it never looks older than it is.
+                    case GROWN_DATA -> (int) (SHARE_STEPS * dinosaur.growth().share());
+                    case GROWING_DATA -> dinosaur.growth().hasRoom() ? Math.min(dinosaur.growth().minutesLeft(), Short.MAX_VALUE) : NO_ROOM;
                     default -> Math.round(SHARE_STEPS * (dinosaur.isTame()
                         ? dinosaur.getHealth() / dinosaur.getMaxHealth() : dinosaur.taming().progress()));
                 };
@@ -117,6 +125,24 @@ public final class DinosaurMenu extends AbstractContainerMenu {
     /** How full its stomach is, from 0 to 1. */
     public float food() {
         return data.get(FOOD_DATA) / SHARE_STEPS;
+    }
+
+    /** How far it has grown up, from 0 to 1. */
+    public float grown() {
+        return data.get(GROWN_DATA) / SHARE_STEPS;
+    }
+
+    /** Whether it is growing right now. */
+    public boolean isGrowing() {
+        return data.get(GROWING_DATA) >= 0;
+    }
+
+    public boolean lacksRoom() {
+        return data.get(GROWING_DATA) == NO_ROOM;
+    }
+
+    public int minutesToGrow() {
+        return data.get(GROWING_DATA);
     }
 
     /** Whether it is tame and awake, so it can be told to stay or follow. */

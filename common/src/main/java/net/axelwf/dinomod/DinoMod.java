@@ -6,6 +6,7 @@ import net.axelwf.dinomod.network.RiderActionPayload;
 import net.axelwf.dinomod.registry.ModCreativeTabs;
 import net.axelwf.dinomod.registry.ModEffects;
 import net.axelwf.dinomod.registry.ModEntityTypes;
+import net.axelwf.dinomod.registry.ModGameRules;
 import net.axelwf.dinomod.registry.ModItems;
 import net.axelwf.dinomod.registry.ModMenus;
 import net.minecraft.resources.ResourceLocation;
@@ -28,6 +29,7 @@ public final class DinoMod {
         ModCreativeTabs.register();
         ModItems.register();
         ModMenus.register();
+        ModGameRules.register();
         RiderActionPayload.register();
         CommandRegistrationEvent.EVENT.register((dispatcher, registry, selection) -> DinoModCommand.register(dispatcher));
     }

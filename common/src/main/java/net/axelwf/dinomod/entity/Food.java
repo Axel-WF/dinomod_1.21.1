@@ -110,6 +110,11 @@ public final class Food {
         return 1.0F - SPEED_LOSS * weakness();
     }
 
+    /** Whether its stomach is empty. Only known on the server. */
+    public boolean isStarving() {
+        return amount == 0.0F;
+    }
+
     /** Whether hunger makes it slower and weaker. */
     public boolean isWeak() {
         return share() < WEAK;
@@ -127,7 +132,7 @@ public final class Food {
         float appetite = Mth.lerp(dinosaur.growth().share(), NEWBORN_APPETITE, 1.0F);
         float least = dinosaur.isTame() ? 0.0F : Math.min(amount, max() * WILD_LEAST);
         set(Math.max(amount - max() * appetite / ((diet.grazes() ? PLANT_TIME : MEAT_TIME) * TICKS_PER_SECOND), least));
-        if (amount == 0.0F && dinosaur.isTame() && dinosaur.tickCount % STARVING_INTERVAL == 0 && dinosaur.level().getDifficulty() != Difficulty.PEACEFUL) {
+        if (isStarving() && dinosaur.isTame() && dinosaur.tickCount % STARVING_INTERVAL == 0 && dinosaur.level().getDifficulty() != Difficulty.PEACEFUL) {
             dinosaur.hurt(dinosaur.damageSources().starve(), dinosaur.getMaxHealth() / STARVING_BOUTS);
         }
         eating = eating && isHungry();

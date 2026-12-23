@@ -7,6 +7,8 @@
     "AbstractArrowMixin",
     "AreaEffectCloudMixin",
     "EntityAccessor",
+    "GameRulesInvoker",
+    "IntegerValueInvoker",
     "LevelMixin",
     "LivingEntityAccessor",
     "MobMixin",

@@ -1,6 +1,6 @@
 # Growing dinosaurs
 
-**Status:** size, strength, speed and the shapes of all six species work, with `/dinomod growth set`, and every stage behaves its age. Nothing grows by itself yet.
+**Status:** size, strength, speed and the shapes of all six species work, with `/dinomod growth set`, every stage behaves its age, and they grow up by themselves. Only the ways to get a baby are missing.
 
 Babies like in ARK: a big head on a small body, slowly growing into the full animal. How to get one is in [TAMING.md](TAMING.md). That builds on this, so this comes first.
 
@@ -37,6 +37,7 @@ All of them are first values, to tune by eye and by playing.
 
 - **Size:** 25% of the adult at birth, then in a straight line to 100%.
 - **Health, damage and most torpor:** 10% at birth, then in a straight line. A newborn Tyrannosaurus has 20 health.
+- **Time to grow:** `growthMinutes` in `DinosaurSpecies.load`.
 - **Server setting:** the game rule `dinomodGrowthSpeed`, in percent. 100 is normal, 0 stops growing.
 - It only grows while its chunk is loaded, like vanilla animals.
 
@@ -50,7 +51,7 @@ Big head and eyes, short neck, legs and tail, and hardly any crest, horns or sai
 
 | Class | Job |
 |---|---|
-| `entity/Growth` | How far one dinosaur has grown, and its size and strength. Same pattern as `Torpor` and `Stamina`. Still to come: `tick` |
+| `entity/Growth` | How far one dinosaur has grown, and its size and strength. Same pattern as `Torpor` and `Stamina`. `tick` makes it grow |
 | `entity/GrowthStage` | The four stages. `Growth.hasReached` says whether it is old enough for something |
 | `animation/NewbornShape` | The shape of a newborn of one species. Comes from the last argument of `DinosaurSpecies.load` |
 | `animation/Proportions` | Turns the grown share into a size per bone, and keeps feet and head where they belong |
@@ -83,7 +84,7 @@ Big head and eyes, short neck, legs and tail, and hardly any crest, horns or sai
 - **Following:** a player walks 4.3 blocks per second, and a newborn Triceratops only runs 3.4. Babies follow at 4.6 or more, with `speedModifierFor`.
 - **Health:** keep the share, not the points, whenever the maximum changes. Not while loading.
 - **Steps:** change everything in steps of 0.1%. That is 7 seconds and a quarter of a pixel for the big ones, so nobody sees it. Send the share with the same steps.
-- **Walls:** vanilla only pushes growing animals out of walls up to 4 blocks high. Before each step, check whether the bigger box is free. If not, look for a free place right next to it (`Level.findFreePosition`). **If there is none, it stops growing until it has room**, and the inventory screen says so. With a rider never move it, just wait.
+- **Walls:** vanilla only pushes growing animals out of walls up to 4 blocks high. Before each step, check whether the bigger box is free. If not, look for a free place right next to it (`Level.findFreePosition`). **If there is none, it stops growing until it has room**, and the inventory screen says so. With a rider never move it, just wait. The same goes for the air and the water. Asleep, it needs the room to stand up.
 
 ### Shape
 
@@ -146,8 +147,8 @@ Those bites are for juveniles and older, whose heads are smaller already. Asleep
 2. ✓ **Shape** on the Tyrannosaurus, with feet, head and steps. **Show it to the owner at 0, 10, 50 and 100% before going on.**
 3. ✓ **The other five**, and the speeds in `Flight` and `Dive`.
 4. ✓ **Behavior** per stage, sounds, following.
-5. **Time:** growing by itself, the game rule, walls.
-6. README.
+5. ✓ **Time:** growing by itself, the game rule, walls.
+6. ✓ README.
 
 `baby_test.py` in the tools folder checks steps 1 to 3 for any species, see [BABY_GUIDE.md](BABY_GUIDE.md#checking).
 

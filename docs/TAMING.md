@@ -1,6 +1,6 @@
 # Taming by egg
 
-**Status:** decided in outline. Only [hunger](#hunger) is built. [Growing](GROWING.md) comes first. Until nests work, knocking out still tames, so the mod stays playable.
+**Status:** decided in outline. [Growing](GROWING.md) and [hunger](#hunger) are built, eggs and nests come next. Until nests work, knocking out still tames, so the mod stays playable.
 
 Find a nest, steal an egg, hatch it, raise the baby. Knocking out no longer tames anyone. It becomes a tool for the theft.
 
@@ -55,6 +55,7 @@ Built, see [food in the README](../README.md#food). Decided by the owner:
 
 - A bar like stamina. Meat eaters fill up a lot per hunt, plant eaters have to graze all the time.
 - With an empty stomach a tame one dies after about one more hour, at any age. Wild ones never starve.
+- With an empty stomach the young grow at half the speed.
 - Grazing turns grass to dirt, and hungry ones come for food on the ground.
 - Plant eaters graze until they are full, then rest until they are hungry again.
 - Wild hunters [hunt](../README.md#hunting) when they are hungry, also tame dinosaurs, and leave players alone when they are full.

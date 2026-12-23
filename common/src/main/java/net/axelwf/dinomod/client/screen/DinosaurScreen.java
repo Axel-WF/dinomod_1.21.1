@@ -3,6 +3,7 @@ package net.axelwf.dinomod.client.screen;
 import java.util.List;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.entity.Diet;
+import net.axelwf.dinomod.entity.GrowthStage;
 import net.axelwf.dinomod.inventory.DinosaurMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -35,6 +36,9 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
     /** Right of those is what splits the bar in two, with its frame. */
     private static final int DIVIDER_U = SLOT_U + 2 * SLOT_SIZE;
     private static final int DIVIDER_WIDTH = BAR_WIDTH - 2 * HALF_WIDTH;
+
+    private static final int TEXT_COLOR = 0x404040;
+    private static final int WARNING_COLOR = 0xB02020;
 
     private Button order;
 
@@ -76,7 +80,35 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
             graphics.renderTooltip(font, font.split(hint, BAR_WIDTH), mouseX, mouseY);
         } else if (menu.isTame() && !menu.hasSaddle() && menu.getCarried().isEmpty() && isHovering(DinosaurMenu.SADDLE_X, DinosaurMenu.SADDLE_Y, 16, 16, mouseX, mouseY)) {
             graphics.renderTooltip(font, Component.translatable("container.dinomod.saddle.hint"), mouseX, mouseY);
+        } else if (menu.grown() < 1.0F && isHovering(growthX(), titleLabelY, font.width(growth()), font.lineHeight, mouseX, mouseY)) {
+            graphics.renderTooltip(font, font.split(growthHint(), BAR_WIDTH), mouseX, mouseY);
         }
+    }
+
+    /** Its age goes to the right of its name, as long as it is not grown up. */
+    @Override
+    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+        super.renderLabels(graphics, mouseX, mouseY);
+        if (menu.grown() < 1.0F) {
+            graphics.drawString(font, growth(), growthX(), titleLabelY, menu.lacksRoom() ? WARNING_COLOR : TEXT_COLOR, false);
+        }
+    }
+
+    private Component growth() {
+        return Component.translatable("container.dinomod.growth", Mth.floor(menu.grown() * 100.0F));
+    }
+
+    private int growthX() {
+        return BAR_X + BAR_WIDTH - font.width(growth());
+    }
+
+    private Component growthHint() {
+        if (menu.lacksRoom()) {
+            return Component.translatable("container.dinomod.growth.no_room");
+        }
+        Component stage = Component.translatable("growth.dinomod.stage." + GrowthStage.of(menu.grown()).getSerializedName());
+        return menu.isGrowing() ? Component.translatable("container.dinomod.growth.hint", stage, menu.minutesToGrow())
+            : Component.translatable("container.dinomod.growth.paused", stage);
     }
 
     private List<Component> favorites() {

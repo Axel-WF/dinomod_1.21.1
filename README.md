@@ -126,16 +126,20 @@ Watch one in-game with `/dinomod animate @e[type=dinomod:tyrannosaurus,limit=1,s
   - **Grass**, for the Triceratops and the Parasaurolophus. They graze for about 5 minutes until they are full, and then rest for about 12. Each mouthful is only 1% and turns the grass block to dirt, so a herd needs space. Tall grass and ferns go first. They also graze when told to stay, as far as the head reaches. With the game rule `mobGriefing` off the grass stays, but still feeds them.
 - A full stomach holds this many whole meals: Megalodon 25, Tyrannosaurus 20, Spinosaurus 18, Triceratops 16, Parasaurolophus 10, Utahraptor 6, Pteranodon 5.
 - Below 25% it gets slower and weaker bit by bit, down to 70% of its speed and half its damage. Its owner gets a message, and another one when the stomach is empty.
-- A tame one with an empty stomach loses a sixtieth of its health every minute, so it dies after an hour. Not on peaceful. Wild ones get hungry as well, but always find enough to not get weak.
+- A tame one with an empty stomach loses a sixtieth of its health every minute, so it dies after an hour. Not on peaceful. While its stomach is empty it also [grows](#growing) at half the speed. Wild ones get hungry as well, but always find enough to not get weak.
 - `/dinomod food set <targets> <percent>` makes dinosaurs hungry or full. 0 is starving, 100 is full.
 - `maxFood` in `DinosaurSpecies.load` is the stomach of a species, and `Food` does the rest. A species with a `graze` animation eats grass and needs the `GrazeGoal`. `DinosaurEntity.hunger()` goes from 0 for full to 1 for starving.
 
 ## Growing
 
-Not finished: nothing grows by itself yet. The plan is in [GROWING.md](docs/GROWING.md), and how to make the babies of a new species in [BABY_GUIDE.md](docs/BABY_GUIDE.md).
+Nothing lays eggs yet, so babies only come from spawn eggs and commands. How it works is in [GROWING.md](docs/GROWING.md), and how to make the babies of a new species in [BABY_GUIDE.md](docs/BABY_GUIDE.md).
 
 - `/dinomod growth set <targets> <percent>` makes dinosaurs younger or older. 0 is a newborn, 100 an adult.
 - A spawn egg used on an adult gives a newborn.
+- They grow up by themselves while they are loaded: the Tyrannosaurus, the Spinosaurus, the Triceratops and the Megalodon in 2 hours, the Utahraptor, the Pteranodon and the Parasaurolophus in 45 minutes. The steps are too small to see.
+- `/gamerule dinomodGrowthSpeed <percent>` changes how fast. 100 is normal, 200 is twice as fast, and 0 stops growing.
+- The inventory says how far it has grown. Point at it to see the stage and how long it still takes. The owner also gets a message for every new stage.
+- It needs room for its body: it steps away from walls, and stops growing where it does not fit. Then the number in the inventory is red. Head and tail do not count.
 - A newborn has a quarter of the size and a tenth of the health and damage. Both rise evenly until it is an adult.
 - Smaller ones run, fly and dive more slowly: half as fast as an adult at birth. Tame ones still keep up with a player who walks.
 - What it can do depends on its stage (`GrowthStage`):

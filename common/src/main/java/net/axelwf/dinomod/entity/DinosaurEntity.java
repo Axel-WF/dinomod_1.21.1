@@ -169,7 +169,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** Whether it bends down for food. On the server only. */
     private boolean pickingUp;
     private final TreeBreaker trees = new TreeBreaker(this);
-    private final Growth growth = new Growth(this);
+    private final Growth growth;
     private final Torpor torpor;
     private final Stamina stamina;
     private final Food food;
@@ -207,6 +207,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         this.animator = new DinosaurAnimator(species.animations(), NECK_BONES.stream().mapToInt(species.skeleton()::index).toArray(),
             species.walkStride(), species.runStride(), species.charge() == null ? 0.0F : species.charge().stride(), species.swimStride(), species.dive() == null ? 0.0F : species.dive().stride(),
             species.flight() == null ? 0.0F : species.flight().motion().speed() / TICKS_PER_SECOND);
+        this.growth = new Growth(this, species.growthMinutes());
         this.torpor = new Torpor(this, species.maxTorpor());
         this.stamina = new Stamina(this, species.maxStamina());
         this.food = new Food(this, species.maxFood(), species.diet());
@@ -1211,6 +1212,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
                 level().playLocalSound(getX(), getY(), getZ(), breath.event(), getSoundSource(), breath.volume() * growth.loudness(), breath.pitch() * growth.pitch(), false);
             }
         } else {
+            growth.tick();
             torpor.tick();
             taming.tick();
             food.tick();
