@@ -1,0 +1,76 @@
+package net.axelwf.dinomod.entity;
+
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+
+/** What sprinting with a rider costs, on the ground, in the water and in the air. Every second costs the same, so a bigger pool lasts longer. */
+public final class Stamina {
+    private static final float TICKS_PER_SECOND = 20.0F;
+    /** Points per second of sprinting. */
+    private static final float SPRINT_COST = 5.0F;
+    /** Seconds from empty to full while it stands or walks, and while it hovers. */
+    private static final float REST_TIME = 10.0F;
+    private static final float HOVER_REST_TIME = 25.0F;
+    /** Once it is out of breath it needs this share of its maximum to sprint again. */
+    private static final float SECOND_WIND = 0.25F;
+    /** Slower than this it is not really running, in blocks per tick. */
+    private static final double MIN_RUN = 0.075;
+    private static final String TAG = "Stamina";
+
+    private final DinosaurEntity dinosaur;
+    private final float base;
+    private float amount;
+    private boolean exhausted;
+
+    /** @param base the maximum of its species */
+    Stamina(DinosaurEntity dinosaur, float base) {
+        this.dinosaur = dinosaur;
+        this.base = base;
+        this.amount = base;
+    }
+
+    /** The most this one can have. */
+    public float max() {
+        return base;
+    }
+
+    /** From 0 to 1. */
+    public float share() {
+        return dinosaur.staminaShare();
+    }
+
+    /** Whether it has to catch its breath before it can sprint again. */
+    public boolean isExhausted() {
+        return exhausted;
+    }
+
+    /** Runs on both sides, after everything has moved. */
+    void tick(Vec3 moved) {
+        exhausted = share() <= 0.0F || exhausted && share() < SECOND_WIND;
+        if (dinosaur.level().isClientSide) {
+            return;
+        }
+        boolean airborne = dinosaur.isAirborne();
+        if (dinosaur.riding().isSprinting() && (airborne ? dinosaur.flying().isHurrying(moved) : moved.horizontalDistance() > MIN_RUN)) {
+            set(amount - SPRINT_COST / TICKS_PER_SECOND);
+        } else if (!airborne || dinosaur.flying().isHovering(moved)) {
+            set(amount + max() / (airborne ? HOVER_REST_TIME : REST_TIME) / TICKS_PER_SECOND);
+        }
+    }
+
+    private void set(float amount) {
+        this.amount = Mth.clamp(amount, 0.0F, max());
+        dinosaur.syncStamina(this.amount / max());
+    }
+
+    void save(CompoundTag tag) {
+        tag.putFloat(TAG, amount);
+    }
+
+    void load(CompoundTag tag) {
+        if (tag.contains(TAG)) {
+            set(tag.getFloat(TAG));
+        }
+    }
+}

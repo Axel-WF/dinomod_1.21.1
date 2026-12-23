@@ -4,6 +4,7 @@ import dev.architectury.registry.level.entity.EntityAttributeRegistry;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.axelwf.dinomod.DinoMod;
+import net.axelwf.dinomod.entity.PteranodonEntity;
 import net.axelwf.dinomod.entity.TyrannosaurusEntity;
 import net.axelwf.dinomod.entity.UtahraptorEntity;
 import net.axelwf.dinomod.entity.projectile.TranquilizerArrow;
@@ -31,6 +32,15 @@ public final class ModEntityTypes {
             .clientTrackingRange(10)
             .build("utahraptor"));
 
+    /** Its head and folded wings reach out of the box, and so does the name. */
+    public static final RegistrySupplier<EntityType<PteranodonEntity>> PTERANODON = ENTITY_TYPES.register(
+        "pteranodon", () -> EntityType.Builder.of(PteranodonEntity::new, MobCategory.CREATURE)
+            .sized(1.6F, 2.5F)
+            .eyeHeight(2.4F)
+            .nameTagOffset(4.4F)
+            .clientTrackingRange(10)
+            .build("pteranodon"));
+
     public static final RegistrySupplier<EntityType<TranquilizerArrow>> TRANQUILIZER_ARROW = ENTITY_TYPES.register(
         "tranquilizer_arrow", () -> EntityType.Builder.<TranquilizerArrow>of(TranquilizerArrow::new, MobCategory.MISC)
             .sized(0.5F, 0.5F)
@@ -46,5 +56,6 @@ public final class ModEntityTypes {
         ENTITY_TYPES.register();
         EntityAttributeRegistry.register(TYRANNOSAURUS, TyrannosaurusEntity::createAttributes);
         EntityAttributeRegistry.register(UTAHRAPTOR, UtahraptorEntity::createAttributes);
+        EntityAttributeRegistry.register(PTERANODON, PteranodonEntity::createAttributes);
     }
 }

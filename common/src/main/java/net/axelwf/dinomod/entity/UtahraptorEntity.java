@@ -43,11 +43,11 @@ public class UtahraptorEntity extends DinosaurEntity {
     private static final float RUN_SPEED = 2.12F;
     /** Targets that do not stand taller than this are bitten at the ground. A player does not. */
     private static final float LOW_BITE_HEIGHT = 2.2F / SCALE;
-    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("utahraptor", 3.6F, 7.5F, 5.0F, 250.0F, 10, naturalColors(),
+    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("utahraptor", 3.6F, 7.5F, 5.0F, 250.0F, 150.0F, 10, naturalColors(),
         new Physique(0.5F, 0.8F, 1.7F, 0.25F, 0.35F, 5.0F / SCALE, 1.1F / SCALE, 41.0F / 16.0F, 0.09F, 2.5F / SCALE, 60, false, new Physique.Agility(10.0F, 3.0F, 0.06F, 0.09F)), sounds(),
         new Mount("torso", new Vector3f(0.0F, 49.5F, -9.0F), 1.2F, RUN_SPEED,
             new Mount.BiteArea(0.6F / SCALE, 5.6F / SCALE, 4.0F / SCALE, 3.5F / SCALE, 1.5F / SCALE), LOW_BITE_HEIGHT, 2.0F, 6.5F / SCALE),
-        new Pounce(4.0F / SCALE, 10.0F / SCALE, 3.1F / SCALE, 4.0F, 1.41F / SCALE, 2.21F / SCALE, 1.2F, 2.0F, 8.0F), true, hitRegions());
+        new Pounce(4.0F / SCALE, 10.0F / SCALE, 3.1F / SCALE, 4.0F, 1.41F / SCALE, 2.21F / SCALE, 1.2F, 2.0F, 8.0F), null, true, hitRegions());
 
     public UtahraptorEntity(EntityType<? extends UtahraptorEntity> type, Level level) {
         super(type, level, SPECIES);

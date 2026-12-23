@@ -23,6 +23,9 @@ public record RiderActionPayload(Order order) implements CustomPacketPayload {
                     case BITE -> dinosaur.riding().bite();
                     case ROAR -> dinosaur.riding().roar();
                     case POUNCE -> dinosaur.riding().pounce();
+                    case TAKE_OFF -> dinosaur.flying().takeOff();
+                    case TOUCH_DOWN -> dinosaur.flying().touchDown(false);
+                    case SLAM -> dinosaur.flying().touchDown(true);
                 }
             }
         }));
@@ -36,6 +39,9 @@ public record RiderActionPayload(Order order) implements CustomPacketPayload {
     public enum Order {
         BITE,
         ROAR,
-        POUNCE
+        POUNCE,
+        TAKE_OFF,
+        TOUCH_DOWN,
+        SLAM
     }
 }

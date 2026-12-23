@@ -1,11 +1,15 @@
 package net.axelwf.dinomod.client.screen;
 
+import java.util.List;
 import net.axelwf.dinomod.DinoMod;
+import net.axelwf.dinomod.entity.Diet;
 import net.axelwf.dinomod.inventory.DinosaurMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
@@ -61,11 +65,16 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
         super.render(graphics, mouseX, mouseY, partialTick);
         renderTooltip(graphics, mouseX, mouseY);
         if (isHovering(BAR_X, BAR_Y, BAR_WIDTH, BAR_HEIGHT, mouseX, mouseY)) {
-            Component hint = Component.translatable("container.dinomod." + (menu.isTame() ? "health" : "taming") + ".hint");
+            Component hint = menu.isTame() ? Component.translatable("container.dinomod.health.hint")
+                : Component.translatable("container.dinomod.taming.hint", ComponentUtils.formatList(favorites(), Component.literal(", ")));
             graphics.renderTooltip(font, font.split(hint, BAR_WIDTH), mouseX, mouseY);
         } else if (menu.isTame() && !menu.hasSaddle() && menu.getCarried().isEmpty() && isHovering(DinosaurMenu.SADDLE_X, DinosaurMenu.SADDLE_Y, 16, 16, mouseX, mouseY)) {
             graphics.renderTooltip(font, Component.translatable("container.dinomod.saddle.hint"), mouseX, mouseY);
         }
+    }
+
+    private List<Component> favorites() {
+        return BuiltInRegistries.ITEM.getOrCreateTag(Diet.favorites(menu.species())).stream().map(item -> item.value().getDescription()).toList();
     }
 
     @Override

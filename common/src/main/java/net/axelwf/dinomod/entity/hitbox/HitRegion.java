@@ -5,7 +5,8 @@ public enum HitRegion {
     HEAD(2.0F),
     BODY(1.0F),
     LEG(0.75F),
-    TAIL(0.5F);
+    TAIL(0.5F),
+    WING(0.5F);
 
     private final float damageMultiplier;
 

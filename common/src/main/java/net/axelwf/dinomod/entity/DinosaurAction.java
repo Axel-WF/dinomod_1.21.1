@@ -20,7 +20,24 @@ public enum DinosaurAction {
     POUNCE("pounce", true),
     LAND("land", true),
     /** Holding prey down after a leap. */
-    PIN("pin", true);
+    PIN("pin", true),
+    /** Vaulting into the air. */
+    TAKE_OFF("take_off", true),
+    /** Coming down on its feet. */
+    TOUCH_DOWN("touch_down", true),
+    /** Diving into the ground. */
+    SLAM("slam", true),
+    /** Like {@link #BITE_RUN}, in the air. */
+    BITE_FLY("bite_fly", false, 6, 9),
+    /** Its roar in the air, for which it cannot stand up. */
+    CALL("bite_fly", false),
+    /** Falling out of the sky unconscious, until it hits the ground. */
+    TUMBLE("tumble", true),
+    /** Hitting the ground after that. The end of {@link #FALL}. */
+    CRASH("fall", true);
+
+    /** When the body hits the ground while passing out. */
+    public static final int FALL_IMPACT_TICK = 31;
 
     private final String animation;
     private final boolean rooted;
@@ -50,7 +67,22 @@ public enum DinosaurAction {
 
     /** Whether this happens to the dinosaur, instead of it choosing to. It cannot do anything else meanwhile. */
     public boolean isInvoluntary() {
-        return this == FALL || this == WAKE;
+        return this == FALL || this == WAKE || this == TUMBLE || this == CRASH;
+    }
+
+    /** Whether it slides on while its body does this. */
+    public boolean keepsMomentum() {
+        return this == FALL || this == TOUCH_DOWN || this == SLAM || this == TUMBLE || this == CRASH;
+    }
+
+    /** Whether it goes on until something else happens. */
+    public boolean isEndless() {
+        return this == TUMBLE;
+    }
+
+    /** The tick of the animation it starts at. */
+    public int firstTick() {
+        return this == CRASH ? FALL_IMPACT_TICK : 0;
     }
 
     /** Whether it goes for a target with this. */

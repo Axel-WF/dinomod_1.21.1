@@ -29,6 +29,9 @@ public final class DinosaurAnimator {
     /** Null for species without a jump animation. */
     private final @Nullable Airtime airtime;
     private final Swimming swimming;
+    /** Null for species that do not fly. */
+    private final @Nullable WingBeats wings;
+    private boolean flies;
     private final int[] neck;
     private final float walkStride;
     private final float runStride;
@@ -58,11 +61,13 @@ public final class DinosaurAnimator {
 
     /** @param walkStride blocks one walk cycle covers
      *  @param runStride blocks one run cycle covers
-     *  @param swimStride blocks one swimming cycle covers */
-    public DinosaurAnimator(AnimationSet animations, int[] neck, float walkStride, float runStride, float swimStride) {
+     *  @param swimStride blocks one swimming cycle covers
+     *  @param flightSpeed blocks per tick it normally flies, or 0 if it does not */
+    public DinosaurAnimator(AnimationSet animations, int[] neck, float walkStride, float runStride, float swimStride, float flightSpeed) {
         this.animations = animations;
         this.airtime = animations.has("jump") ? new Airtime() : null;
         this.swimming = new Swimming(swimStride, animations.get("swim").length() * TICKS_PER_SECOND);
+        this.wings = flightSpeed > 0.0F ? new WingBeats(animations, flightSpeed) : null;
         this.neck = neck;
         this.walkStride = walkStride;
         this.runStride = runStride;
@@ -75,7 +80,7 @@ public final class DinosaurAnimator {
         acting = next != DinosaurAction.NONE;
         if (acting) {
             action = next;
-            actionTicks = 0;
+            actionTicks = next.firstTick();
         }
     }
 
@@ -101,7 +106,7 @@ public final class DinosaurAnimator {
         if (acting) {
             actionTicks++;
         }
-        boolean ending = action != DinosaurAction.NONE && actionTicks >= animations.get(action.animation()).length() * TICKS_PER_SECOND - FADE_OUT_TICKS;
+        boolean ending = action != DinosaurAction.NONE && !action.isEndless() && actionTicks >= animations.get(action.animation()).length() * TICKS_PER_SECOND - FADE_OUT_TICKS;
         actionWeight = acting && !ending
             ? Math.min(actionWeight + 1.0F / FADE_IN_TICKS, 1.0F)
             : Math.max(actionWeight - 1.0F / FADE_OUT_TICKS, 0.0F);
@@ -145,6 +150,32 @@ public final class DinosaurAnimator {
         swimming.tick(distance, afloat, pushing);
     }
 
+    /**
+     * Has to run after {@link #tick}.
+     *
+     * @param speed blocks per tick along its way
+     * @param rise blocks per tick upwards
+     */
+    public void tickFlight(float speed, float rise, boolean airborne) {
+        if (wings == null) {
+            return;
+        }
+        // Wings fold and unfold only in the animations for that, so the switch waits until one of them covers the whole body.
+        if (!acting || actionWeight == 1.0F) {
+            flies = airborne;
+        }
+        if (acting && action == DinosaurAction.TAKE_OFF) {
+            wings.start();
+        } else {
+            wings.tick(speed, rise);
+        }
+    }
+
+    /** True on the tick its wings come down in the air. */
+    public boolean flapped() {
+        return wings != null && flies && !knockedOut && wings.hasBeaten();
+    }
+
     public boolean isSwimming() {
         return swimming.isSwimming();
     }
@@ -176,10 +207,10 @@ public final class DinosaurAnimator {
     /** Falling and getting up start or end lying down. The switch happens under them, once they fully cover the body. */
     private boolean isLying() {
         boolean covered = actionTicks > FADE_IN_TICKS;
-        if (acting && action == DinosaurAction.FALL) {
+        if (acting && (action == DinosaurAction.FALL || action == DinosaurAction.CRASH)) {
             return covered;
         }
-        return knockedOut || acting && action == DinosaurAction.WAKE && !covered;
+        return knockedOut && !(acting && action == DinosaurAction.TUMBLE) || acting && action == DinosaurAction.WAKE && !covered;
     }
 
     /** True on the tick a sleeping breath starts. */
@@ -211,6 +242,9 @@ public final class DinosaurAnimator {
         walkCycle.add(pose, cycle * walkCycle.length(), walking * (1.0F - running));
         Animation runCycle = set.get("run");
         runCycle.add(pose, cycle * runCycle.length(), walking * running);
+        if (flies) {
+            wings.pose(pose, set, (age + partialTick) / TICKS_PER_SECOND, partialTick);
+        }
         swimming.pose(pose, set, (age + partialTick) / TICKS_PER_SECOND, partialTick);
         Animation stagger = set.get("groggy");
         stagger.add(pose, (float) ((age + partialTick) / TICKS_PER_SECOND % stagger.length()), Mth.lerp(partialTick, groggyO, groggy));
@@ -229,7 +263,9 @@ public final class DinosaurAnimator {
         float weight = Mth.lerp(partialTick, actionWeightO, actionWeight);
         if (weight > 0.0F) {
             weight = weight * weight * (3.0F - 2.0F * weight);
-            set.get(action.animation()).replace(pose, Math.max(actionTicks - 1 + partialTick, 0.0F) / TICKS_PER_SECOND, weight);
+            Animation movement = set.get(action.animation());
+            float time = Math.max(actionTicks - 1 + partialTick, 0.0F) / TICKS_PER_SECOND;
+            movement.replace(pose, action.isEndless() ? time % movement.length() : time, weight);
         }
         if (lying) {
             return;

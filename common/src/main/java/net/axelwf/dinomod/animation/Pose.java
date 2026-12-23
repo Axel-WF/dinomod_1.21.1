@@ -1,6 +1,9 @@
 package net.axelwf.dinomod.animation;
 
 import java.util.Arrays;
+import net.minecraft.util.Mth;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /**
  * How far each bone is moved from the model's resting shape.
@@ -13,6 +16,14 @@ public final class Pose {
     public Pose(Skeleton skeleton) {
         rotations = new float[skeleton.bones().size() * 3];
         positions = new float[rotations.length];
+    }
+
+    /** The angles that turn a bone like this. JOML 1.10.5, which comes with the game, has a wrong sign in its version. */
+    public static Vector3f angles(Quaternionf turn) {
+        return new Vector3f(
+            (float) Mth.atan2(2.0F * (turn.y * turn.z + turn.w * turn.x), 1.0F - 2.0F * (turn.x * turn.x + turn.y * turn.y)),
+            (float) Math.asin(Mth.clamp(2.0F * (turn.w * turn.y - turn.x * turn.z), -1.0F, 1.0F)),
+            (float) Mth.atan2(2.0F * (turn.x * turn.y + turn.w * turn.z), 1.0F - 2.0F * (turn.y * turn.y + turn.z * turn.z)));
     }
 
     public void clear() {
@@ -28,6 +39,12 @@ public final class Pose {
 
     public void raise(int bone, float pixels) {
         positions[bone * 3 + 1] += pixels;
+    }
+
+    public void move(int bone, float x, float y, float z) {
+        positions[bone * 3] += x;
+        positions[bone * 3 + 1] += y;
+        positions[bone * 3 + 2] += z;
     }
 
     public float xRot(int bone) {

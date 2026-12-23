@@ -19,6 +19,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 
 /** Carrying its owner: the saddle, getting off, and what a rider can make it do. */
 public final class Riding {
@@ -28,16 +30,23 @@ public final class Riding {
     /** Where to get off, in degrees from the way it faces. The left side comes first, like with a horse. */
     private static final float[] DISMOUNT_ANGLES = {-90.0F, 90.0F, -135.0F, 135.0F, -45.0F, 45.0F, 180.0F};
     private static final int DISMOUNT_HEIGHT = 6;
+    /** In the air nothing keeps its head from reaching further down. */
+    private static final double AIR_DEPTH = 2.0;
 
     private final DinosaurEntity dinosaur;
     private final Mount mount;
     private final RiderControl control;
     private final SimpleContainer saddle = new SimpleContainer(1);
+    private final Quaternionf upright;
+    private final Quaternionf lean = new Quaternionf();
+    private final Quaternionf leanO = new Quaternionf();
 
-    Riding(DinosaurEntity dinosaur, Mount mount) {
+    /** @param rest the saddle's bone in the resting model */
+    Riding(DinosaurEntity dinosaur, Mount mount, Matrix4f rest) {
         this.dinosaur = dinosaur;
         this.mount = mount;
         this.control = new RiderControl(dinosaur, mount);
+        this.upright = rest.getNormalizedRotation(new Quaternionf()).conjugate();
         saddle.addListener(container -> dinosaur.setSaddled(!container.isEmpty()));
     }
 
@@ -67,24 +76,35 @@ public final class Riding {
         return dinosaur.getControllingPassenger() instanceof Player player ? player : null;
     }
 
-    /** Whether its rider makes it run, through trees if need be. */
-    public boolean isCharging() {
+    /** Whether its rider makes it sprint, through trees if need be. Not while it is out of breath. */
+    public boolean isSprinting() {
         Player rider = rider();
-        return rider != null && rider.isSprinting();
+        return rider != null && rider.isSprinting() && !dinosaur.stamina().isExhausted();
     }
 
     /** Attacks where the rider looks. */
     public void bite() {
         Player rider = rider();
         if (rider != null) {
-            dinosaur.perform(rider.isSprinting() ? DinosaurAction.BITE_RUN : standingBite(rider));
+            dinosaur.perform(dinosaur.isAirborne() ? DinosaurAction.BITE_FLY : isSprinting() ? DinosaurAction.BITE_RUN : standingBite(rider));
         }
     }
 
     public void roar() {
         if (rider() != null) {
-            dinosaur.perform(DinosaurAction.ROAR);
+            dinosaur.perform(dinosaur.isAirborne() ? DinosaurAction.CALL : DinosaurAction.ROAR);
         }
+    }
+
+    /** Takes the tilt of the saddle from its bone, once per tick. */
+    void lean(Matrix4f saddle) {
+        leanO.set(lean);
+        saddle.getNormalizedRotation(lean).mul(upright);
+    }
+
+    /** How far the saddle is tilted from where it rests, seen from the dinosaur, whose model faces -z. */
+    public Quaternionf lean(float partialTick) {
+        return new Quaternionf(leanO).slerp(lean, partialTick);
     }
 
     /** Leaps to where the rider looks. */
@@ -112,7 +132,7 @@ public final class Riding {
         Mount.BiteArea bite = mount.bite();
         Vec3 ahead = Vec3.directionFromRotation(0.0F, headYaw(rider));
         double length = (bite.far() - bite.near()) * scale;
-        double bottom = dinosaur.getY() - bite.depth() * scale;
+        double bottom = dinosaur.getY() - bite.depth() * scale * (dinosaur.isAirborne() ? AIR_DEPTH : 1.0);
         double top = dinosaur.getY() + bite.height() * scale;
         Vec3 middle = dinosaur.position().add(ahead.scale(bite.near() * scale + length / 2.0)).with(Direction.Axis.Y, (bottom + top) / 2.0);
         // The game can only search along the axes, so this finds too much and the turned box sorts it out.
@@ -128,8 +148,11 @@ public final class Riding {
         });
     }
 
-    /** On the ground next to its legs, because its back is too high to jump from. */
+    /** On the ground next to its legs, because its back is too high to jump from. In the air there is nothing but the way down. */
     Vec3 dismountLocation(LivingEntity rider) {
+        if (dinosaur.isAirborne()) {
+            return rider.position();
+        }
         for (float angle : DISMOUNT_ANGLES) {
             Vec3 place = dinosaur.position().add(Vec3.directionFromRotation(0.0F, dinosaur.yBodyRot + angle).scale(mount.dismountDistance() * dinosaur.getScale()));
             // Level with its feet first, then further and further up and down.

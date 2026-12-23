@@ -19,13 +19,15 @@ public final class DinosaurPart extends Entity {
     private final HitRegion region;
     private final EntityDimensions standing;
     private final EntityDimensions lying;
+    private final EntityDimensions flying;
 
-    public DinosaurPart(DinosaurEntity dinosaur, HitRegion region, EntityDimensions standing, EntityDimensions lying) {
+    public DinosaurPart(DinosaurEntity dinosaur, HitRegion region, EntityDimensions standing, EntityDimensions lying, EntityDimensions flying) {
         super(dinosaur.getType(), dinosaur.level());
         this.dinosaur = dinosaur;
         this.region = region;
         this.standing = standing;
         this.lying = lying;
+        this.flying = flying;
         this.noPhysics = true;
         refreshDimensions();
     }
@@ -40,7 +42,7 @@ public final class DinosaurPart extends Entity {
 
     @Override
     public EntityDimensions getDimensions(Pose pose) {
-        return (dinosaur.isLyingDown() ? lying : standing).scale(dinosaur.getScale());
+        return (dinosaur.isLyingDown() ? lying : dinosaur.isAirborne() ? flying : standing).scale(dinosaur.getScale());
     }
 
     @Override

@@ -1,5 +1,6 @@
 package net.axelwf.dinomod.mixin;
 
+import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.hitbox.DinosaurPart;
 import net.axelwf.dinomod.registry.ModEffects;
 import net.minecraft.world.InteractionHand;
@@ -14,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Passes hits and clicks on a part to its dinosaur, so enchantments, durability and items treat it as a normal mob. Also puts held down players on the ground. */
+/** Passes hits and clicks on a part to its dinosaur, so enchantments, durability and items treat it as a normal mob. Also puts held down players on the ground, and keeps riders in the saddle while they fly. */
 @Mixin(Player.class)
 abstract class PlayerMixin {
     @Shadow
@@ -30,6 +31,14 @@ abstract class PlayerMixin {
         if (player.hasEffect(ModEffects.pinned())) {
             player.setPose(Pose.SWIMMING);
             info.cancel();
+        }
+    }
+
+    /** Sneaking in the air would be a long way down. */
+    @Inject(method = "wantsToStopRiding", at = @At("HEAD"), cancellable = true)
+    private void dinomod$holdOn(CallbackInfoReturnable<Boolean> info) {
+        if (((Player) (Object) this).getVehicle() instanceof DinosaurEntity dinosaur && dinosaur.isAirborne()) {
+            info.setReturnValue(false);
         }
     }
 

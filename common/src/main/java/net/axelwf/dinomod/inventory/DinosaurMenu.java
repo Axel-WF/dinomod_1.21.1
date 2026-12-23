@@ -4,6 +4,7 @@ import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.item.DinosaurSaddleItem;
 import net.axelwf.dinomod.registry.ModItems;
 import net.axelwf.dinomod.registry.ModMenus;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -27,7 +28,8 @@ public final class DinosaurMenu extends AbstractContainerMenu {
     private static final int KNOCKED_OUT_DATA = 1;
     private static final int SHARE_DATA = 2;
     private static final int STAYING_DATA = 3;
-    private static final int DATA_COUNT = 4;
+    private static final int SPECIES_DATA = 4;
+    private static final int DATA_COUNT = 5;
     private static final int COLUMNS = 9;
     private static final int ROWS = DinosaurEntity.INVENTORY_SIZE / COLUMNS;
     private static final int SLOT_SIZE = 18;
@@ -79,6 +81,7 @@ public final class DinosaurMenu extends AbstractContainerMenu {
                     case TAME_DATA -> dinosaur.isTame() ? 1 : 0;
                     case KNOCKED_OUT_DATA -> dinosaur.isKnockedOut() ? 1 : 0;
                     case STAYING_DATA -> dinosaur.isOrderedToSit() ? 1 : 0;
+                    case SPECIES_DATA -> BuiltInRegistries.ENTITY_TYPE.getId(dinosaur.getType());
                     default -> Math.round(SHARE_STEPS * (dinosaur.isTame()
                         ? dinosaur.getHealth() / dinosaur.getMaxHealth() : dinosaur.taming().progress()));
                 };
@@ -93,6 +96,11 @@ public final class DinosaurMenu extends AbstractContainerMenu {
                 return DATA_COUNT;
             }
         };
+    }
+
+    /** Its name in the registry, without the mod's. */
+    public String species() {
+        return BuiltInRegistries.ENTITY_TYPE.getKey(BuiltInRegistries.ENTITY_TYPE.byId(data.get(SPECIES_DATA))).getPath();
     }
 
     public boolean isTame() {

@@ -6,27 +6,55 @@ import java.util.Map;
 import net.axelwf.dinomod.animation.Pose;
 import net.axelwf.dinomod.animation.Skeleton;
 import net.minecraft.util.Mth;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
  * Hitboxes sized from the model: each listed bone gets boxes around its cubes, which then follow the bone.
- * Boxes cannot rotate, so they have one size for standing and one for lying on the side.
+ * Boxes cannot rotate, so they have one size for standing, one for lying down, and one for flying.
  */
 public final class HitboxRig {
     private static final int MAX_BOXES_PER_BONE = 3;
+    /** Wing skin has no thickness of its own, in pixels. */
+    private static final float SKIN_THICKNESS = 4.0F;
 
     private final List<Box> boxes = new ArrayList<>();
 
-    public HitboxRig(Skeleton skeleton, Pose lying, Map<String, HitRegion> regions) {
-        Matrix4f[] standingFrames = skeleton.createFrames();
-        skeleton.apply(new Pose(skeleton), standingFrames);
-        Matrix4f[] lyingFrames = skeleton.createFrames();
-        skeleton.apply(lying, lyingFrames);
+    /** @param flying the pose with spread wings, or null if it does not fly */
+    public HitboxRig(Skeleton skeleton, Pose lying, @Nullable Pose flying, Map<String, HitRegion> regions) {
+        Matrix4f[] standingFrames = frames(skeleton, new Pose(skeleton));
+        Matrix4f[] lyingFrames = frames(skeleton, lying);
+        Matrix4f[] flyingFrames = flying == null ? null : frames(skeleton, flying);
         regions.forEach((name, region) -> {
             int bone = skeleton.index(name);
-            addBoxes(skeleton.bones().get(bone), bone, standingFrames[bone], lyingFrames[bone], region);
+            int skin = flyingFrames == null || region != HitRegion.WING ? -1 : skinOf(skeleton, bone);
+            Spread spread = skin < 0 ? null : spread(skeleton.bones().get(skin), skin, flyingFrames[skin]);
+            addBoxes(skeleton.bones().get(bone), bone, standingFrames[bone], lyingFrames[bone], flyingFrames == null ? null : flyingFrames[bone], spread, region);
         });
+    }
+
+    private static Matrix4f[] frames(Skeleton skeleton, Pose pose) {
+        Matrix4f[] frames = skeleton.createFrames();
+        skeleton.apply(pose, frames);
+        return frames;
+    }
+
+    /** The bone with the skin that this one spreads. */
+    private static int skinOf(Skeleton skeleton, int bone) {
+        List<Skeleton.Bone> bones = skeleton.bones();
+        for (int i = bone + 1; i < bones.size(); i++) {
+            if (bones.get(i).parent() == bone && !bones.get(i).cubes().isEmpty() && bones.get(i).cubes().stream().allMatch(Skeleton.Cube::isFlat)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private static Spread spread(Skeleton.Bone skin, int index, Matrix4f flying) {
+        Skeleton.Cube sheet = skin.cubes().getFirst();
+        Vector3f size = new Vector3f(sheet.size()).max(new Vector3f(0.0F, SKIN_THICKNESS, 0.0F));
+        return new Spread(index, new Vector3f(sheet.size()).mul(0.5F).add(sheet.from()), Size.around(size.x, size.y, size.z, flying));
     }
 
     public List<Box> boxes() {
@@ -34,7 +62,7 @@ public final class HitboxRig {
     }
 
     /** Splits long bones into near-square boxes, so they keep their fit when the dinosaur turns. */
-    private void addBoxes(Skeleton.Bone bone, int index, Matrix4f standing, Matrix4f lying, HitRegion region) {
+    private void addBoxes(Skeleton.Bone bone, int index, Matrix4f standing, Matrix4f lying, @Nullable Matrix4f flying, @Nullable Spread skin, HitRegion region) {
         Vector3f min = new Vector3f(Float.POSITIVE_INFINITY);
         Vector3f max = new Vector3f(Float.NEGATIVE_INFINITY);
         for (Skeleton.Cube cube : bone.cubes()) {
@@ -50,12 +78,17 @@ public final class HitboxRig {
         Size lyingSize = Size.around(size.x, size.y, length, lying);
         for (int i = 0; i < count; i++) {
             Vector3f center = new Vector3f((min.x + max.x) / 2.0F, (min.y + max.y) / 2.0F, min.z + length * (i + 0.5F));
-            boxes.add(new Box(index, center, standingSize, lyingSize, region));
+            Spread spread = skin != null ? skin : new Spread(index, center, flying == null ? standingSize : Size.around(size.x, size.y, length, flying));
+            boxes.add(new Box(index, center, standingSize, lyingSize, spread, region));
         }
     }
 
     /** @param center position in the unposed model, in pixels like the sizes */
-    public record Box(int bone, Vector3f center, Size standing, Size lying, HitRegion region) {
+    public record Box(int bone, Vector3f center, Size standing, Size lying, Spread flying, HitRegion region) {
+    }
+
+    /** A box in the air. For a wing it covers the skin instead of the bone. */
+    public record Spread(int bone, Vector3f center, Size size) {
     }
 
     public record Size(float width, float height) {

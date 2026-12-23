@@ -19,7 +19,9 @@
     "client.AbstractClientPlayerMixin",
     "client.CameraMixin",
     "client.EntityRenderDispatcherMixin",
-    "client.MinecraftMixin"
+    "client.HumanoidModelMixin",
+    "client.MinecraftMixin",
+    "client.PlayerRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -5,6 +5,7 @@ import dev.architectury.event.events.client.ClientTickEvent;
 import dev.architectury.networking.NetworkManager;
 import dev.architectury.registry.client.keymappings.KeyMappingRegistry;
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.Flying;
 import net.axelwf.dinomod.network.RiderActionPayload;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
@@ -20,6 +21,7 @@ public final class RiderKeys {
 
     private static boolean wasRiding;
     private static boolean switchedCamera;
+    private static boolean wasJumping;
 
     private RiderKeys() {
     }
@@ -34,8 +36,26 @@ public final class RiderKeys {
             while (POUNCE.consumeClick()) {
                 order(minecraft.player, RiderActionPayload.Order.POUNCE);
             }
+            if (isRiding(minecraft.player) && minecraft.player.getVehicle() instanceof DinosaurEntity dinosaur && dinosaur.flying().canFly()) {
+                fly(minecraft.player, dinosaur.flying(), dinosaur.isAirborne());
+            }
             updateCamera(minecraft);
         });
+    }
+
+    /** The jump key takes off and lands. */
+    private static void fly(LocalPlayer player, Flying flying, boolean airborne) {
+        boolean jumping = player.input.jumping;
+        if (jumping && !wasJumping && airborne) {
+            flying.toggleLanding();
+        } else if (jumping && !wasJumping) {
+            order(player, RiderActionPayload.Order.TAKE_OFF);
+        }
+        wasJumping = jumping;
+        Flying.Touch touch = flying.takeTouch();
+        if (touch != null) {
+            NetworkManager.sendToServer(new RiderActionPayload(touch == Flying.Touch.SLAM ? RiderActionPayload.Order.SLAM : RiderActionPayload.Order.TOUCH_DOWN));
+        }
     }
 
     /** Shows the dinosaur when its rider gets on, and goes back to the rider's eyes after. In between, the camera key works as always. */

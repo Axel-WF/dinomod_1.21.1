@@ -4,7 +4,7 @@
 
 **Status:** open. Affects every dinosaur.
 
-**What happens:** the movement box (the white one in F3+B) is 2.5 x 10 blocks for the Tyrannosaurus and 1 x 2.1 for the Utahraptor, just wide enough to reach the middle of each foot. That keeps dinosaurs from floating at ledges, but the body, head and tail reach past it and clip through walls and hills. Trees are only cleared while he hunts, flees, runs with a rider or is stuck, so a calm dinosaur still clips through leaves. The Utahraptor never clears them: it finds its way between trunks, but its head and tail brush through.
+**What happens:** the movement box (the white one in F3+B) is 2.5 x 10 blocks for the Tyrannosaurus 1 x 2.1 for the Utahraptor and 1.6 x 2.5 for the Pteranodon, just wide enough to reach the middle of each foot. That keeps dinosaurs from floating at ledges, but the body, head and tail reach past it and clip through walls and hills. Trees are only cleared while he hunts, flees, runs with a rider or is stuck, so a calm dinosaur still clips through leaves. The Utahraptor never clears them: it finds its way between trunks, but its head and tail brush through. In the air the Pteranodon's wings pass through trees and walls next to it.
 
 **What we want:** dinosaurs only fit where their whole body fits.
 
@@ -14,7 +14,7 @@
 
 **Status:** open. Affects every dinosaur.
 
-**What happens:** bites land about 5 to 13 blocks from the centre of the Tyrannosaurus. When a target stands closer than 7 blocks he backs up first, so someone who stays between his legs is hard to hit. For the Utahraptor it is 2 to 4 blocks, but he can also circle away and come back.
+**What happens:** bites land about 5 to 13 blocks from the centre of the Tyrannosaurus. When a target stands closer than 7 blocks he backs up first, so someone who stays between his legs is hard to hit. For the Utahraptor and the Pteranodon it is 2 to 4 blocks, but the Utahraptor can also circle away and come back.
 
 **What we want:** a stomp or tail attack for targets that are too close.
 

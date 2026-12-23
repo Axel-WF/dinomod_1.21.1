@@ -65,7 +65,7 @@ public final class TreeBreaker {
 
     private boolean isActive() {
         return dinosaur.physique().breaksTrees()
-            && (dinosaur.isAggressive() || dinosaur.threat() != null || dinosaur.tickCount < pushUntil || dinosaur.riding().isCharging())
+            && (dinosaur.isAggressive() || dinosaur.threat() != null || dinosaur.tickCount < pushUntil || dinosaur.riding().isSprinting())
             && dinosaur.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
     }
 
@@ -118,7 +118,7 @@ public final class TreeBreaker {
             return;
         }
         effects = 0;
-        clear(dinosaur.getBoundingBox().expandTowards(dinosaur.forward().scale((dinosaur.riding().isCharging() ? AHEAD_OF_RIDER : AHEAD) * dinosaur.getScale())));
+        clear(dinosaur.getBoundingBox().expandTowards(dinosaur.forward().scale((dinosaur.riding().isSprinting() ? AHEAD_OF_RIDER : AHEAD) * dinosaur.getScale())));
         for (DinosaurPart part : dinosaur.parts()) {
             if (part.region() != HitRegion.TAIL) {
                 clear(part.getBoundingBox());

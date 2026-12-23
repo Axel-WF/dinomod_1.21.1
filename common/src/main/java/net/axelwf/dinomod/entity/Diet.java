@@ -18,7 +18,12 @@ public record Diet(TagKey<Item> favorites, TagKey<Item> foods, int mealsToTame) 
 
     /** Reads the item tags {@code dinomod:<species>_favorites} and {@code dinomod:<species>_foods}. */
     public static Diet of(String species, int mealsToTame) {
-        return new Diet(tag(species + "_favorites"), tag(species + "_foods"), mealsToTame);
+        return new Diet(favorites(species), tag(species + "_foods"), mealsToTame);
+    }
+
+    /** For clients, which know the tags but not what a species does with them. */
+    public static TagKey<Item> favorites(String species) {
+        return tag(species + "_favorites");
     }
 
     private static TagKey<Item> tag(String name) {

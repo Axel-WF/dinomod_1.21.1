@@ -59,7 +59,7 @@ public final class RiderControl {
 
         float wanted = 0.0F;
         if (walking) {
-            float pace = ahead < 0.0F ? BACK_UP_SPEED : rider.isSprinting() ? mount.runSpeed() : mount.walkSpeed();
+            float pace = ahead < 0.0F ? BACK_UP_SPEED : dinosaur.riding().isSprinting() ? mount.runSpeed() : mount.walkSpeed();
             wanted = pace * (float) dinosaur.getAttributeValue(Attributes.MOVEMENT_SPEED) * dinosaur.vigor()
                 * Math.max(Mth.cos(missing * Mth.DEG_TO_RAD), DinosaurMoveControl.MIN_SPEED_WHILE_TURNING);
         }
