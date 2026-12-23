@@ -35,6 +35,7 @@ They live in `C:\Users\Axt_e\Documents\Blockbench-models\tools`, outside the rep
 | `build_ankylosaurus.py`, `paint_ankylosaurus.py`, `animate_ankylosaurus.py` | The ones to start from for something low, wide and covered in spikes. |
 | `ptera/` | The same for the Pteranodon, who flies. |
 | `build_*_saddle.py`, `paint_*_saddle.py` | Saddles. The Ankylosaurus' ones are the newest, with wood, wicker, ores and glass. |
+| `build_nest.py` | The three nests: shape, paint, egg colors, Blockbench files and pictures in one script. Not an animal, but a good start for other things in the world. |
 | `baby_test.py` | Checks and photographs the babies of any species in the game, see [BABY_GUIDE.md](BABY_GUIDE.md). |
 | `paint_wounds.py` | Paints the wound map of every species from its finished model and skin. Nothing to change for a new one except its colors in `LOOKS`. |
 | `preview_tex.py` | Draws a model from any side, in any pose, tinted like in the game. |
@@ -173,6 +174,17 @@ Names, lengths and key moments are fixed, because all species share the code. Th
 - **Count a pattern out before you paint it.** Center it and make a whole number of repeats fit, or the last one is cut off. Look at what lies on top as well: the front buckle covers one of his golden horns.
 - **Under about 12 pixels a face turns into a smiley.** His head on the shield did. Show one feature instead: now it is just three horns.
 - Test the saddle in every pose he can be ridden in, not only standing: nothing floats, nothing goes through legs or frill, and the rider does not sink in.
+
+## Items and blocks
+
+The owner's reference is Blockbench's [Minecraft Style Guide](https://blockbench.net/wiki/guides/minecraft-style-guide/). For icons, which are always 16 x 16:
+
+- Shape first in one middle tone, then one highlight and one shadow, then the rest.
+- Light from the top left, and the outline follows it: lighter there, darkest at the bottom right.
+- **No stripes from light to dark** (banding, pancake shading) and no checkered patterns. Use a few patches where the shape has them. The first loot icons had both.
+- Look at them at real size next to vanilla's items, in the inventory.
+
+**Models in the world follow the dinosaurs, not the guide,** where the two disagree. The owner compared the eggs of the nests as one box, two boxes and seven stepped ones, and picked the seven. So stepped boxes for round shapes are right here too.
 
 ## Handing over
 
