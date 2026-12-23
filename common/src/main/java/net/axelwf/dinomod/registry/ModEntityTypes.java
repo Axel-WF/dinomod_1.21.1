@@ -4,6 +4,7 @@ import dev.architectury.registry.level.entity.EntityAttributeRegistry;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.axelwf.dinomod.DinoMod;
+import net.axelwf.dinomod.entity.MegalodonEntity;
 import net.axelwf.dinomod.entity.PteranodonEntity;
 import net.axelwf.dinomod.entity.SpinosaurusEntity;
 import net.axelwf.dinomod.entity.TyrannosaurusEntity;
@@ -51,6 +52,15 @@ public final class ModEntityTypes {
             .clientTrackingRange(10)
             .build("spinosaurus"));
 
+    /** Its trunk without the ends. A bit higher than that, to know when all of it is under water. */
+    public static final RegistrySupplier<EntityType<MegalodonEntity>> MEGALODON = ENTITY_TYPES.register(
+        "megalodon", () -> EntityType.Builder.of(MegalodonEntity::new, MobCategory.CREATURE)
+            .sized(3.4F, 5.9F)
+            .eyeHeight(3.8F)
+            .nameTagOffset(8.8F)
+            .clientTrackingRange(10)
+            .build("megalodon"));
+
     public static final RegistrySupplier<EntityType<TranquilizerArrow>> TRANQUILIZER_ARROW = ENTITY_TYPES.register(
         "tranquilizer_arrow", () -> EntityType.Builder.<TranquilizerArrow>of(TranquilizerArrow::new, MobCategory.MISC)
             .sized(0.5F, 0.5F)
@@ -68,5 +78,6 @@ public final class ModEntityTypes {
         EntityAttributeRegistry.register(UTAHRAPTOR, UtahraptorEntity::createAttributes);
         EntityAttributeRegistry.register(PTERANODON, PteranodonEntity::createAttributes);
         EntityAttributeRegistry.register(SPINOSAURUS, SpinosaurusEntity::createAttributes);
+        EntityAttributeRegistry.register(MEGALODON, MegalodonEntity::createAttributes);
     }
 }

@@ -2,6 +2,8 @@ package net.axelwf.dinomod.entity.ai;
 
 import java.util.List;
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -19,14 +21,35 @@ public final class WayFinder {
     private static final List<float[]> DETOURS = List.of(new float[] {0.0F, 0.0F}, new float[] {0.0F, -30.0F}, new float[] {45.0F, -10.0F}, new float[] {-45.0F, -10.0F},
         new float[] {0.0F, -65.0F}, new float[] {90.0F, -20.0F}, new float[] {-90.0F, -20.0F}, new float[] {150.0F, -30.0F});
 
+    /** The same for those that cannot leave the water, where up is no way out for long. */
+    private static final List<float[]> DETOURS_IN_WATER = List.of(new float[] {0.0F, 0.0F}, new float[] {45.0F, 0.0F}, new float[] {-45.0F, 0.0F}, new float[] {0.0F, -30.0F},
+        new float[] {90.0F, 0.0F}, new float[] {-90.0F, 0.0F}, new float[] {135.0F, 0.0F}, new float[] {-135.0F, 0.0F}, new float[] {0.0F, -65.0F}, new float[] {180.0F, 0.0F});
+
     private final DinosaurEntity dinosaur;
     private final FreeSteering steering;
-    private float[] detour = DETOURS.getFirst();
+    private final List<float[]> detours;
+    private final boolean onlyWater;
+    /** Blocks at scale 1 that it looks further ahead, because its body reaches that far. */
+    private final float reach;
+    private float[] detour;
     private int nextLook;
 
     public WayFinder(DinosaurEntity dinosaur, FreeSteering steering) {
+        this(dinosaur, steering, DETOURS, false, 0.0F);
+    }
+
+    private WayFinder(DinosaurEntity dinosaur, FreeSteering steering, List<float[]> detours, boolean onlyWater, float reach) {
         this.dinosaur = dinosaur;
         this.steering = steering;
+        this.detours = detours;
+        this.onlyWater = onlyWater;
+        this.reach = reach;
+        this.detour = detours.getFirst();
+    }
+
+    /** For those that have to stay in the water. */
+    public static WayFinder inWater(DinosaurEntity dinosaur, FreeSteering steering, float reach) {
+        return new WayFinder(dinosaur, steering, DETOURS_IN_WATER, true, reach);
     }
 
     /**
@@ -45,20 +68,33 @@ public final class WayFinder {
         return new Course(yaw + detour[0], detour[1] == 0.0F ? pitch : Math.min(pitch, 0.0F) + detour[1], slowed, false);
     }
 
-    /** The first way that nothing stands in. */
+    /** The first way that nothing stands in. In the water, where it is slow to turn, it sticks to a detour until it can go straight. */
     private float[] findDetour(float yaw, float pitch, double distance) {
-        double look = Math.min(LOOK_DISTANCE + steering.speed() / TICKS_PER_SECOND * LOOK_TICKS, distance);
-        AABB body = dinosaur.getBoundingBox();
-        for (float[] turn : DETOURS) {
-            Vec3 way = Vec3.directionFromRotation(Math.max((turn[1] == 0.0F ? pitch : Math.min(pitch, 0.0F)) + turn[1], -MAX_PITCH), yaw + turn[0]);
-            boolean clear = true;
-            for (double step = body.getXsize(); clear && step <= look; step += body.getXsize()) {
-                clear = dinosaur.level().noBlockCollision(dinosaur, body.move(way.scale(step)));
-            }
-            if (clear) {
+        double look = Math.min(LOOK_DISTANCE + reach * dinosaur.getScale() + steering.speed() / TICKS_PER_SECOND * LOOK_TICKS, distance);
+        if (onlyWater && !isClear(detours.getFirst(), yaw, pitch, look) && isClear(detour, yaw, pitch, look)) {
+            return detour;
+        }
+        for (float[] turn : detours) {
+            if (isClear(turn, yaw, pitch, look)) {
                 return turn;
             }
         }
-        return DETOURS.getLast();
+        return detours.getLast();
+    }
+
+    private boolean isClear(float[] turn, float yaw, float pitch, double look) {
+        AABB body = dinosaur.getBoundingBox();
+        Vec3 way = Vec3.directionFromRotation(Math.max((turn[1] == 0.0F ? pitch : Math.min(pitch, 0.0F)) + turn[1], -MAX_PITCH), yaw + turn[0]);
+        for (double step = body.getXsize(); step <= look; step += body.getXsize()) {
+            AABB there = body.move(way.scale(step));
+            if (!dinosaur.level().noBlockCollision(dinosaur, there) || onlyWater && !isWater(there.getCenter())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean isWater(Vec3 place) {
+        return dinosaur.level().getFluidState(BlockPos.containing(place)).is(FluidTags.WATER);
     }
 }

@@ -37,7 +37,8 @@ public enum DinosaurColor implements StringRepresentable {
     TEAL(0x2C9A94),
     PINK(0xE080A8),
     NAVY(0x28386E),
-    BLACK(0x1C1C20);
+    BLACK(0x1C1C20),
+    STEEL(0x8E9FB0);
 
     public static final Codec<DinosaurColor> CODEC = StringRepresentable.fromEnum(DinosaurColor::values);
 

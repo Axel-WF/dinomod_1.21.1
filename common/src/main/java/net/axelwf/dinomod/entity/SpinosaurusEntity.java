@@ -55,7 +55,7 @@ public class SpinosaurusEntity extends DinosaurEntity {
         new Physique(1.2F, 1.25F, 3.0F, 0.5F, 0.5F, 14.0F, 1.0F, 117.0F / 16.0F, 0.25F, 0.0F, 200, true, new Physique.Agility(5.0F, 1.3F, 0.025F, 0.05F)), sounds(),
         new Mount("chest", new Vector3f(0.0F, 131.5F, -71.0F), 1.2F, RUN_SPEED,
             new Mount.BiteArea(3.0F, 14.5F, 7.0F, 8.5F, 2.0F), LOW_BITE_HEIGHT, 3.5F, 16.0F), null, null,
-        new Dive(new FreeMotion(8.0F, 12.0F, 3.0F, 5.0F, 9.0F, 4.0F, 70.0F, 45.0F), 18.0F, 4.0F, 13.5F, 11.8F, 3.4F, 1.35F), false, hitRegions());
+        new Dive(new FreeMotion(8.0F, 12.0F, 3.0F, 5.0F, 9.0F, 4.0F, 70.0F, 45.0F), 18.0F, 4.0F, 6.0F, 13.5F, 11.8F, 3.4F, 1.35F, false), false, hitRegions());
 
     public SpinosaurusEntity(EntityType<? extends SpinosaurusEntity> type, Level level) {
         super(type, level, SPECIES);

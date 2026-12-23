@@ -17,7 +17,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * What every dinosaur of a species shares.
  *
- * @param walkStride blocks one walk cycle covers without the feet sliding
+ * @param walkStride blocks one walk cycle covers without the feet sliding, or 0 if it has no legs
  * @param runStride the same for the run
  * @param swimStride blocks one beat of the tail covers in the water, to one side and back
  * @param maxTorpor torpor at which it passes out
@@ -44,6 +44,10 @@ public record DinosaurSpecies(String name, float walkStride, float runStride, fl
         String free = flight != null ? "glide" : dive != null ? "dive" : null;
         HitboxRig hitboxes = new HitboxRig(skeleton, animations.firstPose("sleep", skeleton), free == null ? null : animations.firstPose(free, skeleton), regions);
         return new DinosaurSpecies(name, walkStride, runStride, swimStride, maxTorpor, maxStamina, Diet.of(name, mealsToTame), palette, physique, sounds, mount, pounce, flight, dive, social, skeleton, hitboxes, animations);
+    }
+
+    public boolean hasLegs() {
+        return walkStride > 0.0F;
     }
 
     public static String geometryPath(String name) {

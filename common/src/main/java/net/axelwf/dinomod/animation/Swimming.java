@@ -19,6 +19,7 @@ final class Swimming {
     private final float surfaceStride;
     private final float diveStride;
     private final float ticks;
+    private boolean started;
     private boolean swimming;
     private int doubt;
     private float weight;
@@ -43,6 +44,12 @@ final class Swimming {
      *  @param pushing whether it swims against something
      *  @param submersion from 0 at the surface to 1 under water */
     void tick(float distance, boolean afloat, boolean pushing, float submersion) {
+        if (!started) {
+            started = true;
+            swimming = afloat;
+            weight = afloat ? 1.0F : 0.0F;
+            depth = submersion;
+        }
         depthO = depth;
         depth += (submersion - depth) * DEPTH_EASING;
         float stride = Mth.lerp(depth, surfaceStride, diveStride);

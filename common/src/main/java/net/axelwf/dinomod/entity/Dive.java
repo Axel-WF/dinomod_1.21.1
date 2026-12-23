@@ -5,10 +5,12 @@ package net.axelwf.dinomod.entity;
  *
  * @param stride blocks one beat of the tail covers under water, to one side and back
  * @param belly how far its belly is above the feet of the standing model. Its legs are folded away under water, so nothing below this touches the ground
+ * @param middle how far the middle of its trunk is above the feet of the standing model
  * @param snout distance from its centre to the tip of its snout, for which it needs room ahead
  * @param top how high its back or sail reaches above the feet of the standing model, which it keeps out of the ice above
  * @param bankHeight highest bank it climbs out of the water
  * @param biteStrength what its bites do in deep water, as a multiple of what they do on land
+ * @param aquatic whether it lives in the water: it has no legs, never comes out by itself, and dies on land
  */
-public record Dive(FreeMotion motion, float stride, float belly, float snout, float top, float bankHeight, float biteStrength) {
+public record Dive(FreeMotion motion, float stride, float belly, float middle, float snout, float top, float bankHeight, float biteStrength, boolean aquatic) {
 }

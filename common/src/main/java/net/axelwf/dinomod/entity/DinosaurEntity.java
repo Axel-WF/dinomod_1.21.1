@@ -148,6 +148,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private final Matrix4f[] frames;
     private final int seatBone;
     private final List<DinosaurPart> parts;
+    /** Only on clients, and only with legs. */
     private final @Nullable FootPlanter footPlanter;
     private final Set<Entity> bitten = new HashSet<>();
     private final TreeBreaker trees = new TreeBreaker(this);
@@ -158,6 +159,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private final Pouncing pouncing;
     private final Flying flying;
     private final Diving diving;
+    private final Stranding stranding = new Stranding(this);
     private final Attitude attitude = new Attitude();
     private final int rootBone;
     /** Its whole body tilts around the joint of this one. */
@@ -198,7 +200,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         this.seatBone = species.skeleton().index(species.mount().bone());
         this.tiltBone = species.dive() == null ? seatBone : species.skeleton().index("body");
         this.riding = new Riding(this, species.mount(), frames[seatBone]);
-        this.footPlanter = level.isClientSide ? new FootPlanter(species.skeleton(), species.physique().footReach()) : null;
+        this.footPlanter = level.isClientSide && species.hasLegs() ? new FootPlanter(species.skeleton(), species.physique().footReach()) : null;
         this.moveControl = new DinosaurMoveControl(this);
         this.parts = species.hitboxes().boxes().stream()
             .map(box -> new DinosaurPart(this, box.region(), dimensions(box.standing()), dimensions(box.lying()), dimensions(box.free().size())))
@@ -239,7 +241,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
                 updateFluidHeightAndDoFluidPushing(FluidTags.WATER, 0.0);
             }
             if (!isDiving()) {
-                riding.control().resume(swimmingPace());
+                riding.control().resume(diving.isAquatic() ? 0.0F : swimmingPace());
             }
         }
     }
@@ -346,12 +348,16 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     /** Starts an action on the server. Does nothing while another one is playing, or if its species cannot do this. */
     public boolean perform(DinosaurAction action) {
-        // In the air and under water there is nothing to stand on.
-        if (isActing() || isKnockedOut() || !isAlive() || isFree() && action.isRooted() || !species.animations().has(action.animation())) {
+        if (isActing() || isKnockedOut() || !isAlive() || action.isRooted() && !hasHold() || !species.animations().has(action.animation())) {
             return false;
         }
         start(action);
         return true;
+    }
+
+    /** Whether it can throw its whole body into something. That takes ground under its feet, or water around it if that is where it lives. */
+    private boolean hasHold() {
+        return diving.isAquatic() ? isDiving() : !isFree();
     }
 
     /** Starts an action whatever it was doing, or stops when given {@link DinosaurAction#NONE}. */
@@ -400,6 +406,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** Whether it swims by {@link Diving}. This starts at the surface, a bit before it is really under. */
     public boolean isDiving() {
         return entityData.get(DIVING);
+    }
+
+    /** Whether it lives in the water and is out of it. Then all it can do is flop around. */
+    public boolean isStranded() {
+        return diving.isAquatic() && !isDiving() && !isKnockedOut();
     }
 
     void setDiving(boolean diving) {
@@ -608,7 +619,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             flying.steer(rider);
         } else if (steering && isDiving()) {
             diving.steer(rider);
-        } else if (steering) {
+        } else if (steering && !isStranded()) {
             riding.control().tick(rider);
         }
         yBodyRot = getYRot();
@@ -669,7 +680,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     /** Finds the seat in the current pose. Reuses the pose of the hitboxes, which is filled again every tick. */
     private void updateSeat() {
-        if (footPlanter != null) {
+        if (level().isClientSide) {
             // What the player sees also has its feet on the ground, which moves the body.
             poseForRender(pose, species.animations(), 1.0F, Mth.wrapDegrees(yHeadRot - yBodyRot) * Mth.DEG_TO_RAD, getXRot() * Mth.DEG_TO_RAD);
             species.skeleton().apply(pose, frames);
@@ -817,10 +828,16 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return Torpor.grogginess(torporShare());
     }
 
+    /** What lives in the water has no lungs to fill in the air. {@link Stranding} takes care of its breath. */
+    @Override
+    protected int increaseAirSupply(int air) {
+        return diving.isAquatic() ? air : super.increaseAirSupply(air);
+    }
+
     /** Stops the whole mind while it cannot control its body. */
     @Override
     protected boolean isImmobile() {
-        return super.isImmobile() || isKnockedOut() || action().isInvoluntary();
+        return super.isImmobile() || isKnockedOut() || isStranded() || action().isInvoluntary();
     }
 
     @Override
@@ -991,13 +1008,15 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         float distance = coveredDistance(moved, afloat) / getScale();
         animator.tickAir((float) moved.y, onGround() || isInWater(), (float) jumpSpeed());
         animator.tickWater(distance, afloat, afloat && horizontalCollision, diving.submersion());
-        animator.tick(afloat ? 0.0F : distance, isKnockedOut(), torporShare());
+        animator.tick(afloat ? 0.0F : distance, isKnockedOut(), torporShare(), stranding.breath());
         animator.tickFlight((float) moved.length(), (float) moved.y, isAirborne());
         attitude.tick(moved, Mth.wrapDegrees(yBodyRot - yBodyRotO), isFree());
         updateParts();
         ((DinosaurTracker) level()).dinomod$dinosaurs().add(this);
         if (footPlanter != null) {
             footPlanter.tick(this, onGround() && !animator.isSwimming(), frames, modelFacing());
+        }
+        if (level().isClientSide) {
             if (animator.landed() && onGround()) {
                 playLocally(species.sounds().step(), LANDING_LOUDNESS);
             } else if (animator.stroked()) {
@@ -1019,6 +1038,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
                 tickAction();
             }
             pouncing.tick();
+            stranding.tick();
         }
         flying.tick(moved);
         diving.tick();
@@ -1086,6 +1106,12 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         play(species.sounds().bite());
     }
 
+    /** Its body comes down on the ground after a hop. */
+    void slap(float loudness) {
+        DinosaurSounds.Sound step = species.sounds().step();
+        playSound(step.event(), step.volume() * loudness, step.pitch() + random.nextFloat() * 0.1F);
+    }
+
     void hitGround() {
         play(species.sounds().impact());
         if (level() instanceof ServerLevel serverLevel && !getBlockStateOn().isAir()) {
@@ -1143,6 +1169,12 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             }
             return;
         }
+        if (isStranded()) {
+            if (moving) {
+                stranding.travel();
+            }
+            return;
+        }
         if (!moving || !isRooted() || action().keepsMomentum()) {
             boolean falling = !onGround();
             super.travel(input);
@@ -1155,13 +1187,18 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             }
             return;
         }
-        Animation animation = currentAnimation();
-        int tick = animator.actionTicks();
-        float pixels = animation.forwardMotion((tick + 1) / TICKS_PER_SECOND) - animation.forwardMotion(tick / TICKS_PER_SECOND);
-        Vec3 step = action() == DinosaurAction.PIN ? pouncing.stepToPrey() : forward().scale(pixels * BLOCKS_PER_PIXEL * getScale());
+        Vec3 step = action() == DinosaurAction.PIN ? pouncing.stepToPrey() : forward().scale(lunge());
         setDeltaMovement(step.x, getDeltaMovement().y, step.z);
         super.travel(Vec3.ZERO);
         swim();
+    }
+
+    /** How far its action carries it forward in this tick, in blocks. */
+    double lunge() {
+        Animation animation = currentAnimation();
+        int tick = animator.actionTicks();
+        float pixels = animation.forwardMotion((tick + 1) / TICKS_PER_SECOND) - animation.forwardMotion(tick / TICKS_PER_SECOND);
+        return pixels * BLOCKS_PER_PIXEL * getScale();
     }
 
     /** Slides to a halt. */

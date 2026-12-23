@@ -13,12 +13,6 @@ public final class DinosaurAnimator {
     private static final float TICKS_PER_SECOND = 20.0F;
     private static final int FADE_IN_TICKS = 3;
     private static final int FADE_OUT_TICKS = 5;
-    /** Blocks per tick at which the walk fully replaces standing. */
-    private static final float WALKING_SPEED = 0.04F;
-    /** Where the walk turns into the run, from the walk's natural speed (0) to the run's (1). */
-    private static final float RUN_FROM = 0.15F;
-    private static final float RUN_TO = 0.65F;
-    private static final float RUN_BLEND_SPEED = 0.15F;
     /** How much an action keeps the dinosaur from looking around. While it can still walk, it keeps aiming sideways. */
     private static final float ACTION_FOCUS = 0.8F;
     /** How much faster it breathes right before waking up. */
@@ -26,6 +20,10 @@ public final class DinosaurAnimator {
     private static final float GROGGY_BLEND_SPEED = 0.05F;
 
     private final AnimationSet animations;
+    /** Null for species without legs. */
+    private final @Nullable Gait gait;
+    /** Null for species with legs. */
+    private final @Nullable Flopping flopping;
     /** Null for species without a jump animation. */
     private final @Nullable Airtime airtime;
     private final Swimming swimming;
@@ -33,16 +31,6 @@ public final class DinosaurAnimator {
     private final @Nullable WingBeats wings;
     private boolean flies;
     private final int[] neck;
-    private final float walkStride;
-    private final float runStride;
-    private final float naturalWalk;
-    private final float naturalRun;
-    private float steps;
-    private float stepsO;
-    private float walk;
-    private float walkO;
-    private float run;
-    private float runO;
     private float groggy;
     private float groggyO;
     private float restless;
@@ -59,21 +47,19 @@ public final class DinosaurAnimator {
     private int landingTicks;
     private float landing;
 
-    /** @param walkStride blocks one walk cycle covers
+    /** @param walkStride blocks one walk cycle covers, or 0 if it has no legs
      *  @param runStride blocks one run cycle covers
      *  @param swimStride blocks one swimming cycle covers
      *  @param diveStride the same under water, or 0 if it does not dive
      *  @param flightSpeed blocks per tick it normally flies, or 0 if it does not */
     public DinosaurAnimator(AnimationSet animations, int[] neck, float walkStride, float runStride, float swimStride, float diveStride, float flightSpeed) {
         this.animations = animations;
+        this.gait = walkStride > 0.0F ? new Gait(animations, walkStride, runStride) : null;
+        this.flopping = gait == null ? new Flopping() : null;
         this.airtime = animations.has("jump") ? new Airtime() : null;
         this.swimming = new Swimming(swimStride, diveStride, animations.get("swim").length() * TICKS_PER_SECOND);
         this.wings = flightSpeed > 0.0F ? new WingBeats(animations, flightSpeed) : null;
         this.neck = neck;
-        this.walkStride = walkStride;
-        this.runStride = runStride;
-        this.naturalWalk = walkStride / (animations.get("walk").length() * TICKS_PER_SECOND);
-        this.naturalRun = runStride / (animations.get("run").length() * TICKS_PER_SECOND);
     }
 
     /** Starts an action, or ends the current one when given {@link DinosaurAction#NONE}. */
@@ -86,8 +72,9 @@ public final class DinosaurAnimator {
     }
 
     /** @param distance blocks walked this tick at scale 1, negative when backing up
-     *  @param torpor share of the maximum */
-    public void tick(float distance, boolean knockedOut, float torpor) {
+     *  @param torpor share of the maximum
+     *  @param breath share of what it has in the water. Only for species that live there */
+    public void tick(float distance, boolean knockedOut, float torpor, float breath) {
         this.knockedOut = knockedOut;
         groggyO = groggy;
         groggy = Mth.approach(groggy, Torpor.grogginess(torpor), GROGGY_BLEND_SPEED);
@@ -96,13 +83,11 @@ public final class DinosaurAnimator {
         if (knockedOut) {
             breaths += (1.0F + RESTLESS_BREATHING * restless) / (animations.get("sleep").length() * TICKS_PER_SECOND);
         }
-        stepsO = steps;
-        walkO = walk;
         actionWeightO = actionWeight;
-        runO = run;
-        // In the air it stays in stride, so it comes down running.
-        if (!isFlying()) {
-            stride(distance);
+        if (gait != null) {
+            gait.tick(distance, isFlying());
+        } else {
+            flopping.tick(breath);
         }
         if (acting) {
             actionTicks++;
@@ -111,13 +96,6 @@ public final class DinosaurAnimator {
         actionWeight = acting && !ending
             ? Math.min(actionWeight + 1.0F / FADE_IN_TICKS, 1.0F)
             : Math.max(actionWeight - 1.0F / FADE_OUT_TICKS, 0.0F);
-    }
-
-    private void stride(float distance) {
-        float running = Mth.inverseLerp(Math.abs(distance), naturalWalk, naturalRun);
-        run += (Mth.clamp((running - RUN_FROM) / (RUN_TO - RUN_FROM), 0.0F, 1.0F) - run) * RUN_BLEND_SPEED;
-        steps += distance / Mth.lerp(run, walkStride, runStride);
-        walk += (Math.min(Math.abs(distance) / WALKING_SPEED, 1.0F) - walk) * 0.25F;
     }
 
     /**
@@ -203,7 +181,7 @@ public final class DinosaurAnimator {
 
     /** From 0 for walking to 1 for running. */
     public float running() {
-        return run;
+        return gait == null ? 0.0F : gait.running();
     }
 
     /** Falling and getting up start or end lying down. The switch happens under them, once they fully cover the body. */
@@ -222,7 +200,7 @@ public final class DinosaurAnimator {
 
     /** True on the tick a foot comes down. */
     public boolean stepped() {
-        return walk > 0.5F && !isFlying() && Mth.floor(steps * 2.0F) != Mth.floor(stepsO * 2.0F);
+        return gait != null && !isFlying() && gait.stepped();
     }
 
     /**
@@ -234,16 +212,11 @@ public final class DinosaurAnimator {
      */
     public void pose(Pose pose, AnimationSet set, double age, float partialTick, float headYaw, float headPitch) {
         pose.clear();
-        float walking = Mth.lerp(partialTick, walkO, walk);
-        Animation idle = set.get("idle");
-        idle.add(pose, (float) ((age + partialTick) / TICKS_PER_SECOND % idle.length()), 1.0F - walking);
-        // Both cycles start with the same foot landing, so they can be mixed at any point.
-        float running = Mth.lerp(partialTick, runO, run);
-        float cycle = Mth.frac(Mth.lerp(partialTick, stepsO, steps));
-        Animation walkCycle = set.get("walk");
-        walkCycle.add(pose, cycle * walkCycle.length(), walking * (1.0F - running));
-        Animation runCycle = set.get("run");
-        runCycle.add(pose, cycle * runCycle.length(), walking * running);
+        if (gait != null) {
+            gait.pose(pose, set, (age + partialTick) / TICKS_PER_SECOND, partialTick);
+        } else {
+            flopping.pose(pose, set, (age + partialTick) / TICKS_PER_SECOND, partialTick);
+        }
         if (flies) {
             wings.pose(pose, set, (age + partialTick) / TICKS_PER_SECOND, partialTick);
         }

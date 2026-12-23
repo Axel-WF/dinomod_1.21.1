@@ -7,7 +7,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /** Hunts on land like any other, and follows its target into deep water, where it comes from any side, also from below. */
-public final class SwimHuntGoal extends HuntGoal {
+public class SwimHuntGoal extends HuntGoal {
     private static final float TICKS_PER_SECOND = 20.0F;
     /** From this distance on it looks for a way around whatever is in between, in blocks at scale 1. */
     private static final double WAY_DISTANCE = 16.0;
@@ -39,9 +39,15 @@ public final class SwimHuntGoal extends HuntGoal {
         } else {
             super.attack(target, point);
         }
-        if (swimming && canBite() && biteWouldLand(point)) {
+        if (swimming && canBite() && biteWouldLand(point, jaws)) {
             dinosaur.perform(DinosaurAction.BITE_SWIM);
         }
+    }
+
+    /** In the same water it always can. */
+    @Override
+    protected boolean canReach(LivingEntity target, Vec3 point) {
+        return dinosaur.diving().isSwimming() && target.getRootVehicle().isInWater() || super.canReach(target, point);
     }
 
     /** Without ground under its feet it cannot lunge, so it keeps coming closer. */
@@ -73,7 +79,7 @@ public final class SwimHuntGoal extends HuntGoal {
     }
 
     /** Whether the target will be in front of the jaws when they arrive, if both keep moving like now. */
-    private boolean biteWouldLand(Vec3 point) {
+    protected final boolean biteWouldLand(Vec3 point, Reach jaws) {
         Vec3 gap = point.subtract(dinosaur.diving().center()).add(targetVelocity().subtract(dinosaur.moved()).scale(BITE_DELAY));
         double distance = gap.length() / dinosaur.getScale();
         return distance >= jaws.min() && distance <= jaws.max() && Math.abs(FreeSteering.pitchOf(gap)) <= MAX_SLOPE

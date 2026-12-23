@@ -86,7 +86,9 @@ public final class Riding {
     public void bite() {
         Player rider = rider();
         if (rider != null) {
-            dinosaur.perform(dinosaur.isAirborne() ? DinosaurAction.BITE_FLY : dinosaur.diving().isSwimming() ? DinosaurAction.BITE_SWIM
+            dinosaur.perform(dinosaur.isAirborne() ? DinosaurAction.BITE_FLY
+                : dinosaur.diving().isAquatic() ? isSprinting() || dinosaur.isStranded() ? DinosaurAction.BITE_SWIM : DinosaurAction.BITE
+                : dinosaur.diving().isSwimming() ? DinosaurAction.BITE_SWIM
                 : isSprinting() ? DinosaurAction.BITE_RUN : standingBite(rider));
         }
     }

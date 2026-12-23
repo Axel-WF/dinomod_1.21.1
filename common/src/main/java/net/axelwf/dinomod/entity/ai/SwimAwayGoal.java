@@ -1,0 +1,66 @@
+package net.axelwf.dinomod.entity.ai;
+
+import java.util.EnumSet;
+import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.phys.Vec3;
+
+/** Swims off into the deep until a threat is far away. For those that never leave the water. */
+public final class SwimAwayGoal extends Goal {
+    private static final double SAFE_DISTANCE = 72.0;
+    private static final int CALM_TICKS = 100;
+    /** When it cannot get away by then, it goes back to fighting. */
+    private static final int MAX_TICKS = 800;
+    private static final double STEP = 32.0;
+    private static final double DEPTH = 12.0;
+
+    private final DinosaurEntity dinosaur;
+    private int endAt;
+
+    public SwimAwayGoal(DinosaurEntity dinosaur) {
+        this.dinosaur = dinosaur;
+        setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+    }
+
+    @Override
+    public boolean canUse() {
+        return dinosaur.threat() != null;
+    }
+
+    @Override
+    public boolean canContinueToUse() {
+        LivingEntity threat = dinosaur.threat();
+        if (threat == null || !threat.isAlive() || dinosaur.tickCount >= endAt) {
+            return false;
+        }
+        boolean calm = dinosaur.tickCount - dinosaur.getLastHurtByMobTimestamp() > CALM_TICKS;
+        return !calm || dinosaur.distanceToSqr(threat) < SAFE_DISTANCE * SAFE_DISTANCE;
+    }
+
+    @Override
+    public void start() {
+        endAt = dinosaur.tickCount + MAX_TICKS;
+    }
+
+    @Override
+    public void stop() {
+        dinosaur.calmDown();
+    }
+
+    @Override
+    public boolean requiresUpdateEveryTick() {
+        return true;
+    }
+
+    @Override
+    public void tick() {
+        LivingEntity threat = dinosaur.threat();
+        if (threat != null) {
+            Vec3 center = dinosaur.diving().center();
+            Vec3 away = center.subtract(threat.position()).multiply(1.0, 0.0, 1.0);
+            away = away.lengthSqr() < 1.0 ? dinosaur.forward() : away.normalize();
+            dinosaur.diving().swimTowards(center.add(away.scale(STEP)).subtract(0.0, DEPTH, 0.0), dinosaur.diving().motion().sprintSpeed());
+        }
+    }
+}

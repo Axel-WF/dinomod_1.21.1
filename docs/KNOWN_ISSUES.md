@@ -4,7 +4,7 @@
 
 **Status:** open. Affects every dinosaur.
 
-**What happens:** the movement box (the white one in F3+B) is 2.5 x 10 blocks for the Tyrannosaurus 1 x 2.1 for the Utahraptor and 1.6 x 2.5 for the Pteranodon, and as big as the Tyrannosaurus' for the Spinosaurus, whose sail is 2 blocks higher, just wide enough to reach the middle of each foot. That keeps dinosaurs from floating at ledges, but the body, head and tail reach past it and clip through walls and hills. Trees are only cleared while he hunts, flees, runs with a rider or is stuck, so a calm dinosaur still clips through leaves. The Utahraptor never clears them: it finds its way between trunks, but its head and tail brush through. In the air the Pteranodon's wings pass through trees and walls next to it.
+**What happens:** the movement box (the white one in F3+B) is 2.5 x 10 blocks for the Tyrannosaurus 1 x 2.1 for the Utahraptor and 1.6 x 2.5 for the Pteranodon, and as big as the Tyrannosaurus' for the Spinosaurus, whose sail is 2 blocks higher, just wide enough to reach the middle of each foot. That keeps dinosaurs from floating at ledges, but the body, head and tail reach past it and clip through walls and hills. Trees are only cleared while he hunts, flees, runs with a rider or is stuck, so a calm dinosaur still clips through leaves. The Utahraptor never clears them: it finds its way between trunks, but its head and tail brush through. In the air the Pteranodon's wings pass through trees and walls next to it. The Megalodon's box is 3.4 x 5.9 blocks and he is 25 long, so his head and tail go into cliffs and beaches.
 
 **What we want:** dinosaurs only fit where their whole body fits.
 
@@ -14,16 +14,16 @@
 
 **Status:** open. Affects every dinosaur.
 
-**What happens:** bites land about 5 to 13 blocks from the centre of the Tyrannosaurus, and 7 to 16 from that of the Spinosaurus. When a target stands closer than 7 blocks, or 9 for the Spinosaurus, he backs up first, so someone who stays between his legs is hard to hit. For the Utahraptor and the Pteranodon it is 2 to 4 blocks, but the Utahraptor can also circle away and come back.
+**What happens:** bites land about 5 to 13 blocks from the centre of the Tyrannosaurus, and 7 to 16 from that of the Spinosaurus. When a target stands closer than 7 blocks, or 9 for the Spinosaurus, he backs up first, so someone who stays between his legs is hard to hit. For the Utahraptor and the Pteranodon it is 2 to 4 blocks, but the Utahraptor can also circle away and come back. The Megalodon swims on and turns around instead.
 
 **What we want:** a stomp or tail attack for targets that are too close.
 
 ## 3. Deep water is safe from most dinosaurs
 
-**Status:** by design. Only the Spinosaurus follows a player into a lake, and dives after them. The others do not enter water more than 1 block deep by choice.
+**Status:** by design. Only the Spinosaurus follows a player into a lake, and dives after them, and only the Megalodon lives there. The others do not enter water more than 1 block deep by choice.
 
 ## 4. A sleeping dinosaur ignores the shape of the ground
 
 **Status:** open. Affects every dinosaur.
 
-**What happens:** he always lies flat, so on a slope or next to a wall parts of him sink into blocks or hang in the air. He also stays put if water flows over him, and can drown. Only the Spinosaurus floats and never drowns.
+**What happens:** he always lies flat, so on a slope or next to a wall parts of him sink into blocks or hang in the air. He also stays put if water flows over him, and can drown. Only the Spinosaurus and the Megalodon float and never drown. Knocked out on land, the Megalodon's fin and tail stick about 2.4 blocks into the ground, because he lies on his back.

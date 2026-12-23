@@ -13,6 +13,8 @@ import net.minecraft.world.phys.Vec3;
 public final class SwimAfterOwnerGoal extends Goal {
     /** How close it gets, and from which distance it hurries, in blocks. */
     private static final double CLOSE_ENOUGH = 10.0;
+    /** The same for those that are much longer than that. */
+    private static final double AQUATIC_CLOSE_ENOUGH = 15.0;
     private static final double HURRY_DISTANCE = 24.0;
     /** How far above or below itself it lets its owner get, in blocks. */
     private static final double SAME_DEPTH = 3.0;
@@ -53,11 +55,12 @@ public final class SwimAfterOwnerGoal extends Goal {
         dinosaur.getLookControl().setLookAt(owner, dinosaur.getHeadRotSpeed(), dinosaur.getMaxHeadXRot());
         Vec3 way = owner.position().subtract(dinosaur.diving().center());
         double distance = way.horizontalDistance();
-        if (!isUnderWater(owner)) {
-            if (distance > CLOSE_ENOUGH) {
+        double closeEnough = dinosaur.diving().isAquatic() ? AQUATIC_CLOSE_ENOUGH : CLOSE_ENOUGH;
+        if (!dinosaur.diving().isAquatic() && !isUnderWater(owner)) {
+            if (distance > closeEnough) {
                 dinosaur.getMoveControl().setWantedPosition(owner.getX(), owner.getY(), owner.getZ(), SURFACE_SPEED);
             }
-        } else if (distance > CLOSE_ENOUGH) {
+        } else if (distance > closeEnough) {
             FreeMotion motion = dinosaur.diving().motion();
             dinosaur.diving().swimTowards(owner.position(), distance > HURRY_DISTANCE ? motion.sprintSpeed() : motion.speed());
         } else {

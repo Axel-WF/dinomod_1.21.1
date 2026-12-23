@@ -135,6 +135,9 @@ public class HuntGoal extends Goal {
         } else {
             attack(target, point);
         }
+        if (!dinosaur.isRooted()) {
+            helplessTicks = canReach(target, point) ? Math.max(helplessTicks - 1, 0) : helplessTicks + 1;
+        }
         if (dinosaur.isActing()) {
             nextBite = dinosaur.tickCount + BITE_INTERVAL;
         }
@@ -151,9 +154,6 @@ public class HuntGoal extends Goal {
         } else {
             charge(target, point);
         }
-        if (!dinosaur.isRooted()) {
-            helplessTicks = canReach(target, point) ? Math.max(helplessTicks - 1, 0) : helplessTicks + 1;
-        }
     }
 
     /** Blocks per tick, level with the ground. */
@@ -162,7 +162,7 @@ public class HuntGoal extends Goal {
     }
 
     /** False once it stands right under the target, or as close as any path leads. */
-    private boolean canReach(LivingEntity target, Vec3 point) {
+    protected boolean canReach(LivingEntity target, Vec3 point) {
         return distance(point) <= lunge.max() ? !isTooHigh(target) : clearRun || !navigation().isDone();
     }
 
