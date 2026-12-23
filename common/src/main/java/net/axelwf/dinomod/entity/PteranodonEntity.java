@@ -48,7 +48,7 @@ public class PteranodonEntity extends DinosaurEntity {
         new Mount("torso", new Vector3f(0.0F, 33.33F, 0.46F), 1.2F, RUN_SPEED,
             new Mount.BiteArea(0.6F, 6.0F, 4.0F, 3.5F, 1.5F), LOW_BITE_HEIGHT, 2.2F, 7.5F),
         null, new Flight(new FreeMotion(14.0F, 24.0F, 4.0F, 14.0F, 20.0F, 8.0F, 130.0F, 110.0F), 40.0F,
-            new Flight.Slam(6.0F, 20.0F, 3.0F), new Sound(SoundEvents.PHANTOM_FLAP, 1.0F, 0.75F)), false, hitRegions());
+            new Flight.Slam(6.0F, 20.0F, 3.0F), new Sound(SoundEvents.PHANTOM_FLAP, 1.0F, 0.75F)), null, false, hitRegions());
 
     public PteranodonEntity(EntityType<? extends PteranodonEntity> type, Level level) {
         super(type, level, SPECIES);

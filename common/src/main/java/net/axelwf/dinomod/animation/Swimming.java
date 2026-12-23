@@ -10,11 +10,15 @@ final class Swimming {
     /** Share of its natural speed at which it stops drifting and really swims. */
     private static final float FULL_PACE = 0.5F;
     private static final float PACE_BLEND_SPEED = 0.15F;
+    private static final float MIN_WEIGHT = 1.0E-3F;
     /** Share of its natural speed at which the tail beats at least while it swims, even if something is in the way. */
     private static final float SLOWEST_BEAT = 0.3F;
+    /** Share of the difference by which it blends per tick when it goes under or comes up. */
+    private static final float DEPTH_EASING = 0.12F;
 
-    private final float stride;
-    private final float naturalSpeed;
+    private final float surfaceStride;
+    private final float diveStride;
+    private final float ticks;
     private boolean swimming;
     private int doubt;
     private float weight;
@@ -23,17 +27,26 @@ final class Swimming {
     private float paceO;
     private float beats;
     private float beatsO;
+    private float depth;
+    private float depthO;
 
-    /** @param stride blocks one beat to both sides covers
-     *  @param length ticks one beat takes in the animation */
-    Swimming(float stride, float length) {
-        this.stride = stride;
-        this.naturalSpeed = stride / length;
+    /** @param surfaceStride blocks one beat to both sides covers at the surface
+     *  @param diveStride the same under water, or 0 if it does not dive
+     *  @param ticks how long one beat takes in both animations */
+    Swimming(float surfaceStride, float diveStride, float ticks) {
+        this.surfaceStride = surfaceStride;
+        this.diveStride = diveStride;
+        this.ticks = ticks;
     }
 
     /** @param distance blocks swum this tick at scale 1, negative when backing up
-     *  @param pushing whether it swims against something */
-    void tick(float distance, boolean afloat, boolean pushing) {
+     *  @param pushing whether it swims against something
+     *  @param submersion from 0 at the surface to 1 under water */
+    void tick(float distance, boolean afloat, boolean pushing, float submersion) {
+        depthO = depth;
+        depth += (submersion - depth) * DEPTH_EASING;
+        float stride = Mth.lerp(depth, surfaceStride, diveStride);
+        float naturalSpeed = stride / ticks;
         weightO = weight;
         paceO = pace;
         beatsO = beats;
@@ -64,9 +77,24 @@ final class Swimming {
         if (swim <= 0.0F) {
             return;
         }
-        Animation drift = set.get("swim_idle");
-        drift.replace(pose, (float) (time % drift.length()), swim);
+        float beat = Mth.frac(Mth.lerp(partialTick, beatsO, beats));
+        float moving = Mth.lerp(partialTick, paceO, pace);
+        float under = Mth.lerp(partialTick, depthO, depth);
+        // Each animation covers part of the ones before it. Diving is the last one, so swimming gets its share of what that leaves.
+        float dive = moving * under;
+        play(pose, set.get("swim_idle"), time, swim);
+        if (under > MIN_WEIGHT) {
+            play(pose, set.get("dive_idle"), time, swim * under);
+        }
         Animation stroke = set.get("swim");
-        stroke.replace(pose, Mth.frac(Mth.lerp(partialTick, beatsO, beats)) * stroke.length(), swim * Mth.lerp(partialTick, paceO, pace));
+        stroke.replace(pose, beat * stroke.length(), dive < 1.0F ? swim * (moving - dive) / (1.0F - dive) : 0.0F);
+        if (under > MIN_WEIGHT) {
+            Animation divingStroke = set.get("dive");
+            divingStroke.replace(pose, beat * divingStroke.length(), swim * dive);
+        }
+    }
+
+    private static void play(Pose pose, Animation loop, double time, float weight) {
+        loop.replace(pose, (float) (time % loop.length()), weight);
     }
 }

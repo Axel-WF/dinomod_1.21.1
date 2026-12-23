@@ -93,6 +93,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private static final EntityDataAccessor<Boolean> AIRBORNE = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
     /** In percent. */
     private static final EntityDataAccessor<Byte> STAMINA = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Boolean> DIVING = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
     private static final DinosaurColor[] ALL_COLORS = DinosaurColor.values();
     private static final String COLORS_TAG = "Colors";
     private static final DinosaurAction[] ACTIONS = DinosaurAction.values();
@@ -101,6 +102,10 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private static final float BLOCKS_PER_PIXEL = 1.0F / 16.0F;
     private static final float TICKS_PER_SECOND = 20.0F;
     private static final double BUOYANCY = 0.15;
+    /** Share of its speed the water takes each tick at the surface. */
+    private static final double WATER_DRAG = 0.09;
+    /** Share of its body under water when it floats unconscious, for species at home in the water. */
+    private static final float LIMP_DEPTH = 0.75F;
     /** Share of its speed that the ground takes each tick, on top of what the air takes. */
     private static final double GROUND_GRIP = 0.6;
     /** Times its speed, this is just enough to keep up its running speed against the air. */
@@ -110,7 +115,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** Blocks per tick, out of the water over a steep bank. */
     private static final double CLIMB_SPEED = 0.35;
     /** Highest bank it climbs, in blocks above the water. That is 2 whole blocks, because water ends a bit under the top of its block. */
-    public static final float BANK_HEIGHT = 2.4F;
+    private static final float BANK_HEIGHT = 2.4F;
     /** How far in front of it a bank has to end. */
     private static final double BANK_DISTANCE = 0.5;
     /** Volume of falling into water, compared to one beat of the tail. */
@@ -152,8 +157,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private final Riding riding;
     private final Pouncing pouncing;
     private final Flying flying;
+    private final Diving diving;
     private final Attitude attitude = new Attitude();
     private final int rootBone;
+    /** Its whole body tilts around the joint of this one. */
+    private final int tiltBone;
     private final Pack pack;
     private final SimpleContainer inventory = new SimpleContainer(INVENTORY_SIZE);
     private @Nullable AABB partBounds;
@@ -168,29 +176,32 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private final Vector3f seat = new Vector3f();
     private float partScale = 1.0F;
     private boolean partsLying;
-    private boolean partsFlying;
+    private boolean partsFree;
 
     protected DinosaurEntity(EntityType<? extends DinosaurEntity> type, Level level, DinosaurSpecies species) {
         super(type, level);
         this.species = species;
         this.animator = new DinosaurAnimator(species.animations(), NECK_BONES.stream().mapToInt(species.skeleton()::index).toArray(),
-            species.walkStride(), species.runStride(), species.swimStride(), species.flight() == null ? 0.0F : species.flight().motion().speed() / TICKS_PER_SECOND);
+            species.walkStride(), species.runStride(), species.swimStride(), species.dive() == null ? 0.0F : species.dive().stride(),
+            species.flight() == null ? 0.0F : species.flight().motion().speed() / TICKS_PER_SECOND);
         this.torpor = new Torpor(this, species.maxTorpor());
         this.stamina = new Stamina(this, species.maxStamina());
         this.taming = new Taming(this, species.diet());
         this.pouncing = new Pouncing(this, species.pounce());
         this.flying = new Flying(this, species.flight());
+        this.diving = new Diving(this, species.dive());
         this.pack = new Pack(this, species.social());
         this.pose = new Pose(species.skeleton());
         this.frames = species.skeleton().createFrames();
         species.skeleton().apply(pose, frames);
         this.rootBone = species.skeleton().index("root");
         this.seatBone = species.skeleton().index(species.mount().bone());
+        this.tiltBone = species.dive() == null ? seatBone : species.skeleton().index("body");
         this.riding = new Riding(this, species.mount(), frames[seatBone]);
         this.footPlanter = level.isClientSide ? new FootPlanter(species.skeleton(), species.physique().footReach()) : null;
         this.moveControl = new DinosaurMoveControl(this);
         this.parts = species.hitboxes().boxes().stream()
-            .map(box -> new DinosaurPart(this, box.region(), dimensions(box.standing()), dimensions(box.lying()), dimensions(box.flying().size())))
+            .map(box -> new DinosaurPart(this, box.region(), dimensions(box.standing()), dimensions(box.lying()), dimensions(box.free().size())))
             .toList();
         // Reserves consecutive ids, so client and server agree on the parts' ids without sending them.
         setId(EntityAccessor.dinomod$entityCounter().getAndAdd(parts.size() + 1) + 1);
@@ -211,6 +222,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         builder.define(PREY, NO_PREY);
         builder.define(AIRBORNE, false);
         builder.define(STAMINA, (byte) 100);
+        builder.define(DIVING, false);
     }
 
     @Override
@@ -220,6 +232,15 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             animator.play(action());
         } else if (KNOCKED_OUT.equals(key)) {
             refreshDimensions();
+        } else if (DIVING.equals(key)) {
+            // The box under water is a different one.
+            reapplyPosition();
+            if (!firstTick) {
+                updateFluidHeightAndDoFluidPushing(FluidTags.WATER, 0.0);
+            }
+            if (!isDiving()) {
+                riding.control().resume(swimmingPace());
+            }
         }
     }
 
@@ -231,6 +252,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         taming.save(tag);
         riding.save(tag);
         flying.save(tag);
+        diving.save(tag);
         saveColors(tag);
         ContainerHelper.saveAllItems(tag, inventory.getItems(), registryAccess());
     }
@@ -243,6 +265,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         taming.load(tag);
         riding.load(tag);
         flying.load(tag);
+        diving.load(tag);
         loadColors(tag);
         ContainerHelper.loadAllItems(tag, inventory.getItems(), registryAccess());
     }
@@ -323,8 +346,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     /** Starts an action on the server. Does nothing while another one is playing, or if its species cannot do this. */
     public boolean perform(DinosaurAction action) {
-        // In the air there is nothing to stand on.
-        if (isActing() || isKnockedOut() || !isAlive() || isAirborne() && action.isRooted() || !species.animations().has(action.animation())) {
+        // In the air and under water there is nothing to stand on.
+        if (isActing() || isKnockedOut() || !isAlive() || isFree() && action.isRooted() || !species.animations().has(action.animation())) {
             return false;
         }
         start(action);
@@ -365,6 +388,24 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return flying;
     }
 
+    public Diving diving() {
+        return diving;
+    }
+
+    /** Whether it moves up and down as it likes, in the air or under water. */
+    public boolean isFree() {
+        return isAirborne() || isDiving();
+    }
+
+    /** Whether it swims by {@link Diving}. This starts at the surface, a bit before it is really under. */
+    public boolean isDiving() {
+        return entityData.get(DIVING);
+    }
+
+    void setDiving(boolean diving) {
+        entityData.set(DIVING, diving);
+    }
+
     /** Whether it flies, from the moment its feet leave the ground. */
     public boolean isAirborne() {
         return entityData.get(AIRBORNE) || action() == DinosaurAction.TAKE_OFF && actionTicks() >= Flying.LIFT_OFF_TICK;
@@ -383,7 +424,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     }
 
     /** Blocks it covered in the last tick. Known on every side, unlike its speed. */
-    Vec3 moved() {
+    public Vec3 moved() {
         return moved;
     }
 
@@ -529,6 +570,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     protected void addPassenger(Entity passenger) {
         super.addPassenger(passenger);
         riding.control().reset();
+        diving.setCarrying(passenger, true);
         updateSeat();
         if (!level().isClientSide) {
             setTarget(null);
@@ -536,6 +578,12 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             ((DinosaurMoveControl) moveControl).halt();
             updateControlFlags();
         }
+    }
+
+    @Override
+    protected void removePassenger(Entity passenger) {
+        super.removePassenger(passenger);
+        diving.setCarrying(passenger, false);
     }
 
     /** With a rider it has no will of its own. */
@@ -558,12 +606,14 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         boolean steering = isControlledByLocalInstance();
         if (steering && isAirborne()) {
             flying.steer(rider);
+        } else if (steering && isDiving()) {
+            diving.steer(rider);
         } else if (steering) {
             riding.control().tick(rider);
         }
         yBodyRot = getYRot();
         float headYaw = riding.headYaw(rider);
-        float headPitch = isAirborne() ? rider.getXRot() : rider.getXRot() * RIDER_PITCH_SHARE;
+        float headPitch = isFree() ? rider.getXRot() : rider.getXRot() * RIDER_PITCH_SHARE;
         if (steering) {
             yHeadRot = Mth.clamp(Mth.approachDegrees(yHeadRot, headYaw, getHeadRotSpeed()), yBodyRot - getMaxHeadYRot(), yBodyRot + getMaxHeadYRot());
             setXRot(Mth.approach(getXRot(), headPitch, getHeadRotSpeed()));
@@ -602,7 +652,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return new BodyRotationControl(this) {
             @Override
             public void clientTick() {
-                if (isAirborne()) {
+                if (isFree()) {
                     yBodyRot = getYRot();
                 } else if (riding.rider() == null) {
                     super.clientTick();
@@ -743,6 +793,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         getNavigation().stop();
         ((DinosaurMoveControl) moveControl).halt();
         setKnockedOut(true);
+        diving.stop();
         if (falling) {
             flying.fall(moved);
         }
@@ -762,7 +813,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     }
 
     /** How much it staggers, from 0 to 1. */
-    float grogginess() {
+    public float grogginess() {
         return Torpor.grogginess(torporShare());
     }
 
@@ -837,17 +888,40 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     }
 
     public float swimDepth() {
-        return physique().swimDepth() * getScale();
+        return (isKnockedOut() && diving.canDive() ? physique().lyingHeight() * LIMP_DEPTH : physique().swimDepth()) * getScale();
     }
 
-    /** Whether it ended up in water it would not have entered by choice. */
+    /** How high the water reaches above its feet, or 0 if it is dry. Only knows the water around its box, so never much more than its height. */
+    public double waterDepth() {
+        double water = getFluidHeight(FluidTags.WATER);
+        return water > 0.0 && isDiving() ? water + diving.belly() : water;
+    }
+
+    /** Whether it is in water that only species at home there enter by choice. */
     public boolean isInDeepWater() {
-        return isInWater() && getFluidHeight(FluidTags.WATER) > paddleDepth();
+        return isInWater() && waterDepth() > paddleDepth();
     }
 
-    /** Whether the water is too deep to stand in. */
+    /** Whether the water carries it, because it is too deep to stand in or because it dives. */
     public boolean isAfloat() {
-        return isInWater() && getFluidHeight(FluidTags.WATER) > swimDepth() - (onGround() ? 0.0F : 0.5F);
+        return isDiving() || isInWater() && waterDepth() > swimDepth() - (onGround() ? 0.0F : 0.5F) && (!diving.canDive() || diving.isInOpenWater());
+    }
+
+    /** Highest bank it climbs out of the water, in blocks above the surface. */
+    public float bankHeight() {
+        return diving.canDive() ? diving.bankHeight() : BANK_HEIGHT;
+    }
+
+    /** What to pass to {@code setSpeed} to go on swimming at the surface as fast as now. */
+    public float swimmingPace() {
+        return (float) Math.sqrt(moved.horizontalDistance() * WATER_DRAG / physique().swimAcceleration());
+    }
+
+    /** Under water the legs are folded away, so its box starts at the belly. */
+    @Override
+    protected AABB makeBoundingBox() {
+        AABB box = super.makeBoundingBox();
+        return isDiving() ? box.setMinY(box.minY + diving.belly()) : box;
     }
 
     /** Vanilla would make it bob and crawl through any puddle. Water is handled in {@link #travel} instead. */
@@ -891,20 +965,20 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     @Override
     public float maxUpStep() {
         if (!((DinosaurNavigation) navigation).isSearching()) {
-            return super.maxUpStep();
+            return isDiving() ? 0.0F : super.maxUpStep();
         }
         // The path of a floating dinosaur starts at the surface, any other one at the bottom.
-        return isAfloat() ? Math.max(climbHeight(), BANK_HEIGHT) : climbFromHere();
+        return isAfloat() ? Math.max(climbHeight(), bankHeight()) : climbFromHere();
     }
 
     /** Highest ledge above its feet that it gets onto from where it is, on land or in the water. */
     public float climbFromHere() {
-        return isInDeepWater() ? Math.max(climbHeight(), (float) getFluidHeight(FluidTags.WATER) + BANK_HEIGHT) : climbHeight();
+        return isInDeepWater() ? Math.max(climbHeight(), (float) waterDepth() + bankHeight()) : climbHeight();
     }
 
     @Override
     public boolean isPushedByFluid() {
-        return isAfloat();
+        return isAfloat() && !isDiving();
     }
 
     @Override
@@ -916,10 +990,10 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         boolean afloat = isAfloat();
         float distance = coveredDistance(moved, afloat) / getScale();
         animator.tickAir((float) moved.y, onGround() || isInWater(), (float) jumpSpeed());
-        animator.tickWater(distance, afloat, afloat && horizontalCollision);
+        animator.tickWater(distance, afloat, afloat && horizontalCollision, diving.submersion());
         animator.tick(afloat ? 0.0F : distance, isKnockedOut(), torporShare());
         animator.tickFlight((float) moved.length(), (float) moved.y, isAirborne());
-        attitude.tick(moved, Mth.wrapDegrees(yBodyRot - yBodyRotO), isAirborne());
+        attitude.tick(moved, Mth.wrapDegrees(yBodyRot - yBodyRotO), isFree());
         updateParts();
         ((DinosaurTracker) level()).dinomod$dinosaurs().add(this);
         if (footPlanter != null) {
@@ -947,6 +1021,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             pouncing.tick();
         }
         flying.tick(moved);
+        diving.tick();
         stamina.tick(moved);
         if (isVehicle()) {
             updateSeat();
@@ -964,6 +1039,9 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private float coveredDistance(Vec3 moved, boolean afloat) {
         if (isRooted() || isAirborne() || !onGround() && !afloat) {
             return 0.0F;
+        }
+        if (isDiving()) {
+            return (float) (moved.dot(forward()) < 0.0 ? -moved.length() : moved.length());
         }
         float forward = (float) moved.dot(forward());
         float turned = Mth.degreesDifferenceAbs(yBodyRotO, yBodyRot) * Mth.DEG_TO_RAD * physique().hipRadius() * getScale();
@@ -1059,6 +1137,12 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             }
             return;
         }
+        if (isDiving()) {
+            if (moving) {
+                diving.travel();
+            }
+            return;
+        }
         if (!moving || !isRooted() || action().keepsMomentum()) {
             boolean falling = !onGround();
             super.travel(input);
@@ -1087,9 +1171,9 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     /** Lets the water carry it at swimming depth, and climbs out of deep water over a bank it runs into. */
     private void swim() {
-        double water = getFluidHeight(FluidTags.WATER);
+        double water = waterDepth();
         if (isInDeepWater()) {
-            climbLimit = getY() + water + BANK_HEIGHT;
+            climbLimit = getY() + water + bankHeight();
         } else if (onGround()) {
             climbLimit = Double.NEGATIVE_INFINITY;
         }
@@ -1132,11 +1216,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     /** How far its neck has to bend to look there. The body itself may already point up or down. */
     private float nod(float headPitch, float partialTick) {
-        return isAirborne() ? Mth.clamp(headPitch - attitude.pitch(partialTick), -MAX_NOD, MAX_NOD) : headPitch;
+        return isFree() ? Mth.clamp(headPitch - attitude.pitch(partialTick), -MAX_NOD, MAX_NOD) : headPitch;
     }
 
     private void tilt(Pose pose, float partialTick) {
-        attitude.apply(pose, rootBone, species.skeleton().bones().get(seatBone).pivot(), partialTick);
+        attitude.apply(pose, rootBone, species.skeleton().bones().get(tiltBone).pivot(), partialTick);
     }
 
     /** Equal on both sides, but different for each dinosaur so a herd does not breathe in step. */
@@ -1151,11 +1235,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     private void updateParts() {
         float scale = getScale();
-        boolean airborne = isAirborne() && !isLyingDown();
-        if (scale != partScale || partsLying != isLyingDown() || partsFlying != airborne) {
+        boolean free = isFree() && !isLyingDown();
+        if (scale != partScale || partsLying != isLyingDown() || partsFree != free) {
             partScale = scale;
             partsLying = isLyingDown();
-            partsFlying = airborne;
+            partsFree = free;
             parts.forEach(DinosaurPart::refreshDimensions);
         }
         animator.pose(pose, species.animations(), idleAge(), 1.0F,
@@ -1168,8 +1252,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         for (int i = 0; i < parts.size(); i++) {
             HitboxRig.Box box = species.hitboxes().boxes().get(i);
             DinosaurPart part = parts.get(i);
-            HitboxRig.Spread spread = box.flying();
-            frames[airborne ? spread.bone() : box.bone()].transformPosition(airborne ? spread.center() : box.center(), center).mul(scale * BLOCKS_PER_PIXEL).rotateY(facing);
+            HitboxRig.Spread spread = box.free();
+            frames[free ? spread.bone() : box.bone()].transformPosition(free ? spread.center() : box.center(), center).mul(scale * BLOCKS_PER_PIXEL).rotateY(facing);
             part.setOldPosAndRot();
             part.setPos(getX() + center.x, getY() + center.y - part.getBbHeight() / 2.0F, getZ() + center.z);
             bounds = bounds.minmax(part.getBoundingBox());

@@ -9,7 +9,7 @@ public final class Stamina {
     private static final float TICKS_PER_SECOND = 20.0F;
     /** Points per second of sprinting. */
     private static final float SPRINT_COST = 5.0F;
-    /** Seconds from empty to full while it stands or walks, and while it hovers. */
+    /** Seconds from empty to full while it stands, walks or swims without hurrying, and while it hovers. */
     private static final float REST_TIME = 10.0F;
     private static final float HOVER_REST_TIME = 25.0F;
     /** Once it is out of breath it needs this share of its maximum to sprint again. */
@@ -52,7 +52,8 @@ public final class Stamina {
             return;
         }
         boolean airborne = dinosaur.isAirborne();
-        if (dinosaur.riding().isSprinting() && (airborne ? dinosaur.flying().isHurrying(moved) : moved.horizontalDistance() > MIN_RUN)) {
+        boolean hurrying = airborne ? dinosaur.flying().isHurrying(moved) : dinosaur.isDiving() ? dinosaur.diving().isHurrying(moved) : moved.horizontalDistance() > MIN_RUN;
+        if (dinosaur.riding().isSprinting() && hurrying) {
             set(amount - SPRINT_COST / TICKS_PER_SECOND);
         } else if (!airborne || dinosaur.flying().isHovering(moved)) {
             set(amount + max() / (airborne ? HOVER_REST_TIME : REST_TIME) / TICKS_PER_SECOND);

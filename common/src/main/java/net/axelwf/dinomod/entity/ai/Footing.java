@@ -41,7 +41,7 @@ final class Footing {
         return jumping;
     }
 
-    /** The height the walk ends at, or NaN if something is in the way. Deep water is, unless the dinosaur is already in it. */
+    /** The height the walk ends at, or NaN if something is in the way. Deep water is, unless the dinosaur is already in it or likes it there. */
     double walkStraight(Vec3 from, Vec3 to) {
         columns.clear();
         surfaces.clear();
@@ -50,7 +50,7 @@ final class Footing {
         double step = dinosaur.getAttributeValue(Attributes.STEP_HEIGHT);
         double climb = dinosaur.climbFromHere();
         jumping = false;
-        swimming = dinosaur.isInDeepWater();
+        swimming = dinosaur.isInDeepWater() || dinosaur.diving().canDive();
         int steps = Mth.ceil(to.subtract(from).horizontalDistance() / STRIDE);
         for (int i = 1; i <= steps; i++) {
             double x = Mth.lerp((double) i / steps, from.x, to.x);
@@ -72,7 +72,7 @@ final class Footing {
             }
             jumping |= surface == NO_GROUND && ground > y + step;
             y = ground;
-            climb = Math.max(dinosaur.climbHeight(), surface + DinosaurEntity.BANK_HEIGHT - y);
+            climb = Math.max(dinosaur.climbHeight(), surface + dinosaur.bankHeight() - y);
         }
         return y;
     }

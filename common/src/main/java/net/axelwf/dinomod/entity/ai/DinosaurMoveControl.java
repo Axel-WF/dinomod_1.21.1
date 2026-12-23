@@ -5,11 +5,14 @@ import net.axelwf.dinomod.entity.Physique;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.MoveControl;
+import net.minecraft.world.phys.Vec3;
 
 /** Moves like something heavy: builds up speed, runs in curves, and slows down for sharp turns, water and cliffs. Only jumps up ledges. */
 public final class DinosaurMoveControl extends MoveControl {
     static final float MIN_SPEED_WHILE_TURNING = 0.1F;
     private static final double ARRIVAL_DISTANCE = 0.3;
+    /** From this multiple of its speed on it is in a hurry, also under water. */
+    private static final double HURRY = 1.5;
     /** Share of the speed it keeps when it is still turning and cannot go on the way it is facing. */
     private static final float CAUTIOUS_SPEED = 0.4F;
     private static final float ON_COURSE = 10.0F * Mth.DEG_TO_RAD;
@@ -36,6 +39,14 @@ public final class DinosaurMoveControl extends MoveControl {
 
     @Override
     public void tick() {
+        if (dinosaur.isDiving()) {
+            if (operation == Operation.MOVE_TO) {
+                dinosaur.diving().comeUp(new Vec3(wantedX, wantedY, wantedZ), speedModifier >= HURRY);
+            }
+            operation = Operation.WAIT;
+            speed = dinosaur.swimmingPace();
+            return;
+        }
         Physique.Agility agility = dinosaur.physique().agility();
         double x = wantedX - dinosaur.getX();
         double z = wantedZ - dinosaur.getZ();

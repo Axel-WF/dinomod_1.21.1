@@ -3,6 +3,7 @@ package net.axelwf.dinomod.entity.ai;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.FreeMotion;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 /** Turns wishes into the way a heavy body really takes when no ground holds it: in curves, both sideways and up and down. */
@@ -16,6 +17,12 @@ public final class FreeSteering {
     private static final float CLIMB_COST = 0.35F;
     /** Times its drag, what a steep climb takes from it when it is faster than it can fly by itself. */
     private static final float CLIMB_DRAG = 3.0F;
+    private static final float MAX_PITCH = 85.0F;
+    /** Blocks per second under which braking turns into backing up. */
+    private static final float ALMOST_STILL = 1.5F;
+    /** How far a drugged one strays off its way, in degrees, and how fast. */
+    private static final float WOBBLE = 14.0F;
+    private static final float WOBBLE_SPEED = 0.13F;
 
     private final DinosaurEntity dinosaur;
     private final FreeMotion motion;
@@ -40,6 +47,11 @@ public final class FreeSteering {
         return (float) -(Mth.atan2(way.y, way.horizontalDistance()) * Mth.RAD_TO_DEG);
     }
 
+    /** Degrees of the direction a way leads to. */
+    public static float yawOf(Vec3 way) {
+        return (float) (Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG) - 90.0F;
+    }
+
     /** Blocks per second along its way, negative when backing up. */
     public float speed() {
         return speed * TICKS_PER_SECOND;
@@ -61,14 +73,35 @@ public final class FreeSteering {
         pitch = 0.0F;
     }
 
-    /**
-     * @param wantedYaw where to head
-     * @param wantedPitch how far down, in degrees
-     * @param wantedSpeed blocks per second
-     * @param brake whether it slows down as hard as it can, instead of drifting
-     * @return where it goes this tick, in blocks
-     */
-    public Vec3 steer(float wantedYaw, float wantedPitch, float wantedSpeed, boolean brake) {
+    /** What its rider's keys ask for: forward goes where the rider looks, up and down as well. */
+    public Course ride(Player rider) {
+        float ahead = Math.signum(rider.zza);
+        float side = Math.signum(rider.xxa);
+        if (ahead < 0.0F) {
+            return new Course(rider.getYRot(), 0.0F, speed() > ALMOST_STILL ? 0.0F : -motion.backSpeed(), true);
+        }
+        if (ahead == 0.0F && side == 0.0F) {
+            return new Course(dinosaur.getYRot(), 0.0F, 0.0F, false);
+        }
+        float yaw = rider.getYRot() - (float) Mth.atan2(side, ahead) * Mth.RAD_TO_DEG;
+        float pitch = ahead > 0.0F ? Mth.clamp(rider.getXRot(), -MAX_PITCH, MAX_PITCH) : 0.0F;
+        return new Course(yaw, pitch, ahead > 0.0F && dinosaur.riding().isSprinting() ? motion.sprintSpeed() : motion.speed(), false);
+    }
+
+    /** Follows a course as well as it can right now, and returns where it goes this tick, in blocks. */
+    public Vec3 follow(Course course) {
+        float yaw = course.yaw();
+        float pitch = course.pitch();
+        float groggy = dinosaur.grogginess();
+        if (groggy > 0.0F) {
+            float sway = dinosaur.tickCount * WOBBLE_SPEED;
+            yaw += Mth.sin(sway) * WOBBLE * groggy;
+            pitch += Mth.sin(sway * 1.7F) * WOBBLE * groggy;
+        }
+        return steer(yaw, pitch, course.speed() * dinosaur.vigor(), course.brake());
+    }
+
+    private Vec3 steer(float wantedYaw, float wantedPitch, float wantedSpeed, boolean brake) {
         float turnSpeed = motion.turnSpeed() / TICKS_PER_SECOND * Math.min(1.0F, motion.speed() / Math.max(speed(), 1.0E-3F));
         float wantedTurn = Mth.clamp(Mth.wrapDegrees(wantedYaw - dinosaur.getYRot()) * TURN_EASING, -turnSpeed, turnSpeed);
         turn = Mth.approach(turn, wantedTurn, turnSpeed * TURN_ACCELERATION);

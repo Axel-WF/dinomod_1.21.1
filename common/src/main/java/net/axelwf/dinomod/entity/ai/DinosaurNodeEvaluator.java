@@ -25,8 +25,8 @@ final class DinosaurNodeEvaluator extends WalkNodeEvaluator {
 
     @Override
     public void prepare(PathNavigationRegion region, Mob mob) {
-        // Deep water is off limits, except to get out of it.
-        mob.setPathfindingMalus(PathType.WATER, dinosaur.isInDeepWater() ? SWIM_COST : -1.0F);
+        // Deep water is off limits, except to get out of it, or for those at home there.
+        mob.setPathfindingMalus(PathType.WATER, dinosaur.diving().canDive() ? 0.0F : dinosaur.isInDeepWater() ? SWIM_COST : -1.0F);
         // Fences and walls are 1.5 blocks high.
         setCanWalkOverFences(dinosaur.canJump());
         super.prepare(region, mob);

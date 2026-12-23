@@ -24,7 +24,7 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 |---|---|---|---|---|---|---|
 | 1 | Tyrannosaurus (in the mod) | Late Cretaceous | 12 m | 1.9x | **22.6 blocks** | Apex hunter, breaks trees, knockout tame |
 | 2 | Giganotosaurus | Late Cretaceous | 12.5 m | 1.9x | **23.8 blocks** | Apex with its own challenge tame |
-| 3 | Spinosaurus | Late Cretaceous | 14 m | 1.9x | **26.6 blocks** | River boss, strong in water |
+| 3 | Spinosaurus (in the mod) | Late Cretaceous | 14 m | 1.9x | **26.6 blocks** | River boss, strong in water |
 | 4 | Allosaurus | Late Jurassic | 9 m | 1.9x | **17.1 blocks** | Pack hunter, bleeding bite |
 | 5 | Carnotaurus | Late Cretaceous | 8 m | 1.9x | **15.2 blocks** | Fast charge, big knockback |
 | 6 | Yutyrannus | Early Cretaceous | 10 m | 1.9x | **19.0 blocks** | Feathered, snow biomes, fear roar |

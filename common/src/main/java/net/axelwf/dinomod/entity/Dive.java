@@ -1,0 +1,14 @@
+package net.axelwf.dinomod.entity;
+
+/**
+ * How a species moves under water. Speeds are in blocks per second at any scale, lengths in blocks at scale 1.
+ *
+ * @param stride blocks one beat of the tail covers under water, to one side and back
+ * @param belly how far its belly is above the feet of the standing model. Its legs are folded away under water, so nothing below this touches the ground
+ * @param snout distance from its centre to the tip of its snout, for which it needs room ahead
+ * @param top how high its back or sail reaches above the feet of the standing model, which it keeps out of the ice above
+ * @param bankHeight highest bank it climbs out of the water
+ * @param biteStrength what its bites do in deep water, as a multiple of what they do on land
+ */
+public record Dive(FreeMotion motion, float stride, float belly, float snout, float top, float bankHeight, float biteStrength) {
+}

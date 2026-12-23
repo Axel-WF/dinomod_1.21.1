@@ -86,7 +86,8 @@ public final class Riding {
     public void bite() {
         Player rider = rider();
         if (rider != null) {
-            dinosaur.perform(dinosaur.isAirborne() ? DinosaurAction.BITE_FLY : isSprinting() ? DinosaurAction.BITE_RUN : standingBite(rider));
+            dinosaur.perform(dinosaur.isAirborne() ? DinosaurAction.BITE_FLY : dinosaur.diving().isSwimming() ? DinosaurAction.BITE_SWIM
+                : isSprinting() ? DinosaurAction.BITE_RUN : standingBite(rider));
         }
     }
 
@@ -130,6 +131,9 @@ public final class Riding {
         }
         float scale = dinosaur.getScale();
         Mount.BiteArea bite = mount.bite();
+        if (dinosaur.isDiving()) {
+            return divingBiteTargets(rider, bite, scale);
+        }
         Vec3 ahead = Vec3.directionFromRotation(0.0F, headYaw(rider));
         double length = (bite.far() - bite.near()) * scale;
         double bottom = dinosaur.getY() - bite.depth() * scale * (dinosaur.isAirborne() ? AIR_DEPTH : 1.0);
@@ -148,9 +152,25 @@ public final class Riding {
         });
     }
 
-    /** On the ground next to its legs, because its back is too high to jump from. In the air there is nothing but the way down. */
+    /** Under water it bites up and down as well: along where the rider looks, as far to each side as the area is wide. */
+    private List<LivingEntity> divingBiteTargets(Player rider, Mount.BiteArea bite, float scale) {
+        Vec3 ahead = Vec3.directionFromRotation(rider.getXRot(), headYaw(rider));
+        double length = (bite.far() - bite.near()) * scale;
+        Vec3 middle = dinosaur.diving().center().add(ahead.scale(bite.near() * scale + length / 2.0));
+        double search = length + bite.width() * scale;
+        return dinosaur.level().getEntitiesOfClass(LivingEntity.class, AABB.ofSize(middle, search, search, search), target -> {
+            if (!dinosaur.canBite(target)) {
+                return false;
+            }
+            Vec3 offset = DinosaurEntity.closestPoint(target, middle).subtract(middle);
+            double along = offset.dot(ahead);
+            return Math.abs(along) <= length / 2.0 && offset.subtract(ahead.scale(along)).length() <= bite.width() * scale / 2.0;
+        });
+    }
+
+    /** On the ground next to its legs, because its back is too high to jump from. In the air and in deep water there is nothing but the way down. */
     Vec3 dismountLocation(LivingEntity rider) {
-        if (dinosaur.isAirborne()) {
+        if (dinosaur.isAirborne() || dinosaur.diving().isSwimming()) {
             return rider.position();
         }
         for (float angle : DISMOUNT_ANGLES) {

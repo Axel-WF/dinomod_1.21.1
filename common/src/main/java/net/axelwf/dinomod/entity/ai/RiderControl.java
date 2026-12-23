@@ -37,6 +37,11 @@ public final class RiderControl {
         turn = 0.0F;
     }
 
+    /** Goes on at this speed, after something else has moved it. */
+    public void resume(float speed) {
+        this.speed = speed;
+    }
+
     /** What to pass to {@code setSpeed}, negative when backing up. */
     public float speed() {
         return speed;

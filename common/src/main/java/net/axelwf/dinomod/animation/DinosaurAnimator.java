@@ -62,11 +62,12 @@ public final class DinosaurAnimator {
     /** @param walkStride blocks one walk cycle covers
      *  @param runStride blocks one run cycle covers
      *  @param swimStride blocks one swimming cycle covers
+     *  @param diveStride the same under water, or 0 if it does not dive
      *  @param flightSpeed blocks per tick it normally flies, or 0 if it does not */
-    public DinosaurAnimator(AnimationSet animations, int[] neck, float walkStride, float runStride, float swimStride, float flightSpeed) {
+    public DinosaurAnimator(AnimationSet animations, int[] neck, float walkStride, float runStride, float swimStride, float diveStride, float flightSpeed) {
         this.animations = animations;
         this.airtime = animations.has("jump") ? new Airtime() : null;
-        this.swimming = new Swimming(swimStride, animations.get("swim").length() * TICKS_PER_SECOND);
+        this.swimming = new Swimming(swimStride, diveStride, animations.get("swim").length() * TICKS_PER_SECOND);
         this.wings = flightSpeed > 0.0F ? new WingBeats(animations, flightSpeed) : null;
         this.neck = neck;
         this.walkStride = walkStride;
@@ -145,9 +146,10 @@ public final class DinosaurAnimator {
      * @param distance blocks swum this tick at scale 1, negative when backing up
      * @param afloat whether the water carries it
      * @param pushing whether something is in its way
+     * @param submersion from 0 at the surface to 1 under water
      */
-    public void tickWater(float distance, boolean afloat, boolean pushing) {
-        swimming.tick(distance, afloat, pushing);
+    public void tickWater(float distance, boolean afloat, boolean pushing, float submersion) {
+        swimming.tick(distance, afloat, pushing, submersion);
     }
 
     /**

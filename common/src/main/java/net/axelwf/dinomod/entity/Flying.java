@@ -1,9 +1,10 @@
 package net.axelwf.dinomod.entity;
 
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
+import net.axelwf.dinomod.entity.ai.Course;
 import net.axelwf.dinomod.entity.ai.FreeSteering;
+import net.axelwf.dinomod.entity.ai.WayFinder;
 import net.axelwf.dinomod.entity.hitbox.DinosaurPart;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
 import net.minecraft.nbt.CompoundTag;
@@ -31,7 +32,6 @@ public final class Flying {
     /** Blocks per tick upwards right after leaving the ground. */
     private static final double LIFT = 0.42;
     private static final double HEADROOM = 2.5;
-    private static final float MAX_PITCH = 85.0F;
     /** Looking further down than this while sprinting is a dive, in degrees. */
     private static final float DIVE_PITCH = 50.0F;
     /** Its way has to be this steep, and this many times faster than normal, to count as a dive. */
@@ -39,7 +39,7 @@ public final class Flying {
     private static final float DIVE_PACE = 1.4F;
     /** How long after pulling out of a dive it still counts as one, in ticks. */
     private static final int DIVE_MEMORY = 5;
-    /** Blocks per second under which braking turns into backing up. */
+    /** Blocks per second under which it hovers. */
     private static final float ALMOST_STILL = 1.5F;
     /** Coming down at least this steeply means landing, in degrees. Any flatter and it only brushes the ground. */
     private static final float LANDING_PITCH = 10.0F;
@@ -56,25 +56,15 @@ public final class Flying {
     private static final double DITCHING_DEPTH = 0.8;
     /** Faster than this many times its normal speed costs stamina. */
     private static final float SPRINT_PACE = 1.1F;
-    /** How far a drugged one strays off its way, in degrees, and how fast. */
-    private static final float WOBBLE = 14.0F;
-    private static final float WOBBLE_SPEED = 0.13F;
     /** How far around the body a dive still hits, in blocks. */
     private static final double RAM_MARGIN = 0.4;
     private static final double RAM_KNOCKBACK = 1.2;
-    private static final int LOOK_INTERVAL = 4;
-    /** How far ahead it looks for obstacles: a fixed distance in blocks, plus what it covers in this many ticks. */
-    private static final double LOOK_DISTANCE = 6.0;
-    private static final double LOOK_TICKS = 16.0;
-    private static final double SLOW_DOWN_DISTANCE = 12.0;
-    /** Degrees to the side and up of ways around an obstacle, the best ones first. */
-    private static final List<float[]> DETOURS = List.of(new float[] {0.0F, 0.0F}, new float[] {0.0F, -30.0F}, new float[] {45.0F, -10.0F}, new float[] {-45.0F, -10.0F},
-        new float[] {0.0F, -65.0F}, new float[] {90.0F, -20.0F}, new float[] {-90.0F, -20.0F}, new float[] {150.0F, -30.0F});
     private static final String AIRBORNE_TAG = "Airborne";
 
     private final DinosaurEntity dinosaur;
     private final @Nullable Flight flight;
     private final @Nullable FreeSteering steering;
+    private final @Nullable WayFinder wayFinder;
     private final Set<LivingEntity> struck = new HashSet<>();
     private Vec3 velocity = Vec3.ZERO;
     private boolean steered;
@@ -82,8 +72,6 @@ public final class Flying {
     private @Nullable Touch touch;
     private @Nullable Vec3 destination;
     private float destinationSpeed;
-    private float[] detour = DETOURS.getFirst();
-    private int nextLook;
     private int ticksSinceDive = DIVE_MEMORY + 1;
     private float divePace;
 
@@ -91,6 +79,7 @@ public final class Flying {
         this.dinosaur = dinosaur;
         this.flight = flight;
         this.steering = flight == null ? null : new FreeSteering(dinosaur, flight.motion());
+        this.wayFinder = flight == null ? null : new WayFinder(dinosaur, steering);
     }
 
     /** Whether its species flies at all. */
@@ -141,25 +130,13 @@ public final class Flying {
     void steer(Player rider) {
         begin();
         FreeMotion motion = flight.motion();
-        float ahead = Math.signum(rider.zza);
-        float side = Math.signum(rider.xxa);
-        float yaw = dinosaur.getYRot();
-        float pitch = 0.0F;
-        float speed = 0.0F;
-        if (ahead < 0.0F) {
-            yaw = rider.getYRot();
-            speed = steering.speed() > ALMOST_STILL ? 0.0F : -motion.backSpeed();
-        } else if (ahead > 0.0F || side != 0.0F) {
-            yaw = rider.getYRot() - (float) Mth.atan2(side, ahead) * Mth.RAD_TO_DEG;
-            pitch = ahead > 0.0F ? Mth.clamp(rider.getXRot(), -MAX_PITCH, MAX_PITCH) : 0.0F;
-            boolean hurrying = ahead > 0.0F && dinosaur.riding().isSprinting();
-            speed = !hurrying ? motion.speed() : pitch >= DIVE_PITCH ? flight.diveSpeed() : motion.sprintSpeed();
-        }
+        Course course = steering.ride(rider);
         if (landing) {
-            pitch = 0.0F;
-            speed = Mth.clamp(speed, -motion.backSpeed(), LANDING_SPEED);
+            course = new Course(course.yaw(), 0.0F, Mth.clamp(course.speed(), -motion.backSpeed(), LANDING_SPEED), true);
+        } else if (course.speed() == motion.sprintSpeed() && course.pitch() >= DIVE_PITCH) {
+            course = course.withSpeed(flight.diveSpeed());
         }
-        go(yaw, pitch, speed, ahead < 0.0F || landing);
+        go(course);
     }
 
     /** Without a rider it goes where a goal sends it, or comes down. */
@@ -167,36 +144,11 @@ public final class Flying {
         begin();
         landing = destination == null;
         if (landing) {
-            go(dinosaur.getYRot(), 0.0F, 0.0F, true);
+            go(new Course(dinosaur.getYRot(), 0.0F, 0.0F, true));
             return;
         }
-        Vec3 way = destination.subtract(dinosaur.position());
+        go(wayFinder.course(destination.subtract(dinosaur.position()), destinationSpeed, DIVE_WAY));
         destination = null;
-        float yaw = (float) (Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG) - 90.0F;
-        float pitch = Mth.clamp(FreeSteering.pitchOf(way), -DIVE_WAY, DIVE_WAY);
-        if (dinosaur.tickCount >= nextLook) {
-            nextLook = dinosaur.tickCount + LOOK_INTERVAL;
-            detour = findDetour(yaw, pitch, way.length());
-        }
-        float speed = destinationSpeed * Math.min((float) (way.length() / SLOW_DOWN_DISTANCE) + 0.2F, 1.0F);
-        go(yaw + detour[0], detour[1] == 0.0F ? pitch : Math.min(pitch, 0.0F) + detour[1], speed, false);
-    }
-
-    /** The first way that nothing stands in. */
-    private float[] findDetour(float yaw, float pitch, double distance) {
-        double look = Math.min(LOOK_DISTANCE + velocity.length() * LOOK_TICKS, distance);
-        AABB body = dinosaur.getBoundingBox();
-        for (float[] turn : DETOURS) {
-            Vec3 way = Vec3.directionFromRotation(Math.max((turn[1] == 0.0F ? pitch : Math.min(pitch, 0.0F)) + turn[1], -MAX_PITCH), yaw + turn[0]);
-            boolean clear = true;
-            for (double step = body.getXsize(); clear && step <= look; step += body.getXsize()) {
-                clear = dinosaur.level().noBlockCollision(dinosaur, body.move(way.scale(step)));
-            }
-            if (clear) {
-                return turn;
-            }
-        }
-        return DETOURS.getLast();
     }
 
     /** Picks up whatever speed it has when this side starts to steer it. */
@@ -209,14 +161,8 @@ public final class Flying {
         }
     }
 
-    private void go(float yaw, float pitch, float speed, boolean brake) {
-        float groggy = dinosaur.grogginess();
-        if (groggy > 0.0F) {
-            float sway = dinosaur.tickCount * WOBBLE_SPEED;
-            yaw += Mth.sin(sway) * WOBBLE * groggy;
-            pitch += Mth.sin(sway * 1.7F) * WOBBLE * groggy;
-        }
-        velocity = steering.steer(yaw, pitch, speed * dinosaur.vigor(), brake);
+    private void go(Course course) {
+        velocity = steering.follow(course);
         if (dinosaur.action() == DinosaurAction.TAKE_OFF) {
             velocity = velocity.add(0.0, LIFT * Math.max(1.0 - (double) (dinosaur.actionTicks() - LIFT_OFF_TICK) / LIFT_TICKS, 0.0), 0.0);
         } else if (landing) {

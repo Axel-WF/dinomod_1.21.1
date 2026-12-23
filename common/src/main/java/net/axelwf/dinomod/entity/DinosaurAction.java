@@ -29,6 +29,8 @@ public enum DinosaurAction {
     SLAM("slam", true),
     /** Like {@link #BITE_RUN}, in the air. */
     BITE_FLY("bite_fly", false, 6, 9),
+    /** Like {@link #BITE_RUN}, in the water, sweeping from one side to the other. */
+    BITE_SWIM("bite_swim", false, 6, 9),
     /** Its roar in the air, for which it cannot stand up. */
     CALL("bite_fly", false),
     /** Falling out of the sky unconscious, until it hits the ground. */

@@ -34,6 +34,7 @@ Sources live in `blockbench/` as Bedrock Entity projects.
   - `Mount`: how it carries a rider, see [Riding](#riding).
   - `Pounce`: how far it leaps and what it can hold down. `null` if it does not leap.
   - `Flight`: how it flies, see [Flying](#flying). `null` if it does not.
+  - `Dive`: how it dives, see [Diving](#diving). `null` if it does not. Its entity type also belongs in the tag `minecraft:can_breathe_under_water`.
   - `social`: whether it lives and hunts in packs.
 - Lengths there are in blocks at scale 1, and the game multiplies them by the dinosaur's `scale` attribute. The Utahraptor's normal scale is 0.7, set in `createAttributes`, so his real lengths are divided by it in `UtahraptorEntity`. Speeds and step height are not scaled.
 
@@ -47,6 +48,7 @@ Every dinosaur has up to six color regions. Paint the texture in full color, and
 - For the Tyrannosaurus: 1 upper coat, 2 lower coat, 3 stripes, 4 spikes and brows, 5 eyes, 6 claws and teeth.
 - For the Utahraptor: 1 upper coat, 2 lower coat, 3 stripes, 4 feathers, 5 eyes, 6 claws and teeth.
 - For the Pteranodon: 1 upper coat, 2 lower coat, 3 markings, 4 wing skin, 5 eyes, 6 crest.
+- For the Spinosaurus: 1 upper coat, 2 lower coat, 3 bands, 4 sail and fins, 5 eyes, 6 claws and teeth.
 
 Try them with `/dinomod color <targets> random` or `/dinomod color <targets> <region> <color>`.
 
@@ -54,7 +56,7 @@ Try them with `/dinomod color <targets> random` or `/dinomod color <targets> <re
 
 Animate in the same Blockbench project, then export with **Animation > Export Animations** to `common/src/main/resources/assets/dinomod/animations/entity/<species>.animation.json`.
 
-- Needed: `animation.<species>.idle`, `walk`, `run`, `roar`, `bite`, `bite_low`, `bite_run`, `eat`, `fall`, `sleep`, `wake`, `stir`, `groggy`, `swim` and `swim_idle`. Species that leap also need `pounce`, `land` and `pin`, and species that fly `take_off`, `touch_down`, `fly`, `glide`, `hover`, `dive`, `slam`, `bite_fly` and `tumble`.
+- Needed: `animation.<species>.idle`, `walk`, `run`, `roar`, `bite`, `bite_low`, `bite_run`, `eat`, `fall`, `sleep`, `wake`, `stir`, `groggy`, `swim` and `swim_idle`. Species that leap also need `pounce`, `land` and `pin`, and species that fly `take_off`, `touch_down`, `fly`, `glide`, `hover`, `dive`, `slam`, `bite_fly` and `tumble`, and species that dive `dive`, `dive_idle` and `bite_swim`.
 - Only rotation and position keyframes with plain numbers work, linear or smooth. No scale, no Molang.
 - Walk and run stay in place, and both start as the right foot lands. The species' `walkStride` and `runStride` say how many blocks one cycle covers; the game speeds the cycle up or down to match how fast the dinosaur really moves, and mixes from walk to run as he gets faster.
 - In attacks, moving the `root` bone forward moves the dinosaur itself. The bites use this to lunge.
@@ -64,13 +66,14 @@ Animate in the same Blockbench project, then export with **Animation > Export An
 - `stir` is added on top of `sleep` when he is about to wake up, and `groggy` on top of standing and walking when he is about to pass out.
 - In `pounce` the feet leave the ground at 0.40 seconds, and the flying pose has to last until the end. The game moves the body and cuts the animation off when it lands. `land` and `pin` start in that flying pose. In `pin` the prey lies 1.2 blocks in front of the centre (at scale 1, like the model), and the jaws shut at 0.70, 1.50 and 2.30.
 - `swim` and `swim_idle` replace the whole pose while the water carries him, `swim_idle` when he drifts. The species' `swimStride` says how many blocks one beat of the tail covers, to one side and back.
-- The water has to reach the same height in both: `swimDepth` in `Physique`, measured from the feet of the standing model (114 pixels for the Tyrannosaurus, 41 for the Utahraptor, 23 for the Pteranodon). In water less deep than that he stands and walks.
+- The water has to reach the same height in both: `swimDepth` in `Physique`, measured from the feet of the standing model (114 pixels for the Tyrannosaurus, 41 for the Utahraptor, 23 for the Pteranodon, 117 for the Spinosaurus). In water less deep than that he stands and walks.
+- `dive` and `dive_idle` take their place under water, so all four start in the same phase, and `dive` is as long as `swim`. How far one beat takes it there is the `stride` in `Dive`. `bite_swim` plays on top of them, like `bite_run`.
 - Species that jump also need `jump` and `jump_land`. `jump` is not played but picked by vertical speed: its start is leaving the ground, its middle the highest point, and its end coming down. It replaces the whole pose, also when falling off a ledge. `jump_land` is added on top after touching down.
-- In the air the game tilts the whole body along its way and into its curves (`Attitude`), so `fly`, `glide` and `dive` keep it level. `hover` has its own angle.
+- In the air and under water the game tilts the whole body along its way and into its curves (`Attitude`), so `fly`, `glide` and `dive` keep it level. `hover` has its own angle.
 - `fly` and `hover` start with the wings in the same place, so they can be mixed at any point. `take_off` leaves the ground at 0.40 seconds and ends in the first pose of `fly`, `touch_down` starts in the first pose of `hover`, and `slam` in that of `dive`. Wings only fold and unfold in those three.
 - `bite_fly` plays on top of the others, like `bite_run`. `tumble` loops while it falls unconscious.
 - Wing hitboxes cover the bones on the ground and the skin in the air. The skin is a bone with a single flat cube, right under the bone that spreads it.
-- Eyelids (`left_eyelid`, `right_eyelid`) hide inside the head. To close them, move them 0.7 outwards and 4 down, or 1.25 down on the Utahraptor.
+- Eyelids (`left_eyelid`, `right_eyelid`) hide inside the head. To close them, move them 0.7 outwards and 4 down, 1.25 down on the Utahraptor, or 1 outwards and 3.5 down on the Spinosaurus.
 - `eat` only moves the jaw, because it plays both standing and lying down.
 - F3+T reloads animations for looks. Hitboxes and lunges need a restart.
 
@@ -78,7 +81,7 @@ Watch one in-game with `/dinomod animate @e[type=dinomod:tyrannosaurus,limit=1,s
 
 ## Knocking out
 
-- Torpor is hidden. Tranquilizer arrows add 30, doubled on the head and halved on the tail, and less when the bow is not fully drawn. At 900 the Tyrannosaurus passes out, at 250 the Utahraptor, and at 170 the Pteranodon. Wings count like the tail.
+- Torpor is hidden. Tranquilizer arrows add 30, doubled on the head and halved on the tail, and less when the bow is not fully drawn. At 900 the Tyrannosaurus passes out, at 850 the Spinosaurus, at 250 the Utahraptor, and at 170 the Pteranodon. Wings count like the tail.
 - Awake, it drains 2 per second, starting 5 seconds after the last dose. Knocked out, he sleeps for 10 minutes if nothing keeps him under.
 - From 70% he runs from whoever drugs him, unless they are close enough to bite. He also runs when something he cannot reach keeps shooting him (`FleeGoal`).
 - Knocked out in the air, he drops with his rider, and both take fall damage. Half way there he flies slower and sways.
@@ -89,7 +92,7 @@ Watch one in-game with `/dinomod animate @e[type=dinomod:tyrannosaurus,limit=1,s
 ## Taming
 
 - Right-click a knocked out dinosaur to open its inventory. It eats one item every 30 seconds, best food first.
-- The Tyrannosaurus needs 30 meals, about 15 minutes, and the Utahraptor 10, about 5 minutes. The Pteranodon needs 10 as well. Beef, porkchop and mutton are whole meals, other raw or cooked meat is half of one. The Pteranodon only eats fish: raw cod and salmon are whole meals, tropical and cooked fish half of one. The lists are the item tags `dinomod:<species>_favorites` and `dinomod:<species>_foods`.
+- The Tyrannosaurus needs 30 meals, about 15 minutes, and the Utahraptor 10, about 5 minutes. The Pteranodon needs 10 as well, and the Spinosaurus 25. Beef, porkchop and mutton are whole meals, other raw or cooked meat is half of one. The Pteranodon only eats fish: raw cod and salmon are whole meals, tropical and cooked fish half of one. The same goes for the Spinosaurus, who also takes raw meat for half a meal. The lists are the item tags `dinomod:<species>_favorites` and `dinomod:<species>_foods`.
 - They only sleep for 10 minutes, so the Tyrannosaurus needs narcotics: use the button in his inventory, or right-click him with one. Each adds 90 torpor, one more minute for him and more for smaller animals.
 - Hurting him sets the taming back, and waking up undoes it. He goes to the player who last fed him or opened his inventory.
 - Once tame, right-click switches between staying and following, and sneaking + right-click opens his inventory. With a saddle on, right-click gets on him instead. He fights for his owner and eats from his inventory to heal. He never teleports to his owner: looking after him is part of the game.
@@ -97,17 +100,17 @@ Watch one in-game with `/dinomod animate @e[type=dinomod:tyrannosaurus,limit=1,s
 
 ## Riding
 
-- Craft the Tyrannosaurus saddle from 5 leather, 2 iron ingots, wool and string, the Utahraptor saddle from 3 leather, 1 iron ingot, wool and string, and the Pteranodon saddle from 3 leather, 1 iron ingot, wool and 2 string. Put it on with a right-click, or in the saddle slot of his inventory. Only his owner can ride him.
+- Craft the Tyrannosaurus saddle from 5 leather, 2 iron ingots, wool and string, the Spinosaurus saddle from the same with dried kelp instead of string, the Utahraptor saddle from 3 leather, 1 iron ingot, wool and string, and the Pteranodon saddle from 3 leather, 1 iron ingot, wool and 2 string. Put it on with a right-click, or in the saddle slot of his inventory. Only his owner can ride him.
 - Right-click to get on, sneak to get off. With a saddle on, the button in his inventory switches between staying and following.
 - The movement keys walk him to where you look, and sprint makes him run. He turns in curves (`RiderControl`), and only while walking, so you can look around and shoot while he stands.
-- Sprinting costs 5 stamina per second. That is the blue bar above the food. The Tyrannosaurus has 200, so he runs for 40 seconds, the Utahraptor 150 for 30 seconds and the Pteranodon 100 for 20. It comes back in 10 seconds while they stand or walk. Once it is empty they need a quarter of it to sprint again.
+- Sprinting costs 5 stamina per second. That is the blue bar above the food. The Tyrannosaurus has 200, so he runs for 40 seconds, the Spinosaurus 180 for 36 seconds, the Utahraptor 150 for 30 seconds and the Pteranodon 100 for 20. It comes back in 10 seconds while they stand or walk. Once it is empty they need a quarter of it to sprint again.
 - `maxStamina` in `DinosaurSpecies.load` is the base of a species, and `Stamina.max()` what a single dinosaur has. Only riders use it up: hunting and fleeing are free.
 - The rider's body leans with the saddle, while the head keeps pointing where he looks (`RiderLean`).
 - Getting on switches to third person, and getting off back to first. The camera key still works.
 - Attack bites where you look, hold it to keep biting. It hits everything in a box in front of him, which is much bigger than his jaws. Without a rider only the jaws hurt. R roars, which can be changed in the controls. The inventory key opens his inventory.
-- On a Utahraptor the jump key jumps, about 2.5 blocks high and without losing speed. Hold it to keep jumping. The Tyrannosaurus cannot jump.
+- On a Utahraptor the jump key jumps, about 2.5 blocks high and without losing speed. Hold it to keep jumping. The Tyrannosaurus and the Spinosaurus cannot jump.
 - On a Utahraptor G pounces at the place you look at, once every 6 seconds, which can be changed in the controls. What it hits is held down like in a hunt.
-- Ridden at a run the Tyrannosaurus breaks trees, at a walk he does not. The Utahraptor never does. While following he only does it after being stuck for 3 seconds (`FollowGoal`).
+- Ridden at a run the Tyrannosaurus and the Spinosaurus break trees, at a walk they do not. The Utahraptor never does. While following they only do it after being stuck for 3 seconds (`FollowGoal`).
 - He throws his rider off when he passes out.
 - The species' `Mount` says where the rider sits, how fast he walks and runs, where a rider's bite hits, where he gets off, and how far away the third person camera is.
 - The saddle is its own model, `geo/entity/<species>_saddle.geo.json` with the texture `textures/entity/<species>_saddle.png`. Its bones move with the dinosaur's bones of the same name, so those need the same pivot, rotation and parent.
@@ -122,13 +125,24 @@ Watch one in-game with `/dinomod animate @e[type=dinomod:tyrannosaurus,limit=1,s
 - Wild ones take off every minute or so, circle over the nearest shore and land again (`SoarGoal`). They leave players alone, and fly away from whatever hurts them (`FlyAwayGoal`).
 - `Flight` has the numbers for a species. `Flying` decides when it is in the air, `FreeSteering` turns wishes into curves, and `WingBeats` picks the animation. `FreeMotion`, `FreeSteering` and `Attitude` know nothing about air, so they work under water too.
 
+## Diving
+
+- At the surface the Spinosaurus swims like the others, only faster. Look down while going forward or hold V to go under. V can be changed in the controls.
+- Under water, forward goes where you look, at 8 blocks per second or 12 while sprinting. Jump rises and V sinks, with or without forward. Near the surface he comes up by himself unless you look down. Sneak gets you off anywhere.
+- He never drowns, not even unconscious: then he floats at the surface. Your own air lasts three times as long while you ride him.
+- He bites with a sweep of his head, up and down as well, and 35% harder than on land. He only roars at the surface.
+- He climbs banks up to 3 blocks high, and stands up by himself where the water gets shallower than about 7 blocks.
+- Wild ones stroll along the shore, and spend a good part of their time in water nearby: they swim, dive, eat fish, or lie in wait with only their sail and eyes above it (`HauntWaterGoal`, `Haunt`). Without water nearby they behave like a Tyrannosaurus.
+- Tame ones follow their owner into the water, dive when the owner does, and fight there. Told to stay, they float in place.
+- `Dive` has the numbers for a species, and `Diving` decides when it is under water. The movement box starts at the belly there, because the legs are folded away.
+
 ## Hunting
 
-- The Tyrannosaurus attacks players he sees within 20 blocks of his centre, or 16 if they sneak, and anything that hits him. He gives up beyond 64 blocks, or 10 seconds after losing sight. For the Utahraptor it is 24, 19 and 48 blocks.
+- The Tyrannosaurus attacks players he sees within 20 blocks of his centre, or 16 if they sneak, and anything that hits him. He gives up beyond 64 blocks, or 10 seconds after losing sight. For the Utahraptor it is 24, 19 and 48 blocks. The Spinosaurus notices players within 16 blocks, or 28 if they are in the water or right next to it.
 - `HuntGoal` charges in a straight line at where the target is heading and bites on the run. Targets that stand still get the lunging bites.
 - The Utahraptor jumps onto ledges up to 2 blocks high, and over fences and walls, when they are in his way (`Footing`, `DinosaurMoveControl`).
-- He stays out of water more than 1 block deep, and goes around or waits at the shore. If he ends up in it, `LeaveWaterGoal` takes him to the nearest shore. He climbs banks up to 2 blocks high.
-- While hunting or fleeing the Tyrannosaurus breaks trees in his way (`TreeBreaker`). Only grown trees count, not placed leaves or log buildings, and the `mobGriefing` game rule turns it off.
+- The Spinosaurus follows into deep water and bites there, from below if he has to (`SwimHuntGoal`). The others stay out of water more than 1 block deep, and go around or wait at the shore. If they end up in it, `LeaveWaterGoal` takes them to the nearest shore. They climb banks up to 2 blocks high.
+- While hunting or fleeing the Tyrannosaurus and the Spinosaurus break trees in their way (`TreeBreaker`). Only grown trees count, not placed leaves or log buildings, and the `mobGriefing` game rule turns it off.
 
 ## Pouncing and packs
 

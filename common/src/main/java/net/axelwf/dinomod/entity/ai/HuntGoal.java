@@ -175,7 +175,7 @@ public class HuntGoal extends Goal {
     }
 
     /** Lines up a lunging bite on a target that is not going anywhere. */
-    private void corner(LivingEntity target, Vec3 point) {
+    protected void corner(LivingEntity target, Vec3 point) {
         dinosaur.getNavigation().stop();
         float angle = dinosaur.turnTowards(point);
         if (isTooHigh(target)) {
@@ -188,7 +188,7 @@ public class HuntGoal extends Goal {
         }
     }
 
-    private boolean canBite() {
+    protected boolean canBite() {
         return !dinosaur.isActing() && dinosaur.tickCount >= nextBite;
     }
 

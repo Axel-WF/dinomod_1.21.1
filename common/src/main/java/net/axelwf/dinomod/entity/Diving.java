@@ -1,0 +1,416 @@
+package net.axelwf.dinomod.entity;
+
+import net.axelwf.dinomod.DinoMod;
+import net.axelwf.dinomod.entity.ai.Course;
+import net.axelwf.dinomod.entity.ai.FreeSteering;
+import net.axelwf.dinomod.entity.ai.WayFinder;
+import net.axelwf.dinomod.mixin.LivingEntityAccessor;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Going under water and coming up again. Whoever moves the dinosaur steers it: the rider's own game, or the server.
+ * The server alone decides whether it dives. At the surface it swims like any other dinosaur.
+ */
+public final class Diving {
+    private static final float TICKS_PER_SECOND = 20.0F;
+    /** Looking further down than this while going forward takes it under, and it stays there until its rider looks up to this, in degrees. */
+    private static final float GO_DOWN = 30.0F;
+    private static final float STAY_DOWN = 12.0F;
+    private static final float MAX_PITCH = 70.0F;
+    /** Steepest way without a rider, and on its way up to breathe. */
+    private static final float CHOSEN_PITCH = 50.0F;
+    private static final float RISING_PITCH = -30.0F;
+    /** Water it needs under its feet to go under, in blocks. */
+    private static final double ROOM_BELOW = 0.5;
+    /** This close to its swimming depth it is at the surface, in blocks. */
+    private static final double AT_SURFACE = 0.3;
+    /** From this depth it comes up by itself when nothing leads it further down, in blocks. */
+    private static final double NEAR_SURFACE = 2.5;
+    /** Share of the missing height it rises or sinks per tick close to the surface. */
+    private static final double BUOYANCY = 0.15;
+    /** Blocks per tick with the keys for up and down, and how much of that it gains per tick. */
+    private static final float LIFT = 0.2F;
+    private static final float LIFT_GAIN = 0.03F;
+    /** Share of the missing height it makes up for per tick when a goal wants it level with something. */
+    private static final double LEVELING = 0.08;
+    /** Blocks per tick when it unfolds its legs because the water gets too shallow, and over ledges at the bottom. */
+    private static final double STAND_UP_SPEED = 0.35;
+    private static final double LEDGE_SPEED = 0.25;
+    private static final double LEDGE_HEIGHT = 3.0;
+    /** How many times its depth the ground may reach above its feet. Above 1, so it either lies low or stands, and nothing in between. */
+    private static final double TUCK = 1.5;
+    /** Share of its speed it keeps per tick while it stands up. */
+    private static final float WADING = 0.88F;
+    private static final double GRAVITY = 0.08;
+    /** Half the thickness of its trunk, which it keeps off the bottom when it points down, in blocks at scale 1. */
+    private static final double TRUNK = 2.0;
+    /** Faster than this many times its normal speed costs stamina. */
+    private static final float SPRINT_PACE = 1.1F;
+    /** With this on top of the normal use of 1, air lasts three times as long. */
+    private static final AttributeModifier AIR = new AttributeModifier(DinoMod.id("riding_diver"), 2.0, AttributeModifier.Operation.ADD_VALUE);
+    private static final ResourceLocation STRENGTH = DinoMod.id("in_deep_water");
+    private static final String DIVING_TAG = "Diving";
+
+    private final DinosaurEntity dinosaur;
+    private final @Nullable Dive dive;
+    private final @Nullable FreeSteering steering;
+    private final @Nullable WayFinder wayFinder;
+    private Vec3 velocity = Vec3.ZERO;
+    private float lift;
+    private boolean steered;
+    private boolean sinking;
+    private @Nullable Course course;
+    /** Blocks per tick straight up that go with the course. */
+    private float rise;
+    /** The last tick in which a goal led it through the water. */
+    private int ledAt = -2;
+
+    Diving(DinosaurEntity dinosaur, @Nullable Dive dive) {
+        this.dinosaur = dinosaur;
+        this.dive = dive;
+        this.steering = dive == null ? null : new FreeSteering(dinosaur, dive.motion());
+        this.wayFinder = dive == null ? null : new WayFinder(dinosaur, steering);
+    }
+
+    /** Whether its species dives at all. */
+    public boolean canDive() {
+        return dive != null;
+    }
+
+    /** Whether it is in its element: in water too deep to stand in, at the surface or under it. */
+    public boolean isSwimming() {
+        return dive != null && dinosaur.isAfloat();
+    }
+
+    /** Blocks per second without hurrying, and with. */
+    public FreeMotion motion() {
+        return dive.motion();
+    }
+
+    /** Height of its belly above its feet. */
+    double belly() {
+        return dive.belly() * dinosaur.getScale();
+    }
+
+    float bankHeight() {
+        return dive.bankHeight();
+    }
+
+    /** The middle of its body, around which it tilts. */
+    public Vec3 center() {
+        return dinosaur.position().add(0.0, belly() + TRUNK * dinosaur.getScale(), 0.0);
+    }
+
+    /** Whether its rider holds the key to go down. Both sides know. */
+    public boolean isSinking() {
+        return sinking;
+    }
+
+    public void setSinking(boolean sinking) {
+        this.sinking = sinking;
+    }
+
+    /**
+     * Follows a course for this tick, and goes under for it. For goals.
+     *
+     * @param above how much higher it wants to be, in blocks, which it also gets without going forward
+     */
+    public void swim(Course course, double above) {
+        this.course = course;
+        rise = (float) Mth.clamp(above * LEVELING, -LIFT, LIFT);
+        ledAt = dinosaur.tickCount;
+        if (canGoUnder()) {
+            dinosaur.setDiving(true);
+        }
+    }
+
+    /** Heads for a place, for this tick only, with the middle of its body. For goals. */
+    public void swimTowards(Vec3 place, float blocksPerSecond) {
+        swim(wayFinder.course(place.subtract(center()), blocksPerSecond, CHOSEN_PITCH), 0.0);
+    }
+
+    /** Comes up on its way to a place, if no goal has other plans for this tick. */
+    public void comeUp(Vec3 place, boolean hurrying) {
+        if (course == null) {
+            float speed = hurrying ? dive.motion().sprintSpeed() : dive.motion().speed();
+            course = wayFinder.course(place.subtract(center()).multiply(1.0, 0.0, 1.0), speed, 0.0F).withPitch(RISING_PITCH);
+        }
+    }
+
+    /** Blocks its swimming line is under water, negative above it. Only knows the water around its body, so it never gets bigger than what is above that line. */
+    double depth() {
+        return dinosaur.waterDepth() - dinosaur.swimDepth();
+    }
+
+    /** From 0 at the surface to 1 as soon as it is really under. For the animation. */
+    float submersion() {
+        return dinosaur.isDiving() ? Mth.clamp((float) (depth() - AT_SURFACE), 0.0F, 1.0F) : 0.0F;
+    }
+
+    /** Whether the water covers its whole standing body, which is as far up as it knows. */
+    private boolean isDeep() {
+        return dinosaur.waterDepth() >= dinosaur.getBbHeight() - 0.05;
+    }
+
+    /** Whether it is in a real body of water, and not only touched by a waterfall. */
+    boolean isInOpenWater() {
+        AABB box = dinosaur.getBoundingBox();
+        double height = dinosaur.getY() + dinosaur.swimDepth() - 1.0;
+        int wet = 0;
+        for (int corner = 0; corner < 4; corner++) {
+            wet += isWater(corner % 2 == 0 ? box.minX : box.maxX, height, corner < 2 ? box.minZ : box.maxZ) ? 1 : 0;
+        }
+        return wet >= 3 && isWater(dinosaur.getX(), height, dinosaur.getZ());
+    }
+
+    private boolean isWater(double x, double y, double z) {
+        return dinosaur.level().getFluidState(BlockPos.containing(x, y, z)).is(FluidTags.WATER);
+    }
+
+    private boolean canGoUnder() {
+        return dive != null && !dinosaur.isDiving() && dinosaur.isAlive() && !dinosaur.isKnockedOut() && !dinosaur.isRooted() && dinosaur.isAfloat()
+            && dinosaur.level().noBlockCollision(dinosaur, dinosaur.getBoundingBox().move(0.0, -ROOM_BELOW, 0.0));
+    }
+
+    /** Whether its rider or a goal wants it under water. */
+    private boolean isLedDown() {
+        Player rider = dinosaur.riding().rider();
+        if (rider == null) {
+            return dinosaur.tickCount - ledAt <= 1;
+        }
+        return sinking || (dinosaur.isDiving() ? rider.getXRot() > STAY_DOWN : rider.zza > 0.0F && rider.getXRot() >= GO_DOWN);
+    }
+
+    /** Lets its rider steer: forward goes where the rider looks, and the keys for up and down work at any time. */
+    void steer(Player rider) {
+        begin();
+        float up = (((LivingEntityAccessor) rider).dinomod$isJumping() ? LIFT : 0.0F) - (sinking ? LIFT : 0.0F);
+        go(steering.ride(rider), up);
+    }
+
+    /** Without a rider it goes where a goal sends it, waits where it was told to stay, or comes up. */
+    private void steerAlone() {
+        begin();
+        Course wanted = course == null ? new Course(dinosaur.getYRot(), 0.0F, 0.0F, true) : course;
+        go(wanted, course == null && !dinosaur.isOrderedToSit() ? LIFT : rise);
+        course = null;
+        rise = 0.0F;
+    }
+
+    /** Picks up whatever speed it has when this side starts to steer it. */
+    private void begin() {
+        if (!steered) {
+            steered = true;
+            lift = 0.0F;
+            steering.start(dinosaur.moved());
+        }
+    }
+
+    private void go(Course course, float up) {
+        float pitch = Mth.clamp(course.pitch(), -MAX_PITCH, MAX_PITCH);
+        velocity = steering.follow(course.withPitch(course.speed() < 0.0F ? 0.0F : levelOut(pitch)));
+        double depth = depth();
+        if (up == 0.0F && !isLedDown() && depth > 0.0 && depth < NEAR_SURFACE) {
+            up = (float) Math.min(depth * BUOYANCY, LIFT);
+        }
+        lift = Mth.approach(lift, up, LIFT_GAIN);
+        velocity = new Vec3(velocity.x, keepAfloat(velocity.y + lift, depth), velocity.z);
+    }
+
+    /** Keeps its long body from pointing into the bottom, or out of the water. */
+    private float levelOut(float pitch) {
+        if (pitch == 0.0F) {
+            return 0.0F;
+        }
+        double reach = dive.snout() * dinosaur.getScale();
+        double trunk = TRUNK * dinosaur.getScale();
+        Vec3 center = center();
+        double room = pitch > 0.0F
+            ? Math.min(roomBelow(center, reach + trunk), roomBelow(center.add(dinosaur.forward().scale(reach * 0.7)), reach + trunk)) - trunk
+            : roomAbove(center, reach) + trunk;
+        float steepest = (float) Math.asin(Mth.clamp(room / reach, 0.0, 1.0)) * Mth.RAD_TO_DEG;
+        return Mth.clamp(pitch, -steepest, steepest);
+    }
+
+    /** Blocks down to the bottom, at most {@code reach}. */
+    private double roomBelow(Vec3 from, double reach) {
+        HitResult hit = dinosaur.level().clip(new ClipContext(from, from.subtract(0.0, reach, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, dinosaur));
+        return hit.getType() == HitResult.Type.MISS ? reach : from.y - hit.getLocation().y;
+    }
+
+    /** Blocks of water above a place, at most {@code reach}. */
+    private double roomAbove(Vec3 from, double reach) {
+        BlockPos.MutableBlockPos pos = BlockPos.containing(from).mutable();
+        while (pos.getY() - from.y < reach && dinosaur.level().getFluidState(pos).is(FluidTags.WATER)) {
+            pos.move(Direction.UP);
+        }
+        return Math.min(pos.getY() - from.y, reach);
+    }
+
+    /** What the surface, the bottom and a ceiling leave of its way up or down, in blocks per tick. */
+    private double keepAfloat(double rise, double depth) {
+        if (isDeep()) {
+            return keepSailClear(rise);
+        }
+        double buried = buried();
+        if (buried > Math.max(depth, 0.0) * TUCK) {
+            steering.slow(WADING);
+            return Math.max(rise, Math.min(buried, STAND_UP_SPEED));
+        }
+        if (!dinosaur.isInWater()) {
+            // It swam out of the side of the water.
+            return Math.min(dinosaur.moved().y, 0.0) - GRAVITY;
+        }
+        return keepSailClear(Math.min(rise, depth > 0.0 ? depth : Math.max(depth * BUOYANCY, -LIFT)));
+    }
+
+    /** How far the ground reaches above where its feet would be if it stood. */
+    private double buried() {
+        AABB box = dinosaur.getBoundingBox();
+        double highest = dinosaur.getY();
+        for (VoxelShape shape : dinosaur.level().getBlockCollisions(dinosaur, box.setMinY(dinosaur.getY()).setMaxY(box.minY))) {
+            highest = Math.max(highest, shape.max(Direction.Axis.Y));
+        }
+        return Math.min(highest, box.minY) - dinosaur.getY();
+    }
+
+    /** Its back or sail reaches out of the box it moves with, and stays under the ice all the same. */
+    private double keepSailClear(double rise) {
+        AABB box = dinosaur.getBoundingBox();
+        AABB sail = box.setMinY(box.maxY).setMaxY(dinosaur.getY() + dive.top() * dinosaur.getScale());
+        if (!dinosaur.level().noBlockCollision(dinosaur, sail)) {
+            return Math.min(rise, -LIFT / 2.0F);
+        }
+        return rise > 0.0 && !dinosaur.level().noBlockCollision(dinosaur, sail.move(0.0, rise, 0.0)) ? 0.0 : rise;
+    }
+
+    /** Moves it under water, on the side that is in charge of that. */
+    void travel() {
+        if (dinosaur.riding().rider() == null) {
+            steerAlone();
+        }
+        Vec3 from = dinosaur.position();
+        dinosaur.setDeltaMovement(velocity);
+        dinosaur.move(MoverType.SELF, velocity);
+        dinosaur.setDeltaMovement(velocity);
+        if (dinosaur.horizontalCollision) {
+            double wanted = velocity.horizontalDistance();
+            if (isAtLedge()) {
+                dinosaur.move(MoverType.SELF, new Vec3(0.0, LEDGE_SPEED, 0.0));
+            } else {
+                steering.slow(wanted < 1.0E-3 ? 0.0F : (float) Math.min(dinosaur.position().subtract(from).horizontalDistance() / wanted, 1.0));
+            }
+        }
+        if (dinosaur.verticalCollision) {
+            steering.level();
+        }
+    }
+
+    /** Whether it runs into something at the bottom that is low enough to swim over. */
+    private boolean isAtLedge() {
+        AABB ahead = dinosaur.getBoundingBox().move(velocity.multiply(1.0, 0.0, 1.0).normalize().scale(0.5));
+        return dinosaur.level().noBlockCollision(dinosaur, ahead.setMinY(ahead.minY + LEDGE_HEIGHT));
+    }
+
+    /** Runs on both sides, after everything has moved. */
+    void tick() {
+        if (dive == null) {
+            return;
+        }
+        if (!dinosaur.isDiving() || !dinosaur.isControlledByLocalInstance()) {
+            steered = false;
+        }
+        if (dinosaur.level().isClientSide) {
+            return;
+        }
+        if (dinosaur.isDiving()) {
+            if (isAtSurface() && canStand()) {
+                dinosaur.setDiving(false);
+            }
+        } else if (dinosaur.riding().rider() != null && isLedDown() && canGoUnder()) {
+            dinosaur.setDiving(true);
+        }
+        updateStrength();
+    }
+
+    private boolean isAtSurface() {
+        double depth = depth();
+        return !dinosaur.isInWater() || depth < -AT_SURFACE || depth <= AT_SURFACE && !isLedDown();
+    }
+
+    /** Whether there is room for its legs. */
+    private boolean canStand() {
+        return dinosaur.level().noBlockCollision(dinosaur, dinosaur.getBoundingBox().setMinY(dinosaur.getY()));
+    }
+
+    /** Whatever kept it under is gone. It has to come up until there is room for its whole body. */
+    void stop() {
+        if (dinosaur.isDiving()) {
+            double top = dinosaur.getY() + belly();
+            dinosaur.setDiving(false);
+            while (dinosaur.getY() < top && !dinosaur.level().noBlockCollision(dinosaur, dinosaur.getBoundingBox())) {
+                dinosaur.setPos(dinosaur.getX(), Math.min(dinosaur.getY() + 0.5, top), dinosaur.getZ());
+            }
+        }
+    }
+
+    /** Whether it swims faster than normal. */
+    boolean isHurrying(Vec3 moved) {
+        return moved.length() * TICKS_PER_SECOND > dive.motion().speed() * SPRINT_PACE;
+    }
+
+    private void updateStrength() {
+        AttributeInstance damage = dinosaur.getAttribute(Attributes.ATTACK_DAMAGE);
+        if (damage != null && damage.hasModifier(STRENGTH) != dinosaur.isInDeepWater()) {
+            if (dinosaur.isInDeepWater()) {
+                damage.addTransientModifier(new AttributeModifier(STRENGTH, dive.biteStrength() - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+            } else {
+                damage.removeModifier(STRENGTH);
+            }
+        }
+    }
+
+    /** Whoever sits on its back can hold their breath longer. Never saved, and gone in the moment they get off. */
+    void setCarrying(Entity passenger, boolean carrying) {
+        sinking = false;
+        AttributeInstance air = dive != null && passenger instanceof LivingEntity rider ? rider.getAttribute(Attributes.OXYGEN_BONUS) : null;
+        if (air == null || dinosaur.level().isClientSide) {
+            return;
+        }
+        if (carrying) {
+            air.addOrUpdateTransientModifier(AIR);
+        } else {
+            air.removeModifier(AIR);
+        }
+    }
+
+    void save(CompoundTag tag) {
+        if (dive != null) {
+            tag.putBoolean(DIVING_TAG, dinosaur.isDiving());
+        }
+    }
+
+    void load(CompoundTag tag) {
+        if (dive != null) {
+            dinosaur.setDiving(tag.getBoolean(DIVING_TAG));
+        }
+    }
+}

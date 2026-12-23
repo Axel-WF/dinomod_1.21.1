@@ -26,6 +26,8 @@ public record RiderActionPayload(Order order) implements CustomPacketPayload {
                     case TAKE_OFF -> dinosaur.flying().takeOff();
                     case TOUCH_DOWN -> dinosaur.flying().touchDown(false);
                     case SLAM -> dinosaur.flying().touchDown(true);
+                    case SINK -> dinosaur.diving().setSinking(true);
+                    case STOP_SINKING -> dinosaur.diving().setSinking(false);
                 }
             }
         }));
@@ -42,6 +44,9 @@ public record RiderActionPayload(Order order) implements CustomPacketPayload {
         POUNCE,
         TAKE_OFF,
         TOUCH_DOWN,
-        SLAM
+        SLAM,
+        /** While its rider holds the key to dive. */
+        SINK,
+        STOP_SINKING
     }
 }

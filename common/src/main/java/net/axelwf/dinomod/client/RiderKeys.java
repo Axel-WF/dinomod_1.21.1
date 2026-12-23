@@ -18,6 +18,7 @@ public final class RiderKeys {
     private static final String CATEGORY = "key.categories.dinomod";
     private static final KeyMapping ROAR = new KeyMapping("key.dinomod.roar", InputConstants.KEY_R, CATEGORY);
     private static final KeyMapping POUNCE = new KeyMapping("key.dinomod.pounce", InputConstants.KEY_G, CATEGORY);
+    private static final KeyMapping DIVE = new KeyMapping("key.dinomod.dive", InputConstants.KEY_V, CATEGORY);
 
     private static boolean wasRiding;
     private static boolean switchedCamera;
@@ -29,6 +30,7 @@ public final class RiderKeys {
     static void register() {
         KeyMappingRegistry.register(ROAR);
         KeyMappingRegistry.register(POUNCE);
+        KeyMappingRegistry.register(DIVE);
         ClientTickEvent.CLIENT_POST.register(minecraft -> {
             while (ROAR.consumeClick()) {
                 order(minecraft.player, RiderActionPayload.Order.ROAR);
@@ -36,8 +38,14 @@ public final class RiderKeys {
             while (POUNCE.consumeClick()) {
                 order(minecraft.player, RiderActionPayload.Order.POUNCE);
             }
-            if (isRiding(minecraft.player) && minecraft.player.getVehicle() instanceof DinosaurEntity dinosaur && dinosaur.flying().canFly()) {
-                fly(minecraft.player, dinosaur.flying(), dinosaur.isAirborne());
+            if (isRiding(minecraft.player) && minecraft.player.getVehicle() instanceof DinosaurEntity dinosaur) {
+                if (dinosaur.flying().canFly()) {
+                    fly(minecraft.player, dinosaur.flying(), dinosaur.isAirborne());
+                }
+                if (dinosaur.diving().canDive() && dinosaur.diving().isSinking() != DIVE.isDown()) {
+                    dinosaur.diving().setSinking(DIVE.isDown());
+                    NetworkManager.sendToServer(new RiderActionPayload(DIVE.isDown() ? RiderActionPayload.Order.SINK : RiderActionPayload.Order.STOP_SINKING));
+                }
             }
             updateCamera(minecraft);
         });

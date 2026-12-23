@@ -1,0 +1,64 @@
+package net.axelwf.dinomod.entity.ai;
+
+import java.util.List;
+import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/** Leads a dinosaur without a rider to a place, around whatever stands in between, when no ground holds it. */
+public final class WayFinder {
+    private static final float TICKS_PER_SECOND = 20.0F;
+    private static final float MAX_PITCH = 85.0F;
+    private static final int LOOK_INTERVAL = 4;
+    /** How far ahead it looks for obstacles: a fixed distance in blocks, plus what it covers in this many ticks. */
+    private static final double LOOK_DISTANCE = 6.0;
+    private static final double LOOK_TICKS = 16.0;
+    private static final double SLOW_DOWN_DISTANCE = 12.0;
+    /** Degrees to the side and up of ways around an obstacle, the best ones first. */
+    private static final List<float[]> DETOURS = List.of(new float[] {0.0F, 0.0F}, new float[] {0.0F, -30.0F}, new float[] {45.0F, -10.0F}, new float[] {-45.0F, -10.0F},
+        new float[] {0.0F, -65.0F}, new float[] {90.0F, -20.0F}, new float[] {-90.0F, -20.0F}, new float[] {150.0F, -30.0F});
+
+    private final DinosaurEntity dinosaur;
+    private final FreeSteering steering;
+    private float[] detour = DETOURS.getFirst();
+    private int nextLook;
+
+    public WayFinder(DinosaurEntity dinosaur, FreeSteering steering) {
+        this.dinosaur = dinosaur;
+        this.steering = steering;
+    }
+
+    /**
+     * @param way from here to where it wants to be
+     * @param speed blocks per second, less when it is almost there
+     * @param maxPitch steepest way up or down it takes by choice, in degrees
+     */
+    public Course course(Vec3 way, float speed, float maxPitch) {
+        float yaw = FreeSteering.yawOf(way);
+        float pitch = Mth.clamp(FreeSteering.pitchOf(way), -maxPitch, maxPitch);
+        if (dinosaur.tickCount >= nextLook) {
+            nextLook = dinosaur.tickCount + LOOK_INTERVAL;
+            detour = findDetour(yaw, pitch, way.length());
+        }
+        float slowed = speed * Math.min((float) (way.length() / SLOW_DOWN_DISTANCE) + 0.2F, 1.0F);
+        return new Course(yaw + detour[0], detour[1] == 0.0F ? pitch : Math.min(pitch, 0.0F) + detour[1], slowed, false);
+    }
+
+    /** The first way that nothing stands in. */
+    private float[] findDetour(float yaw, float pitch, double distance) {
+        double look = Math.min(LOOK_DISTANCE + steering.speed() / TICKS_PER_SECOND * LOOK_TICKS, distance);
+        AABB body = dinosaur.getBoundingBox();
+        for (float[] turn : DETOURS) {
+            Vec3 way = Vec3.directionFromRotation(Math.max((turn[1] == 0.0F ? pitch : Math.min(pitch, 0.0F)) + turn[1], -MAX_PITCH), yaw + turn[0]);
+            boolean clear = true;
+            for (double step = body.getXsize(); clear && step <= look; step += body.getXsize()) {
+                clear = dinosaur.level().noBlockCollision(dinosaur, body.move(way.scale(step)));
+            }
+            if (clear) {
+                return turn;
+            }
+        }
+        return DETOURS.getLast();
+    }
+}
