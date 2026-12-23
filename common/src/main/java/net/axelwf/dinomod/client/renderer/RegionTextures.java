@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.IntPredicate;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.entity.ColorPalette;
 import net.axelwf.dinomod.entity.DinosaurSpecies;
@@ -43,10 +44,10 @@ record RegionTextures(ResourceLocation base, List<Region> regions) {
                 throw new IllegalStateException("The region map of " + species.name() + " has to be as big as its texture");
             }
             byte[] numbers = numbers(map, species.palette());
-            JsonObject geometry = GsonHelper.convertToJsonObject(GsonHelper.getAsJsonArray(geometryFile, "minecraft:geometry").get(0), "geometry");
             List<Region> regions = new ArrayList<>();
-            for (int number = 1; number <= ColorPalette.REGIONS; number++) {
-                Set<String> bones = species.palette().uses(number) ? bones(geometry, numbers, number, painting.getWidth()) : Set.of();
+            for (int region = 1; region <= ColorPalette.REGIONS; region++) {
+                int number = region;
+                Set<String> bones = species.palette().uses(number) ? bones(geometryFile, painting.getWidth(), pixel -> numbers[pixel] == number) : Set.of();
                 if (!bones.isEmpty()) {
                     regions.add(new Region(number, register(species.name() + "/region_" + number, shading(painting, numbers, number)), bones));
                 }
@@ -57,13 +58,13 @@ record RegionTextures(ResourceLocation base, List<Region> regions) {
         }
     }
 
-    private static NativeImage read(ResourceManager resources, String path) throws IOException {
+    static NativeImage read(ResourceManager resources, String path) throws IOException {
         try (InputStream stream = resources.open(DinoMod.id(path))) {
             return NativeImage.read(stream);
         }
     }
 
-    private static ResourceLocation register(String name, NativeImage image) {
+    static ResourceLocation register(String name, NativeImage image) {
         ResourceLocation id = DinoMod.id("dynamic/entity/" + name);
         Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(image));
         return id;
@@ -130,8 +131,14 @@ record RegionTextures(ResourceLocation base, List<Region> regions) {
         return (FastColor.ABGR32.red(pixel) * 299 + FastColor.ABGR32.green(pixel) * 587 + FastColor.ABGR32.blue(pixel) * 114) / 1000;
     }
 
-    /** The bones whose part of the texture has any of the region in it. The others need not be drawn. */
-    private static Set<String> bones(JsonObject geometry, byte[] numbers, int number, int width) {
+    /**
+     * The bones whose part of a texture has any pixel worth drawing. The others can be left out.
+     *
+     * @param width of the texture
+     * @param pixels takes the position of a pixel, counted row by row
+     */
+    static Set<String> bones(JsonObject geometryFile, int width, IntPredicate pixels) {
+        JsonObject geometry = GsonHelper.convertToJsonObject(GsonHelper.getAsJsonArray(geometryFile, "minecraft:geometry").get(0), "geometry");
         int scale = width / GsonHelper.getAsInt(GsonHelper.getAsJsonObject(geometry, "description"), "texture_width");
         Set<String> bones = new HashSet<>();
         for (JsonElement bone : GsonHelper.getAsJsonArray(geometry, "bones")) {
@@ -142,7 +149,7 @@ record RegionTextures(ResourceLocation base, List<Region> regions) {
                 int top = uv.get(1).getAsInt() * scale;
                 int right = left + 2 * (size.get(0).getAsInt() + size.get(2).getAsInt()) * scale;
                 int bottom = top + (size.get(1).getAsInt() + size.get(2).getAsInt()) * scale;
-                if (contains(numbers, number, width, left, top, right, bottom)) {
+                if (contains(pixels, width, left, top, right, bottom)) {
                     bones.add(GsonHelper.getAsString(bone.getAsJsonObject(), "name"));
                     break;
                 }
@@ -151,10 +158,10 @@ record RegionTextures(ResourceLocation base, List<Region> regions) {
         return bones;
     }
 
-    private static boolean contains(byte[] numbers, int number, int width, int left, int top, int right, int bottom) {
+    private static boolean contains(IntPredicate pixels, int width, int left, int top, int right, int bottom) {
         for (int y = top; y < bottom; y++) {
             for (int x = left; x < right; x++) {
-                if (numbers[y * width + x] == number) {
+                if (pixels.test(y * width + x)) {
                     return true;
                 }
             }

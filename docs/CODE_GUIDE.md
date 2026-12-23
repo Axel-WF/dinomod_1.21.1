@@ -12,6 +12,7 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 - `models/item/<species>_spawn_egg.json` and `<species>_saddle.json`
 - Recipe **and** its advancement in `data/dinomod/advancement/recipes`, or the recipe book never shows it
 - Item tags `<species>_favorites` and `<species>_foods`
+- `textures/entity/<species>_wounds.png`, or the game stops while loading
 - `blockbench/<species>.bbmodel`
 - README (colors, water line, eyelids, torpor, taming, saddle, stamina, behavior), `ANIMALS.md` "(in the mod)", `KNOWN_ISSUES.md`
 

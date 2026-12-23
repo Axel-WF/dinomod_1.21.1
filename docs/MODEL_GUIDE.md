@@ -33,6 +33,7 @@ They live in `C:\Users\Axt_e\Documents\Blockbench-models\tools`, outside the rep
 | `build_triceratops.py`, `paint_triceratops.py`, `animate_triceratops.py` | The shortest ones, because they import the parts of the Spinosaurus scripts that do not depend on the animal. **Start from these for anything on four legs**, and look at how they set the `kit` values before using it. |
 | `ptera/` | The same for the Pteranodon, who flies. |
 | `build_*_saddle.py`, `paint_*_saddle.py` | Saddles. The Triceratops' ones are the newest. |
+| `paint_wounds.py` | Paints the wound map of every species from its finished model and skin. Nothing to change for a new one except its colors in `LOOKS`. |
 | `preview_tex.py` | Draws a model from any side, in any pose, tinted like in the game. |
 | `dino_tools.py` | Blockbench files, a sheet with the finished look, frames of an animation, a flicker check. Run it without arguments for help. |
 | `spinosaurus_contract.md` | Length and key moments of every animation. |
@@ -108,6 +109,15 @@ Side, front, top, three quarters from front and back, close-ups of head, arms an
 - Mouth, tongue, gums, pupil and nostril belong to no region.
 - **Hardest test:** dark brown coat (`UMBER`), white pattern, teal accent, from all sides. Every pixel in the wrong region jumps out. Also test a grey, a sand-colored and a nearly black one.
 - Choose the default color so that shading and pattern still show. `SLATE` swallowed them on the Spinosaurus, `GREY` did not.
+
+### Wounds
+
+Every species needs a wound map, see the [README](../README.md#wounds). Run `paint_wounds.py <species> images` once shape and skin are final, and again after every change to either, because the map uses the same places in the texture. Then look at all steps from both sides. What made the first ones look good:
+
+- **Few big wounds instead of many small ones**, and each as big as the body is thick there. Small ones look like stickers.
+- Blood runs straight down over every edge, dark with a brighter drop at the end. That makes the difference between hurt and nearly dead.
+- A dark rim around every wound keeps it visible on red coats.
+- None on feet and on the tip of the tail, and both flanks get their share. Left and right limbs share their skin, so a wound there shows on both.
 
 ### Rounds
 

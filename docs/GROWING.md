@@ -10,6 +10,7 @@ Babies like in ARK: a big head on a small body, slowly growing into the full ani
 - It grows a little all the time, without jumps, until it looks exactly like an adult today.
 - It keeps its colors for life.
 - It needs protection. It never teleports to its owner, like every other tame.
+- A neglected baby loses health and can die. Its [wounds](../README.md#wounds) already show that, because it wears the skin of an adult. Whether hunger should look different from a fight is open.
 
 | Stage | Grown | What changes |
 |---|---|---|

@@ -56,6 +56,15 @@ Every dinosaur has up to six color regions. Paint the texture in full color, and
 
 Try them with `/dinomod color <targets> random` or `/dinomod color <targets> <region> <color>`.
 
+## Wounds
+
+Every dinosaur shows how much health it has left. From about 90% on there are scratches, then bites and open cuts, and near death blood runs down its sides. As it heals they go away again. Color and saddle do not matter.
+
+- `textures/entity/<species>_wounds.png` holds all of it in one picture, with one pixel per UV unit, so usually half as big as the skin.
+- The color of a pixel is what you see. Its alpha says when: 255 shows in the first of 8 steps, and every later step is 24 lower (231, 207, down to 87). Leave everything else transparent.
+- Leave out eyes, teeth, claws, horns and the inside of the mouth.
+- `WoundTextures` makes the steps from it, and `WoundLayer` draws them between the skin and the saddle.
+
 ## Animations
 
 Animate in the same Blockbench project, then export with **Animation > Export Animations** to `common/src/main/resources/assets/dinomod/animations/entity/<species>.animation.json`.

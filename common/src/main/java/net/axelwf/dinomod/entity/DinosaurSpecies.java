@@ -73,6 +73,11 @@ public record DinosaurSpecies(String name, float walkStride, float runStride, fl
         return "textures/entity/" + name + "_regions.png";
     }
 
+    /** The wounds that show as it loses health. */
+    public static String woundMapPath(String name) {
+        return "textures/entity/" + name + "_wounds.png";
+    }
+
     /** The saddle's model. Bones named like the dinosaur's move with them. */
     public static String saddleGeometryPath(String name) {
         return geometryPath(name + "_saddle");
