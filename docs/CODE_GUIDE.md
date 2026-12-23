@@ -13,6 +13,7 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 - Recipe **and** its advancement in `data/dinomod/advancement/recipes`, or the recipe book never shows it
 - Item tags `<species>_favorites` and `<species>_foods`
 - `textures/entity/<species>_wounds.png`, or the game stops while loading
+- The shape of its babies, the last argument of `DinosaurSpecies.load`, see [BABY_GUIDE.md](BABY_GUIDE.md)
 - `blockbench/<species>.bbmodel`
 - README (colors, water line, eyelids, torpor, taming, saddle, stamina, behavior), `ANIMALS.md` "(in the mod)", `KNOWN_ISSUES.md`
 

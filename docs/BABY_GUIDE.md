@@ -1,0 +1,144 @@
+# Giving a dinosaur the shape of a baby
+
+Every species needs this. It is one entry in its entity class and takes no modeling, painting or animating: the game takes the adult model and changes the size of some bones. Do it when the model and the animations are final. How growing works inside is in [GROWING.md](GROWING.md).
+
+All tools here are in `C:\Users\Axt_e\Documents\Blockbench-models\tools`. They work in a copy of the repo, on a hidden screen, so the owner can keep playing.
+
+## Steps
+
+1. Pick the numbers with the table below. On four legs, let `baby_test.py legs` calculate the arms.
+2. Write them as the last argument of `DinosaurSpecies.load`.
+3. Run `baby_test.py <species>`. Read the numbers, look at **every** picture, change the numbers, repeat.
+4. Run it once with `neoforge numbers`, and `baby_test.py adults`.
+5. Show the owner `1_shape.png` and `2_sizes.png`. Commit when he likes it.
+
+```java
+new NewbornShape.Parts(
+    Map.of("head", 1.4F, "eye", 1.75F, "eyelid", 1.75F, "crest", 0.7F, "neck_lower", 0.85F, "thigh", 0.8F, "arm", 0.8F, "tail_1", 0.75F),
+    Map.of("sail_chest", 26.0F, "sail_torso", 28.0F))
+```
+
+The first map holds sizes, the second one how many pixels a part is sunk into the body. Leave the second one out if nothing is. `Map.of` takes 10 entries, after that use `Map.ofEntries`. `NewbornShape.Parts.SAME` means a baby that is only small.
+
+## The numbers
+
+They describe a **newborn**. Everything in between is blended by itself, and at 100% it is exactly the model.
+
+| Part | Bone | Start with | Why |
+|---|---|---|---|
+| Head | `head` | 1.4 | The most important one. Less when it hangs low (Triceratops 1.25) or when there is no neck (Megalodon 1.25) |
+| Eyes | `eye` **and** `eyelid` | 1.25 times the head, so 1.75 | Forget the eyelid, and the eye does not close |
+| Neck | `neck_lower` | 0.85 | `neck_upper` follows |
+| Hind legs | `thigh` | 0.8 | |
+| Arms, on two legs | `arm` | 0.8 | |
+| Arms, on four legs | `arm` | calculate it | See below |
+| Tail | `tail_1` | 0.75 | The whole tail follows |
+| Crest, feathers | `crest`, `wing` | 0.5 to 0.7 | Babies have hardly any of what adults show off with |
+| Horns | `horn` | 0.35 | At 0.5 long horns look like needles |
+| Frill | `frill` | 0.75 | |
+| Fins | `dorsal_fin`, `pectoral` | 0.8 to 0.85 | |
+| Sail | `sail_...` | sink it | See below |
+
+- **The owner likes them funny.** He kept the long snout of the baby Spinosaurus on purpose. When in doubt, go for the bigger head.
+- Do not list the trunk (`body`, `torso`, `chest`). It is 1, and everything else is compared to it.
+
+### How the sizes work
+
+- **A bone passes its size on to everything that hangs on it**, until another listed bone takes over. `tail_1` is enough for the whole tail.
+- **A size is always compared to the trunk, not to the bone it hangs on.** A crest with 0.7 on a head with 1.4 has 0.7 of its adult size, not 0.98.
+- Leave out `left_` and `right_`. One entry covers both sides.
+- A name that does not exist stops the game while loading, and the message says which one.
+- Bones that hang on the same one do not know of each other. If a crest is made of `crest_base` and `crest_1`, both on the head, list both.
+- The model needs `body`, `head`, `neck_lower`, `neck_upper`, and with legs `toe_middle`. All our models have them.
+
+### Shrink or sink?
+
+- **Shrink** a part that is one chain of bones: horns, a crest, a tail, a frill.
+- **Sink** a part that is made of several pieces side by side along the body, like the sail of the Spinosaurus. Each piece shrinks around its own joint, so smaller ones would leave gaps. Sunk by about half of what sticks out, it looks half as high and has no gaps.
+- What is sunk has to stay hidden: the trunk must be thicker than the part, and it must not come out at the belly. Look at it from the side and from below.
+- Pieces on a tail with 0.75 already sit lower. Sink them less, so the upper edge has no steps.
+
+### Four legs
+
+Hips and shoulders are at different heights. With the same size for all legs, one end would hang lower than the other. This keeps the back level:
+
+```
+arm = 1 - (1 - thigh) * hip height / shoulder height
+```
+
+`python baby_test.py legs <species>` calculates it. It also takes the path of a `.geo.json` that is not in the repo yet.
+
+- If the shoulders are lower than the hips, the arms get smaller than the legs (Triceratops 0.782). If they are higher, they stay bigger (Pteranodon 0.844).
+- **An animal that walks on four legs and runs on two** needs the same number. The body is always lowered by the lowest foot, and hands in the air do not count.
+
+## What happens by itself
+
+Do not work around any of this in an animation or a species class:
+
+- The body moves down until the shorter legs stand on the ground, and not while it lies, swims or flies.
+- The neck bends up when the bigger head would end up in the ground.
+- Steps are shorter and quicker, so the feet do not slide.
+- Hitboxes, saddle, rider, wounds and camera follow.
+- Health, damage, speed, torpor and stamina. Walking, flying and diving speeds need nothing either.
+
+## Checking
+
+```
+python baby_test.py legs <species or .geo.json> [thigh]
+python baby_test.py <species> [fabric|neoforge] [numbers|pictures]
+python baby_test.py adults [git revision]
+```
+
+It uses the repo as it is on the disk, also what is not committed. For work outside the repo, set `DINO_REPO` to your copy. The species has to be in the game already, with its constant in `ModEntityTypes` in capitals and its saddle called `<species>_saddle`. **Add a new species to the list in `AdultBoxes.java`.** Only one run at a time, for all agents together, because they share a port, a hidden screen and the folder with the pictures.
+
+### Numbers
+
+Heights are in blocks above the ground, negative means inside of it.
+
+| Line | Good |
+|---|---|
+| `standing on` | Every foot within 0.01 of 0. **Front feet off, hind feet right? Then `arm` is wrong** |
+| `lowest foot` in idle and attacks | -0.02 to 0.02. More while it moves, falls or lies is normal |
+| `head lowest` | Not under -0.02 in attacks. Up to about -0.15 asleep and -0.35 for a moment while it falls. **Compare with 100%**: what the adult does as well is the animation, not the shape |
+| `follows with up to` | Lower for smaller ones, by the square root of the size |
+| `floating at` | Both numbers nearly the same. Ignore it for what lives in the sea |
+| `saved and loaded` | Pairs are equal |
+| `problems` | `none`, or nothing |
+
+`adults` has to say `IDENTICAL`. It compares with the last commit, or with any revision you give it.
+
+### Pictures
+
+They are in `tools\baby_<species>`.
+
+| Picture | Look for |
+|---|---|
+| `1_shape` | Would you want to have it? Does the newborn look different from the adult even without a size to compare? Steps and gaps at neck, tail and crest |
+| `2_sizes` | All four next to each other |
+| `3_boxes_and_back` | Boxes fit tightly around head, legs and tail. Level back |
+| `4_attack_and_roar` | Head not in the ground, neck not broken |
+| `5_asleep` | Belly on the ground, head attached |
+| `6_moving` | Running, or flying |
+| `7_floating` | Same water line on all four |
+| `8_riding_at_50` | Saddle on the back, rider on the saddle |
+
+## What went wrong
+
+- **Heads of 1.6.** They were in the ground in most bites, and those of the Triceratops even while he just stood there.
+- **Smaller sail pieces.** Gaps. That is why sinking exists.
+- **The same size for four legs.** The back tips over.
+- **A size per axis,** like only narrower. It skews everything that hangs on the bone as soon as it turns sideways: necks by 7°, arms by 15°. Do not add that.
+- **A step behind the head of the Megalodon.** He has no neck, so the end of his trunk (`neck_upper` 1.12) has to grow a bit with the head.
+- **Believing a strange result.** Babies that floated too low were stuck under the glass lid of my own test tank. A shark that did not move had an owner who did not notice the water. Look at the picture before you change the code.
+- **Starting something else in the same Python session while a long test ran.** It killed the test. Run it in the background and wait.
+
+## All species so far
+
+| | Head | Eyes | Neck | Legs | Arms | Tail | Special |
+|---|---|---|---|---|---|---|---|
+| Tyrannosaurus | 1.4 | painted on, cannot grow | 0.85 | 0.8 | 0.8 | 0.75 | |
+| Spinosaurus | 1.4 | 1.75 | 0.85 | 0.8 | 0.8 | 0.75 | Crest 0.7, sail sunk by 26, 28, 26, 20, 14 and 4 |
+| Utahraptor | 1.4 | 1.75 | 0.85 | 0.8 | 0.8 | 0.75 | Crest 0.7, wing feathers 0.5 |
+| Triceratops | 1.25 | 1.6 | 0.85 | 0.8 | 0.782 | 0.75 | Horns 0.35, nose horn 0.5, frill 0.75 |
+| Pteranodon | 1.4 | 1.75 | 0.85 | 0.8 | 0.844 | 0.75 | Crest 0.5 |
+| Megalodon | 1.25 | 1.7 | 1, `neck_upper` 1.12 | | | 0.85 | Back fin 0.8, side fins 0.85 |

@@ -33,6 +33,7 @@ They live in `C:\Users\Axt_e\Documents\Blockbench-models\tools`, outside the rep
 | `build_triceratops.py`, `paint_triceratops.py`, `animate_triceratops.py` | The shortest ones, because they import the parts of the Spinosaurus scripts that do not depend on the animal. **Start from these for anything on four legs**, and look at how they set the `kit` values before using it. |
 | `ptera/` | The same for the Pteranodon, who flies. |
 | `build_*_saddle.py`, `paint_*_saddle.py` | Saddles. The Triceratops' ones are the newest. |
+| `baby_test.py` | Checks and photographs the babies of any species in the game, see [BABY_GUIDE.md](BABY_GUIDE.md). |
 | `paint_wounds.py` | Paints the wound map of every species from its finished model and skin. Nothing to change for a new one except its colors in `LOOKS`. |
 | `preview_tex.py` | Draws a model from any side, in any pose, tinted like in the game. |
 | `dino_tools.py` | Blockbench files, a sheet with the finished look, frames of an animation, a flicker check. Run it without arguments for help. |
@@ -191,4 +192,4 @@ The owner picks. These were suggested, and much of what they need is there alrea
 | Baryonyx | The swimming and fishing of the Spinosaurus |
 | Ankylosaurus, Brachiosaurus | `Attacks`, with the tail spin and the neck whip from [Animations](#animations). Both hit with something other than the head, see [CODE_GUIDE.md](CODE_GUIDE.md#attacks) |
 
-Later there are babies and growing, planned in [GROWING.md](GROWING.md), and dinosaurs that spawn in the world on their own. Nothing does yet.
+Every species also has babies. They use the same model with other proportions, which takes no modeling, only a few numbers: [BABY_GUIDE.md](BABY_GUIDE.md). It helps if eyes and eyelids are bones of their own, and if a crest or horn is one chain of bones. Later dinosaurs also grow and spawn in the world on their own. Neither does yet.
