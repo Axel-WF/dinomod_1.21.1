@@ -6,13 +6,18 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.animation.AnimationSet;
 import net.axelwf.dinomod.animation.NewbornShape;
 import net.axelwf.dinomod.animation.Skeleton;
+import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
 import net.axelwf.dinomod.entity.hitbox.HitboxRig;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
+import net.minecraft.world.entity.EntityType;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -25,6 +30,7 @@ import org.jetbrains.annotations.Nullable;
  * @param maxStamina its base stamina. A second of sprinting with a rider costs 5
  * @param maxFood whole meals that fill an adult
  * @param growthMinutes how long a newborn takes to grow up
+ * @param eggs what its eggs are like, or null if it lays none
  * @param diet what it eats, and how much of it to be tamed
  * @param palette its colors in the wild
  * @param physique how big it is and what its body can do
@@ -38,16 +44,18 @@ import org.jetbrains.annotations.Nullable;
  * @param social whether it lives in packs or herds, which fight together
  * @param newborn how its babies differ from the model
  */
-public record DinosaurSpecies(String name, float walkStride, float runStride, float swimStride, float maxTorpor, float maxStamina, float maxFood, int growthMinutes, Diet diet, ColorPalette palette,
+public record DinosaurSpecies(String name, float walkStride, float runStride, float swimStride, float maxTorpor, float maxStamina, float maxFood, int growthMinutes, @Nullable EggTraits eggs, Diet diet, ColorPalette palette,
                               Physique physique, DinosaurSounds sounds, Mount mount, Attacks attacks,
                               @Nullable Pounce pounce, @Nullable Flight flight, @Nullable Dive dive, @Nullable Charge charge, boolean social,
                               Skeleton skeleton, NewbornShape newborn, HitboxRig hitboxes, AnimationSet animations) {
+    private static final Map<String, DinosaurSpecies> KNOWN = new ConcurrentHashMap<>();
+
     /**
      * Reads the model and animations from the mod jar, because a dedicated server has no resource packs.
      *
      * @param newborn how its babies differ from the model
      */
-    public static DinosaurSpecies load(String name, float walkStride, float runStride, float swimStride, float maxTorpor, float maxStamina, float maxFood, int growthMinutes, int mealsToTame, ColorPalette palette,
+    public static DinosaurSpecies load(String name, float walkStride, float runStride, float swimStride, float maxTorpor, float maxStamina, float maxFood, int growthMinutes, @Nullable EggTraits eggs, int mealsToTame, ColorPalette palette,
                                        Physique physique, DinosaurSounds sounds, Mount mount, Attacks attacks,
                                        @Nullable Pounce pounce, @Nullable Flight flight, @Nullable Dive dive, @Nullable Charge charge,
                                        boolean social, Map<String, HitRegion> regions, NewbornShape.Parts newborn) {
@@ -55,8 +63,16 @@ public record DinosaurSpecies(String name, float walkStride, float runStride, fl
         AnimationSet animations = AnimationSet.read(readBundled(animationPath(name)), skeleton);
         String free = flight != null ? "glide" : dive != null ? "dive" : null;
         HitboxRig hitboxes = new HitboxRig(skeleton, animations.firstPose("sleep", skeleton), free == null ? null : animations.firstPose(free, skeleton), regions);
-        return new DinosaurSpecies(name, walkStride, runStride, swimStride, maxTorpor, maxStamina, maxFood, growthMinutes, Diet.of(name, mealsToTame, animations.has("graze")), palette, physique, sounds, mount, attacks,
+        DinosaurSpecies species = new DinosaurSpecies(name, walkStride, runStride, swimStride, maxTorpor, maxStamina, maxFood, growthMinutes, eggs, Diet.of(name, mealsToTame, animations.has("graze")), palette, physique, sounds, mount, attacks,
             pounce, flight, dive, charge, social, skeleton, new NewbornShape(skeleton, newborn), hitboxes, animations);
+        KNOWN.put(name, species);
+        return species;
+    }
+
+    /** Without having one of them. Null if this is not a dinosaur. All of them are known once their attributes are registered. */
+    public static @Nullable DinosaurSpecies of(EntityType<?> type) {
+        ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+        return id.getNamespace().equals(DinoMod.MOD_ID) ? KNOWN.get(id.getPath()) : null;
     }
 
     public boolean hasLegs() {

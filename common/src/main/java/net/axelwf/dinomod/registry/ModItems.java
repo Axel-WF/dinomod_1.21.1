@@ -4,6 +4,7 @@ import dev.architectury.core.item.ArchitecturySpawnEggItem;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.axelwf.dinomod.DinoMod;
+import net.axelwf.dinomod.egg.EggItem;
 import net.axelwf.dinomod.item.DinosaurSaddleItem;
 import net.axelwf.dinomod.item.TranquilizerArrowItem;
 import net.minecraft.core.registries.Registries;
@@ -44,6 +45,13 @@ public final class ModItems {
     public static final RegistrySupplier<Item> ANKYLOSAURUS_SPAWN_EGG = ITEMS.register(
         "ankylosaurus_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.ANKYLOSAURUS, 0xA98A56, 0x8E3420,
             new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    /** Who is inside is in its components, see {@link net.axelwf.dinomod.egg.DinosaurEgg}. */
+    public static final RegistrySupplier<Item> EGG = ITEMS.register(
+        "egg", () -> new EggItem(ModBlocks.EGG.get(), new Item.Properties().stacksTo(1)));
+
+    public static final RegistrySupplier<Item> THERMOMETER = ITEMS.register(
+        "thermometer", () -> new Item(new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
 
     public static final RegistrySupplier<Item> NARCOTIC = ITEMS.register(
         "narcotic", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));

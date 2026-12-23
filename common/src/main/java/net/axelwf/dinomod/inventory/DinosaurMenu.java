@@ -33,7 +33,8 @@ public final class DinosaurMenu extends AbstractContainerMenu {
     private static final int GROWN_DATA = 6;
     /** Minutes until it is grown up, {@link #NEVER} or {@link #NO_ROOM}. */
     private static final int GROWING_DATA = 7;
-    private static final int DATA_COUNT = 8;
+    private static final int FEMALE_DATA = 8;
+    private static final int DATA_COUNT = 9;
     private static final int NEVER = -1;
     private static final int NO_ROOM = -2;
     private static final int COLUMNS = 9;
@@ -87,6 +88,7 @@ public final class DinosaurMenu extends AbstractContainerMenu {
                     case TAME_DATA -> dinosaur.isTame() ? 1 : 0;
                     case KNOCKED_OUT_DATA -> dinosaur.isKnockedOut() ? 1 : 0;
                     case STAYING_DATA -> dinosaur.isOrderedToSit() ? 1 : 0;
+                    case FEMALE_DATA -> dinosaur.isFemale() ? 1 : 0;
                     case SPECIES_DATA -> BuiltInRegistries.ENTITY_TYPE.getId(dinosaur.getType());
                     case FOOD_DATA -> Math.round(SHARE_STEPS * dinosaur.food().share());
                     // Rounded down, so it never looks older than it is.
@@ -125,6 +127,10 @@ public final class DinosaurMenu extends AbstractContainerMenu {
     /** How full its stomach is, from 0 to 1. */
     public float food() {
         return data.get(FOOD_DATA) / SHARE_STEPS;
+    }
+
+    public boolean isFemale() {
+        return data.get(FEMALE_DATA) != 0;
     }
 
     /** How far it has grown up, from 0 to 1. */

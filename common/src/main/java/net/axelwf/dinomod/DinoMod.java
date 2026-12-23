@@ -3,6 +3,8 @@ package net.axelwf.dinomod;
 import dev.architectury.event.events.common.CommandRegistrationEvent;
 import net.axelwf.dinomod.command.DinoModCommand;
 import net.axelwf.dinomod.network.RiderActionPayload;
+import net.axelwf.dinomod.registry.ModBlocks;
+import net.axelwf.dinomod.registry.ModComponents;
 import net.axelwf.dinomod.registry.ModCreativeTabs;
 import net.axelwf.dinomod.registry.ModEffects;
 import net.axelwf.dinomod.registry.ModEntityTypes;
@@ -27,6 +29,8 @@ public final class DinoMod {
         ModEffects.register();
         ModEntityTypes.register();
         ModCreativeTabs.register();
+        ModComponents.register();
+        ModBlocks.register();
         ModItems.register();
         ModMenus.register();
         ModGameRules.register();

@@ -1,0 +1,8 @@
+{
+  "values": [
+    "minecraft:water",
+    "#minecraft:ice",
+    "#minecraft:snow",
+    "minecraft:powder_snow"
+  ]
+}

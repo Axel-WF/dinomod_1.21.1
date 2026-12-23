@@ -1,11 +1,18 @@
 package net.axelwf.dinomod.client;
 
 import dev.architectury.registry.client.level.entity.EntityRendererRegistry;
+import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
+import dev.architectury.registry.client.rendering.ColorHandlerRegistry;
+import dev.architectury.registry.item.ItemPropertiesRegistry;
 import dev.architectury.registry.menu.MenuRegistry;
+import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.client.renderer.DinosaurRenderer;
+import net.axelwf.dinomod.client.renderer.EggRenderer;
 import net.axelwf.dinomod.client.renderer.TranquilizerArrowRenderer;
 import net.axelwf.dinomod.client.screen.DinosaurScreen;
+import net.axelwf.dinomod.egg.DinosaurEgg;
 import net.axelwf.dinomod.entity.AnkylosaurusEntity;
+import net.axelwf.dinomod.entity.DinosaurColor;
 import net.axelwf.dinomod.entity.MegalodonEntity;
 import net.axelwf.dinomod.entity.ParasaurolophusEntity;
 import net.axelwf.dinomod.entity.PteranodonEntity;
@@ -13,8 +20,11 @@ import net.axelwf.dinomod.entity.SpinosaurusEntity;
 import net.axelwf.dinomod.entity.TriceratopsEntity;
 import net.axelwf.dinomod.entity.TyrannosaurusEntity;
 import net.axelwf.dinomod.entity.UtahraptorEntity;
+import net.axelwf.dinomod.registry.ModBlocks;
 import net.axelwf.dinomod.registry.ModEntityTypes;
+import net.axelwf.dinomod.registry.ModItems;
 import net.axelwf.dinomod.registry.ModMenus;
+import net.minecraft.util.FastColor;
 
 public final class DinoModClient {
     private static boolean initialized;
@@ -36,6 +46,15 @@ public final class DinoModClient {
         EntityRendererRegistry.register(ModEntityTypes.PARASAUROLOPHUS, context -> new DinosaurRenderer<>(context, ParasaurolophusEntity.SPECIES, 2.0F));
         EntityRendererRegistry.register(ModEntityTypes.ANKYLOSAURUS, context -> new DinosaurRenderer<>(context, AnkylosaurusEntity.SPECIES, 3.0F));
         EntityRendererRegistry.register(ModEntityTypes.TRANQUILIZER_ARROW, TranquilizerArrowRenderer::new);
+        ModBlocks.EGG_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, EggRenderer::new));
+        ColorHandlerRegistry.registerItemColors((stack, layer) -> {
+            DinosaurEgg egg = DinosaurEgg.from(stack);
+            return FastColor.ARGB32.opaque(egg == null ? DinosaurColor.CREAM.rgb() : egg.shellColor(layer + 1).rgb());
+        }, ModItems.EGG);
+        ModItems.EGG.listen(item -> ItemPropertiesRegistry.register(item, DinoMod.id("size"), (stack, level, holder, seed) -> {
+            DinosaurEgg egg = DinosaurEgg.from(stack);
+            return egg == null ? 0.0F : egg.traits().size().ordinal() / 2.0F;
+        }));
         RiderKeys.register();
         MountBars.register();
         // NeoForge creates the menu type after this runs, but still in time for screens.

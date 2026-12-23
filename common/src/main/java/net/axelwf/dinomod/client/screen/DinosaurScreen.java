@@ -39,6 +39,8 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
 
     private static final int TEXT_COLOR = 0x404040;
     private static final int WARNING_COLOR = 0xB02020;
+    private static final int FEMALE_COLOR = 0xB03A78;
+    private static final int MALE_COLOR = 0x2A5DB0;
 
     private Button order;
 
@@ -85,10 +87,11 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
         }
     }
 
-    /** Its age goes to the right of its name, as long as it is not grown up. */
+    /** After its name comes whether it is male or female, and on the right its age, as long as it is not grown up. */
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         super.renderLabels(graphics, mouseX, mouseY);
+        graphics.drawString(font, menu.isFemale() ? "\u2640" : "\u2642", titleLabelX + font.width(title) + 3, titleLabelY, menu.isFemale() ? FEMALE_COLOR : MALE_COLOR, false);
         if (menu.grown() < 1.0F) {
             graphics.drawString(font, growth(), growthX(), titleLabelY, menu.lacksRoom() ? WARNING_COLOR : TEXT_COLOR, false);
         }

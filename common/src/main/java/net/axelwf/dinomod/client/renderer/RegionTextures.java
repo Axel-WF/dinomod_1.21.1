@@ -13,7 +13,6 @@ import java.util.Set;
 import java.util.function.IntPredicate;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.entity.ColorPalette;
-import net.axelwf.dinomod.entity.DinosaurSpecies;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -37,24 +36,27 @@ record RegionTextures(ResourceLocation base, List<Region> regions) {
     record Region(int number, ResourceLocation texture, Set<String> bones) {
     }
 
-    static RegionTextures load(ResourceManager resources, DinosaurSpecies species, JsonObject geometryFile) {
-        try (NativeImage painting = read(resources, DinosaurSpecies.texturePath(species.name()));
-             NativeImage map = read(resources, DinosaurSpecies.regionMapPath(species.name()))) {
+    /**
+     * @param name unique among everything with regions
+     * @param uses whether it has this region, from 1
+     */
+    static RegionTextures load(ResourceManager resources, String name, String texturePath, String regionMapPath, IntPredicate uses, JsonObject geometryFile) {
+        try (NativeImage painting = read(resources, texturePath); NativeImage map = read(resources, regionMapPath)) {
             if (map.getWidth() != painting.getWidth() || map.getHeight() != painting.getHeight()) {
-                throw new IllegalStateException("The region map of " + species.name() + " has to be as big as its texture");
+                throw new IllegalStateException("The region map of " + name + " has to be as big as its texture");
             }
-            byte[] numbers = numbers(map, species.palette());
+            byte[] numbers = numbers(map, uses);
             List<Region> regions = new ArrayList<>();
             for (int region = 1; region <= ColorPalette.REGIONS; region++) {
                 int number = region;
-                Set<String> bones = species.palette().uses(number) ? bones(geometryFile, painting.getWidth(), pixel -> numbers[pixel] == number) : Set.of();
+                Set<String> bones = uses.test(number) ? bones(geometryFile, painting.getWidth(), pixel -> numbers[pixel] == number) : Set.of();
                 if (!bones.isEmpty()) {
-                    regions.add(new Region(number, register(species.name() + "/region_" + number, shading(painting, numbers, number)), bones));
+                    regions.add(new Region(number, register(name + "/region_" + number, shading(painting, numbers, number)), bones));
                 }
             }
-            return new RegionTextures(register(species.name() + "/base", cutOut(painting, numbers, 0)), regions);
+            return new RegionTextures(register(name + "/base", cutOut(painting, numbers, 0)), regions);
         } catch (IOException e) {
-            throw new IllegalStateException("Could not load the textures of " + species.name(), e);
+            throw new IllegalStateException("Could not load the textures of " + name, e);
         }
     }
 
@@ -71,7 +73,7 @@ record RegionTextures(ResourceLocation base, List<Region> regions) {
     }
 
     /** The region of every pixel, or 0. */
-    private static byte[] numbers(NativeImage map, ColorPalette palette) {
+    private static byte[] numbers(NativeImage map, IntPredicate uses) {
         byte[] numbers = new byte[map.getWidth() * map.getHeight()];
         for (int i = 0; i < numbers.length; i++) {
             int pixel = map.getPixelRGBA(i % map.getWidth(), i / map.getWidth());
@@ -80,7 +82,7 @@ record RegionTextures(ResourceLocation base, List<Region> regions) {
             }
             int rgb = FastColor.ABGR32.red(pixel) << 16 | FastColor.ABGR32.green(pixel) << 8 | FastColor.ABGR32.blue(pixel);
             for (int region = 1; region <= MAP_COLORS.length; region++) {
-                if (rgb == MAP_COLORS[region - 1] && palette.uses(region)) {
+                if (rgb == MAP_COLORS[region - 1] && uses.test(region)) {
                     numbers[i] = (byte) region;
                 }
             }

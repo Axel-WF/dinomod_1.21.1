@@ -24,7 +24,8 @@ public class DinosaurRenderer<T extends DinosaurEntity> extends MobRenderer<T, D
     public DinosaurRenderer(EntityRendererProvider.Context context, DinosaurSpecies species, float shadowRadius) {
         super(context, loadModel(context.getResourceManager(), species), shadowRadius);
         JsonObject geometry = read(context.getResourceManager(), DinosaurSpecies.geometryPath(species.name()));
-        this.textures = RegionTextures.load(context.getResourceManager(), species, geometry);
+        this.textures = RegionTextures.load(context.getResourceManager(), species.name(), DinosaurSpecies.texturePath(species.name()), DinosaurSpecies.regionMapPath(species.name()),
+            species.palette()::uses, geometry);
         textures.regions().forEach(region -> addLayer(new RegionLayer<>(this, region)));
         addLayer(new WoundLayer<>(this, WoundTextures.load(context.getResourceManager(), species, geometry)));
         addLayer(new SaddleLayer<>(this, BedrockGeometry.bake(read(context.getResourceManager(), DinosaurSpecies.saddleGeometryPath(species.name()))),
@@ -38,7 +39,7 @@ public class DinosaurRenderer<T extends DinosaurEntity> extends MobRenderer<T, D
             AnimationSet.read(read(resources, DinosaurSpecies.animationPath(species.name())), species.skeleton()));
     }
 
-    private static JsonObject read(ResourceManager resources, String path) {
+    static JsonObject read(ResourceManager resources, String path) {
         ResourceLocation id = DinoMod.id(path);
         try (Reader reader = resources.openAsReader(id)) {
             return GsonHelper.parse(reader);

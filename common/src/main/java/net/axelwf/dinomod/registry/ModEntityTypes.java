@@ -3,8 +3,11 @@ package net.axelwf.dinomod.registry;
 import dev.architectury.registry.level.entity.EntityAttributeRegistry;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
+import java.util.List;
+import java.util.function.Supplier;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.entity.AnkylosaurusEntity;
+import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.MegalodonEntity;
 import net.axelwf.dinomod.entity.ParasaurolophusEntity;
 import net.axelwf.dinomod.entity.PteranodonEntity;
@@ -97,6 +100,10 @@ public final class ModEntityTypes {
             .clientTrackingRange(4)
             .updateInterval(20)
             .build("tranquilizer_arrow"));
+
+    public static List<Supplier<? extends EntityType<? extends DinosaurEntity>>> dinosaurs() {
+        return List.of(TYRANNOSAURUS, UTAHRAPTOR, PTERANODON, SPINOSAURUS, MEGALODON, TRICERATOPS, PARASAUROLOPHUS, ANKYLOSAURUS);
+    }
 
     private ModEntityTypes() {
     }
