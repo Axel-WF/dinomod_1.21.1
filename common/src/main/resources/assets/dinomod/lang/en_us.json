@@ -7,6 +7,7 @@
   "item.dinomod.tranquilizer_arrow": "Tranquilizer Arrow",
   "torpor.dinomod.format": "[%1$s] torpor %2$s/%3$s, %4$s",
   "torpor.dinomod.dose": "+%s",
+  "torpor.dinomod.fleeing": "running away",
   "torpor.dinomod.knocked_out": "passed out",
   "torpor.dinomod.asleep": "asleep, wakes in %s s",
   "torpor.dinomod.awake": "waking up",

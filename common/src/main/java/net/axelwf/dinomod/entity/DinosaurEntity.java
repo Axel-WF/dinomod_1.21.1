@@ -96,6 +96,7 @@ public abstract class DinosaurEntity extends TamableAnimal {
     private final Torpor torpor;
     private @Nullable AABB partBounds;
     private @Nullable DinosaurPart struckPart;
+    private @Nullable LivingEntity threat;
     private float partScale = 1.0F;
     private boolean partsLying;
 
@@ -269,7 +270,31 @@ public abstract class DinosaurEntity extends TamableAnimal {
         entityData.set(KNOCKED_OUT, knockedOut);
     }
 
+    /** Drops the fight and runs. */
+    public void fleeFrom(LivingEntity threat) {
+        if (this.threat == null) {
+            TorporLog.report(this, "fleeing");
+        }
+        this.threat = threat;
+        setTarget(null);
+    }
+
+    public void calmDown() {
+        threat = null;
+    }
+
+    /** Whoever it is running from. */
+    public @Nullable LivingEntity threat() {
+        return threat;
+    }
+
+    @Override
+    public boolean canAttack(LivingEntity target) {
+        return threat == null && super.canAttack(target);
+    }
+
     void passOut() {
+        calmDown();
         setTarget(null);
         setAggressive(false);
         getNavigation().stop();

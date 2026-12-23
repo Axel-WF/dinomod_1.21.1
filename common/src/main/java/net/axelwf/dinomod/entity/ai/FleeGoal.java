@@ -1,0 +1,109 @@
+package net.axelwf.dinomod.entity.ai;
+
+import java.util.EnumSet;
+import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+/** Runs from a threat until it is far away and nothing hits it anymore, through trees if it has to. */
+public final class FleeGoal extends Goal {
+    /** In blocks. Beyond the distance at which it notices or keeps hunting anyone. */
+    private static final double SAFE_DISTANCE = 72.0;
+    private static final int CALM_TICKS = 100;
+    /** When it cannot get away by then, it goes back to fighting. */
+    private static final int MAX_TICKS = 800;
+    private static final int LOOK_INTERVAL = 10;
+    private static final double LOOK_DISTANCE = 20.0;
+    private static final int DIRECTIONS = 16;
+    /** Keeps it from switching between two ways that are about as good. */
+    private static final double KEEP_DIRECTION = 0.3;
+    private static final int DETOUR_DISTANCE = 32;
+    private static final int DETOUR_HEIGHT = 8;
+
+    private final DinosaurEntity dinosaur;
+    private final double speed;
+    private @Nullable Vec3 way;
+    private int endAt;
+    private int nextLook;
+
+    public FleeGoal(DinosaurEntity dinosaur, double speed) {
+        this.dinosaur = dinosaur;
+        this.speed = speed;
+        setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+    }
+
+    @Override
+    public boolean canUse() {
+        return dinosaur.threat() != null;
+    }
+
+    @Override
+    public boolean canContinueToUse() {
+        LivingEntity threat = dinosaur.threat();
+        if (threat == null || !threat.isAlive() || dinosaur.tickCount >= endAt) {
+            return false;
+        }
+        boolean calm = dinosaur.tickCount - dinosaur.getLastHurtByMobTimestamp() > CALM_TICKS;
+        return !calm || dinosaur.distanceToSqr(threat) < SAFE_DISTANCE * SAFE_DISTANCE;
+    }
+
+    @Override
+    public void start() {
+        endAt = dinosaur.tickCount + MAX_TICKS;
+        nextLook = 0;
+        dinosaur.getNavigation().stop();
+    }
+
+    @Override
+    public void stop() {
+        dinosaur.calmDown();
+        dinosaur.getNavigation().stop();
+    }
+
+    @Override
+    public boolean requiresUpdateEveryTick() {
+        return true;
+    }
+
+    @Override
+    public void tick() {
+        LivingEntity threat = dinosaur.threat();
+        if (threat == null) {
+            return;
+        }
+        if (dinosaur.tickCount >= nextLook) {
+            nextLook = dinosaur.tickCount + LOOK_INTERVAL;
+            way = findWay(threat.position());
+        }
+        if (way != null) {
+            dinosaur.getNavigation().stop();
+            dinosaur.getMoveControl().setWantedPosition(way.x, way.y, way.z, speed);
+        } else if (dinosaur.getNavigation().isDone()) {
+            Vec3 detour = DefaultRandomPos.getPosAway(dinosaur, DETOUR_DISTANCE, DETOUR_HEIGHT, threat.position());
+            if (detour != null) {
+                dinosaur.getNavigation().moveTo(detour.x, detour.y, detour.z, speed);
+            }
+        }
+    }
+
+    /** The clear straight line that leads away from the threat the most, or null when it is boxed in. */
+    private @Nullable Vec3 findWay(Vec3 threat) {
+        DinosaurNavigation navigation = (DinosaurNavigation) dinosaur.getNavigation();
+        Vec3 away = dinosaur.position().subtract(threat).multiply(1.0, 0.0, 1.0).normalize();
+        Vec3 best = null;
+        double bestScore = 0.0;
+        for (int i = 0; i < DIRECTIONS; i++) {
+            Vec3 direction = dinosaur.forward().yRot((float) (Math.TAU * i / DIRECTIONS));
+            double score = direction.dot(away) + KEEP_DIRECTION * direction.dot(dinosaur.forward());
+            Vec3 place = dinosaur.position().add(direction.scale(LOOK_DISTANCE));
+            if (score > bestScore && navigation.canWalkStraightTo(place)) {
+                best = place;
+                bestScore = score;
+            }
+        }
+        return best;
+    }
+}

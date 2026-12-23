@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
 /**
- * Lets an angry dinosaur run straight through trees. Only trees that grew count: a log is safe
+ * Lets an angry or scared dinosaur run straight through trees. Only trees that grew count: a log is safe
  * unless it is connected to leaves nobody placed, so log houses stay up.
  */
 public final class TreeBreaker {
@@ -55,7 +55,7 @@ public final class TreeBreaker {
     }
 
     private boolean isActive() {
-        return dinosaur.isAggressive() && dinosaur.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
+        return (dinosaur.isAggressive() || dinosaur.threat() != null) && dinosaur.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
     }
 
     private static boolean isGrownLeaf(BlockState state) {

@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.axelwf.dinomod.entity.ai.AttackOnSightGoal;
+import net.axelwf.dinomod.entity.ai.FleeGoal;
 import net.axelwf.dinomod.entity.ai.HuntGoal;
 import net.axelwf.dinomod.entity.ai.LeaveWaterGoal;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
@@ -57,7 +58,8 @@ public class TyrannosaurusEntity extends DinosaurEntity {
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new LeaveWaterGoal(this, 1.5));
-        goalSelector.addGoal(2, new HuntGoal(this, 1.925, new HuntGoal.Reach(7.0F, 12.0F), new HuntGoal.Reach(5.0F, 10.0F), 3.5F));
+        goalSelector.addGoal(2, new FleeGoal(this, 1.925));
+        goalSelector.addGoal(3, new HuntGoal(this, 1.925, new HuntGoal.Reach(7.0F, 12.0F), new HuntGoal.Reach(5.0F, 10.0F), 3.5F, 6.5F));
         goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 1.0));
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 32.0F));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));

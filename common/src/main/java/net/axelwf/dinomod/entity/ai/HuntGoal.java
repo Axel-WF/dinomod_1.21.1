@@ -28,6 +28,9 @@ public final class HuntGoal extends Goal {
     private static final double VELOCITY_SMOOTHING = 0.3;
     /** Most ticks of the target's movement to aim ahead. */
     private static final double MAX_LEAD = 15.0;
+    /** How long it puts up with being shot by something it cannot reach. */
+    private static final int PATIENCE = 60;
+    private static final int RECENTLY = 100;
     /** Blocks per tick it speeds up for every block the target is ahead of the jaws, to not run past it. */
     private static final double PACING = 0.08;
     /** Ticks from starting a running bite to the jaws arriving. */
@@ -38,11 +41,13 @@ public final class HuntGoal extends Goal {
     private final Reach lunge;
     private final Reach snap;
     private final float lowBiteHeight;
+    private final float maxBiteHeight;
     private Vec3 ownPosition = Vec3.ZERO;
     private Vec3 ownVelocity = Vec3.ZERO;
     private Vec3 targetPosition = Vec3.ZERO;
     private Vec3 targetVelocity = Vec3.ZERO;
     private boolean clearRun;
+    private int helplessTicks;
     private int nextRoar;
     private int nextBite;
     private int nextLook;
@@ -52,13 +57,15 @@ public final class HuntGoal extends Goal {
      * @param lunge where a target has to be when a standing bite starts
      * @param snap where a target has to be when a running bite lands
      * @param lowBiteHeight targets that do not stand taller than this are bitten at the ground
+     * @param maxBiteHeight targets standing higher than this are out of reach
      */
-    public HuntGoal(DinosaurEntity dinosaur, double speed, Reach lunge, Reach snap, float lowBiteHeight) {
+    public HuntGoal(DinosaurEntity dinosaur, double speed, Reach lunge, Reach snap, float lowBiteHeight, float maxBiteHeight) {
         this.dinosaur = dinosaur;
         this.speed = speed;
         this.lunge = lunge;
         this.snap = snap;
         this.lowBiteHeight = lowBiteHeight;
+        this.maxBiteHeight = maxBiteHeight;
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
@@ -75,6 +82,7 @@ public final class HuntGoal extends Goal {
         ownPosition = dinosaur.position();
         targetPosition = target.position();
         targetVelocity = Vec3.ZERO;
+        helplessTicks = 0;
         nextLook = 0;
         nextPath = 0;
         if (dinosaur.distanceTo(target) > ROAR_DISTANCE * dinosaur.getScale()) {
@@ -125,6 +133,22 @@ public final class HuntGoal extends Goal {
         if (dinosaur.isActing()) {
             nextBite = dinosaur.tickCount + BITE_INTERVAL;
         }
+        if (!dinosaur.isRooted()) {
+            helplessTicks = canReach(target, point) ? Math.max(helplessTicks - 1, 0) : helplessTicks + 1;
+        }
+        if (helplessTicks >= PATIENCE && dinosaur.getLastHurtByMob() == target
+            && dinosaur.tickCount - dinosaur.getLastHurtByMobTimestamp() < RECENTLY) {
+            dinosaur.fleeFrom(target);
+        }
+    }
+
+    /** False once it stands right under the target, or as close as any path leads. */
+    private boolean canReach(LivingEntity target, Vec3 point) {
+        return distance(point) <= lunge.max() ? !isTooHigh(target) : clearRun || !navigation().isDone();
+    }
+
+    private boolean isTooHigh(LivingEntity target) {
+        return target.getY() - dinosaur.getY() > maxBiteHeight * dinosaur.getScale();
     }
 
     private double distance(Vec3 point) {
@@ -135,7 +159,9 @@ public final class HuntGoal extends Goal {
     private void corner(LivingEntity target, Vec3 point) {
         dinosaur.getNavigation().stop();
         float angle = dinosaur.turnTowards(point);
-        if (distance(point) < lunge.min()) {
+        if (isTooHigh(target)) {
+            roar();
+        } else if (distance(point) < lunge.min()) {
             dinosaur.getMoveControl().strafe(BACK_UP_SPEED, 0.0F);
         } else if (angle <= MAX_ANGLE && canBite()) {
             double top = (target.getBoundingBox().maxY - dinosaur.getY()) / dinosaur.getScale();
