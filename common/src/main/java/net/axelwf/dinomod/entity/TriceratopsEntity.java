@@ -43,7 +43,10 @@ public class TriceratopsEntity extends DinosaurEntity {
         new Physique(2.2F, 1.0F, 5.0F, 0.5F, 0.5F, 11.0F, 1.0F, 82.0F / 16.0F, 0.11F, 0.0F, 200, true, new Physique.Agility(5.0F, 1.2F, 0.025F, 0.04F)), sounds(),
         new Mount("torso", new Vector3f(0.0F, 113.0F, -2.0F), 1.2F, RUN_SPEED,
             new Mount.BiteArea(1.5F, 10.5F, 6.5F, 9.0F, 2.0F), LOW_ATTACK_HEIGHT, 3.5F, 13.0F), Attacks.UPPERCUTS, null, null, null,
-        new Charge(9.0F, 14.0F, 3.0F, 2.2F, 5.0F, 30.0F, 7.5F), true, hitRegions(), NewbornShape.Parts.SAME);
+        new Charge(9.0F, 14.0F, 3.0F, 2.2F, 5.0F, 30.0F, 7.5F), true, hitRegions(),
+        // His shoulders are lower than his hips, so his arms are a bit shorter than his legs to keep his back level.
+        new NewbornShape.Parts(Map.of("head", 1.25F, "eye", 1.6F, "eyelid", 1.6F, "frill", 0.75F, "horn", 0.35F, "nose_horn", 0.5F,
+            "neck_lower", 0.85F, "thigh", 0.8F, "arm", 0.782F, "tail_1", 0.75F)));
 
     public TriceratopsEntity(EntityType<? extends TriceratopsEntity> type, Level level) {
         super(type, level, SPECIES);

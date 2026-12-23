@@ -1,6 +1,6 @@
 # Growing dinosaurs
 
-**Status:** size, strength and the shapes of the Tyrannosaurus and the Spinosaurus work, with `/dinomod growth set`. The owner likes the Tyrannosaurus. The babies of the other four are just small. Nothing grows by itself yet, and babies still behave like adults.
+**Status:** size, strength and the shapes of the Tyrannosaurus, the Spinosaurus and the Triceratops work, with `/dinomod growth set`. The owner approved the first two. The babies of the other three are just small. Nothing grows by itself yet, and babies still behave like adults.
 
 Babies like in ARK: a big head on a small body, slowly growing into the full animal. How to get one is in [TAMING.md](TAMING.md). That builds on this, so this comes first.
 
@@ -53,7 +53,7 @@ Sizes compared to the trunk, which stays at 1. A bone that is not listed is as b
 | Tail | `tail_1` | 0.75 |
 | Crest | `crest` | Spinosaurus 0.7, Utahraptor 0.6, Pteranodon 0.4 |
 | Sail | `sail_chest`, `sail_torso`, `sail_body`, `sail_tail`, `fin_1`, `fin_2` | Sunk into the back by 26, 28, 26, 20, 14 and 4 pixels, so about half of it shows |
-| Horns and frill | `horn`, `nose_horn`, `frill` | 0.5 and 0.75 |
+| Horns and frill | `horn`, `nose_horn`, `frill` | 0.35, 0.5 and 0.75. At 0.5 the long horns look like needles |
 
 - **Sail:** it has several pieces along the back. Smaller ones would leave gaps between them, so they are lowered into the body instead. Check that nothing comes out at the belly.
 - **Head:** it was 1.6 in the first plan. With that, the Triceratops has his face in the ground while he just stands there, and the others in most bites.
@@ -155,7 +155,7 @@ Those bites are for juveniles and older, whose heads are smaller already. Asleep
 
 1. ✓ **Size and strength:** `Growth`, attributes, saving, sending, and `/dinomod growth set <targets> <percent>`. Now it can be tried without breeding.
 2. ✓ **Shape** on the Tyrannosaurus, with feet, head and steps. **Show it to the owner at 0, 10, 50 and 100% before going on.**
-3. **The other five.** ✓ Spinosaurus. Then the Triceratops, because four legs and horns are the hardest. Also the speeds in `Flight` and `Dive`.
+3. **The other five.** ✓ Spinosaurus, ✓ Triceratops. Still missing: Utahraptor, Pteranodon, Megalodon, and the speeds in `Flight` and `Dive`.
 4. **Behavior** per stage, sounds, following.
 5. **Time:** growing by itself, the game rule, walls.
 6. README, `CODE_GUIDE.md` (a new species needs a newborn shape) and the checklist there.
