@@ -38,16 +38,7 @@ Find a nest, steal an egg, hatch it, raise the baby. Knocking out no longer tame
 
 ## Hatching
 
-No dice. An egg has health that drops under wrong conditions, and every loss has a reason the player can see.
-
-| Setup | Gives |
-|---|---|
-| Hay nest next to a campfire | Works, but needs watching |
-| Nest of rotting plants | Steadier warmth |
-| A tame adult guarding the nest | Warmth and protection |
-| Redstone incubator | By itself, and shows stats and sex |
-
-Good care gives up to about 10% better stats, and that is possible with every setup. Otherwise everyone keeps their eggs until they own the best one.
+Planned in [EGGS.md](EGGS.md): warmth, moisture, how long it takes, and the setups from a campfire to the smart incubator.
 
 ## Hunger
 
