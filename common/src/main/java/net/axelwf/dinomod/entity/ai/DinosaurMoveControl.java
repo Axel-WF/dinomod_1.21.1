@@ -68,7 +68,9 @@ public final class DinosaurMoveControl extends MoveControl {
         }
         operation = Operation.WAIT;
         float direction = (float) (Mth.atan2(z, x) * Mth.RAD_TO_DEG) - 90.0F;
-        dinosaur.setYRot(Mth.approachDegrees(dinosaur.getYRot(), direction, agility.turnSpeed()));
+        // Vanilla only turns the body once it moves. Something this big hardly does that while it turns, so its body would jump around later.
+        dinosaur.setYRot(Mth.approachDegrees(dinosaur.yBodyRot, direction, agility.turnSpeed()));
+        dinosaur.yBodyRot = dinosaur.getYRot();
         float missing = Mth.degreesDifferenceAbs(dinosaur.getYRot(), direction) * Mth.DEG_TO_RAD;
         float wanted = (float) (speedModifier * dinosaur.getAttributeValue(Attributes.MOVEMENT_SPEED)) * Math.max(Mth.cos(missing), MIN_SPEED_WHILE_TURNING);
         if (missing <= ON_COURSE) {

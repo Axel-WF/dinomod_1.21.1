@@ -157,6 +157,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private static final float LEAST_FOOD_IN_THE_WILD = 0.4F;
     /** How much its head still looks to the side after each tick of turning around. */
     private static final float HEAD_STRAIGHTENING = 0.7F;
+    /** How much faster than it can turn its body follows when it was left behind. */
+    private static final float CATCHING_UP = 1.5F;
 
     private final DinosaurSpecies species;
     private final DinosaurAnimator animator;
@@ -841,7 +843,9 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
                 if (isFree()) {
                     yBodyRot = getYRot();
                 } else if (riding.rider() == null && !action().isWhip()) {
+                    float before = yBodyRot;
                     super.clientTick();
+                    yBodyRot = Mth.approachDegrees(before, yBodyRot, physique().agility().turnSpeed() * CATCHING_UP);
                 }
             }
         };
