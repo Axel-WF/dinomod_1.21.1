@@ -88,9 +88,34 @@ public final class Skeleton {
             Vector3f pivot = bone.pivot();
             Vector3f rotation = bone.rotation();
             frame.translate(pivot.x - pose.x(i), pivot.y + pose.y(i), pivot.z + pose.z(i))
-                .rotateZYX(rotation.z + pose.zRot(i), rotation.y - pose.yRot(i), rotation.x - pose.xRot(i))
-                .translate(-pivot.x, -pivot.y, -pivot.z);
+                .rotateZYX(rotation.z + pose.zRot(i), rotation.y - pose.yRot(i), rotation.x - pose.xRot(i));
+            if (pose.size(i) != 1.0F) {
+                frame.scale(pose.size(i));
+            }
+            frame.translate(-pivot.x, -pivot.y, -pivot.z);
         }
+    }
+
+    /** The lowest corner of the cubes of some bones, in pixels. */
+    Vector3f lowestPoint(int[] some, Matrix4f[] frames) {
+        Vector3f lowest = new Vector3f(0.0F, Float.POSITIVE_INFINITY, 0.0F);
+        Vector3f corner = new Vector3f();
+        for (int bone : some) {
+            Matrix4f frame = frames[bone];
+            for (Cube cube : bones.get(bone).cubes()) {
+                Vector3f from = cube.from();
+                Vector3f size = cube.size();
+                // Each axis of the cube leads either up or down.
+                frame.transformPosition(
+                    frame.m01() < 0.0F ? from.x + size.x : from.x,
+                    frame.m11() < 0.0F ? from.y + size.y : from.y,
+                    frame.m21() < 0.0F ? from.z + size.z : from.z, corner);
+                if (corner.y < lowest.y) {
+                    lowest.set(corner);
+                }
+            }
+        }
+        return lowest;
     }
 
     public record Bone(String name, int parent, Vector3f pivot, Vector3f rotation, List<Cube> cubes) {

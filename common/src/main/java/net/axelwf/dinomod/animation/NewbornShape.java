@@ -1,0 +1,90 @@
+package net.axelwf.dinomod.animation;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.IntPredicate;
+import java.util.stream.IntStream;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+
+/** How the body of a newborn differs from the adult model. Shared by all dinosaurs of a species. */
+public final class NewbornShape {
+    private static final List<String> TRUNK = List.of("body", "torso", "chest", "belly", "belly_hips", "keel");
+    private static final Set<String> SOLES = Set.of("toe_middle", "finger_middle");
+    /** Fingers and toes this close to the ground stand on it, in pixels. */
+    private static final float ON_THE_GROUND = 8.0F;
+
+    final Skeleton skeleton;
+    /** Size of each bone compared to the adult's. Not compared to the bone it hangs on. */
+    final float[] sizes;
+    /** How far each bone is lowered into the one it hangs on, in pixels. */
+    final float[] sunken;
+    /** Bones whose joint touches the ground. Empty without legs. */
+    final int[] soles;
+    final int[] trunk;
+    final int[] head;
+    final int[] neck;
+    final int body;
+
+    public NewbornShape(Skeleton skeleton, Parts parts) {
+        this.skeleton = skeleton;
+        List<Skeleton.Bone> bones = skeleton.bones();
+        Set<String> unknown = new HashSet<>(parts.sizes().keySet());
+        unknown.addAll(parts.sunken().keySet());
+        sizes = new float[bones.size()];
+        sunken = new float[sizes.length];
+        for (int i = 0; i < sizes.length; i++) {
+            Skeleton.Bone bone = bones.get(i);
+            String name = withoutSide(bone.name());
+            Float size = parts.sizes().get(name);
+            sizes[i] = size != null ? size : bone.parent() < 0 ? 1.0F : sizes[bone.parent()];
+            sunken[i] = parts.sunken().getOrDefault(name, 0.0F);
+            unknown.remove(name);
+        }
+        if (!unknown.isEmpty()) {
+            throw new IllegalArgumentException("Model has no bones named " + unknown);
+        }
+        Matrix4f[] frames = skeleton.createFrames();
+        skeleton.apply(new Pose(skeleton), frames);
+        soles = find(i -> SOLES.contains(withoutSide(bones.get(i).name()))
+            && frames[i].transformPosition(bones.get(i).pivot(), new Vector3f()).y < ON_THE_GROUND);
+        trunk = find(i -> TRUNK.contains(bones.get(i).name()));
+        int skull = skeleton.index("head");
+        head = find(i -> isPartOf(i, skull));
+        neck = new int[] {skeleton.index("neck_lower"), skeleton.index("neck_upper")};
+        body = skeleton.index("body");
+    }
+
+    private static String withoutSide(String bone) {
+        return bone.startsWith("left_") ? bone.substring(5) : bone.startsWith("right_") ? bone.substring(6) : bone;
+    }
+
+    private int[] find(IntPredicate wanted) {
+        return IntStream.range(0, sizes.length).filter(wanted).toArray();
+    }
+
+    private boolean isPartOf(int bone, int ancestor) {
+        while (bone >= 0 && bone != ancestor) {
+            bone = skeleton.bones().get(bone).parent();
+        }
+        return bone == ancestor;
+    }
+
+    /**
+     * What differs from the adult, by bone, without {@code left_} and {@code right_}.
+     *
+     * @param sizes compared to the trunk. Everything that hangs on such a bone gets the same size, unless it is listed too
+     * @param sunken pixels by which a part is lowered into the body, so that less of it shows. For a sail or a fin of several
+     *               pieces, which would get gaps between them if they were smaller
+     */
+    public record Parts(Map<String, Float> sizes, Map<String, Float> sunken) {
+        /** The same shape as the adult. */
+        public static final Parts SAME = new Parts(Map.of());
+
+        public Parts(Map<String, Float> sizes) {
+            this(sizes, Map.of());
+        }
+    }
+}

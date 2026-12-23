@@ -79,6 +79,7 @@ public class DinosaurModel<T extends DinosaurEntity> extends HierarchicalModel<T
             part.x += pose.x(i);
             part.y -= pose.y(i);
             part.z += pose.z(i);
+            part.xScale = part.yScale = part.zScale = pose.size(i);
         }
     }
 }

@@ -6,6 +6,7 @@ import static net.axelwf.dinomod.entity.DinosaurColor.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.axelwf.dinomod.animation.NewbornShape;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
 import net.axelwf.dinomod.entity.ai.AttackOnSightGoal;
 import net.axelwf.dinomod.entity.ai.FleeGoal;
@@ -17,9 +18,7 @@ import net.axelwf.dinomod.entity.ai.LeaveWaterGoal;
 import net.axelwf.dinomod.entity.ai.PackHuntGoal;
 import net.axelwf.dinomod.entity.ai.StrollGoal;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -34,7 +33,6 @@ import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 public class UtahraptorEntity extends DinosaurEntity {
@@ -47,7 +45,7 @@ public class UtahraptorEntity extends DinosaurEntity {
         new Physique(0.5F, 0.8F, 1.7F, 0.25F, 0.35F, 5.0F / SCALE, 1.1F / SCALE, 41.0F / 16.0F, 0.09F, 2.5F / SCALE, 60, false, new Physique.Agility(10.0F, 3.0F, 0.06F, 0.09F)), sounds(),
         new Mount("torso", new Vector3f(0.0F, 49.5F, -9.0F), 1.2F, RUN_SPEED,
             new Mount.BiteArea(0.6F / SCALE, 5.6F / SCALE, 4.0F / SCALE, 3.5F / SCALE, 1.5F / SCALE), LOW_BITE_HEIGHT, 2.0F, 6.5F / SCALE), Attacks.BITES,
-        new Pounce(4.0F / SCALE, 10.0F / SCALE, 3.1F / SCALE, 4.0F, 1.41F / SCALE, 2.21F / SCALE, 1.2F, 2.0F, 8.0F), null, null, null, true, hitRegions());
+        new Pounce(4.0F / SCALE, 10.0F / SCALE, 3.1F / SCALE, 4.0F, 1.41F / SCALE, 2.21F / SCALE, 1.2F, 2.0F, 8.0F), null, null, null, true, hitRegions(), NewbornShape.Parts.SAME);
 
     public UtahraptorEntity(EntityType<? extends UtahraptorEntity> type, Level level) {
         super(type, level, SPECIES);
@@ -131,10 +129,5 @@ public class UtahraptorEntity extends DinosaurEntity {
     @Override
     public boolean isFood(ItemStack stack) {
         return false;
-    }
-
-    @Override
-    public @Nullable AgeableMob getBreedOffspring(ServerLevel level, AgeableMob mate) {
-        return null;
     }
 }

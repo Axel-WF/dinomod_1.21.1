@@ -49,14 +49,19 @@ public final class FootPlanter {
         }
     }
 
-    /** Looks for ground under the feet of the pose in {@code posed}, unless it does not stand on them. */
-    public void tick(LivingEntity entity, boolean standing, Matrix4f[] posed, float facing) {
+    /**
+     * Looks for ground under the feet of the pose in {@code posed}, unless it does not stand on them.
+     *
+     * @param legSize how long its legs are compared to those of an adult at the same scale
+     */
+    public void tick(LivingEntity entity, boolean standing, Matrix4f[] posed, float facing, float legSize) {
+        float size = entity.getScale() * legSize;
         for (Leg leg : legs) {
             float target = 0.0F;
             if (standing) {
                 Vector3f foot = posed[leg.foot].transformPosition(leg.pivot(leg.foot), new Vector3f()).mul(entity.getScale() / PIXELS);
-                float heel = ground(entity, foot.x, foot.z, facing);
-                float toes = ground(entity, foot.x, foot.z - entity.getScale(), facing);
+                float heel = ground(entity, foot.x, foot.z, facing, reach * size);
+                float toes = ground(entity, foot.x, foot.z - size, facing, reach * size);
                 float highest = Float.isNaN(heel) ? toes : Float.isNaN(toes) ? heel : Math.max(heel, toes);
                 target = Float.isNaN(highest) ? 0.0F : highest;
             }
@@ -66,10 +71,9 @@ public final class FootPlanter {
     }
 
     /** Height of the ground at a point beside the entity, or NaN when there is none within reach. */
-    private float ground(LivingEntity entity, float x, float z, float facing) {
+    private static float ground(LivingEntity entity, float x, float z, float facing, double reach) {
         Vector3f offset = new Vector3f(x, 0.0F, z).rotateY(facing);
         Vec3 point = entity.position().add(offset.x, 0.0, offset.z);
-        double reach = this.reach * entity.getScale();
         BlockHitResult hit = entity.level().clip(new ClipContext(point.add(0.0, reach, 0.0), point.add(0.0, -reach, 0.0),
             ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity));
         return hit.getType() == HitResult.Type.MISS || hit.isInside() ? Float.NaN : (float) (hit.getLocation().y - entity.getY());

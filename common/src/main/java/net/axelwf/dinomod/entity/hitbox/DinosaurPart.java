@@ -17,15 +17,18 @@ import org.jetbrains.annotations.Nullable;
 public final class DinosaurPart extends Entity {
     private final DinosaurEntity dinosaur;
     private final HitRegion region;
+    private final int bone;
     private final EntityDimensions standing;
     private final EntityDimensions lying;
     private final EntityDimensions free;
 
-    /** @param free its size in the air or under water */
-    public DinosaurPart(DinosaurEntity dinosaur, HitRegion region, EntityDimensions standing, EntityDimensions lying, EntityDimensions free) {
+    /** @param bone the one it covers
+     *  @param free its size in the air or under water */
+    public DinosaurPart(DinosaurEntity dinosaur, HitRegion region, int bone, EntityDimensions standing, EntityDimensions lying, EntityDimensions free) {
         super(dinosaur.getType(), dinosaur.level());
         this.dinosaur = dinosaur;
         this.region = region;
+        this.bone = bone;
         this.standing = standing;
         this.lying = lying;
         this.free = free;
@@ -43,7 +46,7 @@ public final class DinosaurPart extends Entity {
 
     @Override
     public EntityDimensions getDimensions(Pose pose) {
-        return (dinosaur.isLyingDown() ? lying : dinosaur.isFree() ? free : standing).scale(dinosaur.getScale());
+        return (dinosaur.isLyingDown() ? lying : dinosaur.isFree() ? free : standing).scale(dinosaur.getScale() * dinosaur.boneSize(bone));
     }
 
     @Override

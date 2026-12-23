@@ -164,6 +164,11 @@ public final class DinosaurAnimator {
         return swimming.isSwimming();
     }
 
+    /** How much of its body the ground carries and not the water, from 0 to 1. */
+    public float grounded(float partialTick) {
+        return 1.0F - swimming.weight(partialTick);
+    }
+
     /** True on the tick the tail starts a new beat in the water. */
     public boolean stroked() {
         return swimming.hasBeaten();

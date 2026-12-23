@@ -114,6 +114,14 @@ Watch one in-game with `/dinomod animate @e[type=dinomod:tyrannosaurus,limit=1,s
 - Following, he keeps a distance that fits his size, counted from the end of his body: 4 to 7 blocks of room between him and you. Several of them spread out around you, each in a place of its own, and stroll without walking over you. Stand under one for more than a second or two and he steps aside. He waits longer while you look at him, and stays while you use his inventory (`FollowGoal`, `Company`).
 - `/dinomod tame <targets>` tames dinosaurs right away.
 
+## Growing
+
+Not finished: nothing grows by itself yet, and only the Tyrannosaurus and the Spinosaurus have the shape of a baby. The plan is in [GROWING.md](docs/GROWING.md).
+
+- `/dinomod growth set <targets> <percent>` makes dinosaurs younger or older. 0 is a newborn, 100 an adult.
+- A spawn egg used on an adult gives a newborn.
+- A newborn has a quarter of the size and a tenth of the health and damage. Both rise evenly until it is an adult.
+
 ## Riding
 
 - Craft the Tyrannosaurus saddle from 5 leather, 2 iron ingots, wool and string, the Spinosaurus saddle from the same with dried kelp instead of string, the Megalodon saddle from 3 leather, 2 barrels, 2 iron ingots, wool and dried kelp, the Utahraptor saddle from 3 leather, 1 iron ingot, wool and string, the Pteranodon saddle from 3 leather, 1 iron ingot, wool and 2 string, and the Triceratops saddle from 3 leather, 2 iron ingots, 2 gold ingots, wool and a hay bale. Put it on with a right-click, or in the saddle slot of his inventory. Only his owner can ride him.

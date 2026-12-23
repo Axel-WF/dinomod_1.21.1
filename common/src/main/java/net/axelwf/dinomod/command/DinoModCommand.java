@@ -7,6 +7,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.util.Arrays;
 import java.util.UUID;
 import java.util.function.Consumer;
 import net.axelwf.dinomod.DinoMod;
@@ -29,6 +30,7 @@ import net.minecraft.world.entity.Entity;
  * <li>{@code /dinomod torpor set <targets> <amount>} knocks dinosaurs out, wakes them up, or anything in between.
  * <li>{@code /dinomod torpor log <enabled>} turns the torpor and taming messages in the chat on or off.
  * <li>{@code /dinomod tame <targets>} makes dinosaurs yours right away.
+ * <li>{@code /dinomod growth set <targets> <percent>} makes dinosaurs younger or older. 0 is a newborn, 100 an adult.
  * <li>{@code /dinomod color <targets> random} gives dinosaurs a new coat like one from the wild.
  * <li>{@code /dinomod color <targets> <region> <color>} changes one color region.
  * </ul>
@@ -36,6 +38,7 @@ import net.minecraft.world.entity.Entity;
 public final class DinoModCommand {
     private static final String TARGETS = "targets";
     private static final String AMOUNT = "amount";
+    private static final String PERCENT = "percent";
     private static final String ENABLED = "enabled";
     private static final String REGION = "region";
 
@@ -53,7 +56,7 @@ public final class DinoModCommand {
         for (DinosaurColor color : DinosaurColor.values()) {
             region.then(Commands.literal(color.getSerializedName()).executes(context -> {
                 int number = IntegerArgumentType.getInteger(context, REGION);
-                return color(context, dinosaur -> {
+                return change(context, "color", dinosaur -> {
                     if (dinosaur.palette().uses(number)) {
                         dinosaur.setColor(number, color);
                     }
@@ -64,8 +67,10 @@ public final class DinoModCommand {
             .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
             .then(Commands.literal("animate").then(targets))
             .then(Commands.literal("tame").then(Commands.argument(TARGETS, EntityArgument.entities()).executes(DinoModCommand::tame)))
+            .then(Commands.literal("growth").then(Commands.literal("set").then(Commands.argument(TARGETS, EntityArgument.entities())
+                .then(Commands.argument(PERCENT, FloatArgumentType.floatArg(0.0F, 100.0F)).executes(DinoModCommand::setGrowth)))))
             .then(Commands.literal("color").then(Commands.argument(TARGETS, EntityArgument.entities())
-                .then(Commands.literal("random").executes(context -> color(context, DinosaurEntity::randomizeColors)))
+                .then(Commands.literal("random").executes(context -> change(context, "color", DinosaurEntity::randomizeColors)))
                 .then(region)))
             .then(Commands.literal("torpor")
                 .then(Commands.literal("set").then(Commands.argument(TARGETS, EntityArgument.entities())
@@ -75,20 +80,12 @@ public final class DinoModCommand {
 
     private static int setTorpor(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         float amount = FloatArgumentType.getFloat(context, AMOUNT);
-        int changed = 0;
-        for (Entity entity : EntityArgument.getEntities(context, TARGETS)) {
-            if (entity instanceof DinosaurEntity dinosaur) {
-                dinosaur.torpor().set(amount);
-                changed++;
-            }
-        }
-        if (changed == 0) {
-            context.getSource().sendFailure(Component.translatable("commands.dinomod.none"));
-            return 0;
-        }
-        int count = changed;
-        context.getSource().sendSuccess(() -> Component.translatable("commands.dinomod.torpor.success", amount, count), true);
-        return count;
+        return change(context, "torpor", dinosaur -> dinosaur.torpor().set(amount), amount);
+    }
+
+    private static int setGrowth(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        float percent = FloatArgumentType.getFloat(context, PERCENT);
+        return change(context, "growth", dinosaur -> dinosaur.growth().set(percent / 100.0F), percent);
     }
 
     private static int tame(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
@@ -109,7 +106,8 @@ public final class DinoModCommand {
         return count;
     }
 
-    private static int color(CommandContext<CommandSourceStack> context, Consumer<DinosaurEntity> change) throws CommandSyntaxException {
+    /** @param details what its message says before the number of dinosaurs */
+    private static int change(CommandContext<CommandSourceStack> context, String name, Consumer<DinosaurEntity> change, Object... details) throws CommandSyntaxException {
         int changed = 0;
         for (Entity entity : EntityArgument.getEntities(context, TARGETS)) {
             if (entity instanceof DinosaurEntity dinosaur) {
@@ -122,7 +120,9 @@ public final class DinoModCommand {
             return 0;
         }
         int count = changed;
-        context.getSource().sendSuccess(() -> Component.translatable("commands.dinomod.color.success", count), true);
+        Object[] message = Arrays.copyOf(details, details.length + 1);
+        message[details.length] = count;
+        context.getSource().sendSuccess(() -> Component.translatable("commands.dinomod." + name + ".success", message), true);
         return count;
     }
 

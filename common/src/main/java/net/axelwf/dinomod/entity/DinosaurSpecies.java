@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.animation.AnimationSet;
+import net.axelwf.dinomod.animation.NewbornShape;
 import net.axelwf.dinomod.animation.Skeleton;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
 import net.axelwf.dinomod.entity.hitbox.HitboxRig;
@@ -33,22 +34,27 @@ import org.jetbrains.annotations.Nullable;
  * @param dive how it dives, or null if it does not
  * @param charge how it runs things over, or null if it does not
  * @param social whether it lives in packs or herds, which fight together
+ * @param newborn how its babies differ from the model
  */
 public record DinosaurSpecies(String name, float walkStride, float runStride, float swimStride, float maxTorpor, float maxStamina, Diet diet, ColorPalette palette,
                               Physique physique, DinosaurSounds sounds, Mount mount, Attacks attacks,
                               @Nullable Pounce pounce, @Nullable Flight flight, @Nullable Dive dive, @Nullable Charge charge, boolean social,
-                              Skeleton skeleton, HitboxRig hitboxes, AnimationSet animations) {
-    /** Reads the model and animations from the mod jar, because a dedicated server has no resource packs. */
+                              Skeleton skeleton, NewbornShape newborn, HitboxRig hitboxes, AnimationSet animations) {
+    /**
+     * Reads the model and animations from the mod jar, because a dedicated server has no resource packs.
+     *
+     * @param newborn how its babies differ from the model
+     */
     public static DinosaurSpecies load(String name, float walkStride, float runStride, float swimStride, float maxTorpor, float maxStamina, int mealsToTame, ColorPalette palette,
                                        Physique physique, DinosaurSounds sounds, Mount mount, Attacks attacks,
                                        @Nullable Pounce pounce, @Nullable Flight flight, @Nullable Dive dive, @Nullable Charge charge,
-                                       boolean social, Map<String, HitRegion> regions) {
+                                       boolean social, Map<String, HitRegion> regions, NewbornShape.Parts newborn) {
         Skeleton skeleton = Skeleton.read(readBundled(geometryPath(name)));
         AnimationSet animations = AnimationSet.read(readBundled(animationPath(name)), skeleton);
         String free = flight != null ? "glide" : dive != null ? "dive" : null;
         HitboxRig hitboxes = new HitboxRig(skeleton, animations.firstPose("sleep", skeleton), free == null ? null : animations.firstPose(free, skeleton), regions);
         return new DinosaurSpecies(name, walkStride, runStride, swimStride, maxTorpor, maxStamina, Diet.of(name, mealsToTame), palette, physique, sounds, mount, attacks,
-            pounce, flight, dive, charge, social, skeleton, hitboxes, animations);
+            pounce, flight, dive, charge, social, skeleton, new NewbornShape(skeleton, newborn), hitboxes, animations);
     }
 
     public boolean hasLegs() {

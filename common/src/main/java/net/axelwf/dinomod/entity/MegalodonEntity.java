@@ -6,6 +6,7 @@ import static net.axelwf.dinomod.entity.DinosaurColor.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.axelwf.dinomod.animation.NewbornShape;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
 import net.axelwf.dinomod.entity.ai.AttackOnSightGoal;
 import net.axelwf.dinomod.entity.ai.CruiseGoal;
@@ -18,7 +19,6 @@ import net.axelwf.dinomod.entity.ai.SwimAwayGoal;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -33,7 +33,6 @@ import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 /** The ruler of the sea. Never leaves the water, and dies when it has to. */
@@ -50,7 +49,7 @@ public class MegalodonEntity extends DinosaurEntity {
     public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("megalodon", 0.0F, 0.0F, 13.0F, 1100.0F, 220.0F, 35, naturalColors(),
         new Physique(1.0F, 0.0F, 5.9F, 0.9F, 0.5F, 16.0F, 1.0F, 4.5F, 0.1F, 0.0F, 200, false, new Physique.Agility(4.0F, 1.0F, 0.02F, 0.05F)), sounds(),
         new Mount("chest_top", new Vector3f(0.0F, 85.3F, -46.0F), 0.0F, 0.0F, new Mount.BiteArea(3.0F, 15.0F, 8.0F, 6.0F, 2.0F), 0.0F, 4.0F, 19.0F), Attacks.BITES, null, null,
-        new Dive(new FreeMotion(9.0F, 15.0F, 1.5F, 5.0F, 8.0F, 2.5F, 50.0F, 45.0F), 15.0F, 0.0F, 3.1F, 10.6F, 8.2F, 0.0F, 1.0F, true), null, false, hitRegions());
+        new Dive(new FreeMotion(9.0F, 15.0F, 1.5F, 5.0F, 8.0F, 2.5F, 50.0F, 45.0F), 15.0F, 0.0F, 3.1F, 10.6F, 8.2F, 0.0F, 1.0F, true), null, false, hitRegions(), NewbornShape.Parts.SAME);
 
     private boolean feeding;
 
@@ -174,10 +173,5 @@ public class MegalodonEntity extends DinosaurEntity {
     @Override
     public boolean isFood(ItemStack stack) {
         return false;
-    }
-
-    @Override
-    public @Nullable AgeableMob getBreedOffspring(ServerLevel level, AgeableMob mate) {
-        return null;
     }
 }

@@ -26,13 +26,14 @@ public final class Torpor {
     private static final String KNOCKED_OUT_TAG = "KnockedOut";
 
     private final DinosaurEntity dinosaur;
-    private final float max;
+    private final float base;
     private float amount;
     private int drainFrom;
 
-    Torpor(DinosaurEntity dinosaur, float max) {
+    /** @param base torpor at which an adult passes out */
+    Torpor(DinosaurEntity dinosaur, float base) {
         this.dinosaur = dinosaur;
-        this.max = max;
+        this.base = base;
     }
 
     public float amount() {
@@ -40,12 +41,12 @@ public final class Torpor {
     }
 
     public float max() {
-        return max;
+        return base * dinosaur.growth().strength();
     }
 
     public void set(float amount) {
-        this.amount = Mth.clamp(amount, 0.0F, max);
-        dinosaur.syncTorpor(this.amount / max);
+        this.amount = Mth.clamp(amount, 0.0F, max());
+        dinosaur.syncTorpor(this.amount / max());
     }
 
     public void add(float dose) {
@@ -53,7 +54,7 @@ public final class Torpor {
         drainFrom = dinosaur.tickCount + DOSE_TICKS;
         TorporLog.report(dinosaur, "dose", Math.round(dose));
         LivingEntity attacker = dinosaur.getLastHurtByMob();
-        if (!dinosaur.isKnockedOut() && amount >= max * FLEE_FROM && attacker != null
+        if (!dinosaur.isKnockedOut() && amount >= max() * FLEE_FROM && attacker != null
             && dinosaur.distanceTo(attacker) > dinosaur.physique().fightDistance() * dinosaur.getScale()) {
             dinosaur.fleeFrom(attacker);
         }
@@ -64,20 +65,20 @@ public final class Torpor {
             return;
         }
         if (dinosaur.isKnockedOut()) {
-            set(amount - max / SLEEP_TICKS);
+            set(amount - max() / SLEEP_TICKS);
             if (amount == 0.0F) {
                 dinosaur.wakeUp();
                 TorporLog.report(dinosaur, "awake");
                 dinosaur.taming().reset();
             } else if (dinosaur.tickCount % LOG_INTERVAL == 0) {
-                TorporLog.report(dinosaur, "asleep", Mth.ceil(amount / max * SLEEP_TICKS / 20.0F));
+                TorporLog.report(dinosaur, "asleep", Mth.ceil(amount / max() * SLEEP_TICKS / 20.0F));
             }
-        } else if (amount >= max) {
+        } else if (amount >= max()) {
             dinosaur.taming().reset();
             dinosaur.passOut();
             TorporLog.report(dinosaur, "knocked_out");
         } else if (amount > 0.0F && dinosaur.tickCount >= drainFrom) {
-            set(amount - max / RECOVERY_TICKS);
+            set(amount - max() / RECOVERY_TICKS);
         }
     }
 

@@ -11,6 +11,7 @@ import net.axelwf.dinomod.animation.Attitude;
 import net.axelwf.dinomod.animation.DinosaurAnimator;
 import net.axelwf.dinomod.animation.FootPlanter;
 import net.axelwf.dinomod.animation.Pose;
+import net.axelwf.dinomod.animation.Proportions;
 import net.axelwf.dinomod.entity.ai.DinosaurMoveControl;
 import net.axelwf.dinomod.entity.ai.DinosaurNavigation;
 import net.axelwf.dinomod.entity.ai.Pack;
@@ -48,6 +49,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
@@ -95,6 +97,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private static final EntityDataAccessor<Byte> STAMINA = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> DIVING = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> CHARGING = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
+    /** From 0 for a newborn to 1 for an adult. */
+    private static final EntityDataAccessor<Float> GROWN = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.FLOAT);
     private static final DinosaurColor[] ALL_COLORS = DinosaurColor.values();
     private static final String COLORS_TAG = "Colors";
     private static final DinosaurAction[] ACTIONS = DinosaurAction.values();
@@ -146,6 +150,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private final DinosaurSpecies species;
     private final DinosaurAnimator animator;
     private final Pose pose;
+    private final Proportions proportions;
     private final Matrix4f[] frames;
     private final int seatBone;
     private final List<DinosaurPart> parts;
@@ -153,6 +158,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private final @Nullable FootPlanter footPlanter;
     private final Set<Entity> bitten = new HashSet<>();
     private final TreeBreaker trees = new TreeBreaker(this);
+    private final Growth growth = new Growth(this);
     private final Torpor torpor;
     private final Stamina stamina;
     private final Taming taming;
@@ -179,6 +185,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** From its position to where a rider sits, in blocks. */
     private final Vector3f seat = new Vector3f();
     private float partScale = 1.0F;
+    private float partsGrown = 1.0F;
     private boolean partsLying;
     private boolean partsFree;
 
@@ -197,6 +204,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         this.charging = new Charging(this, species.charge());
         this.pack = new Pack(this, species.social());
         this.pose = new Pose(species.skeleton());
+        this.proportions = new Proportions(species.newborn());
         this.frames = species.skeleton().createFrames();
         species.skeleton().apply(pose, frames);
         this.rootBone = species.skeleton().index("root");
@@ -206,7 +214,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         this.footPlanter = level.isClientSide && species.hasLegs() ? new FootPlanter(species.skeleton(), species.physique().footReach()) : null;
         this.moveControl = new DinosaurMoveControl(this);
         this.parts = species.hitboxes().boxes().stream()
-            .map(box -> new DinosaurPart(this, box.region(), dimensions(box.standing()), dimensions(box.lying()), dimensions(box.free().size())))
+            .map(box -> new DinosaurPart(this, box.region(), box.bone(), dimensions(box.standing()), dimensions(box.lying()), dimensions(box.free().size())))
             .toList();
         // Reserves consecutive ids, so client and server agree on the parts' ids without sending them.
         setId(EntityAccessor.dinomod$entityCounter().getAndAdd(parts.size() + 1) + 1);
@@ -229,6 +237,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         builder.define(STAMINA, (byte) 100);
         builder.define(DIVING, false);
         builder.define(CHARGING, false);
+        builder.define(GROWN, 1.0F);
     }
 
     @Override
@@ -249,12 +258,15 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             }
         } else if (CHARGING.equals(key) && isCharging()) {
             charging.begin();
+        } else if (GROWN.equals(key)) {
+            proportions.setGrown(grownShare());
         }
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        growth.save(tag);
         torpor.save(tag);
         stamina.save(tag);
         taming.save(tag);
@@ -268,6 +280,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        growth.load(tag);
         torpor.load(tag);
         stamina.load(tag);
         taming.load(tag);
@@ -375,6 +388,55 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     void start(DinosaurAction action) {
         bitten.clear();
         entityData.set(ACTION, (byte) action.ordinal());
+    }
+
+    public Growth growth() {
+        return growth;
+    }
+
+    float grownShare() {
+        return entityData.get(GROWN);
+    }
+
+    void syncGrown(float share) {
+        entityData.set(GROWN, share);
+    }
+
+    /** Size of a bone compared to the same one of an adult at the same scale. */
+    public float boneSize(int bone) {
+        return proportions.size(bone);
+    }
+
+    /** The same for its legs. */
+    float legSize() {
+        return proportions.legSize();
+    }
+
+    /** Growing takes much longer than vanilla's age can tell clients, so {@link Growth} replaces it. */
+    @Override
+    public boolean isBaby() {
+        return !growth.isAdult();
+    }
+
+    @Override
+    public void setBaby(boolean baby) {
+        growth.set(baby ? 0.0F : 1.0F);
+    }
+
+    /** Its scale already includes its age. */
+    @Override
+    public float getAgeScale() {
+        return 1.0F;
+    }
+
+    /** A spawn egg used on an adult gives one of these. */
+    @Override
+    public @Nullable AgeableMob getBreedOffspring(ServerLevel level, AgeableMob mate) {
+        AgeableMob child = (AgeableMob) getType().create(level);
+        if (child instanceof DinosaurEntity dinosaur) {
+            dinosaur.randomizeColors();
+        }
+        return child;
     }
 
     public Torpor torpor() {
@@ -527,7 +589,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType type, @Nullable SpawnGroupData group) {
         randomizeColors();
-        return super.finalizeSpawn(level, difficulty, type, group);
+        // Vanilla would turn some animals of a group into babies.
+        return super.finalizeSpawn(level, difficulty, type, group == null ? new AgeableMobGroupData(false) : group);
     }
 
     public Taming taming() {
@@ -1037,13 +1100,13 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         float distance = coveredDistance(moved, afloat) / getScale();
         animator.tickAir((float) moved.y, onGround() || isInWater(), (float) jumpSpeed());
         animator.tickWater(distance, afloat, afloat && horizontalCollision, diving.submersion());
-        animator.tick(afloat ? 0.0F : distance, isCharging(), isKnockedOut(), torporShare(), stranding.breath());
+        animator.tick(afloat ? 0.0F : distance / legSize(), isCharging(), isKnockedOut(), torporShare(), stranding.breath());
         animator.tickFlight((float) moved.length(), (float) moved.y, isAirborne());
         attitude.tick(moved, Mth.wrapDegrees(yBodyRot - yBodyRotO), isFree());
         updateParts();
         ((DinosaurTracker) level()).dinomod$dinosaurs().add(this);
         if (footPlanter != null) {
-            footPlanter.tick(this, onGround() && !animator.isSwimming(), frames, modelFacing());
+            footPlanter.tick(this, onGround() && !animator.isSwimming(), frames, modelFacing(), legSize());
         }
         if (level().isClientSide) {
             if (animator.landed() && onGround()) {
@@ -1285,6 +1348,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** Fills {@code pose} for drawing, with the feet on the ground. */
     public void poseForRender(Pose pose, AnimationSet animations, float partialTick, float headYaw, float headPitch) {
         animator.pose(pose, animations, idleAge(), partialTick, headYaw, nod(headPitch, partialTick));
+        proportions.apply(pose, animator.grounded(partialTick));
         if (footPlanter != null) {
             footPlanter.apply(pose, getScale(), partialTick);
         }
@@ -1313,14 +1377,16 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private void updateParts() {
         float scale = getScale();
         boolean free = isFree() && !isLyingDown();
-        if (scale != partScale || partsLying != isLyingDown() || partsFree != free) {
+        if (scale != partScale || partsGrown != grownShare() || partsLying != isLyingDown() || partsFree != free) {
             partScale = scale;
+            partsGrown = grownShare();
             partsLying = isLyingDown();
             partsFree = free;
             parts.forEach(DinosaurPart::refreshDimensions);
         }
         animator.pose(pose, species.animations(), idleAge(), 1.0F,
             Mth.wrapDegrees(yHeadRot - yBodyRot) * Mth.DEG_TO_RAD, nod(getXRot() * Mth.DEG_TO_RAD, 1.0F));
+        proportions.apply(pose, animator.grounded(1.0F));
         tilt(pose, 1.0F);
         species.skeleton().apply(pose, frames);
         float facing = modelFacing();

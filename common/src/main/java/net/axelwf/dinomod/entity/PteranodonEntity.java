@@ -6,6 +6,7 @@ import static net.axelwf.dinomod.entity.DinosaurColor.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.axelwf.dinomod.animation.NewbornShape;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
 import net.axelwf.dinomod.entity.ai.FleeGoal;
 import net.axelwf.dinomod.entity.ai.FlyAfterOwnerGoal;
@@ -16,10 +17,8 @@ import net.axelwf.dinomod.entity.ai.LeaveWaterGoal;
 import net.axelwf.dinomod.entity.ai.SoarGoal;
 import net.axelwf.dinomod.entity.ai.StrollGoal;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -35,7 +34,6 @@ import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 /** A fish eater that flies, and walks on its folded wings. Wild ones escape from whatever hurts them, tame ones fight for their owner. */
@@ -48,7 +46,7 @@ public class PteranodonEntity extends DinosaurEntity {
         new Mount("torso", new Vector3f(0.0F, 33.33F, 0.46F), 1.2F, RUN_SPEED,
             new Mount.BiteArea(0.6F, 6.0F, 4.0F, 3.5F, 1.5F), LOW_BITE_HEIGHT, 2.2F, 7.5F), Attacks.BITES,
         null, new Flight(new FreeMotion(14.0F, 24.0F, 4.0F, 14.0F, 20.0F, 8.0F, 130.0F, 110.0F), 40.0F,
-            new Flight.Slam(6.0F, 20.0F, 3.0F), new Sound(SoundEvents.PHANTOM_FLAP, 1.0F, 0.75F)), null, null, false, hitRegions());
+            new Flight.Slam(6.0F, 20.0F, 3.0F), new Sound(SoundEvents.PHANTOM_FLAP, 1.0F, 0.75F)), null, null, false, hitRegions(), NewbornShape.Parts.SAME);
 
     public PteranodonEntity(EntityType<? extends PteranodonEntity> type, Level level) {
         super(type, level, SPECIES);
@@ -146,10 +144,5 @@ public class PteranodonEntity extends DinosaurEntity {
     @Override
     public boolean isFood(ItemStack stack) {
         return false;
-    }
-
-    @Override
-    public @Nullable AgeableMob getBreedOffspring(ServerLevel level, AgeableMob mate) {
-        return null;
     }
 }

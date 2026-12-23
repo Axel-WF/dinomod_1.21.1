@@ -34,7 +34,7 @@ public final class Stamina {
 
     /** The most this one can have. */
     public float max() {
-        return base;
+        return base * dinosaur.growth().endurance();
     }
 
     /** From 0 to 1. */
@@ -61,6 +61,11 @@ public final class Stamina {
         } else if (!airborne || dinosaur.flying().isHovering(moved)) {
             set(amount + max() / (airborne ? HOVER_REST_TIME : REST_TIME) / TICKS_PER_SECOND);
         }
+    }
+
+    /** @param share of the maximum */
+    void fill(float share) {
+        set(share * max());
     }
 
     private void set(float amount) {

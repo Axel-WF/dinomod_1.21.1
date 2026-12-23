@@ -78,9 +78,14 @@ final class Swimming {
         return swimming && pace > 0.5F && Mth.floor(beats) != Mth.floor(beatsO);
     }
 
+    /** How much the water carries it, from 0 to 1. */
+    float weight(float partialTick) {
+        return Mth.lerp(partialTick, weightO, weight);
+    }
+
     /** @param time seconds, for drifting */
     void pose(Pose pose, AnimationSet set, double time, float partialTick) {
-        float swim = Mth.lerp(partialTick, weightO, weight);
+        float swim = weight(partialTick);
         if (swim <= 0.0F) {
             return;
         }

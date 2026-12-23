@@ -1,0 +1,89 @@
+# Taming by egg
+
+**Status:** decided in outline, nothing is built yet. [Growing](GROWING.md) comes first. Until nests work, knocking out still tames, so the mod stays playable.
+
+Find a nest, steal an egg, hatch it, raise the baby. Knocking out no longer tames anyone. It becomes a tool for the theft.
+
+## Decided by the owner
+
+- Knockout taming goes away completely.
+- Dinosaurs are male or female. The stat window shows it later, and breeding needs one of each.
+- A nest has at least one pair. For herd animals there are a few more, of different ages.
+- Dinosaurs also live in the wild without a nest. Herd animals then usually come as a herd.
+- Wild babies cannot be stolen.
+- Parents hunt an egg thief very far, without a short leash. Stealing has to be dangerous.
+- Neglected babies can die for good. Neglected adults starve too, and can die of it.
+- Starving ones look thin and pale, with ribs and hip bones showing. The look is approved from a preview.
+- Vanilla's cows, pigs, chickens and so on will probably go, and prehistoric ones take their place. The limit for animals will probably go up.
+
+## Nests
+
+- Rare, but not equally rare: Utahraptor and Triceratops are easier to find than the Tyrannosaurus.
+- Tracks, eggshells and bones around it, and parents carrying food home, make it a search instead of luck.
+- 2 to 3 eggs. A player carries one at a time.
+- One parent guards while the other hunts, then they switch. That is the moment to sneak in.
+- In a herd only the parents hunt the thief. The others close ranks around the young. A Triceratops takes about 27 full arrows to knock out, so nobody can put a whole herd to sleep.
+- Parents left alive lay again after some days. Lost members come back slowly, but a nest never grows past its first size.
+- Placed when the world is made, with distance between them. That keeps them out of the limit for animals.
+- Pteranodons nest on cliffs. Megalodons and mammals have no eggs and need another way, which is open.
+
+## The hunt for the thief
+
+- The parent knows who has the egg and follows the trail, not only what it sees.
+- **It must not end at the edge of the loaded world**, or a fast mount always wins. When the parent is no longer loaded, remember where and when. Later it comes back behind the thief, out of sight, no sooner than it could have run there.
+- Vanilla paths only reach as far as `FOLLOW_RANGE`. Go in stages, like `FleeGoal` does.
+- It ends when the egg is back or broken, when the parent is knocked out or dead, or when it finds no trail for several minutes. Crossing water breaks the trail, but not for a Spinosaurus.
+- Then it walks home. If its nest is far away, it may do so unloaded.
+- Decide whether it also hunts a thief who logs out or leaves the dimension. Suggestion: it waits a few minutes, then goes home.
+
+## Hatching
+
+No dice. An egg has health that drops under wrong conditions, and every loss has a reason the player can see.
+
+| Setup | Gives |
+|---|---|
+| Hay nest next to a campfire | Works, but needs watching |
+| Nest of rotting plants | Steadier warmth |
+| A tame adult guarding the nest | Warmth and protection |
+| Redstone incubator | By itself, and shows stats and sex |
+
+Good care gives up to about 10% better stats, and that is possible with every setup. Otherwise everyone keeps their eggs until they own the best one.
+
+## Hunger
+
+- One value from 0 (fed) to 1 (starving) for every dinosaur, of any age, not only for babies. Clients know it, because the look and the way it moves follow it smoothly.
+- The look needs a width per bone, see [GROWING.md](GROWING.md#shape).
+- How fast it gets hungry, and how long a dinosaur survives alone, is open. An adult took hours to raise, so give its owner plenty of time and clear signs.
+
+## Babies
+
+- Needs warmth, food and protection, most of all in the first stage.
+- Cold and hunger show in how it moves: it shivers, hangs its head and whimpers. Wounds only come with lost health.
+- The Repenomamus steals eggs and attacks babies.
+
+## Male and female
+
+- Visible from outside: brighter display colors and a bigger crest, frill or sail for males. The sizes per bone from [growing](GROWING.md#shape) can do this.
+- Known at hatching, or before that in the incubator.
+
+## Stats
+
+- Health, damage, speed, stamina and torpor. They change the base values, and growing works on top.
+- Eggs from the wild roll them at random. Bred babies take each one from either parent.
+
+## Breeding and mutations
+
+- A tame male and female of the same species, fed with their favorite food, make an egg.
+- **Colors:** each region comes from one of the two parents at random.
+- **Mutations:** a small chance that one region gets a color its species never has there in the wild. The Amber Deinocroton (see [ANIMALS.md](ANIMALS.md#items)) raises it to about 10%. Only one region per baby, so a completely black Tyrannosaurus takes generations.
+- Stat mutations are rolled separately from colors, so nobody has to choose between strong and pretty. Only a few per bloodline, or it ends in mass breeding like in ARK.
+- Mutations only come from breeding. Wild eggs stay useful for fresh stats.
+- Violet and pink appear in no species in the wild so far. Keep it that way in new palettes, so at least those two always mean a mutation.
+
+## Order
+
+1. [Growing](GROWING.md)
+2. Eggs, hatching and the needs of babies
+3. Nests, parents and theft. **Then remove knockout taming**, with its meals and progress bar
+4. Dinosaurs and herds without a nest, and the limit for animals
+5. Stats, the stat window, then breeding and mutations

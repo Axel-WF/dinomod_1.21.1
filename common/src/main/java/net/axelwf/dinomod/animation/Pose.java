@@ -8,14 +8,18 @@ import org.joml.Vector3f;
 /**
  * How far each bone is moved from the model's resting shape.
  * Rotations are radians and positions pixels, with the signs animation files use.
+ * Sizes are factors that everything hanging on the bone shares.
  */
 public final class Pose {
     final float[] rotations;
     final float[] positions;
+    private final float[] sizes;
 
     public Pose(Skeleton skeleton) {
         rotations = new float[skeleton.bones().size() * 3];
         positions = new float[rotations.length];
+        sizes = new float[skeleton.bones().size()];
+        Arrays.fill(sizes, 1.0F);
     }
 
     /** The angles that turn a bone like this. JOML 1.10.5, which comes with the game, has a wrong sign in its version. */
@@ -29,12 +33,21 @@ public final class Pose {
     public void clear() {
         Arrays.fill(rotations, 0.0F);
         Arrays.fill(positions, 0.0F);
+        Arrays.fill(sizes, 1.0F);
     }
 
     public void rotate(int bone, float x, float y, float z) {
         rotations[bone * 3] += x;
         rotations[bone * 3 + 1] += y;
         rotations[bone * 3 + 2] += z;
+    }
+
+    void resize(int bone, float size) {
+        sizes[bone] = size;
+    }
+
+    public float size(int bone) {
+        return sizes[bone];
     }
 
     public void raise(int bone, float pixels) {

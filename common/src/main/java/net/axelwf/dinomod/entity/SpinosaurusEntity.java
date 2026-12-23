@@ -6,6 +6,7 @@ import static net.axelwf.dinomod.entity.DinosaurColor.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.axelwf.dinomod.animation.NewbornShape;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
 import net.axelwf.dinomod.entity.ai.AttackOnSightGoal;
 import net.axelwf.dinomod.entity.ai.FishGoal;
@@ -21,7 +22,6 @@ import net.axelwf.dinomod.entity.ai.SwimHuntGoal;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -39,7 +39,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 /** A river boss: walks like a rex, and swims and dives like a giant crocodile. */
@@ -55,7 +54,10 @@ public class SpinosaurusEntity extends DinosaurEntity {
         new Physique(1.2F, 1.25F, 3.0F, 0.5F, 0.5F, 14.0F, 1.0F, 117.0F / 16.0F, 0.25F, 0.0F, 200, true, new Physique.Agility(5.0F, 1.3F, 0.025F, 0.05F)), sounds(),
         new Mount("chest", new Vector3f(0.0F, 131.5F, -71.0F), 1.2F, RUN_SPEED,
             new Mount.BiteArea(3.0F, 14.5F, 7.0F, 8.5F, 2.0F), LOW_BITE_HEIGHT, 3.5F, 16.0F), Attacks.BITES, null, null,
-        new Dive(new FreeMotion(8.0F, 12.0F, 3.0F, 5.0F, 9.0F, 4.0F, 70.0F, 45.0F), 18.0F, 4.0F, 6.0F, 13.5F, 11.8F, 3.4F, 1.35F, false), null, false, hitRegions());
+        new Dive(new FreeMotion(8.0F, 12.0F, 3.0F, 5.0F, 9.0F, 4.0F, 70.0F, 45.0F), 18.0F, 4.0F, 6.0F, 13.5F, 11.8F, 3.4F, 1.35F, false), null, false, hitRegions(),
+        new NewbornShape.Parts(
+            Map.of("head", 1.4F, "eye", 1.75F, "eyelid", 1.75F, "crest", 0.7F, "neck_lower", 0.85F, "thigh", 0.8F, "arm", 0.8F, "tail_1", 0.75F),
+            Map.of("sail_chest", 26.0F, "sail_torso", 28.0F, "sail_body", 26.0F, "sail_tail", 20.0F, "fin_1", 14.0F, "fin_2", 4.0F)));
 
     public SpinosaurusEntity(EntityType<? extends SpinosaurusEntity> type, Level level) {
         super(type, level, SPECIES);
@@ -160,10 +162,5 @@ public class SpinosaurusEntity extends DinosaurEntity {
     @Override
     public boolean isFood(ItemStack stack) {
         return false;
-    }
-
-    @Override
-    public @Nullable AgeableMob getBreedOffspring(ServerLevel level, AgeableMob mate) {
-        return null;
     }
 }
