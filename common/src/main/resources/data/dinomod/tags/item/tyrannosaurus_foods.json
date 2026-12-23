@@ -6,6 +6,9 @@
     "minecraft:cooked_porkchop",
     "minecraft:cooked_mutton",
     "minecraft:cooked_chicken",
-    "minecraft:cooked_rabbit"
+    "minecraft:cooked_rabbit",
+    "dinomod:raw_meat",
+    "dinomod:cooked_meat",
+    "dinomod:cooked_prime_meat"
   ]
 }

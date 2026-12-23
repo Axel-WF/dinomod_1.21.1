@@ -56,7 +56,7 @@ public final class DinosaurPart extends Entity {
 
     @Override
     public boolean isPickable() {
-        return dinosaur.isAlive();
+        return dinosaur.isAlive() || dinosaur.isCarcass();
     }
 
     @Override

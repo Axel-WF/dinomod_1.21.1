@@ -79,15 +79,16 @@ public final class DinosaurAnimator {
 
     /** @param distance blocks walked this tick at scale 1, negative when backing up
      *  @param charging whether it runs with its head down
+     *  @param alive whether it still breathes
      *  @param torpor share of the maximum
      *  @param breath share of what it has in the water. Only for species that live there */
-    public void tick(float distance, boolean charging, boolean knockedOut, float torpor, float breath) {
+    public void tick(float distance, boolean charging, boolean knockedOut, boolean alive, float torpor, float breath) {
         this.knockedOut = knockedOut;
         groggyO = groggy;
         groggy = Mth.approach(groggy, Torpor.grogginess(torpor), GROGGY_BLEND_SPEED);
         restless = Torpor.restlessness(torpor);
         breathsO = breaths;
-        if (knockedOut) {
+        if (knockedOut && alive) {
             breaths += (1.0F + RESTLESS_BREATHING * restless) / (animations.get("sleep").length() * TICKS_PER_SECOND);
         }
         actionWeightO = actionWeight;

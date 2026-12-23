@@ -7,7 +7,7 @@
   ],
   "key": {
     "L": {
-      "item": "minecraft:leather"
+      "tag": "dinomod:saddle_leather"
     },
     "W": {
       "tag": "minecraft:wool"

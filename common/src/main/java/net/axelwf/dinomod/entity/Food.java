@@ -1,7 +1,9 @@
 package net.axelwf.dinomod.entity;
 
+import java.util.Comparator;
 import java.util.List;
 import net.axelwf.dinomod.DinoMod;
+import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -17,6 +19,7 @@ import net.minecraft.world.entity.animal.AbstractGolem;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * How full its stomach is, in whole meals. Meat eaters eat seldom, but a lot at once. Plant eaters have to graze all the time.
@@ -51,6 +54,11 @@ public final class Food {
     private static final float MEALS_PER_HEALTH = 0.25F;
     /** Mates this close get their part of a kill, in blocks. */
     private static final double SHARE_DISTANCE = 24.0;
+    /** From how far a wild one smells a body, and from how far a tame one notices it, in blocks from the end of its own. */
+    private static final double SMELL_DISTANCE = 40.0;
+    private static final double TAME_SMELL_DISTANCE = 16.0;
+    /** How long it leaves a body alone that it could not get to. */
+    private static final int OUT_OF_REACH_TICKS = 5 * 60 * TICKS_PER_SECOND;
     /** Share of its stomach that a mouthful of grass fills. */
     private static final float MOUTHFUL = 0.01F;
     private static final ResourceLocation WEAKNESS = DinoMod.id("hunger");
@@ -63,6 +71,8 @@ public final class Food {
     private int nextBite;
     private boolean eating;
     private boolean hunting;
+    private @Nullable DinosaurEntity outOfReach;
+    private int outOfReachUntil;
 
     /** @param base the whole meals that fill an adult of its species */
     Food(DinosaurEntity dinosaur, float base, Diet diet) {
@@ -103,6 +113,25 @@ public final class Food {
     /** Whether it would eat this item from the ground. */
     public boolean wants(ItemEntity item) {
         return item.isAlive() && !item.hasPickUpDelay() && diet.value(item.getItem()) > 0.0F;
+    }
+
+    /** Whether it would eat from this body. Nobody eats its own kind. */
+    public boolean wants(DinosaurEntity body) {
+        return body.isCarcass() && !body.isRemoved() && body.getType() != dinosaur.getType() && body.carcass().feeds(diet)
+            && (body != outOfReach || dinosaur.tickCount >= outOfReachUntil);
+    }
+
+    /** The closest body around that it would eat from, or null. */
+    public @Nullable DinosaurEntity findBody() {
+        double distance = dinosaur.bodyRadius() + (dinosaur.isTame() ? TAME_SMELL_DISTANCE : SMELL_DISTANCE);
+        return ((DinosaurTracker) dinosaur.level()).dinomod$dinosaurs().stream().filter(body -> wants(body) && body.closerThan(dinosaur, distance))
+            .min(Comparator.comparingDouble(dinosaur::distanceToSqr)).orElse(null);
+    }
+
+    /** It cannot get to this body, so it does not want it for a while. */
+    public void giveUpOn(DinosaurEntity body) {
+        outOfReach = body;
+        outOfReachUntil = dinosaur.tickCount + OUT_OF_REACH_TICKS;
     }
 
     /** What hunger leaves of its speed. */
@@ -169,6 +198,12 @@ public final class Food {
         ItemStack food = left.split(Math.max(Mth.ceil((FULL * max() - amount) / value), 1));
         item.setItem(left);
         eat(food, food.getCount() * value);
+    }
+
+    /** Tears a few pieces of meat off a body. */
+    public void eat(DinosaurEntity body) {
+        ItemStack food = body.carcass().bite(diet, FULL * max() - amount);
+        eat(food, food.getCount() * diet.value(food));
     }
 
     private void eat(ItemStack food, float meals) {

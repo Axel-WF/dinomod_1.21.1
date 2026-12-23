@@ -64,9 +64,11 @@ import net.minecraft.world.entity.ai.control.BodyRotationControl;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
@@ -103,6 +105,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private static final EntityDataAccessor<Boolean> CHARGING = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
     /** From 0 for a newborn to 1 for an adult. */
     private static final EntityDataAccessor<Float> GROWN = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Boolean> CARCASS = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
     private static final DinosaurColor[] ALL_COLORS = DinosaurColor.values();
     private static final String COLORS_TAG = "Colors";
     private static final DinosaurAction[] ACTIONS = DinosaurAction.values();
@@ -133,6 +136,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private static final double SPLASH_SPEED = 0.3;
     /** Volume of coming down from a jump, compared to one step. */
     private static final float LANDING_LOUDNESS = 3.0F;
+    /** How long a hit by a player's dinosaur counts as one by the player. The same as vanilla's for players. */
+    private static final int PLAYER_CREDIT_TICKS = 100;
     private static final int ROAR_SOUND_TICK = 11;
     /** Torpor from one narcotic. For a Tyrannosaurus that is one more minute of sleep. */
     private static final float NARCOTIC_DOSE = 90.0F;
@@ -184,6 +189,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private final Diving diving;
     private final Charging charging;
     private final Stranding stranding = new Stranding(this);
+    private final Carcass carcass = new Carcass(this);
     private final Attitude attitude = new Attitude();
     private final int rootBone;
     /** Its whole body tilts around the joint of this one. */
@@ -259,6 +265,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         builder.define(DIVING, false);
         builder.define(CHARGING, false);
         builder.define(GROWN, 1.0F);
+        builder.define(CARCASS, false);
     }
 
     @Override
@@ -298,6 +305,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         riding.save(tag);
         flying.save(tag);
         diving.save(tag);
+        carcass.save(tag);
         saveColors(tag);
         ContainerHelper.saveAllItems(tag, inventory.getItems(), registryAccess());
     }
@@ -313,6 +321,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         riding.load(tag);
         flying.load(tag);
         diving.load(tag);
+        carcass.load(tag);
         loadColors(tag);
         ContainerHelper.loadAllItems(tag, inventory.getItems(), registryAccess());
     }
@@ -904,6 +913,60 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         riding.saddle().removeAllItems().forEach(this::spawnAtLocation);
     }
 
+    @Override
+    protected void dropFromLootTable(DamageSource source, boolean byPlayer) {
+        carcass.fill(() -> super.dropFromLootTable(source, byPlayer), source);
+    }
+
+    @Override
+    public @Nullable ItemEntity spawnAtLocation(ItemStack stack, float height) {
+        return carcass.keep(stack) ? null : super.spawnAtLocation(stack, height);
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (carcass.isFilled()) {
+            becomeCarcass();
+            if (!isKnockedOut()) {
+                passOut();
+            }
+        }
+    }
+
+    /** Whether its body will stay on the ground when it dies. */
+    private boolean leavesCarcass() {
+        return carcass.isBig() && shouldDropLoot() && level().getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT);
+    }
+
+    /** Whether it is dead and its body still lies there. Known on every side. */
+    public boolean isCarcass() {
+        return entityData.get(CARCASS);
+    }
+
+    public Carcass carcass() {
+        return carcass;
+    }
+
+    void becomeCarcass() {
+        entityData.set(CARCASS, true);
+        // Anything less, and it would stir like before waking up.
+        torpor.set(torpor.max());
+    }
+
+    /** The body of a big one stays, without vanilla tipping it over and coloring it red. */
+    @Override
+    protected void tickDeath() {
+        if (!isCarcass()) {
+            super.tickDeath();
+            return;
+        }
+        deathTime = 0;
+        if (!level().isClientSide) {
+            carcass.tick();
+        }
+    }
+
     /** It is too big to pop up next to its owner. */
     @Override
     public boolean shouldTryTeleportToOwner() {
@@ -1046,7 +1109,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** Hits do not stop it in the middle of a leap, or lift it off what it holds down. */
     @Override
     public void knockback(double strength, double x, double z) {
-        if (action() != DinosaurAction.POUNCE && action() != DinosaurAction.PIN) {
+        if (action() != DinosaurAction.POUNCE && action() != DinosaurAction.PIN && !isCarcass()) {
             super.knockback(strength, x, z);
         }
     }
@@ -1198,7 +1261,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         float distance = coveredDistance(moved, afloat) / getScale();
         animator.tickAir((float) moved.y, onGround() || isInWater(), (float) jumpSpeed());
         animator.tickWater(distance, afloat, afloat && horizontalCollision, diving.submersion());
-        animator.tick(afloat ? 0.0F : distance / legSize(), isCharging(), isKnockedOut(), torporShare(), stranding.breath());
+        animator.tick(afloat ? 0.0F : distance / legSize(), isCharging(), isKnockedOut(), isAlive(), torporShare(), stranding.breath());
         turnWithAction();
         animator.tickFlight((float) moved.length() / growth.pace(), (float) moved.y / growth.pace(), isAirborne());
         attitude.tick(moved, Mth.wrapDegrees(yBodyRot - yBodyRotO), isFree());
@@ -1309,7 +1372,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         onActionTick(action, tick);
         boolean over = action == DinosaurAction.SLAM && flying.hasStruck() ? tick >= SHORT_SLAM_TICKS
             : !action.isEndless() && tick >= currentAnimation().length() * TICKS_PER_SECOND;
-        if (!isAlive() || over) {
+        if (!isAlive() && !isCarcass() || over) {
             entityData.set(ACTION, (byte) DinosaurAction.NONE.ordinal());
         }
     }
@@ -1387,7 +1450,9 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     @Override
     public boolean killedEntity(ServerLevel level, LivingEntity victim) {
-        food.feastOn(victim);
+        if (!(victim instanceof DinosaurEntity body && body.leavesCarcass())) {
+            food.feastOn(victim);
+        }
         boolean drops = super.killedEntity(level, victim);
         if (isTame() || food.grazes() || !(victim instanceof Animal) || victim instanceof OwnableEntity) {
             return drops;
@@ -1588,6 +1653,14 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        if (isCarcass()) {
+            return carcass.hurt(source);
+        }
+        if (source.getEntity() instanceof DinosaurEntity attacker && attacker.getOwner() instanceof Player owner) {
+            // Vanilla only does this for wolves, and its setter would remember it for as long as this one has lived.
+            lastHurtByPlayer = owner;
+            lastHurtByPlayerTime = PLAYER_CREDIT_TICKS;
+        }
         DinosaurPart part = hitPart(source);
         float damage = part == null ? amount : amount * part.region().damageMultiplier();
         boolean hurt = super.hurt(source, damage);

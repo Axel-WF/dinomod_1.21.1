@@ -7,6 +7,8 @@
     "minecraft:porkchop",
     "minecraft:mutton",
     "minecraft:chicken",
-    "minecraft:rabbit"
+    "minecraft:rabbit",
+    "dinomod:raw_meat",
+    "dinomod:raw_prime_meat"
   ]
 }

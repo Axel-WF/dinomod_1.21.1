@@ -1,0 +1,76 @@
+# Loot
+
+**Status:** built, see the [README](../README.md#loot). Open are uses for the trophies and everything that has to come from [other animals](#not-from-dinosaurs).
+
+## Rules
+
+Decided by the owner:
+
+- **Dinosaurs only drop what a dinosaur would have.** No vanilla item is forced onto them just because something else needs it. What is missing comes from insects, mammals, fish and so on, once they are planned. The dinosaurs so far are there to test the mechanics.
+- Big ones leave a carcass instead of a pile of items.
+
+And from building it:
+
+- Few new items, and bones and feathers stay vanilla's.
+- Big animals pay for the danger, but not in proportion. A Tyrannosaurus has as much health as 20 cows and gives about as much meat as 6 or 7.
+- Something from every species that only it has.
+
+## What each one drops
+
+For an adult. Trophies only drop when a player or his dinosaur made the kill.
+
+| | Raw meat | Raw prime meat | Thick hide | Bones | Also | Trophy |
+|---|---|---|---|---|---|---|
+| Tyrannosaurus | 8 to 12 | 2 to 4 | 4 to 6 | 4 to 6 | | 1 to 2 teeth |
+| Spinosaurus | 8 to 12 | 2 to 4 | 4 to 6 | 4 to 6 | | 1 spine |
+| Triceratops | 10 to 14 | 2 to 3 | 5 to 7 | 4 to 6 | | 1 to 2 horns |
+| Ankylosaurus | 10 to 14 | 2 to 3 | 4 to 6 | 5 to 7, with his armor | | His tail club |
+| Megalodon | 10 to 14 | 2 to 4 | 3 to 5 | none, sharks have cartilage | | 1 to 3 teeth |
+| Parasaurolophus | 5 to 8 | | 2 to 3 | 2 to 4 | | Crest, 1 in 4 |
+| Utahraptor | 2 to 4 | | 0 to 1 | 1 to 2 | 2 to 5 feathers | Sickle claw, 1 in 3 |
+| Pteranodon | 1 to 3 | | | 1 to 2 | | 1 to 2 wing skins |
+
+## How it works
+
+- One loot table per species in `data/dinomod/loot_table/entities`. Data packs can change them.
+- `Carcass` collects what the table gives. It cuts the amount down for the ones that are not fully grown, and decides whether it drops or stays in the body. Who is old enough to drop anything is up to `shouldDropLoot`, see [GROWING.md](GROWING.md#behavior).
+- A body is the dinosaur itself, dead, but not removed. So its colors, wounds, size and hitboxes stay without any extra code. `DinosaurEntity.isCarcass()` is known on every side, and `isAlive()` is false, so nobody hunts it.
+- Whoever had 100 health or more leaves one. That goes by its own health, so a half-grown Tyrannosaurus does and a baby does not.
+- `/kill` and the void leave no body. `/kill` also removes one that is already there.
+- `Food.wants` and `Food.eat` work with a body like with an item on the ground, and `ScavengeGoal` goes for both.
+- Killing a big one is no instant meal (`killedEntity`), the hunter has to eat from the body. So `HuntPreyGoal` and `SmellPreyGoal` pause while `Food.findBody` finds one. Otherwise it would kill one animal after the other and never eat.
+- Hits by a player's dinosaur count for the player. Vanilla only does that for wolves.
+
+## A new species
+
+- Loot table with meat, hide, bones and a trophy. A meat eater also gets the new meat in `<species>_favorites` or `<species>_foods`.
+- The trophy: `ModItems`, `en_us.json`, model and icon.
+
+## Not from dinosaurs
+
+With [vanilla mobs off](SPAWNING.md#vanilla-mobs) these have no good source in the Overworld yet. Ideas, all open:
+
+| Item | Needed for | Could come from |
+|---|---|---|
+| String | Bows, wool, most saddles | Insects or spiders |
+| Wool | Every saddle, beds | A woolly mammal |
+| Leather | Books, armor, item frames | Mammals. Saddles already take thick hide |
+| Eggs, milk | Cake | Remade chickens and cows |
+| Fish | Pteranodon, Spinosaurus and Megalodon | Remade fish. Fishing still works |
+| Ink | Books | Belemnites |
+| Slime balls | Leads, sticky pistons | Beelzebufo, the giant frog |
+| Spider eyes | Potions | Pulmonoscorpius |
+| Gunpowder | Rockets, TNT | Ghasts in the Nether for now |
+| Phantom membrane | Repairing elytra | Open |
+| Honey | | Open |
+| Totems, tridents, trial keys, maces, trading | | **Gone in the Overworld.** Open whether that matters |
+
+Rotten flesh is no longer needed, because narcotics also work with a brown mushroom. Ender pearls and blaze rods still come from the Nether, so the dragon can be reached.
+
+**So vanilla mobs should stay on by default until at least string and wool have a source.** Otherwise nobody can make a saddle.
+
+## Later
+
+- Uses for the trophies: weapons, better saddles, decoration.
+- Armor from thick hide.
+- Bones that stay behind when a body is empty.

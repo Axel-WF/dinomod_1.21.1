@@ -7,6 +7,7 @@ import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.item.DinosaurSaddleItem;
 import net.axelwf.dinomod.item.TranquilizerArrowItem;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 
 public final class ModItems {
@@ -73,6 +74,48 @@ public final class ModItems {
 
     public static final RegistrySupplier<Item> ANKYLOSAURUS_SADDLE = ITEMS.register(
         "ankylosaurus_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.ANKYLOSAURUS, new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> RAW_MEAT = ITEMS.register(
+        "raw_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.3F).build()).arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> COOKED_MEAT = ITEMS.register(
+        "cooked_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(8).saturationModifier(0.8F).build()).arch$tab(ModCreativeTabs.MAIN)));
+
+    /** Only from big ones. */
+    public static final RegistrySupplier<Item> RAW_PRIME_MEAT = ITEMS.register(
+        "raw_prime_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.4F).build()).arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> COOKED_PRIME_MEAT = ITEMS.register(
+        "cooked_prime_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(12).saturationModifier(0.9F).build()).arch$tab(ModCreativeTabs.MAIN)));
+
+    /** Makes saddles, like leather. */
+    public static final RegistrySupplier<Item> THICK_HIDE = ITEMS.register(
+        "thick_hide", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    /** Trophies. They only drop for players and their dinosaurs. */
+    public static final RegistrySupplier<Item> TYRANNOSAURUS_TOOTH = ITEMS.register(
+        "tyrannosaurus_tooth", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> UTAHRAPTOR_CLAW = ITEMS.register(
+        "utahraptor_claw", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> SPINOSAURUS_SPINE = ITEMS.register(
+        "spinosaurus_spine", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> TRICERATOPS_HORN = ITEMS.register(
+        "triceratops_horn", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> PTERANODON_WING_SKIN = ITEMS.register(
+        "pteranodon_wing_skin", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> MEGALODON_TOOTH = ITEMS.register(
+        "megalodon_tooth", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> PARASAUROLOPHUS_CREST = ITEMS.register(
+        "parasaurolophus_crest", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> ANKYLOSAURUS_CLUB = ITEMS.register(
+        "ankylosaurus_club", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
     private ModItems() {
     }

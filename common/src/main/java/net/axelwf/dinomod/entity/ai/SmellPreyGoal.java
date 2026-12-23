@@ -29,7 +29,7 @@ public final class SmellPreyGoal extends NearestAttackableTargetGoal<LivingEntit
         if (!dinosaur.isWildHunter() || !dinosaur.isDiving()) {
             return false;
         }
-        hungry = dinosaur.getRandom().nextInt(APPETITE / INTERVAL) == 0;
+        hungry = dinosaur.getRandom().nextInt(APPETITE / INTERVAL) == 0 && dinosaur.food().findBody() == null;
         return super.canUse();
     }
 

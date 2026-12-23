@@ -112,7 +112,7 @@ Watch one in-game with `/dinomod animate @e[type=dinomod:tyrannosaurus,limit=1,s
 - Knocked out in the air, he drops with his rider, and both take fall damage. Half way there he flies slower and sways.
 - The signs: from half way he staggers, hangs his head and slows down. Asleep, he breathes faster, twitches and blinks when he is about to wake up.
 - `/dinomod torpor set <targets> <amount>` changes it, and `/dinomod torpor log <true|false>` switches the chat messages.
-- Narcotic: rotten flesh + poppy. Tranquilizer arrow: arrow + narcotic.
+- Narcotic: poppy + rotten flesh or a brown mushroom. Tranquilizer arrow: arrow + narcotic.
 
 ## Taming
 
@@ -138,6 +138,17 @@ Watch one in-game with `/dinomod animate @e[type=dinomod:tyrannosaurus,limit=1,s
 - A tame one with an empty stomach loses a sixtieth of its health every minute, so it dies after an hour. Not on peaceful. While its stomach is empty it also [grows](#growing) at half the speed. Wild ones get hungry as well, but always find enough to not get weak.
 - `/dinomod food set <targets> <percent>` makes dinosaurs hungry or full. 0 is starving, 100 is full.
 - `maxFood` in `DinosaurSpecies.load` is the stomach of a species, and `Food` does the rest. A species with a `graze` animation eats grass and needs the `GrazeGoal`. `DinosaurEntity.hunger()` goes from 0 for full to 1 for starving.
+
+## Loot
+
+What each species drops is in [docs/LOOT.md](docs/LOOT.md): meat, prime meat from the big ones, thick hide, bones, and a trophy like a tooth or a horn when a player or his dinosaur made the kill.
+
+- **Big ones leave a carcass** (`Carcass`): the Tyrannosaurus, the Spinosaurus, the Triceratops, the Ankylosaurus and the Megalodon. Hit the body to cut it up: 2 items per hit with a sword or an axe, 1 with anything else, at most two hits per second. After 10 minutes it is gone, with all that is left in it.
+- Its saddle and inventory drop right away.
+- Hungry meat eaters come for the meat. Wild ones smell a body from 40 blocks away, and tame ones notice it within 16. They leave hide, bones and trophies, and never eat their own kind. A hungry hunter eats what lies there before it hunts again, and a pack shares. A body it cannot reach within a minute it leaves alone for five.
+- Smaller ones drop everything at once, like any mob.
+- Thick hide replaces leather in every saddle.
+- Raw meat and raw prime meat can be cooked. For meat eaters prime meat is a whole meal and the rest half of one. The Spinosaurus prefers fish, so for him both raw ones are half a meal, and he does not take them cooked.
 
 ## Growing
 
@@ -166,7 +177,7 @@ Nothing lays eggs yet, so babies only come from spawn eggs and commands. How it 
 
 ## Riding
 
-- Craft the Tyrannosaurus saddle from 5 leather, 2 iron ingots, wool and string, the Spinosaurus saddle from the same with dried kelp instead of string, the Megalodon saddle from 3 leather, 2 barrels, 2 iron ingots, wool and dried kelp, the Utahraptor saddle from 3 leather, 1 iron ingot, wool and string, the Pteranodon saddle from 3 leather, 1 iron ingot, wool and 2 string, the Triceratops saddle from 3 leather, 2 iron ingots, 2 gold ingots, wool and a hay bale, the Parasaurolophus saddle from 3 leather, 2 iron ingots, wool, 2 string and a chest, and the Ankylosaurus saddle from 2 leather, 2 iron ingots, wool, 2 chests, a lantern and an iron pickaxe. Put it on with a right-click, or in the saddle slot of his inventory. Only his owner can ride him.
+- Every saddle takes leather or thick hide. Craft the Tyrannosaurus saddle from 5 leather, 2 iron ingots, wool and string, the Spinosaurus saddle from the same with dried kelp instead of string, the Megalodon saddle from 3 leather, 2 barrels, 2 iron ingots, wool and dried kelp, the Utahraptor saddle from 3 leather, 1 iron ingot, wool and string, the Pteranodon saddle from 3 leather, 1 iron ingot, wool and 2 string, the Triceratops saddle from 3 leather, 2 iron ingots, 2 gold ingots, wool and a hay bale, the Parasaurolophus saddle from 3 leather, 2 iron ingots, wool, 2 string and a chest, and the Ankylosaurus saddle from 2 leather, 2 iron ingots, wool, 2 chests, a lantern and an iron pickaxe. Put it on with a right-click, or in the saddle slot of his inventory. Only his owner can ride him.
 - Right-click to get on, sneak to get off. With a saddle on, the button in his inventory switches between staying and following.
 - The movement keys walk him to where you look, and sprint makes him run. He turns in curves (`RiderControl`), and only while walking, so you can look around and shoot while he stands.
 - Sprinting costs 5 stamina per second. That is the blue bar above your own food. The Tyrannosaurus has 200, so he runs for 40 seconds, the Megalodon and the Parasaurolophus 220 for 44 seconds, the Spinosaurus and the Triceratops 180 for 36 seconds, the Ankylosaurus 160 for 32 seconds, the Utahraptor 150 for 30 seconds and the Pteranodon 100 for 20. It comes back in 10 seconds while they stand or walk. Once it is empty they need a quarter of it to sprint again.

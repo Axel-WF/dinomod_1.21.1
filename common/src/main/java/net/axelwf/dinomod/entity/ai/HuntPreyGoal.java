@@ -37,7 +37,7 @@ public final class HuntPreyGoal extends NearestAttackableTargetGoal<LivingEntity
 
     @Override
     public boolean canUse() {
-        if (!dinosaur.isWildHunter() || !dinosaur.food().isHunting() || dinosaur.tickCount < nextHunt) {
+        if (!isLooking() || dinosaur.tickCount < nextHunt) {
             return false;
         }
         strength = strength(dinosaur);
@@ -46,7 +46,12 @@ public final class HuntPreyGoal extends NearestAttackableTargetGoal<LivingEntity
 
     @Override
     public boolean canContinueToUse() {
-        return dinosaur.isWildHunter() && dinosaur.food().isHunting() && !isStuck() && super.canContinueToUse();
+        return isLooking() && !isStuck() && super.canContinueToUse();
+    }
+
+    /** Not while a body lies around, or it would kill one after the other and never eat. */
+    private boolean isLooking() {
+        return dinosaur.isWildHunter() && dinosaur.food().isHunting() && dinosaur.food().findBody() == null;
     }
 
     private boolean isStuck() {

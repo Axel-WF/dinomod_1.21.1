@@ -12,6 +12,7 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 - `models/item/<species>_spawn_egg.json` and `<species>_saddle.json`
 - Recipe **and** its advancement in `data/dinomod/advancement/recipes`, or the recipe book never shows it
 - Item tags `<species>_favorites` and `<species>_foods`
+- Loot table and trophy, see [LOOT.md](LOOT.md#a-new-species)
 - `textures/entity/<species>_wounds.png`, or the game stops while loading
 - The shape of its babies, the last argument of `DinosaurSpecies.load`, see [BABY_GUIDE.md](BABY_GUIDE.md)
 - `blockbench/<species>.bbmodel`
@@ -63,6 +64,7 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 - `MoveControl` forgets where to go after every tick. A goal that uses `setWantedPosition` has to call it every tick, also when it only thinks every fifth one. Otherwise he keeps braking and hardly moves.
 - **Never use vanilla's `FollowOwnerGoal` or a plain random stroll for a tame one.** They count from the middle of the body and send everyone to the same spot, so the owner ends up inside of them. Use `FollowGoal` and `StrollGoal`, and `Company` for anything else that brings him near his owner.
 - `FootPlanter` finds four-legged animals by itself: the `finger_middle` bones have to be as low as the toes.
+- **A dead one may still lie there.** `isKnockedOut()` is also true for a [carcass](LOOT.md#how-it-works), so ask `isAlive()` as well before you wake, feed or tame it.
 - `No data fixer registered for ...` in the log is normal.
 
 ## Testing
