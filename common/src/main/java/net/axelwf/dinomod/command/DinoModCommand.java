@@ -3,12 +3,16 @@ package net.axelwf.dinomod.command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.FloatArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.UUID;
+import java.util.function.Consumer;
 import net.axelwf.dinomod.DinoMod;
+import net.axelwf.dinomod.entity.ColorPalette;
 import net.axelwf.dinomod.entity.DinosaurAction;
+import net.axelwf.dinomod.entity.DinosaurColor;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.TorporLog;
 import net.minecraft.commands.CommandSourceStack;
@@ -25,12 +29,15 @@ import net.minecraft.world.entity.Entity;
  * <li>{@code /dinomod torpor set <targets> <amount>} knocks dinosaurs out, wakes them up, or anything in between.
  * <li>{@code /dinomod torpor log <enabled>} turns the torpor and taming messages in the chat on or off.
  * <li>{@code /dinomod tame <targets>} makes dinosaurs yours right away.
+ * <li>{@code /dinomod color <targets> random} gives dinosaurs a new coat like one from the wild.
+ * <li>{@code /dinomod color <targets> <region> <color>} changes one color region.
  * </ul>
  */
 public final class DinoModCommand {
     private static final String TARGETS = "targets";
     private static final String AMOUNT = "amount";
     private static final String ENABLED = "enabled";
+    private static final String REGION = "region";
 
     private DinoModCommand() {
     }
@@ -42,10 +49,24 @@ public final class DinoModCommand {
                 targets.then(Commands.literal(action.animation()).executes(context -> animate(context, action)));
             }
         }
+        RequiredArgumentBuilder<CommandSourceStack, Integer> region = Commands.argument(REGION, IntegerArgumentType.integer(1, ColorPalette.REGIONS));
+        for (DinosaurColor color : DinosaurColor.values()) {
+            region.then(Commands.literal(color.getSerializedName()).executes(context -> {
+                int number = IntegerArgumentType.getInteger(context, REGION);
+                return color(context, dinosaur -> {
+                    if (dinosaur.palette().uses(number)) {
+                        dinosaur.setColor(number, color);
+                    }
+                });
+            }));
+        }
         dispatcher.register(Commands.literal(DinoMod.MOD_ID)
             .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
             .then(Commands.literal("animate").then(targets))
             .then(Commands.literal("tame").then(Commands.argument(TARGETS, EntityArgument.entities()).executes(DinoModCommand::tame)))
+            .then(Commands.literal("color").then(Commands.argument(TARGETS, EntityArgument.entities())
+                .then(Commands.literal("random").executes(context -> color(context, DinosaurEntity::randomizeColors)))
+                .then(region)))
             .then(Commands.literal("torpor")
                 .then(Commands.literal("set").then(Commands.argument(TARGETS, EntityArgument.entities())
                     .then(Commands.argument(AMOUNT, FloatArgumentType.floatArg(0.0F)).executes(DinoModCommand::setTorpor))))
@@ -62,7 +83,7 @@ public final class DinoModCommand {
             }
         }
         if (changed == 0) {
-            context.getSource().sendFailure(Component.translatable("commands.dinomod.torpor.none"));
+            context.getSource().sendFailure(Component.translatable("commands.dinomod.none"));
             return 0;
         }
         int count = changed;
@@ -85,6 +106,23 @@ public final class DinoModCommand {
         }
         int count = tamed;
         context.getSource().sendSuccess(() -> Component.translatable("commands.dinomod.tame.success", count), true);
+        return count;
+    }
+
+    private static int color(CommandContext<CommandSourceStack> context, Consumer<DinosaurEntity> change) throws CommandSyntaxException {
+        int changed = 0;
+        for (Entity entity : EntityArgument.getEntities(context, TARGETS)) {
+            if (entity instanceof DinosaurEntity dinosaur) {
+                change.accept(dinosaur);
+                changed++;
+            }
+        }
+        if (changed == 0) {
+            context.getSource().sendFailure(Component.translatable("commands.dinomod.none"));
+            return 0;
+        }
+        int count = changed;
+        context.getSource().sendSuccess(() -> Component.translatable("commands.dinomod.color.success", count), true);
         return count;
     }
 

@@ -30,6 +30,17 @@ Sources live in `blockbench/` as Bedrock Entity projects.
 - Hitboxes are built from the model: the species' entity class lists which bones can be hit, and as which region. Press F3+B in-game to see them (red head, green body, yellow legs, blue tail).
 - `DinosaurSpecies.load` in the entity class ties the model, hitboxes and animations together.
 
+## Colors
+
+Every dinosaur has up to six color regions. Paint the texture in full color, and add a region map of the same size that says what can change color:
+
+- `textures/entity/<species>_regions.png` uses one plain color per region: 1 red `#FF0000`, 2 green `#00FF00`, 3 blue `#0000FF`, 4 yellow `#FFFF00`, 5 magenta `#FF00FF`, 6 cyan `#00FFFF`. Leave everything else transparent, and it keeps its painted color.
+- The game takes the shading from the painted texture. The lightest scales of a region get the color itself, the others darker shades of it.
+- The species' `ColorPalette` lists the colors each region has in the wild and how common they are. The first one is the default. `DinosaurColor` has all colors, including some that never appear in the wild.
+- For the Tyrannosaurus: 1 upper coat, 2 lower coat, 3 stripes, 4 spikes and brows, 5 eyes, 6 claws and teeth.
+
+Try them with `/dinomod color <targets> random` or `/dinomod color <targets> <region> <color>`.
+
 ## Animations
 
 Animate in the same Blockbench project, then export with **Animation > Export Animations** to `common/src/main/resources/assets/dinomod/animations/entity/<species>.animation.json`.

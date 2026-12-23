@@ -1,5 +1,8 @@
 package net.axelwf.dinomod.entity;
 
+import static net.axelwf.dinomod.entity.ColorPalette.natural;
+import static net.axelwf.dinomod.entity.DinosaurColor.*;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,10 +32,26 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 public class TyrannosaurusEntity extends DinosaurEntity {
-    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("tyrannosaurus", 6.653F, 10.75F, 900.0F, 30, hitRegions());
+    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("tyrannosaurus", 6.653F, 10.75F, 900.0F, 30, naturalColors(), hitRegions());
 
     public TyrannosaurusEntity(EntityType<? extends TyrannosaurusEntity> type, Level level) {
         super(type, level, SPECIES);
+    }
+
+    private static ColorPalette naturalColors() {
+        return new ColorPalette(List.of(
+            // Upper coat
+            List.of(natural(OLIVE, 10), natural(BROWN, 8), natural(SAND, 5), natural(SLATE, 5), natural(FOREST, 4), natural(RUST, 2), natural(CHARCOAL, 2), natural(WHITE, 1)),
+            // Lower coat
+            List.of(natural(CREAM, 10), natural(TAN, 8), natural(SAND, 6), natural(GREY, 4), natural(WHITE, 2), natural(GOLD, 1)),
+            // Stripes
+            List.of(natural(SOOT, 10), natural(UMBER, 8), natural(CHARCOAL, 6), natural(RUST, 3), natural(FOREST, 3), natural(ORANGE, 1), natural(WHITE, 1)),
+            // Spikes and brows
+            List.of(natural(BONE, 10), natural(UMBER, 6), natural(CHARCOAL, 5), natural(RUST, 3), natural(GOLD, 1), natural(RED, 1)),
+            // Eyes
+            List.of(natural(AMBER, 10), natural(YELLOW, 6), natural(GREEN, 3), natural(RED, 1), natural(BLUE, 1)),
+            // Claws and teeth
+            List.of(natural(IVORY, 12), natural(BONE, 6), natural(GREY, 3), natural(CHARCOAL, 1))));
     }
 
     private static Map<String, HitRegion> hitRegions() {

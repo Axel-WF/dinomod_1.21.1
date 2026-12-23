@@ -20,14 +20,15 @@ import net.minecraft.util.GsonHelper;
  * @param runStride the same for the run
  * @param maxTorpor torpor at which it passes out
  * @param diet what it eats, and how much of it to be tamed
+ * @param palette its colors in the wild
  */
-public record DinosaurSpecies(String name, float walkStride, float runStride, float maxTorpor, Diet diet, Skeleton skeleton, HitboxRig hitboxes, AnimationSet animations) {
+public record DinosaurSpecies(String name, float walkStride, float runStride, float maxTorpor, Diet diet, ColorPalette palette, Skeleton skeleton, HitboxRig hitboxes, AnimationSet animations) {
     /** Reads the model and animations from the mod jar, because a dedicated server has no resource packs. */
-    public static DinosaurSpecies load(String name, float walkStride, float runStride, float maxTorpor, int mealsToTame, Map<String, HitRegion> regions) {
+    public static DinosaurSpecies load(String name, float walkStride, float runStride, float maxTorpor, int mealsToTame, ColorPalette palette, Map<String, HitRegion> regions) {
         Skeleton skeleton = Skeleton.read(readBundled(geometryPath(name)));
         AnimationSet animations = AnimationSet.read(readBundled(animationPath(name)), skeleton);
         HitboxRig hitboxes = new HitboxRig(skeleton, animations.firstPose("sleep", skeleton), regions);
-        return new DinosaurSpecies(name, walkStride, runStride, maxTorpor, Diet.of(name, mealsToTame), skeleton, hitboxes, animations);
+        return new DinosaurSpecies(name, walkStride, runStride, maxTorpor, Diet.of(name, mealsToTame), palette, skeleton, hitboxes, animations);
     }
 
     public static String geometryPath(String name) {
@@ -36,6 +37,16 @@ public record DinosaurSpecies(String name, float walkStride, float runStride, fl
 
     public static String animationPath(String name) {
         return "animations/entity/" + name + ".animation.json";
+    }
+
+    /** The painted texture, in its natural colors. */
+    public static String texturePath(String name) {
+        return "textures/entity/" + name + ".png";
+    }
+
+    /** Which parts of the texture belong to which color region. */
+    public static String regionMapPath(String name) {
+        return "textures/entity/" + name + "_regions.png";
     }
 
     private static JsonObject readBundled(String asset) {

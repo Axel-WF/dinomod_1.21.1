@@ -23,9 +23,10 @@
   "commands.dinomod.animate.success": "Playing %s on %s dinosaur(s)",
   "commands.dinomod.animate.none": "No dinosaur there that is free to act",
   "commands.dinomod.torpor.success": "Set torpor to %s on %s dinosaur(s)",
-  "commands.dinomod.torpor.none": "No dinosaur there",
+  "commands.dinomod.none": "No dinosaur there",
   "commands.dinomod.torpor.log.on": "Torpor messages are on",
   "commands.dinomod.torpor.log.off": "Torpor messages are off",
   "commands.dinomod.tame.success": "Tamed %s dinosaur(s)",
-  "commands.dinomod.tame.none": "No wild dinosaur there"
+  "commands.dinomod.tame.none": "No wild dinosaur there",
+  "commands.dinomod.color.success": "Changed the colors of %s dinosaur(s)"
 }

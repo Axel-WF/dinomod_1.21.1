@@ -19,11 +19,12 @@ import net.minecraft.util.GsonHelper;
 
 /** Draws a species with its model, texture and animations from the resource packs, so all three reload with F3+T. */
 public class DinosaurRenderer<T extends DinosaurEntity> extends MobRenderer<T, DinosaurModel<T>> {
-    private final ResourceLocation texture;
+    private final RegionTextures textures;
 
     public DinosaurRenderer(EntityRendererProvider.Context context, DinosaurSpecies species, float shadowRadius) {
         super(context, loadModel(context.getResourceManager(), species), shadowRadius);
-        this.texture = DinoMod.id("textures/entity/" + species.name() + ".png");
+        this.textures = RegionTextures.load(context.getResourceManager(), species, read(context.getResourceManager(), DinosaurSpecies.geometryPath(species.name())));
+        textures.regions().forEach(region -> addLayer(new RegionLayer<>(this, region)));
     }
 
     private static <T extends DinosaurEntity> DinosaurModel<T> loadModel(ResourceManager resources, DinosaurSpecies species) {
@@ -44,7 +45,7 @@ public class DinosaurRenderer<T extends DinosaurEntity> extends MobRenderer<T, D
 
     @Override
     public ResourceLocation getTextureLocation(T entity) {
-        return texture;
+        return textures.base();
     }
 
     /** Vanilla tips mobs over when they die, but this one may already be lying down. */

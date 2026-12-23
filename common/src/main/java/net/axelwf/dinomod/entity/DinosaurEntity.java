@@ -26,6 +26,8 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -37,6 +39,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
@@ -47,13 +50,16 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -73,6 +79,10 @@ public abstract class DinosaurEntity extends TamableAnimal {
     private static final EntityDataAccessor<Boolean> KNOCKED_OUT = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
     /** Share of the maximum in percent, only for how it moves and breathes. */
     private static final EntityDataAccessor<Byte> TORPOR = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BYTE);
+    /** One byte per color region: 0 for the default, or the position of a color plus one. */
+    private static final EntityDataAccessor<Long> COLORS = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.LONG);
+    private static final DinosaurColor[] ALL_COLORS = DinosaurColor.values();
+    private static final String COLORS_TAG = "Colors";
     private static final DinosaurAction[] ACTIONS = DinosaurAction.values();
     /** Vanilla ground movement: a mob's speed squared, times this, is blocks per tick. */
     private static final double GROUND_SPEED_FACTOR = 2.16;
@@ -149,6 +159,7 @@ public abstract class DinosaurEntity extends TamableAnimal {
         builder.define(ACTION, (byte) 0);
         builder.define(KNOCKED_OUT, false);
         builder.define(TORPOR, (byte) 0);
+        builder.define(COLORS, 0L);
     }
 
     @Override
@@ -166,6 +177,7 @@ public abstract class DinosaurEntity extends TamableAnimal {
         super.addAdditionalSaveData(tag);
         torpor.save(tag);
         taming.save(tag);
+        saveColors(tag);
         ContainerHelper.saveAllItems(tag, inventory.getItems(), registryAccess());
     }
 
@@ -174,6 +186,7 @@ public abstract class DinosaurEntity extends TamableAnimal {
         super.readAdditionalSaveData(tag);
         torpor.load(tag);
         taming.load(tag);
+        loadColors(tag);
         ContainerHelper.loadAllItems(tag, inventory.getItems(), registryAccess());
     }
 
@@ -267,6 +280,61 @@ public abstract class DinosaurEntity extends TamableAnimal {
 
     public Torpor torpor() {
         return torpor;
+    }
+
+    public ColorPalette palette() {
+        return species.palette();
+    }
+
+    /** @param region from 1 */
+    public DinosaurColor color(int region) {
+        int index = (int) (entityData.get(COLORS) >> colorShift(region) & 0xFF);
+        return index == 0 || index > ALL_COLORS.length ? palette().defaultColor(region) : ALL_COLORS[index - 1];
+    }
+
+    public void setColor(int region, DinosaurColor color) {
+        long others = entityData.get(COLORS) & ~(0xFFL << colorShift(region));
+        entityData.set(COLORS, others | (color.ordinal() + 1L) << colorShift(region));
+    }
+
+    private static int colorShift(int region) {
+        return (region - 1) * Byte.SIZE;
+    }
+
+    /** Gives it a coat like one from the wild. */
+    public void randomizeColors() {
+        for (int region = 1; region <= ColorPalette.REGIONS; region++) {
+            if (palette().uses(region)) {
+                setColor(region, palette().randomColor(region, random));
+            }
+        }
+    }
+
+    private void saveColors(CompoundTag tag) {
+        CompoundTag colors = new CompoundTag();
+        for (int region = 1; region <= ColorPalette.REGIONS; region++) {
+            if (palette().uses(region)) {
+                colors.putString(Integer.toString(region), color(region).getSerializedName());
+            }
+        }
+        tag.put(COLORS_TAG, colors);
+    }
+
+    private void loadColors(CompoundTag tag) {
+        CompoundTag colors = tag.getCompound(COLORS_TAG);
+        for (int region = 1; region <= ColorPalette.REGIONS; region++) {
+            Tag color = colors.get(Integer.toString(region));
+            if (color != null && palette().uses(region)) {
+                int number = region;
+                DinosaurColor.CODEC.parse(NbtOps.INSTANCE, color).result().ifPresent(known -> setColor(number, known));
+            }
+        }
+    }
+
+    @Override
+    public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType type, @Nullable SpawnGroupData group) {
+        randomizeColors();
+        return super.finalizeSpawn(level, difficulty, type, group);
     }
 
     public Taming taming() {
