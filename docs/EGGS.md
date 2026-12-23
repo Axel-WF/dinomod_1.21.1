@@ -90,5 +90,5 @@ Frost for too cold, steam for too hot, fine cracks for too dry, moss for too wet
 
 ## Open
 
-- **Progression:** when the player gets which setup, the thermometer and the lantern trick, and what they cost. It has to fit nests, loot and saddles, so plan it for the whole mod.
+- What the setups and the lantern trick cost. The stages they belong to are in [PROGRESSION.md](PROGRESSION.md#stages).
 - Different degrees for some species. All of them like 27 to 33 so far.

@@ -50,7 +50,7 @@ public record DinosaurEgg(EntityType<?> species, Map<Integer, DinosaurColor> col
     private static final double CARE_BONUS = 0.1;
     private static final ResourceLocation CARE = DinoMod.id("egg_care");
     /** Named like the colors that dinosaurs save. */
-    private static final Codec<Map<Integer, DinosaurColor>> COLORS_CODEC = Codec.unboundedMap(
+    public static final Codec<Map<Integer, DinosaurColor>> COLORS_CODEC = Codec.unboundedMap(
         Codec.stringResolver(String::valueOf, DinosaurEgg::region), DinosaurColor.CODEC);
     public static final Codec<DinosaurEgg> CODEC = RecordCodecBuilder.create(egg -> egg.group(
         BuiltInRegistries.ENTITY_TYPE.byNameCodec().fieldOf("species").forGetter(DinosaurEgg::species),

@@ -71,6 +71,6 @@ Rotten flesh is no longer needed, because narcotics also work with a brown mushr
 
 ## Later
 
-- Uses for the trophies: weapons, better saddles, decoration.
+- Uses for the trophies: offerings for [the Great Hunt](PROGRESSION.md#the-great-hunt), weapons, better saddles, decoration.
 - Armor from thick hide.
 - Bones that stay behind when a body is empty.

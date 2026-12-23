@@ -11,6 +11,8 @@ import net.axelwf.dinomod.egg.EggBlockEntity;
 import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.nest.NestBlock;
 import net.axelwf.dinomod.nest.NestBlockEntity;
+import net.axelwf.dinomod.work.WorkAntennaBlock;
+import net.axelwf.dinomod.work.WorkAntennaBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -27,6 +29,8 @@ public final class ModBlocks {
     public static final RegistrySupplier<EggBlock> EGG = BLOCKS.register("egg", () -> new EggBlock(BlockBehaviour.Properties.of()
         .mapColor(MapColor.SAND).strength(0.5F).sound(SoundType.BONE_BLOCK).noOcclusion().pushReaction(PushReaction.DESTROY)));
 
+    private static final int ANTENNA_GLOW = 5;
+
     /** One for each size of eggs. */
     public static final Map<EggTraits.Size, RegistrySupplier<NestBlock>> NESTS = new EnumMap<>(EggTraits.Size.class);
 
@@ -37,11 +41,17 @@ public final class ModBlocks {
         }
     }
 
+    public static final RegistrySupplier<WorkAntennaBlock> WORK_ANTENNA = BLOCKS.register("work_antenna", () -> new WorkAntennaBlock(BlockBehaviour.Properties.of()
+        .mapColor(MapColor.COLOR_ORANGE).strength(1.0F).sound(SoundType.COPPER).noOcclusion().lightLevel(state -> ANTENNA_GLOW).pushReaction(PushReaction.DESTROY)));
+
     public static final RegistrySupplier<BlockEntityType<EggBlockEntity>> EGG_ENTITY = ENTITIES.register("egg",
         () -> BlockEntityType.Builder.of(EggBlockEntity::new, EGG.get()).build(null));
 
     public static final RegistrySupplier<BlockEntityType<NestBlockEntity>> NEST_ENTITY = ENTITIES.register("nest",
         () -> BlockEntityType.Builder.of(NestBlockEntity::new, NESTS.values().stream().map(Supplier::get).toArray(Block[]::new)).build(null));
+
+    public static final RegistrySupplier<BlockEntityType<WorkAntennaBlockEntity>> WORK_ANTENNA_ENTITY = ENTITIES.register("work_antenna",
+        () -> BlockEntityType.Builder.of(WorkAntennaBlockEntity::new, WORK_ANTENNA.get()).build(null));
 
     private ModBlocks() {
     }

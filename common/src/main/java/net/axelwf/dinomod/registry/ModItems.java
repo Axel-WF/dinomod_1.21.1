@@ -58,6 +58,9 @@ public final class ModItems {
         ModBlocks.NESTS.forEach((size, nest) -> ITEMS.register("nest_" + size.getSerializedName(), () -> new BlockItem(nest.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN))));
     }
 
+    public static final RegistrySupplier<Item> WORK_ANTENNA = ITEMS.register(
+        "work_antenna", () -> new BlockItem(ModBlocks.WORK_ANTENNA.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
     public static final RegistrySupplier<Item> NARCOTIC = ITEMS.register(
         "narcotic", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 

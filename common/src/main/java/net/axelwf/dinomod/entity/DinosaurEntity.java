@@ -24,6 +24,7 @@ import net.axelwf.dinomod.entity.hitbox.HitboxRig;
 import net.axelwf.dinomod.inventory.DinosaurMenu;
 import net.axelwf.dinomod.mixin.EntityAccessor;
 import net.axelwf.dinomod.registry.ModItems;
+import net.axelwf.dinomod.work.Job;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -188,6 +189,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private final Stamina stamina;
     private final Food food;
     private final Taming taming;
+    private final Work work = new Work(this);
     private final Riding riding;
     private final Pouncing pouncing;
     private final Flying flying;
@@ -310,6 +312,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         stamina.save(tag);
         food.save(tag);
         taming.save(tag);
+        work.save(tag);
         riding.save(tag);
         flying.save(tag);
         diving.save(tag);
@@ -327,6 +330,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         stamina.load(tag);
         food.load(tag);
         taming.load(tag);
+        work.load(tag);
         riding.load(tag);
         flying.load(tag);
         diving.load(tag);
@@ -710,6 +714,20 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return taming;
     }
 
+    public Work work() {
+        return work;
+    }
+
+    /** What it can do for a work antenna, or null. A species with one also needs a {@link net.axelwf.dinomod.entity.ai.WorkGoal}. */
+    public @Nullable Job job() {
+        return null;
+    }
+
+    /** Whether it goes where its owner goes: not when it is wild, told to stay, on a leash or at work. */
+    public boolean followsOwner() {
+        return isTame() && !unableToMoveToOwner() && !work.isEmployed();
+    }
+
     public SimpleContainer inventory() {
         return inventory;
     }
@@ -930,6 +948,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     @Override
     protected void dropEquipment() {
         super.dropEquipment();
+        work.leave();
         inventory.removeAllItems().forEach(this::spawnAtLocation);
         riding.saddle().removeAllItems().forEach(this::spawnAtLocation);
     }
@@ -998,10 +1017,10 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return false;
     }
 
-    /** Leaves its owner's other animals alone. */
+    /** Leaves its owner's other animals alone. One with a job only defends itself. */
     @Override
     public boolean wantsToAttack(LivingEntity target, LivingEntity owner) {
-        return !hasSameOwner(target);
+        return !work.isEmployed() && !hasSameOwner(target);
     }
 
     public boolean hasSameOwner(LivingEntity other) {
@@ -1320,6 +1339,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             torpor.tick();
             taming.tick();
             food.tick();
+            work.tick();
             entityData.set(MAY_BREAK_TREES, DinoModConfig.get().world().breakTrees() && level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING));
             trees.tick();
             if (isActing()) {
@@ -1683,10 +1703,10 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         }
     }
 
-    /** Newborns do not burn themselves on the campfire that hatched them. */
+    /** No thorn gets through its skin, and newborns do not burn themselves on the campfire that hatched them. */
     @Override
     public boolean isInvulnerableTo(DamageSource source) {
-        return super.isInvulnerableTo(source) || source.is(DamageTypes.CAMPFIRE) && !growth.hasReached(GrowthStage.JUVENILE);
+        return super.isInvulnerableTo(source) || source.is(DamageTypes.SWEET_BERRY_BUSH) || source.is(DamageTypes.CAMPFIRE) && !growth.hasReached(GrowthStage.JUVENILE);
     }
 
     @Override

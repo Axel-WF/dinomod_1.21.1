@@ -13,7 +13,7 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 | Under 50 cm | 5x or more, picked by hand so it ends up around 1 to 2.5 blocks |
 
 - Lengths run from nose to tail. Flying animals use their wingspan and the mammoth its shoulder height.
-- There are three exceptions. The Utahraptor's 1.3x was picked by eye in the game. The Parasaurolophus is only 10 blocks long, so he stays handy as a first mount. The Megalodon keeps its real size, taken from the largest estimate, because it would be 46 blocks long at 1.9x.
+- There are four exceptions. The Utahraptor's 1.3x was picked by eye in the game. The Doedicurus is only almost as high as a player, because he is an early helper. The Parasaurolophus is only 10 blocks long, so he stays handy as a first mount. The Megalodon keeps its real size, taken from the largest estimate, because it would be 46 blocks long at 1.9x.
 - Real sizes are rounded estimates for a large adult.
 - Decide the size before modeling. Changing it later means rebuilding the model to keep the skin's pixels right.
 - Roles are ideas, not final.
@@ -60,7 +60,7 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 | 26 | Adalatherium | Late Cretaceous | 52 cm | 4x | **2.1 blocks** | Digs up seeds and roots |
 | 27 | Woolly mammoth | Ice Age | 3 m shoulder height | 1.9x | **5.7 blocks** shoulder height | Snow herds, wood gathering |
 | 28 | Smilodon | Ice Age | 1.75 m | 2.5x | **4.4 blocks** | Snow and mountain ambusher |
-| 29 | Doedicurus | Ice Age | 3.6 m | 1.9x | **6.8 blocks** | Mines stone, curls up when hurt |
+| 29 | Doedicurus | Ice Age | 3.6 m | 1.1x | **4.0 blocks** | First miner, for stone. Curls up when hurt |
 | 30 | Megatherium | Ice Age | 6 m | 1.9x | **11.4 blocks** | Giant sloth, strips trees |
 | 31 | Paraceratherium | Oligocene | 7.4 m | 1.9x | **14.1 blocks** | Caravan animal with a platform |
 

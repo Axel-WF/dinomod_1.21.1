@@ -25,7 +25,7 @@ import org.slf4j.Logger;
  * balanced without breaking anyone's file.
  * <p>Only ask for it on the server. A player on somebody else's server has a file of his own, which does not count there.
  */
-public record DinoModConfig(Hunger hunger, Stamina stamina, Taming taming, Fighting fighting, World world) {
+public record DinoModConfig(Hunger hunger, Stamina stamina, Taming taming, Fighting fighting, Work work, World world) {
     public static final String FILE = "dinomod.json";
 
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -38,9 +38,10 @@ public record DinoModConfig(Hunger hunger, Stamina stamina, Taming taming, Fight
         Stamina.CODEC.fieldOf("stamina").forGetter(DinoModConfig::stamina),
         Taming.CODEC.fieldOf("taming").forGetter(DinoModConfig::taming),
         Fighting.CODEC.fieldOf("fighting").forGetter(DinoModConfig::fighting),
+        Work.CODEC.fieldOf("work").forGetter(DinoModConfig::work),
         World.CODEC.fieldOf("world").forGetter(DinoModConfig::world)).apply(instance, DinoModConfig::new));
     private static final DinoModConfig NORMAL = new DinoModConfig(new Hunger(1.0F, true), new Stamina(1.0F, 1.0F), new Taming(1.0F, 1.0F),
-        new Fighting(1.0F, 1.0F, 1.0F, 1.0F), new World(true));
+        new Fighting(1.0F, 1.0F, 1.0F, 1.0F), new Work(1.0F), new World(true));
 
     private static DinoModConfig current = NORMAL;
 
@@ -141,6 +142,12 @@ public record DinoModConfig(Hunger hunger, Stamina stamina, Taming taming, Fight
         public float damage(boolean tame) {
             return tame ? tameDamage : wildDamage;
         }
+    }
+
+    /** @param speed how often dinosaurs at a work antenna find something */
+    public record Work(float speed) {
+        private static final Codec<Work> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            factor("work", "speed", LEAST).forGetter(Work::speed)).apply(instance, Work::new));
     }
 
     /** @param breakTrees whether big ones run through trees. The game rule {@code mobGriefing} has to allow it as well */

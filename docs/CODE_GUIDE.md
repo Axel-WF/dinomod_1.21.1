@@ -9,6 +9,7 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 - `entity/<Species>Entity.java`: `SPECIES`, attributes, goals, colors, sounds, hit regions
 - `ModEntityTypes` (type **and** attributes, and `dinosaurs()`), `ModItems` (spawn egg and saddle), `DinoModClient` (renderer)
 - `EggTraits` in the species, with one of the three egg sizes, or `null` if it lays none. Region 2 has to be the belly and region 3 the pattern, because the egg shows them
+- Has it a job for [work antennas](PROGRESSION.md#how-to-build-it)? Then `job()` and a `WorkGoal`
 - `en_us.json`: entity, spawn egg, saddle
 - `models/item/<species>_spawn_egg.json` and `<species>_saddle.json`
 - Recipe **and** its advancement in `data/dinomod/advancement/recipes`, or the recipe book never shows it

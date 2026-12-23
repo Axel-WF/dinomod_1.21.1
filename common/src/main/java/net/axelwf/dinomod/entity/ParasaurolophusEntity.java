@@ -18,7 +18,9 @@ import net.axelwf.dinomod.entity.ai.HuntGoal;
 import net.axelwf.dinomod.entity.ai.LeaveWaterGoal;
 import net.axelwf.dinomod.entity.ai.ScavengeGoal;
 import net.axelwf.dinomod.entity.ai.StrollGoal;
+import net.axelwf.dinomod.entity.ai.WorkGoal;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
+import net.axelwf.dinomod.work.Job;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -49,6 +51,7 @@ public class ParasaurolophusEntity extends DinosaurEntity {
     private static final float LOW_ATTACK_HEIGHT = 2.2F / SCALE;
     /** How far in front of his centre his bill reaches the ground. */
     private static final double MOUTH_DISTANCE = 4.0;
+    private static final Job JOB = Job.digging("parasaurolophus", MOUTH_DISTANCE);
     public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("parasaurolophus", 3.25F, 8.2F, 3.6F, 200.0F, 220.0F, 10.0F, 45, new EggTraits(EggTraits.Size.MEDIUM, 30, 40.0F), 12, naturalColors(),
         new Physique(1.7F, 1.0F, 3.4F, 0.3F, 0.35F, 4.0F / SCALE, 1.1F / SCALE, 60.0F / 16.0F, 0.1F, 0.0F, 100, false, new Physique.Agility(8.0F, 2.2F, 0.05F, 0.07F)), sounds(),
         new Mount("torso", new Vector3f(0.0F, 76.3F, 1.0F), 1.3F, RUN_SPEED,
@@ -130,6 +133,7 @@ public class ParasaurolophusEntity extends DinosaurEntity {
         goalSelector.addGoal(5, new ScavengeGoal(this, 1.5, new HuntGoal.Reach(3.0F, 5.0F), true));
         goalSelector.addGoal(5, new ScavengeGoal(this, 1.5, new HuntGoal.Reach(3.0F, 5.0F), false));
         goalSelector.addGoal(6, new FollowGoal(this, RUN_SPEED));
+        goalSelector.addGoal(6, new WorkGoal(this, JOB));
         goalSelector.addGoal(7, new HerdGoal(this, 1.2));
         goalSelector.addGoal(8, new GrazeGoal(this, MOUTH_DISTANCE, false));
         goalSelector.addGoal(9, new StrollGoal(this, 1.0));
@@ -143,6 +147,11 @@ public class ParasaurolophusEntity extends DinosaurEntity {
                 return isTame() && super.canUse();
             }
         });
+    }
+
+    @Override
+    public Job job() {
+        return JOB;
     }
 
     @Override

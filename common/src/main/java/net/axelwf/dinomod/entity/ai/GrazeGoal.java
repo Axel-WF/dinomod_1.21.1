@@ -28,12 +28,10 @@ public final class GrazeGoal extends Goal {
     /** How much further than its mouth it looks for grass, in blocks. */
     private static final double SEARCH_DISTANCE = 10.0;
     private static final int GIVE_UP_TICKS = 200;
-    /** How exactly it has to face the grass, in degrees. */
-    private static final float AIM = 8.0F;
 
     private final DinosaurEntity dinosaur;
     private final Company company;
-    private final double mouthDistance;
+    private final Mouth mouth;
     private final boolean staying;
     private @Nullable BlockPos grass;
     private boolean eating;
@@ -48,7 +46,7 @@ public final class GrazeGoal extends Goal {
     public GrazeGoal(DinosaurEntity dinosaur, double mouthDistance, boolean staying) {
         this.dinosaur = dinosaur;
         this.company = new Company(dinosaur);
-        this.mouthDistance = mouthDistance;
+        this.mouth = new Mouth(dinosaur, mouthDistance);
         this.staying = staying;
         // The order to stay keeps the legs.
         setFlags(staying ? EnumSet.of(Flag.LOOK) : EnumSet.of(Flag.MOVE, Flag.LOOK));
@@ -75,10 +73,8 @@ public final class GrazeGoal extends Goal {
         eating = false;
         swallowed = false;
         giveUpAt = dinosaur.tickCount + GIVE_UP_TICKS;
-        Vec3 way = Vec3.atBottomCenterOf(grass).subtract(dinosaur.position()).multiply(1.0, 0.0, 1.0);
-        if (!staying && way.length() > reach() + 1.0) {
-            Vec3 place = dinosaur.position().add(way.normalize().scale(way.length() - reach()));
-            dinosaur.getNavigation().moveTo(place.x, grass.getY(), place.z, 1.0);
+        if (!staying) {
+            mouth.walkTo(grass);
         }
     }
 
@@ -104,25 +100,17 @@ public final class GrazeGoal extends Goal {
                 swallowed = true;
                 swallow();
             }
-        } else if (grass != null && dinosaur.getNavigation().isDone() && dinosaur.turnTowards(Vec3.atBottomCenterOf(grass)) < AIM) {
-            eating = grassAt(mouth(dinosaur.forward(), reach()), 0) != null && dinosaur.perform(DinosaurAction.GRAZE);
+        } else if (grass != null && dinosaur.getNavigation().isDone() && mouth.aimAt(grass)) {
+            eating = grassAt(mouth.ahead(), 0) != null && dinosaur.perform(DinosaurAction.GRAZE);
             if (!eating) {
                 grass = null;
             }
         }
     }
 
-    private double reach() {
-        return mouthDistance * dinosaur.getScale();
-    }
-
-    private Vec3 mouth(Vec3 direction, double distance) {
-        return dinosaur.position().add(direction.scale(distance));
-    }
-
     /** Right in front of its mouth if possible, or somewhere around. */
     private @Nullable BlockPos findGrass() {
-        BlockPos ahead = grassAt(mouth(dinosaur.forward(), reach()), 0);
+        BlockPos ahead = grassAt(mouth.ahead(), 0);
         if (ahead != null) {
             return ahead;
         }
@@ -130,10 +118,10 @@ public final class GrazeGoal extends Goal {
         for (int i = 0; i < TRIES; i++) {
             Vec3 direction = Vec3.directionFromRotation(0.0F, dinosaur.getRandom().nextFloat() * 360.0F);
             double walk = staying ? 0.0 : dinosaur.getRandom().nextDouble() * SEARCH_DISTANCE;
-            if (owner != null && !company.leavesRoom(owner, mouth(direction, walk))) {
+            if (owner != null && !company.leavesRoom(owner, mouth.at(direction, walk))) {
                 continue;
             }
-            BlockPos found = grassAt(mouth(direction, reach() + walk), staying ? 0 : 1);
+            BlockPos found = grassAt(mouth.at(direction, mouth.reach() + walk), staying ? 0 : 1);
             if (found != null) {
                 return found;
             }
@@ -161,7 +149,7 @@ public final class GrazeGoal extends Goal {
     }
 
     private void swallow() {
-        BlockPos pos = grassAt(mouth(dinosaur.forward(), reach()), 0);
+        BlockPos pos = grassAt(mouth.ahead(), 0);
         if (pos == null) {
             return;
         }

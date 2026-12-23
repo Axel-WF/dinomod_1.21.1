@@ -1,0 +1,82 @@
+{
+  "variants": {
+    "facing=up,light=idle": {
+      "model": "dinomod:block/work_antenna_idle"
+    },
+    "facing=up,light=working": {
+      "model": "dinomod:block/work_antenna_working"
+    },
+    "facing=up,light=full": {
+      "model": "dinomod:block/work_antenna_full"
+    },
+    "facing=down,light=idle": {
+      "model": "dinomod:block/work_antenna_idle",
+      "x": 180
+    },
+    "facing=down,light=working": {
+      "model": "dinomod:block/work_antenna_working",
+      "x": 180
+    },
+    "facing=down,light=full": {
+      "model": "dinomod:block/work_antenna_full",
+      "x": 180
+    },
+    "facing=north,light=idle": {
+      "model": "dinomod:block/work_antenna_idle",
+      "x": 90
+    },
+    "facing=north,light=working": {
+      "model": "dinomod:block/work_antenna_working",
+      "x": 90
+    },
+    "facing=north,light=full": {
+      "model": "dinomod:block/work_antenna_full",
+      "x": 90
+    },
+    "facing=east,light=idle": {
+      "model": "dinomod:block/work_antenna_idle",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,light=working": {
+      "model": "dinomod:block/work_antenna_working",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,light=full": {
+      "model": "dinomod:block/work_antenna_full",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,light=idle": {
+      "model": "dinomod:block/work_antenna_idle",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,light=working": {
+      "model": "dinomod:block/work_antenna_working",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,light=full": {
+      "model": "dinomod:block/work_antenna_full",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,light=idle": {
+      "model": "dinomod:block/work_antenna_idle",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,light=working": {
+      "model": "dinomod:block/work_antenna_working",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,light=full": {
+      "model": "dinomod:block/work_antenna_full",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

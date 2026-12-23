@@ -189,8 +189,18 @@ public final class Food {
         }
         if (bestSlot >= 0) {
             eat(inventory.removeItem(bestSlot, 1), best);
+            return best;
         }
-        return best;
+        // Whoever works lives on what it finds.
+        for (ItemStack stack : dinosaur.work().bag()) {
+            float value = diet.value(stack);
+            if (value > 0.0F) {
+                eat(stack.split(1), value);
+                dinosaur.work().bag().removeIf(ItemStack::isEmpty);
+                return value;
+            }
+        }
+        return 0.0F;
     }
 
     /** Eats as many of these as it has room for, in one bite. */

@@ -46,7 +46,7 @@ public final class SwimAfterOwnerGoal extends Goal {
     @Override
     public boolean canUse() {
         LivingEntity owner = dinosaur.getOwner();
-        return owner != null && dinosaur.isTame() && !dinosaur.unableToMoveToOwner() && owner.level() == dinosaur.level()
+        return owner != null && dinosaur.followsOwner() && owner.level() == dinosaur.level()
             && dinosaur.diving().isSwimming() && owner.getRootVehicle().isInWater();
     }
 

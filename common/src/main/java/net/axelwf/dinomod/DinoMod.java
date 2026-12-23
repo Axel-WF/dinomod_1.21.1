@@ -1,9 +1,14 @@
 package net.axelwf.dinomod;
 
 import dev.architectury.event.events.common.CommandRegistrationEvent;
+import dev.architectury.networking.NetworkManager;
+import dev.architectury.utils.Env;
+import dev.architectury.utils.EnvExecutor;
 import net.axelwf.dinomod.command.DinoModCommand;
 import net.axelwf.dinomod.config.DinoModConfig;
 import net.axelwf.dinomod.network.RiderActionPayload;
+import net.axelwf.dinomod.network.RosterMovePayload;
+import net.axelwf.dinomod.network.RosterViewPayload;
 import net.axelwf.dinomod.registry.ModBlocks;
 import net.axelwf.dinomod.registry.ModComponents;
 import net.axelwf.dinomod.registry.ModCreativeTabs;
@@ -37,6 +42,8 @@ public final class DinoMod {
         ModMenus.register();
         ModGameRules.register();
         RiderActionPayload.register();
+        RosterMovePayload.register();
+        EnvExecutor.runInEnv(Env.SERVER, () -> () -> NetworkManager.registerS2CPayloadType(RosterViewPayload.TYPE, RosterViewPayload.CODEC));
         CommandRegistrationEvent.EVENT.register((dispatcher, registry, selection) -> DinoModCommand.register(dispatcher));
     }
 

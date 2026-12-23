@@ -1,0 +1,186 @@
+# Progression
+
+**Status:** planned with the owner. The [work antenna](#work-antenna) works, with the Parasaurolophus as the first helper. Nothing else is built yet.
+
+From the first night to the Great Hunt: which dinosaur a player gets when, what it is good for, and what all the breeding is for. **Every dinosaur should help to get the next one.**
+
+## Decided by the owner
+
+- Five stages, see below. New animals are chosen to fill them.
+- Helpers do simple work from early on: gathering, farming, mining.
+- Mammals are tamed by [hand feeding](#hand-feeding). Dinosaurs come from [eggs](EGGS.md).
+- Doedicurus is almost as high as a player, and the first miner. The Ankylosaurus comes later, because he even beats a Tyrannosaurus.
+- The endgame is [the Great Hunt](#the-great-hunt): waves of real animals instead of fantasy bosses. You have to breed and raise dinosaurs to survive it.
+- Hunts take place in an arena in a dimension of its own, so nobody can build, dig or cheat.
+- Tame dinosaurs can die for good there. A [cloning machine](#remains-and-cloning) brings them back as babies.
+- The helpers start with the Parasaurolophus.
+- One [screen to choose dinosaurs](#choosing-dinosaurs) for everything that needs some: the antenna now, the altar later.
+
+Everything with a number below is a first value, to tune by playing. What is not in this list is a suggestion.
+
+## Stages
+
+Nothing is locked. Whoever dares to rob a Tyrannosaurus on the first day may try. The danger of the nest and the price of the saddle make the order.
+
+| Stage | Materials | Goal | Helpers | Animals |
+|---|---|---|---|---|
+| 1. Survivor | Wood, stone, copper | Stay alive, find the first nest | Adalatherium: seeds and small fields. Castorocauda: waters crops | Remade farm animals |
+| 2. Egg thief | Iron, tranquilizer arrows | Steal a first egg and hatch it at a campfire | Doedicurus: stone. Dung beetle: fertilizer | Parasaurolophus, Utahraptor |
+| 3. Rider | First saddle, thermometer | Ride, travel, steal from guarded nests | Parasaurolophus: berries and seeds | Pteranodon, Triceratops, Stegosaurus, Chimerarachne |
+| 4. Rancher | Diamonds, redstone incubator | Raise the giants, start breeding | Ankylosaurus: ore. Mammoth: wood | Ankylosaurus, Spinosaurus, Allosaurus, Argentavis |
+| 5. Master | Nether, smart incubator, cloning machine | Breed for stats and colors, win the Great Hunt | | Tyrannosaurus, Megalodon |
+
+- Strong and slow is a puzzle of its own: nobody beats an Ankylosaurus early, but everybody can outrun him with his egg.
+- Every stage ends with a small Hunt as a test.
+
+## Work antenna
+
+An antenna that a player sticks onto a container. His dinosaurs work around it and bring everything there.
+
+### For the player
+
+- **Placing:** sneak and right-click the top or any side of a container. It works with chests, barrels, hoppers and everything from other mods that takes items from pipes. When the container goes, the antenna drops.
+- **Sending them to work:** right-click the antenna and choose, see [below](#choosing-dinosaurs). It has 4 places.
+- **Its light:** green when somebody works, yellow when nobody does, red when the container is full.
+- **Price:** 3 copper ingots and a smooth stone slab, so that it already fits stage 1.
+- **The screen** also says what everybody is doing, for example when the container is full or there is no way to it.
+
+### For the dinosaur
+
+- It works up to 24 blocks away from the antenna, only on ground it can walk to.
+- What it finds goes into a bag of its own, apart from the inventory that belongs to its owner. With 16 items, or after 5 minutes, it walks to the container and empties it there. When it is sent away, the rest goes into its inventory.
+- It empties its bag through a thin wall when there is no way in, but not from further away than 6 blocks.
+- It eats from what it carries when it is hungry, so it feeds itself.
+- It runs from hunters and defends itself like always, and goes back to work afterwards. It does not join the fights of its owner. Newborns do not work.
+- Told to stay, ridden or knocked out it pauses.
+- It only works while it is loaded, like growing and hatching. Nothing is added up later.
+
+### Parasaurolophus
+
+- He walks to a patch of grass, digs with his bill (the `graze` animation) and finds something: mostly sweet berries, often seeds, seldom pumpkin or melon seeds.
+- He also picks ripe berry bushes and leaves them standing, unless the game rule `mobGriefing` is off. Thorns do not hurt dinosaurs.
+- About one find every 40 seconds, so roughly 90 per hour. He eats some of it, so measured over an hour about 75 arrived. More than wandering around, less than a real farm.
+- Digging does not hurt the grass, or the land around a base would turn into dirt. Every patch needs 10 minutes until there is something in it again, so more dinosaurs need more land.
+
+### How to build it
+
+- One goal for all jobs: look for work, walk there, do it, carry it home. A species only says **what** it works on, with which animation, and which loot table it uses. Then Doedicurus and the others are a few lines each.
+- The finds are loot tables in `data/dinomod/loot_table/gameplay/`, so data packs can change them.
+- The dinosaur remembers its antenna, and the antenna who is registered. When they disagree, for example after one of them was not loaded, the antenna is right.
+- **Containers of other mods:** vanilla's `Container` is not enough. Fabric has `ItemStorage.SIDED` and NeoForge `Capabilities.ItemHandler.BLOCK`. That is the first code that has to differ between the loaders, so keep it to one small method: put this in there, and return what does not fit.
+- `GrazeGoal` already knows how to reach the ground with the mouth. Share that part instead of copying it.
+- `work.speed` in the [config](../README.md) changes how often they find something.
+- **A new helper:** `job()` in its species and a `WorkGoal` in its goals, a block tag `<species>_digs` and a loot table `gameplay/digging/<species>`. Mining will need more than digging in the ground, so `Job` grows with Doedicurus.
+
+## Choosing dinosaurs
+
+One screen for everything that needs dinosaurs, after a sketch of the owner:
+
+1. **Info panel** at the top. The antenna shows its light, what the job is and how full the container is. The altar will show the Hunt, the offering and the points.
+2. **Registered dinosaurs** in the middle, one place for each. Click one to send it away again.
+3. **List of your dinosaurs** at the bottom, to scroll. Click one to register it.
+
+- Every entry shows a small picture in its own colors, name, sex, health and how far away it is.
+- **The list has your tame dinosaurs within 48 blocks.** Those further away are not loaded, so the game does not know how they are, and they would have to walk there anyway.
+- The ones that do not fit stay in the list in grey, with the reason: too young, does not know this job, works somewhere else, knocked out.
+- Every dinosaur is registered in one place at a time. Registering it somewhere else asks first.
+- **Teammates:** at an antenna they can also register and send away each other's dinosaurs, so anybody can rearrange the workers. In a Hunt everybody only registers his own. For now a team is a vanilla one, see `/team`. Mods such as FTB Teams can be added in `Party`.
+- A place remembers name, species and colors, so it still shows a dinosaur that is not loaded. When it dies or changes its owner the place gets free, and when the block goes, everybody is.
+
+What the block decides is in `RosterHost`: how many places there are, who fits, who may move whom, and what the info panel says. Everything else is shared: `RosterMenu` and `RosterScreen`. The altar needs points instead of places, which is not built yet.
+
+## Hand feeding
+
+For mammals and other small animals that lay no eggs.
+
+- Its favorite food raises its **trust**. Then it chews for about 2 minutes before it takes more.
+- Small ones need about 5 meals, Doedicurus about 10.
+- Come slowly. Running scares it away, and hitting it costs trust.
+- Trust fades slowly when nobody comes for a day.
+- Megalodons are no mammals and lay no eggs either. How to get one is open.
+
+## New helpers
+
+Models wait until the four that are being made are done: Stegosaurus, Allosaurus, Chimerarachne and Argentavis. Then in this order:
+
+| Animal | Size | Job |
+|---|---|---|
+| Doedicurus | About 4 blocks long and 1.8 high | Mines stone. Hits small enemies with his tail, curls into a ball against big ones and rolls away |
+| Adalatherium | 2.1 blocks | Digs up seeds, harvests and replants small fields |
+| Castorocauda | 2.3 blocks | Swims, then shakes its wet fur over the crops, and they grow faster |
+| Dung beetle | 1 block | Makes fertilizer |
+
+Helpers stay slower than a player who does it himself, or a farm built with redstone. They save walking, not playing.
+
+## Remains and cloning
+
+- When a tame dinosaur dies, it leaves its **remains**: one item with its species, colors, sex, stats and name. **Build this long before the machine,** so that nobody loses one for good until then.
+- The **cloning machine** is a big glass tank full of liquid, like the one Mewtwo comes from. The baby floats inside and grows until the tank opens.
+- It comes out as a **baby** and has to grow up again. So death costs time, but not the bloodline.
+- One set of remains makes one baby, so nobody can copy his best dinosaur.
+- It costs a lot of power and material, and belongs to the end of stage 4.
+- Remains touch `die`, `becomeCarcass` and `Carcass`.
+
+## The Great Hunt
+
+The endgame, and the reason to breed. An altar at home opens the way to an arena, where the animals come in waves.
+
+### How it goes
+
+Decided by the owner, except where it says suggestion.
+
+1. Players place an **altar** at home, put an offering on it and [choose their dinosaurs](#choosing-dinosaurs). Each one costs **points**. Suggestion: 12 per Hunt, 3 for a Tyrannosaurus, 1 for a Utahraptor, the same points as for [spawning](SPAWNING.md#how-many).
+2. Players and dinosaurs appear at a **second altar in the middle of the arena**.
+3. The animals come from all sides and go for that altar. Whoever hurts them becomes their target, player or dinosaur. So a strong team protects the altar by fighting, not by standing around.
+4. **It is lost when the altar breaks or the player dies.** Then the wild ones disappear, and the dinosaurs that are still alive go back to the altar at home. The player comes back into the empty arena once, to collect the remains, and leaves through the altar. The offering is gone.
+5. When it is won, the altar gives the reward, and everybody goes home.
+
+- What dies stays dead, and leaves its [remains](#remains-and-cloning).
+- Wild ones leave no loot and no carcass, or this would be the best farm in the game.
+
+### The arena
+
+- One empty dimension with a place for every group, 1000 blocks apart, like in the owner's mod Dungeonal Dimensions. Several groups can hunt at the same time.
+- Unlike there, places are **used again**, because nothing in them can be damaged. So the world does not grow with every Hunt.
+- Nobody can break, place, burn or flood anything. Our own dinosaurs break no trees there either.
+- About 150 blocks wide, with an invisible ceiling, so nobody flies away.
+- Normal rules, not those of the Nether, where water evaporates.
+- Everybody returns to where he came from. That has to be saved, and so do the wave and who is still alive. After a restart it goes on, and when nobody comes back for 5 minutes it is lost.
+- The first arenas are simple ones to test with. Better ones can come later, one for each kind.
+
+### Kinds
+
+The offering decides who comes. Most trophies have no other use yet, see [LOOT.md](LOOT.md).
+
+| Hunt | Offering | Who comes | Possible |
+|---|---|---|---|
+| Predators | Teeth, sickle claw | Utahraptors, then Tyrannosaurus | Now |
+| Herbivores | Horns, tail club | A stampede that does not run away this time | Now |
+| Mammals | Fur, tusks | Mammoths, Smilodons and others | Needs more mammals |
+| Insects | Stinger, silk | Swarms, out of the ground | Needs more than the Chimerarachne |
+| Mixed | One of each | Everybody. The finale | Last |
+
+- Three sizes each: small for stage 2 and 3, medium for stage 4, large for bred dinosaurs only.
+- Many small ones and a few giants per wave, with a theme for each wave.
+- The last one is an **alpha**: a real species, but bigger, scarred and in a rare color.
+- Rewards: colors that do not appear in the wild, decorations for saddles, parts for the smart incubator and the cloning machine.
+
+### Risk
+
+**Many giants at once are expensive.** One costs far more than a cow. Measure 5, 10 and 20 of them fighting before planning the waves, and never let the next wave come before most of the last one is gone.
+
+## Order
+
+1. Work antenna with the Parasaurolophus. **Done**
+2. Nests in the world, parents and the theft, in a session of their own, see [SPAWNING.md](SPAWNING.md)
+3. Hand feeding, then Doedicurus and the other small helpers
+4. Remains
+5. Better [setups for eggs](EGGS.md#setups), breeding and stats
+6. Cloning machine
+7. A first Hunt with predators, to test how many the game can take. Then the others
+
+## Open
+
+- What powers the incubators and the cloning machine: fuel, redstone or something of our own.
+- Hunts for several players: more animals come for more players, and everybody registers his own dinosaurs, that is decided. Open is whether it is lost with the first death or the last, and whether they share the points. Suggestion: the last, and everybody has points of his own.
+- How to get a Megalodon.

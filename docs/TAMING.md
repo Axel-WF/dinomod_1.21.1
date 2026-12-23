@@ -25,7 +25,7 @@ Find a nest, steal an egg, hatch it, raise the baby. Knocking out no longer tame
 - In a herd only the parents hunt the thief. The others close ranks around the young. A Triceratops takes about 27 full arrows to knock out, so nobody can put a whole herd to sleep.
 - Parents left alive lay again: every few minutes there is a chance for a new egg. Lost members come back slowly, but a nest never grows past its first size. Sizes, numbers and how it works are in [SPAWNING.md](SPAWNING.md#nests).
 - Placed when the world is made, with distance between them. That keeps them out of the limit for animals.
-- Pteranodons nest on cliffs. Megalodons and mammals have no eggs and need another way, which is open.
+- Pteranodons nest on cliffs. Mammals have no eggs and are tamed by [hand feeding](PROGRESSION.md#hand-feeding). Megalodons need another way, which is open.
 
 ## The hunt for the thief
 

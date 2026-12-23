@@ -41,9 +41,9 @@ final class Company {
         this.dinosaur = dinosaur;
     }
 
-    /** Whoever it follows right now, or null if it is wild, told to stay, or its owner is not here. */
+    /** Whoever it follows right now, or null if it is wild, told to stay, at work, or its owner is not here. */
     @Nullable LivingEntity owner() {
-        LivingEntity owner = dinosaur.isTame() && !dinosaur.unableToMoveToOwner() ? dinosaur.getOwner() : null;
+        LivingEntity owner = dinosaur.followsOwner() ? dinosaur.getOwner() : null;
         return owner != null && owner.level() == dinosaur.level() ? owner : null;
     }
 

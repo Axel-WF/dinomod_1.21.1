@@ -1,0 +1,6 @@
+{
+  "parent": "dinomod:block/work_antenna",
+  "textures": {
+    "light": "dinomod:block/work_antenna_working"
+  }
+}

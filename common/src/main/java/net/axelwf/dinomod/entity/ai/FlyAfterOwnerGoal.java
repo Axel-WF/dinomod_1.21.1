@@ -27,7 +27,7 @@ public final class FlyAfterOwnerGoal extends FlyGoal {
     @Override
     public boolean canUse() {
         LivingEntity owner = dinosaur.getOwner();
-        if (owner == null || !dinosaur.isTame() || dinosaur.unableToMoveToOwner() || owner.level() != dinosaur.level()) {
+        if (owner == null || !dinosaur.followsOwner() || owner.level() != dinosaur.level()) {
             return false;
         }
         return dinosaur.isAirborne() || (isFar(owner) || Math.abs(owner.getY() - dinosaur.getY()) > START_HEIGHT && dinosaur.distanceTo(owner) > RADIUS)
@@ -38,7 +38,7 @@ public final class FlyAfterOwnerGoal extends FlyGoal {
     @Override
     public boolean canContinueToUse() {
         LivingEntity owner = dinosaur.getOwner();
-        return owner != null && dinosaur.isTame() && !dinosaur.unableToMoveToOwner() && owner.level() == dinosaur.level()
+        return owner != null && dinosaur.followsOwner() && owner.level() == dinosaur.level()
             && !isDone();
     }
 

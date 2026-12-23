@@ -41,6 +41,7 @@ The game rule `dinomodVanillaMobs` decides whether vanilla mobs still appear by 
 | `taming.sleep_time` | How long they stay knocked out | 0.1 to 100 |
 | `fighting.wild_health`, `wild_damage` | Health and damage of wild ones | Health 0.1 to 100, damage 0 to 100 |
 | `fighting.tame_health`, `tame_damage` | The same for tame ones | |
+| `work.speed` | How often dinosaurs at a [work antenna](#work-antennas) find something | 0.1 to 100 |
 | `world.break_trees` | Whether the big ones break trees. The game rule `mobGriefing` has to be on as well | true or false |
 
 - Numbers are factors: 1 is normal, 2 is twice as much, 0.5 is half.
@@ -170,6 +171,16 @@ What each species drops is in [docs/LOOT.md](docs/LOOT.md): meat, prime meat fro
 - Smaller ones drop everything at once, like any mob.
 - Thick hide replaces leather in every saddle.
 - Raw meat and raw prime meat can be cooked. For meat eaters prime meat is a whole meal and the rest half of one. The Spinosaurus prefers fish, so for him both raw ones are half a meal, and he does not take them cooked.
+
+## Work antennas
+
+A Parasaurolophus can gather berries and seeds for you. The plan behind it is in [PROGRESSION.md](docs/PROGRESSION.md#work-antenna).
+
+- Craft the antenna from 3 copper ingots and a smooth stone slab. Sneak and right-click a chest or anything else that holds items to stick it on, also from other mods.
+- Right-click the antenna and click a dinosaur in the list. Click it again at the top to send it away.
+- It works up to 24 blocks around, brings everything to the container, and eats some of it. While it works it does not follow you.
+- The light is green when somebody works, yellow when nobody does, and red when the container is full.
+- Players in the same `/team` can move each other's dinosaurs there.
 
 ## Growing
 
