@@ -1,0 +1,33 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {"identifier": "geometry.pteranodon_saddle", "texture_width": 128, "texture_height": 64, "visible_bounds_width": 13, "visible_bounds_height": 6, "visible_bounds_offset": [0, 2, 0]},
+			"bones": [
+				{"name": "root", "pivot": [0, 0, 0]},
+				{"name": "body", "parent": "root", "pivot": [0, 25, 13], "rotation": [-20, 0, 0]},
+				{"name": "torso", "parent": "body", "pivot": [0, 25.08, 4.46], "cubes": [
+					{"origin": [-7, 30.98, -5.79], "size": [14, 1, 13], "uv": [0, 0]},
+					{"origin": [-5, 31.83, -3.54], "size": [10, 1, 9], "uv": [80, 0]},
+					{"origin": [-7.7, 26.93, -2.54], "size": [1, 4, 8], "uv": [62, 0]},
+					{"origin": [6.7, 26.93, -2.54], "size": [1, 4, 8], "uv": [62, 0], "mirror": true},
+					{"origin": [-7.25, 17.73, 1.36], "size": [1, 10, 3], "uv": [54, 0]},
+					{"origin": [6.25, 17.73, 1.36], "size": [1, 10, 3], "uv": [54, 0], "mirror": true},
+					{"origin": [-7, 17.48, 1.21], "size": [14, 1, 3], "uv": [0, 14]},
+					{"origin": [-5, 30.38, 8.56], "size": [10, 3, 3], "uv": [54, 13]},
+					{"origin": [-4, 30.23, 8.41], "size": [1, 3, 3], "uv": [118, 0]},
+					{"origin": [3, 30.23, 8.41], "size": [1, 3, 3], "uv": [118, 0], "mirror": true}
+				]},
+				{"name": "saddle_pommel", "parent": "torso", "pivot": [0, 32.08, -4.54], "rotation": [0, 0, 0], "cubes": [
+					{"origin": [-4.5, 31.68, -5.44], "size": [9, 2, 2], "uv": [106, 10]},
+					{"origin": [-3.2, 33.53, -5.04], "size": [1, 3, 1], "uv": [118, 6]},
+					{"origin": [2.2, 33.53, -5.04], "size": [1, 3, 1], "uv": [118, 6], "mirror": true},
+					{"origin": [-4, 36.38, -5.19], "size": [8, 1, 1], "uv": [34, 14]}
+				]},
+				{"name": "saddle_cantle", "parent": "torso", "pivot": [0, 32.08, 6.06], "rotation": [-18, 0, 0], "cubes": [
+					{"origin": [-5.5, 31.78, 5.66], "size": [11, 4, 2], "uv": [80, 10]}
+				]}
+			]
+		}
+	]
+}
