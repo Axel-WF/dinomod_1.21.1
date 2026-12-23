@@ -109,6 +109,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private static final EntityDataAccessor<Boolean> CARCASS = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
     /** Whether game rules and config let it break trees. A rider's game moves it, and only the server knows those. */
     private static final EntityDataAccessor<Boolean> MAY_BREAK_TREES = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> FEMALE = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final String FEMALE_TAG = "Female";
     private static final DinosaurColor[] ALL_COLORS = DinosaurColor.values();
     private static final String COLORS_TAG = "Colors";
     private static final DinosaurAction[] ACTIONS = DinosaurAction.values();
@@ -269,6 +271,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         builder.define(DIVING, false);
         builder.define(CHARGING, false);
         builder.define(GROWN, 1.0F);
+        builder.define(FEMALE, false);
         builder.define(CARCASS, false);
         builder.define(MAY_BREAK_TREES, false);
     }
@@ -312,6 +315,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         diving.save(tag);
         carcass.save(tag);
         saveColors(tag);
+        tag.putBoolean(FEMALE_TAG, isFemale());
         ContainerHelper.saveAllItems(tag, inventory.getItems(), registryAccess());
     }
 
@@ -328,6 +332,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         diving.load(tag);
         carcass.load(tag);
         loadColors(tag);
+        // Those from before there were females get one or the other for good.
+        setFemale(tag.contains(FEMALE_TAG) ? tag.getBoolean(FEMALE_TAG) : (getUUID().getLeastSignificantBits() & 1L) == 0L);
         ContainerHelper.loadAllItems(tag, inventory.getItems(), registryAccess());
     }
 
@@ -503,6 +509,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         AgeableMob child = (AgeableMob) getType().create(level);
         if (child instanceof DinosaurEntity dinosaur) {
             dinosaur.randomizeColors();
+            dinosaur.setFemale(random.nextBoolean());
         }
         return child;
     }
@@ -652,6 +659,14 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return (region - 1) * Byte.SIZE;
     }
 
+    public boolean isFemale() {
+        return entityData.get(FEMALE);
+    }
+
+    public void setFemale(boolean female) {
+        entityData.set(FEMALE, female);
+    }
+
     /** Gives it a coat like one from the wild. */
     public void randomizeColors() {
         for (int region = 1; region <= ColorPalette.REGIONS; region++) {
@@ -685,6 +700,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType type, @Nullable SpawnGroupData group) {
         randomizeColors();
+        setFemale(random.nextBoolean());
         food.fill(Mth.nextFloat(random, LEAST_FOOD_IN_THE_WILD, 1.0F));
         // Vanilla would turn some animals of a group into babies.
         return super.finalizeSpawn(level, difficulty, type, group == null ? new AgeableMobGroupData(false) : group);
@@ -1665,6 +1681,12 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         } finally {
             struckPart = previous;
         }
+    }
+
+    /** Newborns do not burn themselves on the campfire that hatched them. */
+    @Override
+    public boolean isInvulnerableTo(DamageSource source) {
+        return super.isInvulnerableTo(source) || source.is(DamageTypes.CAMPFIRE) && !growth.hasReached(GrowthStage.JUVENILE);
     }
 
     @Override

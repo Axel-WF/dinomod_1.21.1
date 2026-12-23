@@ -4,6 +4,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -11,19 +12,26 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.config.DinoModConfig;
+import net.axelwf.dinomod.egg.DinosaurEgg;
 import net.axelwf.dinomod.entity.ColorPalette;
 import net.axelwf.dinomod.entity.DinosaurAction;
 import net.axelwf.dinomod.entity.DinosaurColor;
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.DinosaurSpecies;
 import net.axelwf.dinomod.entity.TorporLog;
+import net.axelwf.dinomod.registry.ModEntityTypes;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Tools for testing.
@@ -33,6 +41,7 @@ import net.minecraft.world.entity.Entity;
  * <li>{@code /dinomod torpor log <enabled>} turns the torpor and taming messages in the chat on or off.
  * <li>{@code /dinomod tame <targets>} makes dinosaurs yours right away.
  * <li>{@code /dinomod growth set <targets> <percent>} makes dinosaurs younger or older. 0 is a newborn, 100 an adult.
+ * <li>{@code /dinomod egg <species>} gives you an egg with colors from the wild.
  * <li>{@code /dinomod food set <targets> <percent>} makes dinosaurs hungry or full. 0 is starving, 100 is full.
  * <li>{@code /dinomod color <targets> random} gives dinosaurs a new coat like one from the wild.
  * <li>{@code /dinomod color <targets> <region> <color>} changes one color region.
@@ -67,10 +76,18 @@ public final class DinoModCommand {
                 });
             }));
         }
+        LiteralArgumentBuilder<CommandSourceStack> egg = Commands.literal("egg");
+        for (Supplier<? extends EntityType<? extends DinosaurEntity>> type : ModEntityTypes.dinosaurs()) {
+            DinosaurSpecies species = DinosaurSpecies.of(type.get());
+            if (species.eggs() != null) {
+                egg.then(Commands.literal(species.name()).executes(context -> giveEgg(context, type.get())));
+            }
+        }
         dispatcher.register(Commands.literal(DinoMod.MOD_ID)
             .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
             .then(Commands.literal("reload").executes(DinoModCommand::reload))
             .then(Commands.literal("animate").then(targets))
+            .then(egg)
             .then(Commands.literal("tame").then(Commands.argument(TARGETS, EntityArgument.entities()).executes(DinoModCommand::tame)))
             .then(Commands.literal("growth").then(Commands.literal("set").then(Commands.argument(TARGETS, EntityArgument.entities())
                 .then(Commands.argument(PERCENT, FloatArgumentType.floatArg(0.0F, 100.0F)).executes(DinoModCommand::setGrowth)))))
@@ -92,6 +109,16 @@ public final class DinoModCommand {
             return 0;
         }
         context.getSource().sendSuccess(() -> Component.translatable("commands.dinomod.reload.success", DinoModConfig.FILE), true);
+        return 1;
+    }
+
+    private static int giveEgg(CommandContext<CommandSourceStack> context, EntityType<?> type) throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        ItemStack stack = DinosaurEgg.natural(type, player.getRandom()).toStack();
+        context.getSource().sendSuccess(() -> Component.translatable("commands.dinomod.egg.success", stack.getHoverName()), true);
+        if (!player.addItem(stack)) {
+            player.drop(stack, false);
+        }
         return 1;
     }
 

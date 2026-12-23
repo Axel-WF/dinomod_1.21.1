@@ -48,7 +48,7 @@ public class MegalodonEntity extends DinosaurEntity {
     private static final float HEALING = 0.05F;
     /** Enough to break any boat. */
     private static final float BOAT_DAMAGE = 20.0F;
-    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("megalodon", 0.0F, 0.0F, 13.0F, 1100.0F, 220.0F, 25.0F, 120, 35, naturalColors(),
+    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("megalodon", 0.0F, 0.0F, 13.0F, 1100.0F, 220.0F, 25.0F, 120, null, 35, naturalColors(),
         new Physique(1.0F, 0.0F, 5.9F, 0.9F, 0.5F, 16.0F, 1.0F, 4.5F, 0.1F, 0.0F, 200, false, new Physique.Agility(4.0F, 1.0F, 0.02F, 0.05F)), sounds(),
         new Mount("chest_top", new Vector3f(0.0F, 85.3F, -46.0F), 0.0F, 0.0F, new Mount.BiteArea(3.0F, 15.0F, 8.0F, 6.0F, 2.0F), 0.0F, 4.0F, 19.0F), Attacks.BITES, null, null,
         new Dive(new FreeMotion(9.0F, 15.0F, 1.5F, 5.0F, 8.0F, 2.5F, 50.0F, 45.0F), 15.0F, 0.0F, 3.1F, 10.6F, 8.2F, 0.0F, 1.0F, true), null, false, hitRegions(),

@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.axelwf.dinomod.animation.NewbornShape;
+import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
 import net.axelwf.dinomod.entity.ai.AttackOnSightGoal;
 import net.axelwf.dinomod.entity.ai.FishGoal;
@@ -52,7 +53,7 @@ public class SpinosaurusEntity extends DinosaurEntity {
     private static final double SIGHT = 16.0;
     private static final double WATER_SIGHT = 28.0;
     private static final float HEALTH_PER_FISH = 5.0F;
-    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("spinosaurus", 6.25F, 10.2F, 18.0F, 850.0F, 180.0F, 18.0F, 120, 25, naturalColors(),
+    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("spinosaurus", 6.25F, 10.2F, 18.0F, 850.0F, 180.0F, 18.0F, 120, new EggTraits(EggTraits.Size.LARGE, 60, 60.0F), 25, naturalColors(),
         new Physique(1.2F, 1.25F, 3.0F, 0.5F, 0.5F, 14.0F, 1.0F, 117.0F / 16.0F, 0.25F, 0.0F, 200, true, new Physique.Agility(5.0F, 1.3F, 0.025F, 0.05F)), sounds(),
         new Mount("chest", new Vector3f(0.0F, 131.5F, -71.0F), 1.2F, RUN_SPEED,
             new Mount.BiteArea(3.0F, 14.5F, 7.0F, 8.5F, 2.0F), LOW_BITE_HEIGHT, 3.5F, 16.0F), Attacks.BITES, null, null,

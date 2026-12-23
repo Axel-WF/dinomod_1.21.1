@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.axelwf.dinomod.animation.NewbornShape;
+import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
 import net.axelwf.dinomod.entity.ai.AlarmGoal;
 import net.axelwf.dinomod.entity.ai.FleeGoal;
@@ -48,7 +49,7 @@ public class ParasaurolophusEntity extends DinosaurEntity {
     private static final float LOW_ATTACK_HEIGHT = 2.2F / SCALE;
     /** How far in front of his centre his bill reaches the ground. */
     private static final double MOUTH_DISTANCE = 4.0;
-    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("parasaurolophus", 3.25F, 8.2F, 3.6F, 200.0F, 220.0F, 10.0F, 45, 12, naturalColors(),
+    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("parasaurolophus", 3.25F, 8.2F, 3.6F, 200.0F, 220.0F, 10.0F, 45, new EggTraits(EggTraits.Size.MEDIUM, 30, 40.0F), 12, naturalColors(),
         new Physique(1.7F, 1.0F, 3.4F, 0.3F, 0.35F, 4.0F / SCALE, 1.1F / SCALE, 60.0F / 16.0F, 0.1F, 0.0F, 100, false, new Physique.Agility(8.0F, 2.2F, 0.05F, 0.07F)), sounds(),
         new Mount("torso", new Vector3f(0.0F, 76.3F, 1.0F), 1.3F, RUN_SPEED,
             new Mount.BiteArea(0.6F / SCALE, 4.6F / SCALE, 3.5F / SCALE, 3.5F / SCALE, 1.5F / SCALE), LOW_ATTACK_HEIGHT, 2.8F, 7.5F / SCALE),

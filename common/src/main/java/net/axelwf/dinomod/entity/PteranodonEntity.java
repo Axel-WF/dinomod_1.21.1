@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.axelwf.dinomod.animation.NewbornShape;
+import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
 import net.axelwf.dinomod.entity.ai.FleeGoal;
 import net.axelwf.dinomod.entity.ai.FlyAfterOwnerGoal;
@@ -42,7 +43,7 @@ public class PteranodonEntity extends DinosaurEntity {
     private static final float RUN_SPEED = 2.06F;
     /** Targets that do not stand taller than this are bitten at the ground. A player does not. */
     private static final float LOW_BITE_HEIGHT = 2.0F;
-    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("pteranodon", 2.0F, 4.0F, 2.4F, 170.0F, 100.0F, 5.0F, 45, 10, naturalColors(),
+    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("pteranodon", 2.0F, 4.0F, 2.4F, 170.0F, 100.0F, 5.0F, 45, new EggTraits(EggTraits.Size.SMALL, 30, 60.0F), 10, naturalColors(),
         new Physique(1.2F, 0.5F, 1.2F, 0.2F, 0.35F, 4.0F, 1.0F, 23.0F / 16.0F, 0.09F, 0.0F, 40, false, new Physique.Agility(9.0F, 2.5F, 0.05F, 0.08F)), sounds(),
         new Mount("torso", new Vector3f(0.0F, 33.33F, 0.46F), 1.2F, RUN_SPEED,
             new Mount.BiteArea(0.6F, 6.0F, 4.0F, 3.5F, 1.5F), LOW_BITE_HEIGHT, 2.2F, 7.5F), Attacks.BITES,

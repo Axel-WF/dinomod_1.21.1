@@ -1,0 +1,17 @@
+{
+  "parent": "dinomod:item/egg_small",
+  "overrides": [
+    {
+      "predicate": {
+        "dinomod:size": 0.5
+      },
+      "model": "dinomod:item/egg_medium"
+    },
+    {
+      "predicate": {
+        "dinomod:size": 1.0
+      },
+      "model": "dinomod:item/egg_large"
+    }
+  ]
+}

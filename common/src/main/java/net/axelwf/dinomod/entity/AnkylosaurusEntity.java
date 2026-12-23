@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.axelwf.dinomod.animation.NewbornShape;
+import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
 import net.axelwf.dinomod.entity.ai.FleeGoal;
 import net.axelwf.dinomod.entity.ai.FollowGoal;
@@ -52,7 +53,7 @@ public class AnkylosaurusEntity extends DinosaurEntity {
     private static final int ROAR_IMPACT_TICK = 36;
     private static final Sound CLUB_IMPACT = new Sound(SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.5F, 0.6F);
     private static final int CLUB_DUST = 40;
-    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("ankylosaurus", 2.75F, 5.0F, 3.0F, 700.0F, 160.0F, 16.0F, 120, 20, naturalColors(),
+    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("ankylosaurus", 2.75F, 5.0F, 3.0F, 700.0F, 160.0F, 16.0F, 120, new EggTraits(EggTraits.Size.MEDIUM, 60, 40.0F), 20, naturalColors(),
         new Physique(2.7F, 1.0F, 3.3F, 0.45F, 0.35F, 9.0F, 1.0F, 58.0F / 16.0F, 0.09F, 0.0F, 180, true, new Physique.Agility(10.0F, 2.0F, 0.02F, 0.04F)), sounds(),
         new Mount("torso", new Vector3f(0.0F, 80.0F, 0.0F), 1.3F, RUN_SPEED, new Mount.BiteArea(1.0F, 9.5F, 8.0F, HIT_HEIGHT, 2.0F), HIT_HEIGHT, 3.5F, 11.0F),
         Attacks.spins(new Mount.BiteArea(2.0F, 9.5F, 8.0F, HIT_HEIGHT, 2.0F)), null, null, null, null, false, hitRegions(), newborn());

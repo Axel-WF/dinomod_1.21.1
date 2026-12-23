@@ -1,0 +1,177 @@
+package net.axelwf.dinomod.egg;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.BiFunction;
+import net.axelwf.dinomod.DinoMod;
+import net.axelwf.dinomod.entity.ColorPalette;
+import net.axelwf.dinomod.entity.DinosaurColor;
+import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.DinosaurSpecies;
+import net.axelwf.dinomod.registry.ModComponents;
+import net.axelwf.dinomod.registry.ModItems;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Who is inside an egg. Decided when it is laid, so its shell can already show the colors of the baby.
+ *
+ * @param species a dinosaur
+ * @param colors by color region, from 1. Only the ones its species uses
+ * @param size compared to the model of the egg. Only the egg has it, not the baby
+ */
+public record DinosaurEgg(EntityType<?> species, Map<Integer, DinosaurColor> colors, float size) {
+    public static final float MIN_SIZE = 0.9F;
+    public static final float MAX_SIZE = 1.1F;
+    /** What the region map of an egg can have: 1 is the shell and 2 the spots. */
+    public static final int SHELL_REGIONS = 2;
+    /** The shell has the color of the baby's belly, and the spots that of its pattern, which come one region later in every species. */
+    private static final int BELLY = 2;
+    /** How much stronger and faster perfect care makes the baby, for the rest of its life. */
+    private static final double CARE_BONUS = 0.1;
+    private static final ResourceLocation CARE = DinoMod.id("egg_care");
+    /** Named like the colors that dinosaurs save. */
+    private static final Codec<Map<Integer, DinosaurColor>> COLORS_CODEC = Codec.unboundedMap(
+        Codec.stringResolver(String::valueOf, DinosaurEgg::region), DinosaurColor.CODEC);
+    public static final Codec<DinosaurEgg> CODEC = RecordCodecBuilder.create(egg -> egg.group(
+        BuiltInRegistries.ENTITY_TYPE.byNameCodec().fieldOf("species").forGetter(DinosaurEgg::species),
+        COLORS_CODEC.fieldOf("colors").forGetter(DinosaurEgg::colors),
+        Codec.floatRange(MIN_SIZE, MAX_SIZE).fieldOf("size").forGetter(DinosaurEgg::size)
+    ).apply(egg, DinosaurEgg::new));
+    private static final DinosaurColor[] ALL_COLORS = DinosaurColor.values();
+    public static final StreamCodec<RegistryFriendlyByteBuf, DinosaurEgg> STREAM_CODEC = StreamCodec.composite(
+        ByteBufCodecs.registry(Registries.ENTITY_TYPE), DinosaurEgg::species,
+        ByteBufCodecs.map(HashMap::new, ByteBufCodecs.VAR_INT, ByteBufCodecs.idMapper(id -> ALL_COLORS[id], DinosaurColor::ordinal)), DinosaurEgg::colors,
+        ByteBufCodecs.FLOAT, DinosaurEgg::size,
+        DinosaurEgg::new);
+
+    public DinosaurEgg {
+        colors = Map.copyOf(colors);
+    }
+
+    /** Null if there is no such region. */
+    private static @Nullable Integer region(String name) {
+        for (int region = 1; region <= ColorPalette.REGIONS; region++) {
+            if (name.equals(Integer.toString(region))) {
+                return region;
+            }
+        }
+        return null;
+    }
+
+    /** The child of two dinosaurs of the same species. Each region has the color of one of them. */
+    public static DinosaurEgg of(DinosaurEntity mother, DinosaurEntity father, RandomSource random) {
+        Map<Integer, DinosaurColor> colors = new HashMap<>();
+        for (int region = 1; region <= ColorPalette.REGIONS; region++) {
+            if (mother.palette().uses(region)) {
+                colors.put(region, (random.nextBoolean() ? mother : father).color(region));
+            }
+        }
+        return new DinosaurEgg(mother.getType(), colors, Mth.nextFloat(random, MIN_SIZE, MAX_SIZE));
+    }
+
+    /** Of nobody in particular, with colors like in the wild. */
+    public static DinosaurEgg natural(EntityType<?> species, RandomSource random) {
+        return painted(species, (palette, region) -> palette.randomColor(region, random), Mth.nextFloat(random, MIN_SIZE, MAX_SIZE));
+    }
+
+    /** With the most common colors. */
+    public static DinosaurEgg plain(EntityType<?> species) {
+        return painted(species, ColorPalette::defaultColor, 1.0F);
+    }
+
+    private static DinosaurEgg painted(EntityType<?> species, BiFunction<ColorPalette, Integer, DinosaurColor> paint, float size) {
+        Map<Integer, DinosaurColor> colors = new HashMap<>();
+        DinosaurSpecies known = DinosaurSpecies.of(species);
+        for (int region = 1; known != null && region <= ColorPalette.REGIONS; region++) {
+            if (known.palette().uses(region)) {
+                colors.put(region, paint.apply(known.palette(), region));
+            }
+        }
+        return new DinosaurEgg(species, colors, size);
+    }
+
+    /** What is in this item, or null if it is not an egg. */
+    public static @Nullable DinosaurEgg from(ItemStack stack) {
+        return stack.get(ModComponents.EGG.get());
+    }
+
+    public ItemStack toStack() {
+        ItemStack stack = new ItemStack(ModItems.EGG.get());
+        stack.set(ModComponents.EGG.get(), this);
+        return stack;
+    }
+
+    public EggTraits traits() {
+        DinosaurSpecies known = DinosaurSpecies.of(species);
+        return known == null || known.eggs() == null ? EggTraits.UNKNOWN : known.eggs();
+    }
+
+    /** @param region of the egg, from 1 to {@link #SHELL_REGIONS} */
+    public DinosaurColor shellColor(int region) {
+        return colors.getOrDefault(BELLY + region - 1, DinosaurColor.CREAM);
+    }
+
+    public Component name() {
+        return Component.translatable("item.dinomod.egg.of", species.getDescription());
+    }
+
+    /** Puts a wild newborn there, male or female by chance. Null if this is not the egg of a dinosaur, which only commands can make. */
+    public @Nullable DinosaurEntity hatch(ServerLevel level, Vec3 place) {
+        return hatch(level, place, level.random.nextBoolean(), 0.0F);
+    }
+
+    /** @param care share of the time in which it had everything it needs */
+    @Nullable DinosaurEntity hatch(ServerLevel level, Vec3 place, boolean female, float care) {
+        if (!(species.create(level) instanceof DinosaurEntity baby)) {
+            return null;
+        }
+        baby.moveTo(place.x, place.y, place.z, level.random.nextFloat() * 360.0F, 0.0F);
+        colors.forEach((region, color) -> {
+            if (baby.palette().uses(region)) {
+                baby.setColor(region, color);
+            }
+        });
+        baby.setFemale(female);
+        reward(baby, care);
+        baby.growth().set(0.0F);
+        baby.setHealth(baby.getMaxHealth());
+        level.addFreshEntity(baby);
+        return baby;
+    }
+
+    /** On top of these it grows like any other. */
+    private static void reward(DinosaurEntity baby, float care) {
+        double bonus = CARE_BONUS * care;
+        strengthen(baby, Attributes.MAX_HEALTH, bonus);
+        strengthen(baby, Attributes.ATTACK_DAMAGE, bonus);
+        // Vanilla squares this one.
+        strengthen(baby, Attributes.MOVEMENT_SPEED, Math.sqrt(1.0 + bonus) - 1.0);
+    }
+
+    private static void strengthen(DinosaurEntity baby, Holder<Attribute> attribute, double bonus) {
+        AttributeInstance instance = baby.getAttribute(attribute);
+        if (instance != null && bonus > 0.0) {
+            instance.addOrReplacePermanentModifier(new AttributeModifier(CARE, bonus, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        }
+    }
+}
