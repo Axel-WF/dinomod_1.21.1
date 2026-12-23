@@ -92,6 +92,23 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 | 48 | Kalligramma | Jurassic to Cretaceous | 25 cm wingspan | 10x | **2.5 blocks** wingspan | Butterfly-like lacewing, pollinates |
 | 49 | Dung beetle | Cretaceous to today | 3 cm | 33x | **1.0 blocks** | Turns dung into fertilizer |
 
+## Remade vanilla animals
+
+With [vanilla mobs off](SPAWNING.md#vanilla-mobs) these take the place of the farm animals and fish. Decided by the owner: they match the look of the dinosaurs, and realism does not matter. The animals themselves are suggestions, and their sizes are still open.
+
+| Instead of | Suggestion | Lived in | Gives |
+|---|---|---|---|
+| Chicken | Archaeopteryx (idea of the owner) | Late Jurassic | Feathers, eggs, meat. Glides down from trees |
+| Cow | Aurochs, the wild ancestor of cows | Ice Age | Milk, leather, beef |
+| Pig | Lystrosaurus, a pig-sized plant eater with tusks | Early Triassic | Pork, digs up roots |
+| Sheep | Myotragus, a small goat-like animal, with thick wool here | Ice Age | Wool, mutton |
+| Fish | Small Jurassic fish such as Leptolepis | Jurassic | Fish. **Needed soon:** wild Spinosaurus eat fish, and without vanilla's there are none |
+| Squid | Belemnite | Jurassic to Cretaceous | Ink |
+
+- They stay simple mobs: no torpor, no color regions, no hit boxes per bone. So they cost as little as cows.
+- They can extend the vanilla animal they replace. Then breeding, milking and shearing work at once, and `FishGoal` finds the fish.
+- What else is missing without vanilla mobs is listed in [LOOT.md](LOOT.md#not-from-dinosaurs).
+
 ## Items
 
 | Item | What it is | How to get it | Use |

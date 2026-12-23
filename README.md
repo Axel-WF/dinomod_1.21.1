@@ -19,6 +19,14 @@ Open problems are listed in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md). To mak
 
 Jars land in `fabric/build/libs` and `neoforge/build/libs`.
 
+## Vanilla mobs
+
+The game rule `dinomodVanillaMobs` decides whether vanilla mobs still appear by themselves in the Overworld. It is on for now, because no dinosaur spawns in the world yet. The plan is in [docs/SPAWNING.md](docs/SPAWNING.md), and what dinosaurs will drop in [docs/LOOT.md](docs/LOOT.md).
+
+- Turn it off under **More > Game Rules** while creating a world, or with `/gamerule dinomodVanillaMobs false`. Mobs that already live in a world stay.
+- Off means no animals, monsters, fish, villagers, patrols, traders or bee nests, nothing from vanilla mobs in spawners, and sleeping trial spawners. Mobs of other mods that spawn in the same ways stay away too.
+- Spawn eggs, `/summon`, breeding, and golems and withers built by players still work. The Nether, the End and dimensions of other mods do not change.
+
 ## Adding or editing a dinosaur model
 
 Sources live in `blockbench/` as Bedrock Entity projects.

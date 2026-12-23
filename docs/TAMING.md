@@ -20,10 +20,10 @@ Find a nest, steal an egg, hatch it, raise the baby. Knocking out no longer tame
 
 - Rare, but not equally rare: Utahraptor and Triceratops are easier to find than the Tyrannosaurus.
 - Tracks, eggshells and bones around it, and parents carrying food home, make it a search instead of luck.
-- 2 to 3 eggs. A player carries one at a time.
+- Up to 3 eggs, each the child of two dinosaurs from that herd. A player carries one at a time.
 - One parent guards while the other hunts, then they switch. That is the moment to sneak in.
 - In a herd only the parents hunt the thief. The others close ranks around the young. A Triceratops takes about 27 full arrows to knock out, so nobody can put a whole herd to sleep.
-- Parents left alive lay again after some days. Lost members come back slowly, but a nest never grows past its first size.
+- Parents left alive lay again: every few minutes there is a chance for a new egg. Lost members come back slowly, but a nest never grows past its first size. Sizes, numbers and how it works are in [SPAWNING.md](SPAWNING.md#nests).
 - Placed when the world is made, with distance between them. That keeps them out of the limit for animals.
 - Pteranodons nest on cliffs. Megalodons and mammals have no eggs and need another way, which is open.
 

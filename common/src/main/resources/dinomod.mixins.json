@@ -6,6 +6,7 @@
   "mixins": [
     "AbstractArrowMixin",
     "AreaEffectCloudMixin",
+    "BooleanValueInvoker",
     "EntityAccessor",
     "GameRulesInvoker",
     "IntegerValueInvoker",
@@ -15,7 +16,17 @@
     "PlayerMixin",
     "ProjectileMixin",
     "ServerLevelMixin",
-    "ThrownPotionMixin"
+    "ThrownPotionMixin",
+    "spawning.BaseSpawnerMixin",
+    "spawning.BeehiveDecoratorMixin",
+    "spawning.InfestedBlockMixin",
+    "spawning.NaturalSpawnerMixin",
+    "spawning.NetherPortalBlockMixin",
+    "spawning.ServerChunkCacheMixin",
+    "spawning.SpawnUtilMixin",
+    "spawning.ThrownEnderpearlMixin",
+    "spawning.TrialSpawnerMixin",
+    "spawning.WorldGenRegionMixin"
   ],
   "client": [
     "client.AbstractClientPlayerMixin",
