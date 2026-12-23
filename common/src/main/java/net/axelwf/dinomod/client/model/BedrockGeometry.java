@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
@@ -13,8 +14,10 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.core.Direction;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Bakes a Blockbench Bedrock model (.geo.json) into vanilla model parts.
@@ -70,12 +73,32 @@ public final class BedrockGeometry {
             float[] origin = vector(cube, "origin", null);
             float[] size = vector(cube, "size", null);
             JsonArray uv = GsonHelper.getAsJsonArray(cube, "uv");
-            builder.texOffs(uv.get(0).getAsInt(), uv.get(1).getAsInt())
-                .mirror(GsonHelper.getAsBoolean(cube, "mirror", boneMirror))
-                .addBox(origin[0] - pivot[0], pivot[1] - origin[1] - size[1], origin[2] - pivot[2],
-                    size[0], size[1], size[2], new CubeDeformation(GsonHelper.getAsFloat(cube, "inflate", 0.0F)));
+            float x = origin[0] - pivot[0];
+            float y = pivot[1] - origin[1] - size[1];
+            float z = origin[2] - pivot[2];
+            builder.texOffs(uv.get(0).getAsInt(), uv.get(1).getAsInt()).mirror(GsonHelper.getAsBoolean(cube, "mirror", boneMirror));
+            Direction flatSide = flatSide(size);
+            if (flatSide == null) {
+                builder.addBox(x, y, z, size[0], size[1], size[2], new CubeDeformation(GsonHelper.getAsFloat(cube, "inflate", 0.0F)));
+            } else {
+                builder.addBox(x, y, z, size[0], size[1], size[2], Set.of(flatSide));
+            }
         }
         return builder;
+    }
+
+    /**
+     * The one side to draw of a cube without thickness, or null for a real cube. Both sides would lie in the same place
+     * and flicker through each other, and one is enough because entity models are visible from behind.
+     */
+    private static @Nullable Direction flatSide(float[] size) {
+        if (size[0] == 0.0F) {
+            return Direction.WEST;
+        }
+        if (size[1] == 0.0F) {
+            return Direction.UP;
+        }
+        return size[2] == 0.0F ? Direction.NORTH : null;
     }
 
     private static float[] vector(JsonObject json, String key, float[] fallback) {
