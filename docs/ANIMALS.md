@@ -13,7 +13,7 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 | Under 50 cm | 5x or more, picked by hand so it ends up around 1 to 2.5 blocks |
 
 - Lengths run from nose to tail. Flying animals use their wingspan and the mammoth its shoulder height.
-- The Utahraptor is the exception: his 1.3x was picked by eye in the game.
+- There are two exceptions. The Utahraptor's 1.3x was picked by eye in the game. The Megalodon keeps its real size, taken from the largest estimate, because it would be 46 blocks long at 1.9x.
 - Real sizes are rounded estimates for a large adult.
 - Decide the size before modeling. Changing it later means rebuilding the model to keep the skin's pixels right.
 - Roles are ideas, not final.
@@ -72,24 +72,25 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 | 33 | Quetzalcoatlus | Late Cretaceous | 10.5 m wingspan | 1.9x | **20.0 blocks** wingspan | Slow flying cargo |
 | 34 | Dimorphodon | Early Jurassic | 1.55 m wingspan, 1 m long | 3x | **4.7 blocks** wingspan, 3 long | Small flying attack pet |
 | 35 | Mosasaurus | Late Cretaceous | 12 m | 1.9x | **22.8 blocks** | Ocean apex |
-| 36 | Elasmosaurus | Late Cretaceous | 10.3 m | 1.9x | **19.6 blocks** | Long-necked sea mount |
-| 37 | Ichthyosaurus | Early Jurassic | 3 m | 1.9x | **5.7 blocks** | First sea mount |
-| 38 | Leedsichthys | Middle Jurassic | 16.5 m | 1.9x | **31.4 blocks** | Gentle giant fish, huge food source |
-| 39 | Archelon | Late Cretaceous | 4.6 m | 1.9x | **8.7 blocks** | Giant turtle, armored sea mount |
-| 40 | Sarcosuchus | Early Cretaceous | 9.5 m | 1.9x | **18.1 blocks** | River ambush, drags prey under |
-| 41 | Beelzebufo | Late Cretaceous | 23 cm | 10x | **2.3 blocks** | Giant frog, jumping swamp mount |
+| 36 | Megalodon | Miocene to Pliocene | 24.3 m | 1x | **25.0 blocks** | Giant shark, smells blood from far away, rival of the Mosasaurus |
+| 37 | Elasmosaurus | Late Cretaceous | 10.3 m | 1.9x | **19.6 blocks** | Long-necked sea mount |
+| 38 | Ichthyosaurus | Early Jurassic | 3 m | 1.9x | **5.7 blocks** | First sea mount |
+| 39 | Leedsichthys | Middle Jurassic | 16.5 m | 1.9x | **31.4 blocks** | Gentle giant fish, huge food source |
+| 40 | Archelon | Late Cretaceous | 4.6 m | 1.9x | **8.7 blocks** | Giant turtle, armored sea mount |
+| 41 | Sarcosuchus | Early Cretaceous | 9.5 m | 1.9x | **18.1 blocks** | River ambush, drags prey under |
+| 42 | Beelzebufo | Late Cretaceous | 23 cm | 10x | **2.3 blocks** | Giant frog, jumping swamp mount |
 
 ## Bugs
 
 | # | Animal | Lived in | Real size | Scale | Size in game | Role |
 |---|---|---|---|---|---|---|
-| 42 | Meganeura | Carboniferous | 70 cm wingspan | 4x | **2.8 blocks** wingspan | Giant dragonfly, swamp swarms |
-| 43 | Arthropleura | Carboniferous to Permian | 2.5 m | 2.5x | **6.3 blocks** | Giant millipede, tunnel mount |
-| 44 | Pulmonoscorpius | Carboniferous | 70 cm | 4x | **2.8 blocks** | Sting adds torpor, drops venom |
-| 45 | Hell ant (Haidomyrmex) | Cretaceous | 8 mm | 150x | **1.2 blocks** | Nests and swarms, upward-snapping jaws |
-| 46 | Giant flea (Pseudopulex) | Jurassic to Cretaceous | 2.3 cm | 50x | **1.2 blocks** | Parasite that weakens dinosaurs |
-| 47 | Kalligramma | Jurassic to Cretaceous | 25 cm wingspan | 10x | **2.5 blocks** wingspan | Butterfly-like lacewing, pollinates |
-| 48 | Dung beetle | Cretaceous to today | 3 cm | 33x | **1.0 blocks** | Turns dung into fertilizer |
+| 43 | Meganeura | Carboniferous | 70 cm wingspan | 4x | **2.8 blocks** wingspan | Giant dragonfly, swamp swarms |
+| 44 | Arthropleura | Carboniferous to Permian | 2.5 m | 2.5x | **6.3 blocks** | Giant millipede, tunnel mount |
+| 45 | Pulmonoscorpius | Carboniferous | 70 cm | 4x | **2.8 blocks** | Sting adds torpor, drops venom |
+| 46 | Hell ant (Haidomyrmex) | Cretaceous | 8 mm | 150x | **1.2 blocks** | Nests and swarms, upward-snapping jaws |
+| 47 | Giant flea (Pseudopulex) | Jurassic to Cretaceous | 2.3 cm | 50x | **1.2 blocks** | Parasite that weakens dinosaurs |
+| 48 | Kalligramma | Jurassic to Cretaceous | 25 cm wingspan | 10x | **2.5 blocks** wingspan | Butterfly-like lacewing, pollinates |
+| 49 | Dung beetle | Cretaceous to today | 3 cm | 33x | **1.0 blocks** | Turns dung into fertilizer |
 
 ## Items
 
