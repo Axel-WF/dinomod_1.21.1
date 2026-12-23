@@ -1,0 +1,66 @@
+# Getting a dinosaur into the game
+
+The step after [MODEL_GUIDE.md](MODEL_GUIDE.md): model, skin, animations and saddle are approved. The [README](../README.md) explains what every system does. This is about how to add a species, and what goes wrong.
+
+## Checklist
+
+Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own, `UtahraptorEntity` for a pack, `TriceratopsEntity` for a plant eater, `SpinosaurusEntity` for a swimmer, `PteranodonEntity` for a flyer, `MegalodonEntity` for the sea.
+
+- `entity/<Species>Entity.java`: `SPECIES`, attributes, goals, colors, sounds, hit regions
+- `ModEntityTypes` (type **and** attributes), `ModItems` (spawn egg and saddle), `DinoModClient` (renderer)
+- `en_us.json`: entity, spawn egg, saddle
+- `models/item/<species>_spawn_egg.json` and `<species>_saddle.json`
+- Recipe **and** its advancement in `data/dinomod/advancement/recipes`, or the recipe book never shows it
+- Item tags `<species>_favorites` and `<species>_foods`
+- `blockbench/<species>.bbmodel`
+- README (colors, water line, eyelids, torpor, taming, saddle, stamina, behavior), `ANIMALS.md` "(in the mod)", `KNOWN_ISSUES.md`
+
+## Numbers
+
+- **Movement box** (`sized`): square, just wide enough to reach the middle of each foot, and up to the back. Head and tail stick out on purpose. A bigger box makes him float at ledges.
+- **Speeds follow the animation.** The natural speed of a run is its stride divided by its length. Pick the attributes so he really moves about that fast, or the legs look rushed or slow.
+- Blocks per tick are `(MOVEMENT_SPEED * modifier)² * 2.16`. Use `groundSpeed` and `speedModifierFor` instead of guessing.
+- **Seat:** the point where the rider sits, in pixels of the resting model, and which bone it moves with. The rider's position in the game ends up about 0.6 blocks lower than that. That is right.
+- **Hit regions** list bones, and every listed bone needs cubes of its own. Long ones are split into up to three boxes. The Triceratops has 57 boxes, so do not list every small part.
+- `HuntGoal.Reach` is measured from the center of the body, not from the head.
+
+## Attacks
+
+- `Attacks` says what a species does on the ground, and both riders and `HuntGoal` use it. A new move is a new `DinosaurAction` with the ticks in which it hurts, plus one line in `Attacks`.
+- **New actions and colors go at the end of their enum.** Clients and servers exchange the position in the list.
+- Only regions with `HitRegion.strikes()` hurt during an attack, and those are head and horns. A tail whip needs the tail to count for that attack alone, or his other attacks would hurt behind him too. Without a rider he also has to turn his back to the target first.
+- A rider's attack also hits everything in `Mount.BiteArea`, which is a box in front of him. A spin needs one around him.
+- Rooted actions (`isRooted`) stop him, and only the `root` bone moves him then. The others play on top of walking.
+
+## Traps
+
+- **With a rider, the rider's game moves him, not the server.** The server only gets positions. So `getDeltaMovement` is wrong there: use `moved()`, and smooth it, because positions do not arrive evenly. To change his speed from the server, tell the rider's game, like `Charging` does with an entity event.
+- **The server still runs his `MoveControl` while he is ridden.** Anything that moves him there needs a check for `riding().rider() == null`. Without it the Triceratops was steered by two sides at once, sped up twice as fast and turned badly.
+- **`registerGoals` runs before the fields of `DinosaurEntity` are set.** A goal must not ask for `charging()`, `pack()` and so on in its constructor, only later.
+- `updateControlFlags` switches his goals off with a rider, but goals that already run get `stop()`. Clean up there.
+- What a rider holds down needs two messages, pressed and released, and has to be reset when somebody gets on or off.
+- An action that is already playing makes `perform` fail. Use `start` when something has to interrupt it, like running into a wall.
+- Everything that can end a special move needs a thought: passing out, deep water, no stamina, getting off, cliffs, walls, dying.
+- `Footing` answers whether he can walk somewhere in a straight line, and `hasWall` whether something solid is the reason he cannot. Use them instead of testing blocks yourself.
+- `FootPlanter` finds four-legged animals by itself: the `finger_middle` bones have to be as low as the toes.
+- `No data fixer registered for ...` in the log is normal.
+
+## Testing
+
+Two scripts in `C:\Users\Axt_e\Documents\Blockbench-models\tools` test without touching the owner's screen. Both put a throwaway class into the repo, so **remove the class and its call before you build or commit.**
+
+| | `server_test.py fabric 300` | `client_show.py neoforge 300` |
+|---|---|---|
+| Copy | `HitTest_triceratops.java` or `HitTest_example.java` (Tyrannosaurus) to `HitTest.java` next to `DinoMod` | `ClientShow_example.java` to `client/ClientShow.java` |
+| Call | `HitTest.init();` in `DinoMod.init` | `ClientShow.init();` in `DinoModClient.init` |
+| Shows | Numbers: speeds, damage, distances, who attacks whom | Screenshots in `shots_<loader>`, and how it feels with a real rider's game |
+
+- Test on **both** loaders.
+- After changing something all species share, run the Tyrannosaurus test too.
+- Measure the special move over time. "It works" hides a charge that is twice as fast as planned.
+- Test the ends as well: walls, cliffs, water, no stamina, knocked out in the middle of it, something small, medium and huge in the way.
+- The test players on the server do not tick. Their `invulnerableTime` never runs out, so reset it, or every second hit is missing. They also do not fly when they are hit.
+- For screenshots, `orbit` shows what the rider sees and `side` is closer. The hotbar hides the feet in `orbit`, so use `side` for them.
+- Look at uneven ground, stairs, lying down, the hit boxes, first person and the inventory icon.
+
+Then build with `.\gradlew.bat build`, start the game for the owner, and tell him what to try. He decides about speed, damage and sounds. Sounds cannot be tested by you, so say that.

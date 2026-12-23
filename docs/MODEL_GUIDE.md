@@ -1,8 +1,8 @@
 # Making a dinosaur model
 
-How to make a dinosaur that is as good as the **Utahraptor** and the **Spinosaurus**. Those two are the quality bar: every new one stands next to them before it counts as finished. The next one is the Triceratops, see [the last section](#next-triceratops).
+How to make a dinosaur that is as good as the **Utahraptor**, the **Spinosaurus** and the **Triceratops**. Those three are the quality bar: every new one stands next to them before it counts as finished. Ideas for the next ones are in [the last section](#the-next-ones).
 
-The technical rules (file formats, required bones, color regions, animation names) are in the [README](../README.md). Sizes are in [ANIMALS.md](ANIMALS.md).
+The technical rules (file formats, required bones, color regions, animation names) are in the [README](../README.md). Sizes are in [ANIMALS.md](ANIMALS.md). How to get a finished model into the game is in [CODE_GUIDE.md](CODE_GUIDE.md).
 
 ## Before you start
 
@@ -16,8 +16,10 @@ The technical rules (file formats, required bones, color regions, animation name
   5. Code, then he tries it in the game ✋
   6. Commit and push, only when he says so
 - **The shape has to be right before anything else.** The Spinosaurus was painted first and reshaped after, so the skin had to be made twice.
+- **Agree on the behavior while you animate, not after.** What he does when he attacks, whether he lives in groups and what makes him special decide which animations he needs. Offer one clear idea with numbers, and let the owner change it.
 - He likes to watch in Blockbench, so update the open project after every round. Never use his mouse, keyboard or window focus, never open dialogs, and leave his other tabs alone.
 - Name weak spots yourself when you show something. He sees them anyway.
+- Write to him in simple words: what he can look at, what is weak, and what you need from him next.
 
 ## Tools
 
@@ -28,15 +30,18 @@ They live in `C:\Users\Axt_e\Documents\Blockbench-models\tools`, outside the rep
 | `build_spinosaurus.py`, `build_utahraptor.py` | Build the model from a table of bones and cubes, pack the UV, run the checks, draw previews. Copy one as the start for a new species. |
 | `paint_spinosaurus.py`, `paint_utahraptor.py` | Paint the texture and the region map, with checks and previews. |
 | `animate_spinosaurus.py`, `animate_utahraptor.py`, `raptor_rig.py` | Animations with leg IK, contact sheets and checks. |
-| `ptera/` | The same for the Pteranodon, the only one so far that walks on four legs. |
-| `build_*_saddle.py`, `paint_spinosaurus_saddle.py` | Saddles. |
+| `build_triceratops.py`, `paint_triceratops.py`, `animate_triceratops.py` | The shortest ones, because they import the parts of the Spinosaurus scripts that do not depend on the animal. **Start from these for anything on four legs**, and look at how they set the `kit` values before using it. |
+| `ptera/` | The same for the Pteranodon, who flies. |
+| `build_*_saddle.py`, `paint_*_saddle.py` | Saddles. The Triceratops' ones are the newest. |
 | `preview_tex.py` | Draws a model from any side, in any pose, tinted like in the game. |
 | `dino_tools.py` | Blockbench files, a sheet with the finished look, frames of an animation, a flicker check. Run it without arguments for help. |
 | `spinosaurus_contract.md` | Length and key moments of every animation. |
-| `server_test.py`, `ptera/client_show.py` | Test servers, and a client on a hidden desktop for screenshots. |
+| `server_test.py`, `client_show.py` | Test servers, and a client on a hidden desktop for screenshots, see [CODE_GUIDE.md](CODE_GUIDE.md#testing). |
 | `examples/` | References and finished pictures to compare with. |
 
-The build, paint and animate scripts write straight into the repo. In a copy, change the species name in every path first.
+The build, paint and animate scripts write straight into the repo. In a copy, change the species name in every path first. With `images` as argument they also draw previews. A full run takes 30 to 60 seconds.
+
+For Blockbench there is an MCP server at `http://localhost:3000/bb-mcp` while the app is open. Send pictures as `data:image/png;base64,...`, because a file path makes Blockbench ask for permission. Create the new texture before you delete the old one, so the model is never without a skin.
 
 ## Shape
 
@@ -62,6 +67,8 @@ The build, paint and animate scripts write straight into the repo. In a copy, ch
 - The seat: a flat place on the back, at least as wide as a player, in front of or away from sails and feathers. Test it with a player-sized dummy and remove the dummy before showing the model.
 - No flickering: nearly parallel faces at least 0.12 pixels apart, also with every joint turned by 10 degrees.
 - No gaps at neck, hips and tail when they bend.
+- **Whatever sticks out of the head decides how far the neck can bend.** Turn the head into every pose he will need, with the back and a seated rider in place, before you paint. The Triceratops' build script does that for his frill and horns.
+- On four legs: elbows point backwards and knees forward, the hip joints sit a bit higher than the shoulders, and all four soles are at y = 0. Low, wide and with a belly made of nested boxes reads as heavy.
 
 ### How big the finished ones are
 
@@ -69,6 +76,7 @@ The build, paint and animate scripts write straight into the repo. In a copy, ch
 |---|---|---|---|---|---|
 | Utahraptor | 194 with tail feathers (shown at scale 0.7) | 75 | 107 | 256 x 256 | 512 x 512 |
 | Spinosaurus | 433 | 81 | 179 | 512 x 1024 | 1024 x 2048 |
+| Triceratops | 257, and 28 more for the horns | 104 | 200 | 512 x 1024 | 1024 x 2048 |
 
 More cubes are fine where they carry shape: body, limbs, head. Save them on large flat parts.
 
@@ -115,9 +123,11 @@ Names, lengths and key moments are fixed, because all species share the code. Th
 | `roar` | Sound at 0.55 s |
 | `bite`, `bite_low` | Jaws arrive at 0.40 s and are shut at 0.55 s |
 | `bite_run` | Jaws arrive at 0.30 s and are shut at 0.45 s; no root, body or leg bones |
+| `uppercut` and other attacks of plant eaters | Hit from 0.40 s to 0.55 s, on the run from 0.30 s to 0.45 s, see below |
 | `fall` | Body hits the ground at 1.55 s, ends in the first pose of `sleep` |
 | `wake` | Starts in the first pose of `sleep`, ends standing |
 
+- **Plant eaters do not bite.** Attack plays a move of their own that uses what makes them special: the Triceratops an uppercut with his horns, the Brachiosaurus a whip with his neck, the Ankylosaurus a spin that ends in a tail whip. They have no `bite`, `bite_low` and `bite_run`.
 - **Weight:** something moves before every strike, overshoots and settles after it. The tail balances with a delay.
 - Feet stay planted: less than half a pixel of sliding and floating.
 - **Joints bend like real ones.** Knees point forward and heels are off the ground. Hands on the ground point forward with the palm down, and a wrist bends 80 degrees at most.
@@ -127,27 +137,48 @@ Names, lengths and key moments are fixed, because all species share the code. Th
 - Every species also needs `swim` and `swim_idle`.
 - The neck must not hit the rider in any animation he can be ridden in. Test it with the saddle and a seated player.
 - Look at contact sheets from the side and three quarters, and close-ups of hands and feet through all of `fall` and `wake`.
+- **Give a special move its own animation.** The Triceratops does not just run with his head down, he charges in a gallop of his own (`charge`). It has a longer stride than the run and starts as the same foot lands, so the game can mix the two.
+- What plays on top of walking or running (`uppercut_run`, `toss`, `groggy`, `eat`) must not touch trunk or legs.
+- **One big readable motion beats several small ones.** The uppercut goes down first, then all the way up with the front feet off the ground, and hits small and big targets alike. It is the owner's favorite.
+- On four legs all four feet are solved, not only the hind ones. When the front of the body goes up, the hind feet have to carry it.
 
 ## Saddle
 
 - A model of its own with bones named like the dinosaur's. Straps go around the body, follow its steps and never float.
 - Its own character: the Spinosaurus has rope, shells, a bone handle and a river-blue blanket.
 - It must stand out on light and dark coats. Its item icon shows the same colors.
+- **Let the shape come from what he does.** The Triceratops charges, so he has a war saddle: a high backrest, horns to hold on to, footrests, shields and a roll of hay.
+- Few materials, each with about five flat tones: his has wool, leather, iron, gold, hay and horn, 29 colors in total. The blanket carries the color, everything else stays calm.
+- **Count a pattern out before you paint it.** Center it and make a whole number of repeats fit, or the last one is cut off. Look at what lies on top as well: the front buckle covers one of his golden horns.
+- **Under about 12 pixels a face turns into a smiley.** His head on the shield did. Show one feature instead: now it is just three horns.
+- Test the saddle in every pose he can be ridden in, not only standing: nothing floats, nothing goes through legs or frill, and the rider does not sink in.
 
 ## Handing over
 
 - Files go to the repo as the README says. Also save the Blockbench file, texture and region map to `C:\Users\Axt_e\Documents\Blockbench-models` with `dino_tools.py bbmodel <name>`. Never overwrite a file there that you did not make.
-- Give the code these numbers: strides in blocks per cycle, water line, seat point, height when lying down, and reach and height of every bite.
+- Give the code these numbers: strides in blocks per cycle, water line, seat point, height when lying down, where the feet stand, and for every attack how far in front of the center and how high it hits, and when.
 - Suggest wild colors with weights for each region, the default first.
 
-## Next: Triceratops
+## The Triceratops as an example
 
-- **Size:** 16.2 blocks from beak to tail, so 259 pixels. He is much shorter than the Spinosaurus but should feel heavier: low, wide and massive.
-- **Silhouette:** the frill and three horns. The two brow horns are long and sweep forward, the nose horn is short, and the beak hooks down.
-- **He walks on four legs.** The Pteranodon does too, so start from `ptera/animate_pteranodon.py`. The game's foot placement (`FootPlanter`) only bends the hind legs, so check the front feet on slopes.
-- **Keep him from becoming a box with legs.** Barrel-shaped belly, high hips, strong shoulders, legs with real muscles, short tail that tapers.
-- **Head and neck:** horns and frill must not go through the back or the rider when he lifts his head. Test every head pose with the frill first, because it decides how far the neck can bend.
-- **Seat:** behind the frill, with enough room to look over it.
-- **Suggested regions:** 1 upper coat, 2 lower coat, 3 pattern, 4 frill, 5 eyes, 6 horns, beak and claws. A pattern on the frill is his chance for the strong accent.
-- **Attacks:** `bite`, `bite_low` and `bite_run` keep their names and moments, but he strikes with his horns. The horn tips arrive when the jaws would.
-- **To decide with the owner:** he is the first plant eater. How he defends himself, whether he lives in herds, what he eats and how he is tamed are still open.
+What the owner agreed to for the first plant eater, as a pattern for the others:
+
+- He leaves everyone alone until somebody hurts him or his herd. Then the herd charges, at most two at a time, so it is dangerous but fair.
+- He eats hay and vegetables, and is tamed by knocking him out like the others.
+- His size has a price and a use: he is hard to steer at full speed and a wall dazes him, but he runs over everything smaller.
+- What makes him special counts in a fight: horns and frill take half damage.
+- Weak spots that are still there: his flanks are a bit flat, bigger spots look square where they cross a step, and the stripes on his hips are a little ragged.
+
+## The next ones
+
+The owner picks. These were suggested, and much of what they need is there already:
+
+| Animal | What to build on |
+|---|---|
+| Parasaurolophus | The herd of the Triceratops, for someone who runs away and warns the others instead of fighting |
+| Allosaurus | The pack of the Utahraptor, without the pounce |
+| Carnotaurus | `Charge`, with a lighter body and quicker turns |
+| Baryonyx | The swimming and fishing of the Spinosaurus |
+| Ankylosaurus, Brachiosaurus | `Attacks`, with the tail spin and the neck whip from [Animations](#animations). Both hit with something other than the head, see [CODE_GUIDE.md](CODE_GUIDE.md#attacks) |
+
+Later there are babies and growing, planned in [GROWING.md](GROWING.md), and dinosaurs that spawn in the world on their own. Nothing does yet.
