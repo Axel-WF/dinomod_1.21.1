@@ -13,6 +13,7 @@ The Overworld belongs to the dinosaurs. Our own spawner replaces vanilla's, with
 - Nests come in small, medium and large.
 - A nest has four modes: empty, 1 egg, 2 eggs and 3 eggs. Every few minutes there is a chance for a new egg, the child of two dinosaurs of that herd.
 - Every egg has a slightly different size, by chance.
+- **The thrill of stealing has to come from the parents being around.** Climbing into the large nest alone does not feel like anything, and making it bigger is not the answer.
 - As long as a nest exists, dinosaurs keep coming back to it. When it is broken, that is over for good, and only the [spawner](#the-spawner) brings new ones to that place.
 
 Everything with a number below is a first value, to tune by playing.
