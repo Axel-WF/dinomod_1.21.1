@@ -3,6 +3,7 @@ package net.axelwf.dinomod.animation;
 import net.axelwf.dinomod.entity.DinosaurAction;
 import net.axelwf.dinomod.entity.Torpor;
 import net.minecraft.util.Mth;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Decides what a dinosaur's body is doing and blends it into one pose. Runs on both sides:
@@ -25,6 +26,8 @@ public final class DinosaurAnimator {
     private static final float GROGGY_BLEND_SPEED = 0.05F;
 
     private final AnimationSet animations;
+    /** Null for species without a jump animation. */
+    private final @Nullable Airtime airtime;
     private final int[] neck;
     private final float walkStride;
     private final float runStride;
@@ -48,11 +51,15 @@ public final class DinosaurAnimator {
     private DinosaurAction action = DinosaurAction.NONE;
     private boolean acting;
     private int actionTicks;
+    private float jumpSpeed = 1.0F;
+    private int landingTicks;
+    private float landing;
 
     /** @param walkStride blocks one walk cycle covers
      *  @param runStride blocks one run cycle covers */
     public DinosaurAnimator(AnimationSet animations, int[] neck, float walkStride, float runStride) {
         this.animations = animations;
+        this.airtime = animations.has("jump") ? new Airtime() : null;
         this.neck = neck;
         this.walkStride = walkStride;
         this.runStride = runStride;
@@ -69,7 +76,7 @@ public final class DinosaurAnimator {
         }
     }
 
-    /** @param distance blocks walked this tick at normal size, negative when backing up
+    /** @param distance blocks walked this tick at scale 1, negative when backing up
      *  @param torpor share of the maximum */
     public void tick(float distance, boolean knockedOut, float torpor) {
         this.knockedOut = knockedOut;
@@ -84,10 +91,10 @@ public final class DinosaurAnimator {
         walkO = walk;
         actionWeightO = actionWeight;
         runO = run;
-        float running = Mth.inverseLerp(Math.abs(distance), naturalWalk, naturalRun);
-        run += (Mth.clamp((running - RUN_FROM) / (RUN_TO - RUN_FROM), 0.0F, 1.0F) - run) * RUN_BLEND_SPEED;
-        steps += distance / Mth.lerp(run, walkStride, runStride);
-        walk += (Math.min(Math.abs(distance) / WALKING_SPEED, 1.0F) - walk) * 0.25F;
+        // In the air it stays in stride, so it comes down running.
+        if (!isFlying()) {
+            stride(distance);
+        }
         if (acting) {
             actionTicks++;
         }
@@ -95,6 +102,43 @@ public final class DinosaurAnimator {
         actionWeight = acting && !ending
             ? Math.min(actionWeight + 1.0F / FADE_IN_TICKS, 1.0F)
             : Math.max(actionWeight - 1.0F / FADE_OUT_TICKS, 0.0F);
+    }
+
+    private void stride(float distance) {
+        float running = Mth.inverseLerp(Math.abs(distance), naturalWalk, naturalRun);
+        run += (Mth.clamp((running - RUN_FROM) / (RUN_TO - RUN_FROM), 0.0F, 1.0F) - run) * RUN_BLEND_SPEED;
+        steps += distance / Mth.lerp(run, walkStride, runStride);
+        walk += (Math.min(Math.abs(distance) / WALKING_SPEED, 1.0F) - walk) * 0.25F;
+    }
+
+    /**
+     * Has to run before {@link #tick}.
+     *
+     * @param rise blocks it went up this tick
+     * @param grounded whether it stands on something, or swims
+     * @param jumpSpeed blocks per tick with which it leaves the ground when it jumps
+     */
+    public void tickAir(float rise, boolean grounded, float jumpSpeed) {
+        if (airtime == null) {
+            return;
+        }
+        this.jumpSpeed = jumpSpeed;
+        airtime.tick(rise, grounded);
+        landingTicks++;
+        if (airtime.hasLanded()) {
+            landingTicks = 0;
+            landing = Math.min(airtime.impact() / jumpSpeed, 1.0F);
+        }
+    }
+
+    /** Whether it is in the middle of a jump or a fall, and not just on its way down a step. */
+    private boolean isFlying() {
+        return airtime != null && airtime.isFlying();
+    }
+
+    /** True on the tick it comes down from a jump or a fall. */
+    public boolean landed() {
+        return airtime != null && airtime.hasLanded();
     }
 
     public int actionTicks() {
@@ -122,7 +166,7 @@ public final class DinosaurAnimator {
 
     /** True on the tick a foot comes down. */
     public boolean stepped() {
-        return walk > 0.5F && Mth.floor(steps * 2.0F) != Mth.floor(stepsO * 2.0F);
+        return walk > 0.5F && !isFlying() && Mth.floor(steps * 2.0F) != Mth.floor(stepsO * 2.0F);
     }
 
     /**
@@ -146,6 +190,9 @@ public final class DinosaurAnimator {
         runCycle.add(pose, cycle * runCycle.length(), walking * running);
         Animation stagger = set.get("groggy");
         stagger.add(pose, (float) ((age + partialTick) / TICKS_PER_SECOND % stagger.length()), Mth.lerp(partialTick, groggyO, groggy));
+        if (airtime != null) {
+            addAirtime(pose, set, partialTick);
+        }
 
         boolean lying = isLying();
         if (lying) {
@@ -168,6 +215,18 @@ public final class DinosaurAnimator {
         float yaw = headYaw * (action.isRooted() ? attention : 1.0F) / neck.length;
         for (int bone : neck) {
             pose.rotate(bone, pitch, yaw, 0.0F);
+        }
+    }
+
+    /** The jump animation is a scale from rising at full speed, over the highest point in its middle, to falling as fast. */
+    private void addAirtime(Pose pose, AnimationSet set, float partialTick) {
+        Animation jump = set.get("jump");
+        float falling = Mth.clamp(0.5F - 0.5F * airtime.speed(partialTick) / jumpSpeed, 0.0F, 1.0F);
+        jump.replace(pose, falling * jump.length(), airtime.weight(partialTick));
+        float landed = (landingTicks + partialTick) / TICKS_PER_SECOND;
+        Animation impact = set.get("jump_land");
+        if (landed < impact.length()) {
+            impact.add(pose, landed, landing);
         }
     }
 }

@@ -1,11 +1,16 @@
 {
   "itemGroup.dinomod.main": "DinoMod",
   "entity.dinomod.tyrannosaurus": "Tyrannosaurus",
+  "entity.dinomod.utahraptor": "Utahraptor",
   "entity.dinomod.tranquilizer_arrow": "Tranquilizer Arrow",
   "item.dinomod.tyrannosaurus_spawn_egg": "Tyrannosaurus Spawn Egg",
+  "item.dinomod.utahraptor_spawn_egg": "Utahraptor Spawn Egg",
   "item.dinomod.narcotic": "Narcotic",
   "item.dinomod.tyrannosaurus_saddle": "Tyrannosaurus Saddle",
+  "item.dinomod.utahraptor_saddle": "Utahraptor Saddle",
   "item.dinomod.tranquilizer_arrow": "Tranquilizer Arrow",
+  "effect.dinomod.pinned": "Pinned",
+  "effect.dinomod.wary": "Wary",
   "torpor.dinomod.format": "[%1$s] torpor %2$s/%3$s, %4$s",
   "torpor.dinomod.dose": "+%s",
   "torpor.dinomod.fleeing": "running away",
@@ -34,5 +39,6 @@
   "commands.dinomod.tame.none": "No wild dinosaur there",
   "commands.dinomod.color.success": "Changed the colors of %s dinosaur(s)",
   "key.categories.dinomod": "DinoMod",
-  "key.dinomod.roar": "Roar (while riding)"
+  "key.dinomod.roar": "Roar (while riding)",
+  "key.dinomod.pounce": "Pounce (while riding)"
 }

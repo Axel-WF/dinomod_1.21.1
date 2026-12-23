@@ -12,8 +12,6 @@ import org.joml.Vector3f;
 
 /** Bends the legs so each foot rests on the ground under it. Only for looks, so only clients run it. */
 public final class FootPlanter {
-    /** How far a foot can reach up or down from the dinosaur's own height, in blocks at normal size. */
-    private static final float REACH = 1.25F;
     private static final float SPEED = 0.25F;
     private static final float PIXELS = 16.0F;
     /**
@@ -27,8 +25,11 @@ public final class FootPlanter {
     private final Leg[] legs;
     private final int body;
     private final Matrix4f[] frames;
+    private final float reach;
 
-    public FootPlanter(Skeleton skeleton) {
+    /** @param reach how far a foot can reach up or down from the dinosaur's own height, in blocks at scale 1 */
+    public FootPlanter(Skeleton skeleton, float reach) {
+        this.reach = reach;
         this.skeleton = skeleton;
         this.body = skeleton.index("body");
         this.frames = skeleton.createFrames();
@@ -52,10 +53,10 @@ public final class FootPlanter {
     }
 
     /** Height of the ground at a point beside the entity, or NaN when there is none within reach. */
-    private static float ground(LivingEntity entity, float x, float z, float facing) {
+    private float ground(LivingEntity entity, float x, float z, float facing) {
         Vector3f offset = new Vector3f(x, 0.0F, z).rotateY(facing);
         Vec3 point = entity.position().add(offset.x, 0.0, offset.z);
-        double reach = REACH * entity.getScale();
+        double reach = this.reach * entity.getScale();
         BlockHitResult hit = entity.level().clip(new ClipContext(point.add(0.0, reach, 0.0), point.add(0.0, -reach, 0.0),
             ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity));
         return hit.getType() == HitResult.Type.MISS || hit.isInside() ? Float.NaN : (float) (hit.getLocation().y - entity.getY());

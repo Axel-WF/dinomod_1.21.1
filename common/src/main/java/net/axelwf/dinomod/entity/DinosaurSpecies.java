@@ -12,6 +12,7 @@ import net.axelwf.dinomod.animation.Skeleton;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
 import net.axelwf.dinomod.entity.hitbox.HitboxRig;
 import net.minecraft.util.GsonHelper;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * What every dinosaur of a species shares.
@@ -21,15 +22,22 @@ import net.minecraft.util.GsonHelper;
  * @param maxTorpor torpor at which it passes out
  * @param diet what it eats, and how much of it to be tamed
  * @param palette its colors in the wild
+ * @param physique how big it is and what its body can do
+ * @param sounds what it sounds like
  * @param mount how it carries a rider
+ * @param pounce how it leaps at prey, or null if it does not
+ * @param social whether it lives and hunts in packs
  */
-public record DinosaurSpecies(String name, float walkStride, float runStride, float maxTorpor, Diet diet, ColorPalette palette, Mount mount, Skeleton skeleton, HitboxRig hitboxes, AnimationSet animations) {
+public record DinosaurSpecies(String name, float walkStride, float runStride, float maxTorpor, Diet diet, ColorPalette palette,
+                              Physique physique, DinosaurSounds sounds, Mount mount, @Nullable Pounce pounce, boolean social,
+                              Skeleton skeleton, HitboxRig hitboxes, AnimationSet animations) {
     /** Reads the model and animations from the mod jar, because a dedicated server has no resource packs. */
-    public static DinosaurSpecies load(String name, float walkStride, float runStride, float maxTorpor, int mealsToTame, ColorPalette palette, Mount mount, Map<String, HitRegion> regions) {
+    public static DinosaurSpecies load(String name, float walkStride, float runStride, float maxTorpor, int mealsToTame, ColorPalette palette,
+                                       Physique physique, DinosaurSounds sounds, Mount mount, @Nullable Pounce pounce, boolean social, Map<String, HitRegion> regions) {
         Skeleton skeleton = Skeleton.read(readBundled(geometryPath(name)));
         AnimationSet animations = AnimationSet.read(readBundled(animationPath(name)), skeleton);
         HitboxRig hitboxes = new HitboxRig(skeleton, animations.firstPose("sleep", skeleton), regions);
-        return new DinosaurSpecies(name, walkStride, runStride, maxTorpor, Diet.of(name, mealsToTame), palette, mount, skeleton, hitboxes, animations);
+        return new DinosaurSpecies(name, walkStride, runStride, maxTorpor, Diet.of(name, mealsToTame), palette, physique, sounds, mount, pounce, social, skeleton, hitboxes, animations);
     }
 
     public static String geometryPath(String name) {

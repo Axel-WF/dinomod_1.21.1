@@ -1,5 +1,6 @@
 package net.axelwf.dinomod.entity.ai;
 
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Mob;
@@ -14,6 +15,8 @@ final class DinosaurNodeEvaluator extends WalkNodeEvaluator {
     private static final float SWIM_COST = 8.0F;
 
     private final DinosaurEntity dinosaur;
+    /** What each block means, kept during one search. The spaces a big body needs for one step and the next are nearly the same blocks. */
+    private final Long2ObjectOpenHashMap<PathType> known = new Long2ObjectOpenHashMap<>();
     private boolean starting;
 
     DinosaurNodeEvaluator(DinosaurEntity dinosaur) {
@@ -24,7 +27,15 @@ final class DinosaurNodeEvaluator extends WalkNodeEvaluator {
     public void prepare(PathNavigationRegion region, Mob mob) {
         // Deep water is off limits, except to get out of it.
         mob.setPathfindingMalus(PathType.WATER, dinosaur.isInDeepWater() ? SWIM_COST : -1.0F);
+        // Fences and walls are 1.5 blocks high.
+        setCanWalkOverFences(dinosaur.canJump());
         super.prepare(region, mob);
+    }
+
+    @Override
+    public void done() {
+        known.clear();
+        super.done();
     }
 
     @Override
@@ -45,6 +56,16 @@ final class DinosaurNodeEvaluator extends WalkNodeEvaluator {
 
     @Override
     public PathType getPathType(PathfindingContext context, int x, int y, int z) {
+        long key = BlockPos.asLong(x, y, z);
+        PathType type = known.get(key);
+        if (type == null) {
+            type = findPathType(context, x, y, z);
+            known.put(key, type);
+        }
+        return type;
+    }
+
+    private PathType findPathType(PathfindingContext context, int x, int y, int z) {
         BlockPos pos = new BlockPos(x, y, z);
         if (dinosaur.trees().clears(context.level(), pos, context.getBlockState(pos))) {
             return standingOn(context, pos.below());

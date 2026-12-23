@@ -23,12 +23,8 @@ import org.jetbrains.annotations.Nullable;
 /** Carrying its owner: the saddle, getting off, and what a rider can make it do. */
 public final class Riding {
     private static final String SADDLE_TAG = "SaddleItem";
-    /** How far below its feet a bite still hits, for slopes, in blocks. */
-    private static final double BITE_DEPTH = 2.0;
     /** Looking further down than this means biting the ground, in degrees. */
     private static final float LOOKING_DOWN = 25.0F;
-    /** How far from its centre a rider gets off, in blocks. That is next to its legs. */
-    private static final double DISMOUNT_DISTANCE = 3.5;
     /** Where to get off, in degrees from the way it faces. The left side comes first, like with a horse. */
     private static final float[] DISMOUNT_ANGLES = {-90.0F, 90.0F, -135.0F, 135.0F, -45.0F, 45.0F, 180.0F};
     private static final int DISMOUNT_HEIGHT = 6;
@@ -91,6 +87,13 @@ public final class Riding {
         }
     }
 
+    /** Leaps to where the rider looks. */
+    public void pounce() {
+        if (rider() != null) {
+            dinosaur.pouncing().start();
+        }
+    }
+
     private DinosaurAction standingBite(Player rider) {
         boolean low = biteTargets().stream()
             .min(Comparator.comparingDouble(dinosaur::distanceToSqr))
@@ -109,7 +112,7 @@ public final class Riding {
         Mount.BiteArea bite = mount.bite();
         Vec3 ahead = Vec3.directionFromRotation(0.0F, headYaw(rider));
         double length = (bite.far() - bite.near()) * scale;
-        double bottom = dinosaur.getY() - BITE_DEPTH * scale;
+        double bottom = dinosaur.getY() - bite.depth() * scale;
         double top = dinosaur.getY() + bite.height() * scale;
         Vec3 middle = dinosaur.position().add(ahead.scale(bite.near() * scale + length / 2.0)).with(Direction.Axis.Y, (bottom + top) / 2.0);
         // The game can only search along the axes, so this finds too much and the turned box sorts it out.
@@ -128,7 +131,7 @@ public final class Riding {
     /** On the ground next to its legs, because its back is too high to jump from. */
     Vec3 dismountLocation(LivingEntity rider) {
         for (float angle : DISMOUNT_ANGLES) {
-            Vec3 place = dinosaur.position().add(Vec3.directionFromRotation(0.0F, dinosaur.yBodyRot + angle).scale(DISMOUNT_DISTANCE * dinosaur.getScale()));
+            Vec3 place = dinosaur.position().add(Vec3.directionFromRotation(0.0F, dinosaur.yBodyRot + angle).scale(mount.dismountDistance() * dinosaur.getScale()));
             // Level with its feet first, then further and further up and down.
             for (int i = 0; i <= 2 * DISMOUNT_HEIGHT; i++) {
                 int offset = i % 2 == 0 ? -i / 2 : (i + 1) / 2;

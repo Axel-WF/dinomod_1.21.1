@@ -21,7 +21,7 @@ import net.minecraft.world.phys.AABB;
 /**
  * Lets a dinosaur run straight through trees when it is angry, scared, stuck, or spurred on by its rider.
  * Only trees that grew count: a log is safe
- * unless it is connected to leaves nobody placed, so log houses stay up.
+ * unless it is connected to leaves nobody placed, so log houses stay up. Small species never do this.
  */
 public final class TreeBreaker {
     private static final int MAX_LOGS = 256;
@@ -64,7 +64,8 @@ public final class TreeBreaker {
     }
 
     private boolean isActive() {
-        return (dinosaur.isAggressive() || dinosaur.threat() != null || dinosaur.tickCount < pushUntil || dinosaur.riding().isCharging())
+        return dinosaur.physique().breaksTrees()
+            && (dinosaur.isAggressive() || dinosaur.threat() != null || dinosaur.tickCount < pushUntil || dinosaur.riding().isCharging())
             && dinosaur.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
     }
 

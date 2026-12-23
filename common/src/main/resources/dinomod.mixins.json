@@ -8,6 +8,7 @@
     "AreaEffectCloudMixin",
     "EntityAccessor",
     "LevelMixin",
+    "LivingEntityAccessor",
     "MobMixin",
     "PlayerMixin",
     "ProjectileMixin",
@@ -15,6 +16,7 @@
     "ThrownPotionMixin"
   ],
   "client": [
+    "client.AbstractClientPlayerMixin",
     "client.CameraMixin",
     "client.EntityRenderDispatcherMixin",
     "client.MinecraftMixin"

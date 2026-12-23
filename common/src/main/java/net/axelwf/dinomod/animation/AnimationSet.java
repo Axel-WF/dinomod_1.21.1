@@ -26,6 +26,10 @@ public final class AnimationSet {
         return pose;
     }
 
+    public boolean has(String name) {
+        return animations.containsKey(name);
+    }
+
     public Animation get(String name) {
         Animation animation = animations.get(name);
         if (animation == null) {

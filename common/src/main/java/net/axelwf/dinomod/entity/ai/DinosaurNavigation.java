@@ -1,10 +1,14 @@
 package net.axelwf.dinomod.entity.ai;
 
+import java.util.Set;
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /** Follows paths in long straight lines: always heads for the farthest point it can walk to directly. */
 public final class DinosaurNavigation extends GroundPathNavigation {
@@ -15,6 +19,7 @@ public final class DinosaurNavigation extends GroundPathNavigation {
     private static final double SAME_HEIGHT = 1.5;
 
     private final Footing footing;
+    private boolean searching;
 
     public DinosaurNavigation(DinosaurEntity dinosaur, Level level) {
         super(dinosaur, level);
@@ -25,6 +30,26 @@ public final class DinosaurNavigation extends GroundPathNavigation {
     protected PathFinder createPathFinder(int maxVisitedNodes) {
         nodeEvaluator = new DinosaurNodeEvaluator((DinosaurEntity) mob);
         return new PathFinder(nodeEvaluator, maxVisitedNodes);
+    }
+
+    @Override
+    protected @Nullable Path createPath(Set<BlockPos> targets, int regionOffset, boolean offsetUpward, int accuracy, float followRange) {
+        searching = true;
+        try {
+            return super.createPath(targets, regionOffset, offsetUpward, accuracy, followRange);
+        } finally {
+            searching = false;
+        }
+    }
+
+    /** Whether it is looking for a path right now, instead of walking. */
+    public boolean isSearching() {
+        return searching;
+    }
+
+    /** Whether the straight way there soon leads up something too high to step on. */
+    boolean needsJump(Vec3 place) {
+        return footing.needsJump(mob.position(), place);
     }
 
     /** Whether nothing stands between the dinosaur and this place, whatever height it is at. */

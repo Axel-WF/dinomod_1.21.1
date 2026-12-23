@@ -15,7 +15,12 @@ public enum DinosaurAction {
     /** Passing out. Ends lying on its side. */
     FALL("fall", true),
     /** Coming to. Ends standing. */
-    WAKE("wake", true);
+    WAKE("wake", true),
+    /** Crouching and leaping. Lasts until it touches down or hits something, see {@link Pouncing}. */
+    POUNCE("pounce", true),
+    LAND("land", true),
+    /** Holding prey down after a leap. */
+    PIN("pin", true);
 
     private final String animation;
     private final boolean rooted;
@@ -46,6 +51,11 @@ public enum DinosaurAction {
     /** Whether this happens to the dinosaur, instead of it choosing to. It cannot do anything else meanwhile. */
     public boolean isInvoluntary() {
         return this == FALL || this == WAKE;
+    }
+
+    /** Whether it goes for a target with this. */
+    public boolean isAttack() {
+        return lastBiteTick > 0 || this == POUNCE || this == LAND || this == PIN;
     }
 
     public boolean bitesAt(int tick) {

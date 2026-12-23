@@ -14,7 +14,9 @@ import org.jetbrains.annotations.Nullable;
 
 /** The rider's controls and camera, apart from steering. */
 public final class RiderKeys {
-    private static final KeyMapping ROAR = new KeyMapping("key.dinomod.roar", InputConstants.KEY_R, "key.categories.dinomod");
+    private static final String CATEGORY = "key.categories.dinomod";
+    private static final KeyMapping ROAR = new KeyMapping("key.dinomod.roar", InputConstants.KEY_R, CATEGORY);
+    private static final KeyMapping POUNCE = new KeyMapping("key.dinomod.pounce", InputConstants.KEY_G, CATEGORY);
 
     private static boolean wasRiding;
     private static boolean switchedCamera;
@@ -24,9 +26,13 @@ public final class RiderKeys {
 
     static void register() {
         KeyMappingRegistry.register(ROAR);
+        KeyMappingRegistry.register(POUNCE);
         ClientTickEvent.CLIENT_POST.register(minecraft -> {
             while (ROAR.consumeClick()) {
-                order(minecraft.player, true);
+                order(minecraft.player, RiderActionPayload.Order.ROAR);
+            }
+            while (POUNCE.consumeClick()) {
+                order(minecraft.player, RiderActionPayload.Order.POUNCE);
             }
             updateCamera(minecraft);
         });
@@ -55,12 +61,12 @@ public final class RiderKeys {
     }
 
     public static void bite(LocalPlayer player) {
-        order(player, false);
+        order(player, RiderActionPayload.Order.BITE);
     }
 
-    private static void order(@Nullable LocalPlayer player, boolean roar) {
+    private static void order(@Nullable LocalPlayer player, RiderActionPayload.Order order) {
         if (isRiding(player) && player.getVehicle() instanceof DinosaurEntity dinosaur && !dinosaur.isActing()) {
-            NetworkManager.sendToServer(new RiderActionPayload(roar));
+            NetworkManager.sendToServer(new RiderActionPayload(order));
         }
     }
 }

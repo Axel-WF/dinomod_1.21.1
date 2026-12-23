@@ -19,8 +19,6 @@ public final class Torpor {
     private static final float GROGGY_TO = 0.9F;
     /** From this share of the maximum it runs from whoever drugged it. */
     private static final float FLEE_FROM = 0.7F;
-    /** Closer attackers get bitten instead, in blocks at normal size. */
-    private static final float FIGHT_DISTANCE = 12.0F;
     /** Under this share of the maximum a sleeping dinosaur starts to stir. */
     private static final float RESTLESS_UNDER = 0.25F;
     private static final int LOG_INTERVAL = 100;
@@ -55,7 +53,8 @@ public final class Torpor {
         drainFrom = dinosaur.tickCount + DOSE_TICKS;
         TorporLog.report(dinosaur, "dose", Math.round(dose));
         LivingEntity attacker = dinosaur.getLastHurtByMob();
-        if (!dinosaur.isKnockedOut() && amount >= max * FLEE_FROM && attacker != null && dinosaur.distanceTo(attacker) > FIGHT_DISTANCE * dinosaur.getScale()) {
+        if (!dinosaur.isKnockedOut() && amount >= max * FLEE_FROM && attacker != null
+            && dinosaur.distanceTo(attacker) > dinosaur.physique().fightDistance() * dinosaur.getScale()) {
             dinosaur.fleeFrom(attacker);
         }
     }

@@ -1,14 +1,13 @@
 package net.axelwf.dinomod.entity.ai;
 
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.Physique;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.MoveControl;
 
-/** Moves like something heavy: builds up speed, runs in curves, and slows down for sharp turns, water and cliffs. Never jumps. */
+/** Moves like something heavy: builds up speed, runs in curves, and slows down for sharp turns, water and cliffs. Only jumps up ledges. */
 public final class DinosaurMoveControl extends MoveControl {
-    static final float ACCELERATION = 0.025F;
-    static final float BRAKING = 0.05F;
     static final float MIN_SPEED_WHILE_TURNING = 0.1F;
     private static final double ARRIVAL_DISTANCE = 0.3;
     /** Share of the speed it keeps when it is still turning and cannot go on the way it is facing. */
@@ -19,7 +18,14 @@ public final class DinosaurMoveControl extends MoveControl {
     private static final double LOOK_DISTANCE = 1.5;
     private static final double LOOK_TICKS = 8.0;
 
+    /** It jumps this many ticks before it reaches a ledge, to be high enough by then. */
+    private static final double JUMP_TICKS = 6.0;
+    private static final double JUMP_DISTANCE = 0.75;
+    /** Keeps it from hopping in front of something it does not get onto after all. */
+    private static final int JUMP_INTERVAL = 15;
+
     private final DinosaurEntity dinosaur;
+    private int nextJump;
     private float speed;
     private boolean cautious;
 
@@ -30,11 +36,12 @@ public final class DinosaurMoveControl extends MoveControl {
 
     @Override
     public void tick() {
+        Physique.Agility agility = dinosaur.physique().agility();
         double x = wantedX - dinosaur.getX();
         double z = wantedZ - dinosaur.getZ();
         boolean walking = operation == Operation.MOVE_TO && !dinosaur.isRooted() && Mth.length(x, z) > ARRIVAL_DISTANCE;
         if (!walking) {
-            speed = Math.max(speed - BRAKING, 0.0F);
+            speed = Math.max(speed - agility.braking(), 0.0F);
             if (operation != Operation.STRAFE || dinosaur.isRooted()) {
                 operation = Operation.WAIT;
             }
@@ -43,7 +50,7 @@ public final class DinosaurMoveControl extends MoveControl {
         }
         operation = Operation.WAIT;
         float direction = (float) (Mth.atan2(z, x) * Mth.RAD_TO_DEG) - 90.0F;
-        dinosaur.setYRot(Mth.approachDegrees(dinosaur.getYRot(), direction, DinosaurEntity.TURN_SPEED));
+        dinosaur.setYRot(Mth.approachDegrees(dinosaur.getYRot(), direction, agility.turnSpeed()));
         float missing = Mth.degreesDifferenceAbs(dinosaur.getYRot(), direction) * Mth.DEG_TO_RAD;
         float wanted = (float) (speedModifier * dinosaur.getAttributeValue(Attributes.MOVEMENT_SPEED)) * Math.max(Mth.cos(missing), MIN_SPEED_WHILE_TURNING);
         if (missing <= ON_COURSE) {
@@ -55,8 +62,18 @@ public final class DinosaurMoveControl extends MoveControl {
             wanted *= CAUTIOUS_SPEED;
         }
         wanted *= dinosaur.vigor();
-        speed = Mth.clamp(wanted, speed - BRAKING, speed + ACCELERATION);
+        speed = Mth.clamp(wanted, speed - agility.braking(), speed + agility.acceleration());
         dinosaur.setSpeed(speed);
+        if (missing <= ON_COURSE && dinosaur.canJump() && dinosaur.onGround() && dinosaur.tickCount >= nextJump && isAtLedge(Mth.length(x, z))) {
+            nextJump = dinosaur.tickCount + JUMP_INTERVAL;
+            dinosaur.jump();
+        }
+    }
+
+    /** @param distance how far it still has to go */
+    private boolean isAtLedge(double distance) {
+        double look = Math.min(JUMP_DISTANCE + dinosaur.groundSpeed(speed / dinosaur.getAttributeValue(Attributes.MOVEMENT_SPEED)) * JUMP_TICKS, distance);
+        return ((DinosaurNavigation) dinosaur.getNavigation()).needsJump(dinosaur.position().add(dinosaur.forward().scale(look)));
     }
 
     /** Forgets where it was going, and that it was running. */

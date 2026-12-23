@@ -13,6 +13,7 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 | Under 50 cm | 5x or more, picked by hand so it ends up around 1 to 2.5 blocks |
 
 - Lengths run from nose to tail. Flying animals use their wingspan and the mammoth its shoulder height.
+- The Utahraptor is the exception: his 1.3x was picked by eye in the game.
 - Real sizes are rounded estimates for a large adult.
 - Decide the size before modeling. Changing it later means rebuilding the model to keep the skin's pixels right.
 - Roles are ideas, not final.
@@ -28,9 +29,9 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 | 5 | Carnotaurus | Late Cretaceous | 8 m | 1.9x | **15.2 blocks** | Fast charge, big knockback |
 | 6 | Yutyrannus | Early Cretaceous | 10 m | 1.9x | **19.0 blocks** | Feathered, snow biomes, fear roar |
 | 7 | Baryonyx | Early Cretaceous | 9 m | 1.9x | **17.1 blocks** | Fishing, swamp mount |
-| 8 | Utahraptor | Early Cretaceous | 6 m | 1.9x | **11.4 blocks** | Pounces and pins players |
+| 8 | Utahraptor (in the mod) | Early Cretaceous | 6 m | 1.3x | **7.9 blocks** | Pounces and pins players |
 | 9 | Dilophosaurus | Early Jurassic | 7 m | 1.9x | **13.3 blocks** | Ambusher |
-| 10 | Troodon | Late Cretaceous | 3 m | 1.9x | **5.7 blocks** | Smart night packs |
+| 10 | Velociraptor | Late Cretaceous | 2 m | 2.5x | **5.0 blocks** | Smart night packs, weak alone but deadly together |
 | 11 | Compsognathus | Late Jurassic | 1.25 m | 3x | **3.8 blocks** | Swarms, steals food, small pet |
 
 ## Herbivores

@@ -6,6 +6,7 @@ import net.axelwf.dinomod.client.renderer.DinosaurRenderer;
 import net.axelwf.dinomod.client.renderer.TranquilizerArrowRenderer;
 import net.axelwf.dinomod.client.screen.DinosaurScreen;
 import net.axelwf.dinomod.entity.TyrannosaurusEntity;
+import net.axelwf.dinomod.entity.UtahraptorEntity;
 import net.axelwf.dinomod.registry.ModEntityTypes;
 import net.axelwf.dinomod.registry.ModMenus;
 
@@ -21,6 +22,7 @@ public final class DinoModClient {
         }
         initialized = true;
         EntityRendererRegistry.register(ModEntityTypes.TYRANNOSAURUS, context -> new DinosaurRenderer<>(context, TyrannosaurusEntity.SPECIES, 3.5F));
+        EntityRendererRegistry.register(ModEntityTypes.UTAHRAPTOR, context -> new DinosaurRenderer<>(context, UtahraptorEntity.SPECIES, 1.5F));
         EntityRendererRegistry.register(ModEntityTypes.TRANQUILIZER_ARROW, TranquilizerArrowRenderer::new);
         RiderKeys.register();
         // NeoForge creates the menu type after this runs, but still in time for screens.

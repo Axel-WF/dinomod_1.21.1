@@ -12,13 +12,15 @@ import net.minecraft.world.phys.Vec3;
  * Runs a target down. Charges at where it is going, in a straight line whenever the ground allows it,
  * and snaps at it without slowing down. Targets that stand still get the heavier, lunging bites.
  */
-public final class HuntGoal extends Goal {
+public class HuntGoal extends Goal {
     private static final int ROAR_INTERVAL = 600;
-    /** Closer targets are attacked right away. */
+    /** Closer targets are attacked right away. In blocks at scale 1. */
     private static final float ROAR_DISTANCE = 16.0F;
     private static final int BITE_INTERVAL = 8;
     private static final int LOOK_INTERVAL = 4;
-    private static final int REPATH_INTERVAL = 15;
+    /** Ticks between looking for a new path: at least, and at most that much longer. Otherwise a whole pack would do it in the same tick. */
+    private static final int REPATH_INTERVAL = 12;
+    private static final int REPATH_VARIATION = 8;
     /** Ticks into a lunge during which the body still follows the target. */
     private static final int AIM_TICKS = 5;
     private static final float MAX_ANGLE = 18.0F;
@@ -36,8 +38,8 @@ public final class HuntGoal extends Goal {
     /** Ticks from starting a running bite to the jaws arriving. */
     private static final int RUNNING_BITE_DELAY = 7;
 
-    private final DinosaurEntity dinosaur;
-    private final double speed;
+    protected final DinosaurEntity dinosaur;
+    protected final double speed;
     private final Reach lunge;
     private final Reach snap;
     private final float lowBiteHeight;
@@ -85,9 +87,14 @@ public final class HuntGoal extends Goal {
         helplessTicks = 0;
         nextLook = 0;
         nextPath = 0;
-        if (dinosaur.distanceTo(target) > ROAR_DISTANCE * dinosaur.getScale()) {
+        if (announces(target)) {
             roar();
         }
+    }
+
+    /** Whether it roars before going after a new target. */
+    protected boolean announces(LivingEntity target) {
+        return dinosaur.distanceTo(target) > ROAR_DISTANCE * dinosaur.getScale();
     }
 
     private void roar() {
@@ -125,21 +132,33 @@ public final class HuntGoal extends Goal {
             if (dinosaur.action() == DinosaurAction.ROAR || dinosaur.actionTicks() < AIM_TICKS) {
                 dinosaur.turnTowards(point);
             }
-        } else if (targetVelocity.length() < STANDING_SPEED && distance(point) <= lunge.max()) {
-            corner(target, point);
         } else {
-            charge(target, point);
+            attack(target, point);
         }
         if (dinosaur.isActing()) {
             nextBite = dinosaur.tickCount + BITE_INTERVAL;
-        }
-        if (!dinosaur.isRooted()) {
-            helplessTicks = canReach(target, point) ? Math.max(helplessTicks - 1, 0) : helplessTicks + 1;
         }
         if (helplessTicks >= PATIENCE && dinosaur.getLastHurtByMob() == target
             && dinosaur.tickCount - dinosaur.getLastHurtByMobTimestamp() < RECENTLY) {
             dinosaur.fleeFrom(target);
         }
+    }
+
+    /** Goes for the target. Runs every tick in which it is free to move. */
+    protected void attack(LivingEntity target, Vec3 point) {
+        if (targetVelocity.length() < STANDING_SPEED && distance(point) <= lunge.max()) {
+            corner(target, point);
+        } else {
+            charge(target, point);
+        }
+        if (!dinosaur.isRooted()) {
+            helplessTicks = canReach(target, point) ? Math.max(helplessTicks - 1, 0) : helplessTicks + 1;
+        }
+    }
+
+    /** Blocks per tick, level with the ground. */
+    protected Vec3 targetVelocity() {
+        return targetVelocity;
     }
 
     /** False once it stands right under the target, or as close as any path leads. */
@@ -173,8 +192,9 @@ public final class HuntGoal extends Goal {
         return !dinosaur.isActing() && dinosaur.tickCount >= nextBite;
     }
 
-    private void charge(LivingEntity target, Vec3 point) {
-        if (canBite() && snapWouldLand(point)) {
+    /** Runs at the target, or at where it is heading, and snaps at it on the way. */
+    protected void charge(LivingEntity target, Vec3 point) {
+        if (canBite() && snapWouldLand(point) && !savesItself(target)) {
             dinosaur.perform(DinosaurAction.BITE_RUN);
         }
         double topSpeed = dinosaur.groundSpeed(speed);
@@ -189,7 +209,7 @@ public final class HuntGoal extends Goal {
             return;
         }
         if (dinosaur.tickCount >= nextPath) {
-            nextPath = dinosaur.tickCount + REPATH_INTERVAL;
+            nextPath = dinosaur.tickCount + REPATH_INTERVAL + dinosaur.getRandom().nextInt(REPATH_VARIATION);
             navigation().moveTo(target, speed);
         }
         if (navigation().isDone()) {
@@ -205,7 +225,12 @@ public final class HuntGoal extends Goal {
         return Math.min(speed, dinosaur.speedModifierFor(targetVelocity.length() + Math.max(lead * PACING, -targetVelocity.length() / 2.0)));
     }
 
-    private DinosaurNavigation navigation() {
+    /** Whether it has something better in mind than snapping at a target it runs after. */
+    protected boolean savesItself(LivingEntity target) {
+        return false;
+    }
+
+    protected DinosaurNavigation navigation() {
         return (DinosaurNavigation) dinosaur.getNavigation();
     }
 
@@ -220,7 +245,7 @@ public final class HuntGoal extends Goal {
             && facing >= Mth.cos(MAX_ANGLE * Mth.DEG_TO_RAD);
     }
 
-    /** Nearest and farthest distance from the dinosaur's centre, in blocks at normal size. */
+    /** Nearest and farthest distance from the dinosaur's centre, in blocks at scale 1. */
     public record Reach(float min, float max) {
     }
 }

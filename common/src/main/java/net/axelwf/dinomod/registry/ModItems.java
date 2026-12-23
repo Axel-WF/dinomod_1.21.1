@@ -16,6 +16,10 @@ public final class ModItems {
         "tyrannosaurus_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.TYRANNOSAURUS, 0x5E5538, 0x22231A,
             new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
+    public static final RegistrySupplier<Item> UTAHRAPTOR_SPAWN_EGG = ITEMS.register(
+        "utahraptor_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.UTAHRAPTOR, 0x8A6040, 0xD8CB9E,
+            new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
     public static final RegistrySupplier<Item> NARCOTIC = ITEMS.register(
         "narcotic", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
@@ -24,6 +28,9 @@ public final class ModItems {
 
     public static final RegistrySupplier<Item> TYRANNOSAURUS_SADDLE = ITEMS.register(
         "tyrannosaurus_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.TYRANNOSAURUS, new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> UTAHRAPTOR_SADDLE = ITEMS.register(
+        "utahraptor_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.UTAHRAPTOR, new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
 
     private ModItems() {
     }

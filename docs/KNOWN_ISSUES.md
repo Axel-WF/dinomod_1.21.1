@@ -4,7 +4,7 @@
 
 **Status:** open. Affects every dinosaur.
 
-**What happens:** the movement box (the white one in F3+B) is 2.5 x 10 blocks, just wide enough to reach the middle of each foot. That keeps dinosaurs from floating at ledges, but the body, head and tail reach past it and clip through walls and hills. Trees are only cleared while he hunts, flees, runs with a rider or is stuck, so a calm dinosaur still clips through leaves.
+**What happens:** the movement box (the white one in F3+B) is 2.5 x 10 blocks for the Tyrannosaurus and 1 x 2.1 for the Utahraptor, just wide enough to reach the middle of each foot. That keeps dinosaurs from floating at ledges, but the body, head and tail reach past it and clip through walls and hills. Trees are only cleared while he hunts, flees, runs with a rider or is stuck, so a calm dinosaur still clips through leaves. The Utahraptor never clears them: it finds its way between trunks, but its head and tail brush through.
 
 **What we want:** dinosaurs only fit where their whole body fits.
 
@@ -12,9 +12,9 @@
 
 ## 2. Targets right under the chest cannot be bitten
 
-**Status:** open. Affects the Tyrannosaurus.
+**Status:** open. Affects every dinosaur.
 
-**What happens:** bites land about 5 to 13 blocks from his centre. When a target stands closer than 7 blocks he backs up first, so someone who stays between his legs is hard to hit.
+**What happens:** bites land about 5 to 13 blocks from the centre of the Tyrannosaurus. When a target stands closer than 7 blocks he backs up first, so someone who stays between his legs is hard to hit. For the Utahraptor it is 2 to 4 blocks, but he can also circle away and come back.
 
 **What we want:** a stomp or tail attack for targets that are too close.
 
@@ -24,6 +24,6 @@
 
 ## 4. A sleeping dinosaur ignores the shape of the ground
 
-**Status:** open. Affects the Tyrannosaurus.
+**Status:** open. Affects every dinosaur.
 
 **What happens:** he always lies flat, so on a slope or next to a wall parts of him sink into blocks or hang in the air. He also stays put if water flows over him, and can drown.

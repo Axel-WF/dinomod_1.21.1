@@ -3,6 +3,8 @@ package net.axelwf.dinomod.entity.ai;
 import net.axelwf.dinomod.entity.DinosaurAction;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.Mount;
+import net.axelwf.dinomod.entity.Physique;
+import net.axelwf.dinomod.mixin.LivingEntityAccessor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -13,10 +15,10 @@ import net.minecraft.world.entity.player.Player;
  */
 public final class RiderControl {
     private static final float BACK_UP_SPEED = -0.8F;
-    /** Degrees per tick it can change how fast it turns by. */
-    private static final float TURN_ACCELERATION = 1.5F;
     /** Share of the missing angle it turns per tick, so it straightens out gently. */
     private static final float TURN_EASING = 0.2F;
+    /** Share of its turning speed it has left in the middle of a jump. */
+    private static final float AIR_TURNING = 0.4F;
     /** Ticks into a lunge during which it still turns to where the rider looks, until the jaws come down. */
     private static final int AIM_TICKS = 8;
 
@@ -41,6 +43,7 @@ public final class RiderControl {
     }
 
     public void tick(Player rider) {
+        Physique.Agility agility = dinosaur.physique().agility();
         float ahead = Math.signum(rider.zza);
         float side = Math.signum(rider.xxa);
         boolean walking = !dinosaur.isRooted() && (ahead != 0.0F || side != 0.0F);
@@ -49,8 +52,9 @@ public final class RiderControl {
             heading -= (float) Mth.atan2(side, ahead) * Mth.RAD_TO_DEG;
         }
         float missing = walking || isAiming() ? Mth.wrapDegrees(heading - dinosaur.getYRot()) : 0.0F;
-        float wantedTurn = Mth.clamp(missing * TURN_EASING, -DinosaurEntity.TURN_SPEED, DinosaurEntity.TURN_SPEED);
-        turn = isAiming() ? wantedTurn : Mth.approach(turn, wantedTurn, TURN_ACCELERATION);
+        float turnSpeed = agility.turnSpeed() * (dinosaur.canJump() && !dinosaur.onGround() ? AIR_TURNING : 1.0F);
+        float wantedTurn = Mth.clamp(missing * TURN_EASING, -turnSpeed, turnSpeed);
+        turn = isAiming() ? wantedTurn : Mth.approach(turn, wantedTurn, agility.turnAcceleration());
         dinosaur.setYRot(dinosaur.getYRot() + turn);
 
         float wanted = 0.0F;
@@ -59,11 +63,15 @@ public final class RiderControl {
             wanted = pace * (float) dinosaur.getAttributeValue(Attributes.MOVEMENT_SPEED) * dinosaur.vigor()
                 * Math.max(Mth.cos(missing * Mth.DEG_TO_RAD), DinosaurMoveControl.MIN_SPEED_WHILE_TURNING);
         }
-        speed = Mth.clamp(wanted, speed - DinosaurMoveControl.BRAKING, speed + DinosaurMoveControl.ACCELERATION);
+        speed = Mth.clamp(wanted, speed - agility.braking(), speed + agility.acceleration());
+        if (((LivingEntityAccessor) rider).dinomod$isJumping()) {
+            dinosaur.jump();
+        }
     }
 
     /** Whether its action follows the rider's eyes. */
     private boolean isAiming() {
-        return dinosaur.action() == DinosaurAction.ROAR || dinosaur.isRooted() && dinosaur.actionTicks() < AIM_TICKS;
+        DinosaurAction action = dinosaur.action();
+        return action == DinosaurAction.ROAR || action.isRooted() && action != DinosaurAction.LAND && action != DinosaurAction.PIN && dinosaur.actionTicks() < AIM_TICKS;
     }
 }

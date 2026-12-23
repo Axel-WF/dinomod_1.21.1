@@ -15,7 +15,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Tells whether a dinosaur can walk somewhere in a straight line, stepping over or breaking what is in between. */
+/** Tells whether a dinosaur can walk somewhere in a straight line, stepping over, jumping on or breaking what is in between. */
 final class Footing {
     /** Deepest drop it walks off without a second thought, in blocks. */
     private static final int MAX_DROP = 6;
@@ -27,9 +27,16 @@ final class Footing {
     private final Long2DoubleOpenHashMap columns = new Long2DoubleOpenHashMap();
     private final LongOpenHashSet waterColumns = new LongOpenHashSet();
     private boolean swimming;
+    private boolean jumping;
 
     Footing(DinosaurEntity dinosaur) {
         this.dinosaur = dinosaur;
+    }
+
+    /** Whether the way leads up something too high to step on, before anything blocks it. */
+    boolean needsJump(Vec3 from, Vec3 to) {
+        walkStraight(from, to);
+        return jumping;
     }
 
     /** The height the walk ends at, or NaN if something is in the way. Deep water is, unless the dinosaur is already in it. */
@@ -38,12 +45,14 @@ final class Footing {
         waterColumns.clear();
         double half = dinosaur.getBbWidth() / 2.0;
         double y = from.y;
-        double climb = dinosaur.maxUpStep();
+        double step = dinosaur.getAttributeValue(Attributes.STEP_HEIGHT);
+        double climb = Math.max(dinosaur.maxUpStep(), dinosaur.climbHeight());
+        jumping = false;
         swimming = dinosaur.isInDeepWater();
         int steps = Mth.ceil(to.subtract(from).horizontalDistance() / STRIDE);
-        for (int step = 1; step <= steps; step++) {
-            double x = Mth.lerp((double) step / steps, from.x, to.x);
-            double z = Mth.lerp((double) step / steps, from.z, to.z);
+        for (int i = 1; i <= steps; i++) {
+            double x = Mth.lerp((double) i / steps, from.x, to.x);
+            double z = Mth.lerp((double) i / steps, from.z, to.z);
             double ground = NO_GROUND;
             boolean wet = false;
             for (int columnX = Mth.floor(x - half); columnX <= Mth.floor(x + half); columnX++) {
@@ -59,8 +68,9 @@ final class Footing {
             if (ground > y + climb || ground < y - MAX_DROP) {
                 return Double.NaN;
             }
+            jumping |= !wet && ground > y + step;
             y = ground;
-            climb = wet ? dinosaur.climbFromWater() : dinosaur.getAttributeValue(Attributes.STEP_HEIGHT);
+            climb = wet ? dinosaur.climbFromWater() : dinosaur.climbHeight();
         }
         return y;
     }
@@ -88,10 +98,24 @@ final class Footing {
             VoxelShape shape = state.getCollisionShape(level, pos);
             if (!shape.isEmpty()) {
                 double top = blockY + shape.max(Direction.Axis.Y);
-                return top > y + climb ? BLOCKED : water - top > dinosaur.paddleDepth() ? swimmingHeight(x, z, top, water) : top;
+                if (top > y + climb || dinosaur.canJump() && top > y + dinosaur.getAttributeValue(Attributes.STEP_HEIGHT) && !hasRoom(level, pos, top)) {
+                    return BLOCKED;
+                }
+                return water - top > dinosaur.paddleDepth() ? swimmingHeight(x, z, top, water) : top;
             }
         }
         return water == NO_GROUND ? NO_GROUND : swimmingHeight(x, z, NO_GROUND, water);
+    }
+
+    /** Whether it fits on top of a ledge, which its body is not next to yet. */
+    private boolean hasRoom(Level level, BlockPos.MutableBlockPos pos, double floor) {
+        for (int blockY = Mth.ceil(floor); blockY < floor + dinosaur.getBbHeight(); blockY++) {
+            BlockState state = level.getBlockState(pos.setY(blockY));
+            if (!state.getCollisionShape(level, pos).isEmpty() && !dinosaur.trees().clears(level, pos, state)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private double swimmingHeight(int x, int z, double bottom, double surface) {

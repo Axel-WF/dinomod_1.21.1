@@ -6,6 +6,7 @@ import static net.axelwf.dinomod.entity.DinosaurColor.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
 import net.axelwf.dinomod.entity.ai.AttackOnSightGoal;
 import net.axelwf.dinomod.entity.ai.FleeGoal;
 import net.axelwf.dinomod.entity.ai.FollowGoal;
@@ -13,6 +14,7 @@ import net.axelwf.dinomod.entity.ai.HuntGoal;
 import net.axelwf.dinomod.entity.ai.LeaveWaterGoal;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -37,11 +39,24 @@ public class TyrannosaurusEntity extends DinosaurEntity {
     /** Targets that do not stand taller than this are bitten at the ground, in blocks. */
     private static final float LOW_BITE_HEIGHT = 3.5F;
     public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("tyrannosaurus", 6.653F, 10.75F, 900.0F, 30, naturalColors(),
+        new Physique(1.25F, 1.25F, 3.0F, 0.6F, 0.5F, 12.0F, 1.0F, 5.0F, 0.13F, 0.0F, 200, true, new Physique.Agility(6.0F, 1.5F, 0.025F, 0.05F)), sounds(),
         new Mount("torso", new Vector3f(0.0F, 138.93F, -26.0F), 1.2F, RUN_SPEED,
-            new Mount.BiteArea(1.5F, 10.5F, 7.0F, 7.0F), LOW_BITE_HEIGHT, 14.0F), hitRegions());
+            new Mount.BiteArea(1.5F, 10.5F, 7.0F, 7.0F, 2.0F), LOW_BITE_HEIGHT, 3.5F, 14.0F), null, false, hitRegions());
 
     public TyrannosaurusEntity(EntityType<? extends TyrannosaurusEntity> type, Level level) {
         super(type, level, SPECIES);
+    }
+
+    private static DinosaurSounds sounds() {
+        return new DinosaurSounds(
+            new Sound(SoundEvents.RAVAGER_STEP, 1.5F, 0.6F),
+            new Sound(SoundEvents.HORSE_BREATHE, 1.5F, 0.5F),
+            new Sound(SoundEvents.ENDER_DRAGON_GROWL, 4.0F, 0.8F),
+            new Sound(SoundEvents.EVOKER_FANGS_ATTACK, 1.5F, 0.6F),
+            new Sound(SoundEvents.GENERIC_EAT, 1.5F, 0.6F),
+            new Sound(SoundEvents.RAVAGER_STUNNED, 3.0F, 0.6F),
+            new Sound(SoundEvents.HOSTILE_BIG_FALL, 4.0F, 0.4F),
+            new Sound(SoundEvents.RAVAGER_AMBIENT, 3.0F, 0.6F));
     }
 
     private static ColorPalette naturalColors() {

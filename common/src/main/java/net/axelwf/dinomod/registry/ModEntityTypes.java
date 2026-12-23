@@ -5,6 +5,7 @@ import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.entity.TyrannosaurusEntity;
+import net.axelwf.dinomod.entity.UtahraptorEntity;
 import net.axelwf.dinomod.entity.projectile.TranquilizerArrow;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
@@ -21,6 +22,15 @@ public final class ModEntityTypes {
             .clientTrackingRange(10)
             .build("tyrannosaurus"));
 
+    /** At scale 1. Its normal scale makes it about 1 block wide and 2.1 high. The head is above the box, and so is the name. */
+    public static final RegistrySupplier<EntityType<UtahraptorEntity>> UTAHRAPTOR = ENTITY_TYPES.register(
+        "utahraptor", () -> EntityType.Builder.of(UtahraptorEntity::new, MobCategory.CREATURE)
+            .sized(1.45F, 3.0F)
+            .eyeHeight(2.85F)
+            .nameTagOffset(4.8F)
+            .clientTrackingRange(10)
+            .build("utahraptor"));
+
     public static final RegistrySupplier<EntityType<TranquilizerArrow>> TRANQUILIZER_ARROW = ENTITY_TYPES.register(
         "tranquilizer_arrow", () -> EntityType.Builder.<TranquilizerArrow>of(TranquilizerArrow::new, MobCategory.MISC)
             .sized(0.5F, 0.5F)
@@ -35,5 +45,6 @@ public final class ModEntityTypes {
     public static void register() {
         ENTITY_TYPES.register();
         EntityAttributeRegistry.register(TYRANNOSAURUS, TyrannosaurusEntity::createAttributes);
+        EntityAttributeRegistry.register(UTAHRAPTOR, UtahraptorEntity::createAttributes);
     }
 }

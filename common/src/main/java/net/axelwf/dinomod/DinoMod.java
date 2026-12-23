@@ -4,6 +4,7 @@ import dev.architectury.event.events.common.CommandRegistrationEvent;
 import net.axelwf.dinomod.command.DinoModCommand;
 import net.axelwf.dinomod.network.RiderActionPayload;
 import net.axelwf.dinomod.registry.ModCreativeTabs;
+import net.axelwf.dinomod.registry.ModEffects;
 import net.axelwf.dinomod.registry.ModEntityTypes;
 import net.axelwf.dinomod.registry.ModItems;
 import net.axelwf.dinomod.registry.ModMenus;
@@ -22,6 +23,7 @@ public final class DinoMod {
             return;
         }
         initialized = true;
+        ModEffects.register();
         ModEntityTypes.register();
         ModCreativeTabs.register();
         ModItems.register();
