@@ -2,7 +2,10 @@ package net.axelwf.dinomod.client.model;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import net.axelwf.dinomod.animation.AnimationSet;
 import net.axelwf.dinomod.animation.Pose;
@@ -26,16 +29,28 @@ public class DinosaurModel<T extends DinosaurEntity> extends HierarchicalModel<T
         this.skeleton = skeleton;
         this.animations = animations;
         this.pose = new Pose(skeleton);
-        this.bones = skeleton.bones().stream().map(bone -> bone(bone.name())).toList();
+        this.bones = skeleton.bones().stream().map(bone -> findBone(root, bone.name())
+            .orElseThrow(() -> new IllegalStateException("Dinosaur model has no bone named " + bone.name()))).toList();
     }
 
-    private ModelPart bone(String name) {
-        return getAnyDescendantWithName(name).orElseThrow(() -> new IllegalStateException("Dinosaur model has no bone named " + name));
+    /** Unlike vanilla's search, this also finds a bone named "root" instead of the whole model. */
+    private static Optional<ModelPart> findBone(ModelPart model, String name) {
+        return model.getAllParts().filter(part -> part.hasChild(name)).findFirst().map(part -> part.getChild(name));
     }
 
     @Override
     public ModelPart root() {
         return root;
+    }
+
+    /** Pairs each bone of another model with the bone of the same name in this one. */
+    public Map<ModelPart, ModelPart> matchBones(ModelPart other) {
+        Map<ModelPart, ModelPart> matches = new HashMap<>();
+        for (int i = 0; i < bones.size(); i++) {
+            ModelPart bone = bones.get(i);
+            findBone(other, skeleton.bones().get(i).name()).ifPresent(match -> matches.put(match, bone));
+        }
+        return matches;
     }
 
     /** Draws only some bones, in the current pose. */

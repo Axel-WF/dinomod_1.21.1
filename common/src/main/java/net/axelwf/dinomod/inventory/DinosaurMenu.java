@@ -1,6 +1,7 @@
 package net.axelwf.dinomod.inventory;
 
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.item.DinosaurSaddleItem;
 import net.axelwf.dinomod.registry.ModItems;
 import net.axelwf.dinomod.registry.ModMenus;
 import net.minecraft.world.Container;
@@ -17,12 +18,16 @@ import org.jetbrains.annotations.Nullable;
 /** A dinosaur's inventory, with its taming progress or health. */
 public final class DinosaurMenu extends AbstractContainerMenu {
     public static final int FORCE_FEED_BUTTON = 0;
+    public static final int STAY_BUTTON = 1;
+    public static final int SADDLE_X = 152;
+    public static final int SADDLE_Y = 33;
     /** Data values are sent as shorts, so shares go in thousandths. */
     private static final float SHARE_STEPS = 1000.0F;
     private static final int TAME_DATA = 0;
     private static final int KNOCKED_OUT_DATA = 1;
     private static final int SHARE_DATA = 2;
-    private static final int DATA_COUNT = 3;
+    private static final int STAYING_DATA = 3;
+    private static final int DATA_COUNT = 4;
     private static final int COLUMNS = 9;
     private static final int ROWS = DinosaurEntity.INVENTORY_SIZE / COLUMNS;
     private static final int SLOT_SIZE = 18;
@@ -30,6 +35,8 @@ public final class DinosaurMenu extends AbstractContainerMenu {
     private static final int DINOSAUR_TOP = 54;
     private static final int PLAYER_TOP = 122;
     private static final int HOTBAR_TOP = 180;
+    /** Comes after the dinosaur's and the player's slots. */
+    private static final int SADDLE_SLOT = DinosaurEntity.INVENTORY_SIZE + Inventory.INVENTORY_SIZE;
 
     private final Container container;
     private final ContainerData data;
@@ -37,14 +44,14 @@ public final class DinosaurMenu extends AbstractContainerMenu {
     private final @Nullable DinosaurEntity dinosaur;
 
     public DinosaurMenu(int id, Inventory playerInventory) {
-        this(id, playerInventory, new SimpleContainer(DinosaurEntity.INVENTORY_SIZE), new SimpleContainerData(DATA_COUNT), null);
+        this(id, playerInventory, new SimpleContainer(DinosaurEntity.INVENTORY_SIZE), new SimpleContainer(1), new SimpleContainerData(DATA_COUNT), null);
     }
 
     public DinosaurMenu(int id, Inventory playerInventory, DinosaurEntity dinosaur) {
-        this(id, playerInventory, dinosaur.inventory(), dataOf(dinosaur), dinosaur);
+        this(id, playerInventory, dinosaur.inventory(), dinosaur.riding().saddle(), dataOf(dinosaur), dinosaur);
     }
 
-    private DinosaurMenu(int id, Inventory playerInventory, Container container, ContainerData data, @Nullable DinosaurEntity dinosaur) {
+    private DinosaurMenu(int id, Inventory playerInventory, Container container, Container saddle, ContainerData data, @Nullable DinosaurEntity dinosaur) {
         super(ModMenus.DINOSAUR.get(), id);
         this.container = container;
         this.data = data;
@@ -52,6 +59,7 @@ public final class DinosaurMenu extends AbstractContainerMenu {
         addSlots(container, 0, ROWS, DINOSAUR_TOP);
         addSlots(playerInventory, COLUMNS, 3, PLAYER_TOP);
         addSlots(playerInventory, 0, 1, HOTBAR_TOP);
+        addSlot(new SaddleSlot(saddle));
         addDataSlots(data);
     }
 
@@ -70,6 +78,7 @@ public final class DinosaurMenu extends AbstractContainerMenu {
                 return switch (index) {
                     case TAME_DATA -> dinosaur.isTame() ? 1 : 0;
                     case KNOCKED_OUT_DATA -> dinosaur.isKnockedOut() ? 1 : 0;
+                    case STAYING_DATA -> dinosaur.isOrderedToSit() ? 1 : 0;
                     default -> Math.round(SHARE_STEPS * (dinosaur.isTame()
                         ? dinosaur.getHealth() / dinosaur.getMaxHealth() : dinosaur.taming().progress()));
                 };
@@ -95,13 +104,33 @@ public final class DinosaurMenu extends AbstractContainerMenu {
         return data.get(SHARE_DATA) / SHARE_STEPS;
     }
 
+    /** Whether it is tame and awake, so it can be told to stay or follow. */
+    public boolean takesOrders() {
+        return isTame() && data.get(KNOCKED_OUT_DATA) == 0;
+    }
+
+    public boolean isStaying() {
+        return data.get(STAYING_DATA) != 0;
+    }
+
+    public boolean hasSaddle() {
+        return slots.get(SADDLE_SLOT).hasItem();
+    }
+
     public boolean canForceFeed() {
         return data.get(KNOCKED_OUT_DATA) != 0 && container.hasAnyMatching(stack -> stack.is(ModItems.NARCOTIC.get()));
     }
 
     @Override
     public boolean clickMenuButton(Player player, int button) {
-        if (button != FORCE_FEED_BUTTON || dinosaur == null || !canForceFeed()) {
+        if (dinosaur == null) {
+            return false;
+        }
+        if (button == STAY_BUTTON && takesOrders()) {
+            dinosaur.toggleStaying(player);
+            return true;
+        }
+        if (button != FORCE_FEED_BUTTON || !canForceFeed()) {
             return false;
         }
         for (int slot = 0; slot < container.getContainerSize(); slot++) {
@@ -122,7 +151,10 @@ public final class DinosaurMenu extends AbstractContainerMenu {
         ItemStack stack = slot.getItem();
         ItemStack before = stack.copy();
         int size = container.getContainerSize();
-        boolean moved = index < size ? moveItemStackTo(stack, size, slots.size(), true) : moveItemStackTo(stack, 0, size, false);
+        boolean fromPlayer = index >= size && index < SADDLE_SLOT;
+        boolean moved = fromPlayer
+            ? moveItemStackTo(stack, SADDLE_SLOT, SADDLE_SLOT + 1, false) || moveItemStackTo(stack, 0, size, false)
+            : moveItemStackTo(stack, size, SADDLE_SLOT, true);
         if (!moved) {
             return ItemStack.EMPTY;
         }
@@ -137,5 +169,22 @@ public final class DinosaurMenu extends AbstractContainerMenu {
     @Override
     public boolean stillValid(Player player) {
         return dinosaur == null || dinosaur.canUseInventory(player);
+    }
+
+    /** Only for tame dinosaurs. The client cannot tell the species, so there it takes any saddle until the server corrects it. */
+    private final class SaddleSlot extends Slot {
+        private SaddleSlot(Container saddle) {
+            super(saddle, 0, SADDLE_X, SADDLE_Y);
+        }
+
+        @Override
+        public boolean mayPlace(ItemStack stack) {
+            return isTame() && (dinosaur == null ? stack.getItem() instanceof DinosaurSaddleItem : dinosaur.riding().accepts(stack));
+        }
+
+        @Override
+        public boolean isActive() {
+            return isTame();
+        }
     }
 }

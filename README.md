@@ -74,8 +74,20 @@ Watch one in-game with `/dinomod animate @e[type=dinomod:tyrannosaurus,limit=1,s
 - The Tyrannosaurus needs 30 meals, about 15 minutes. Beef, porkchop and mutton are whole meals, other raw or cooked meat is half of one. The lists are the item tags `dinomod:<species>_favorites` and `dinomod:<species>_foods`.
 - He only sleeps for 10 minutes, so he needs narcotics: use the button in his inventory, or right-click him with one. Each adds 90 torpor, one more minute.
 - Hurting him sets the taming back, and waking up undoes it. He goes to the player who last fed him or opened his inventory.
-- Once tame, right-click switches between staying and following, and sneaking + right-click opens his inventory. He fights for his owner and eats from his inventory to heal. He never teleports to his owner: looking after him is part of the game.
+- Once tame, right-click switches between staying and following, and sneaking + right-click opens his inventory. With a saddle on, right-click gets on him instead. He fights for his owner and eats from his inventory to heal. He never teleports to his owner: looking after him is part of the game.
 - `/dinomod tame <targets>` tames dinosaurs right away.
+
+## Riding
+
+- Craft the Tyrannosaurus saddle from 5 leather, 2 iron ingots, wool and string. Put it on with a right-click, or in the saddle slot of his inventory. Only his owner can ride him.
+- Right-click to get on, sneak to get off. With a saddle on, the button in his inventory switches between staying and following.
+- The movement keys walk him to where you look, and sprint makes him run. He turns in curves (`RiderControl`), and only while walking, so you can look around and shoot while he stands.
+- Getting on switches to third person, and getting off back to first. The camera key still works.
+- Attack bites where you look, hold it to keep biting. It hits everything in a box in front of him, which is much bigger than his jaws. Without a rider only the jaws hurt. R roars, which can be changed in the controls. The inventory key opens his inventory.
+- Ridden at a run he breaks trees, at a walk he does not. While following he only does it after being stuck for 3 seconds (`FollowGoal`).
+- He throws his rider off when he passes out.
+- The species' `Mount` says where the rider sits, how fast he walks and runs, where a rider's bite hits, and how far away the third person camera is.
+- The saddle is its own model, `geo/entity/<species>_saddle.geo.json` with the texture `textures/entity/<species>_saddle.png`. Its bones move with the dinosaur's bones of the same name, so those need the same pivot, rotation and parent.
 
 ## Hunting
 

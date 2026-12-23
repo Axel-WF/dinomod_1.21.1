@@ -4,7 +4,7 @@
 
 **Status:** open. Affects every dinosaur.
 
-**What happens:** the movement box (the white one in F3+B) is 2.5 x 10 blocks, just wide enough to reach the middle of each foot. That keeps dinosaurs from floating at ledges, but the body, head and tail reach past it and clip through walls and hills. Trees are only cleared while he is hunting, so a calm dinosaur still clips through leaves.
+**What happens:** the movement box (the white one in F3+B) is 2.5 x 10 blocks, just wide enough to reach the middle of each foot. That keeps dinosaurs from floating at ledges, but the body, head and tail reach past it and clip through walls and hills. Trees are only cleared while he hunts, flees, runs with a rider or is stuck, so a calm dinosaur still clips through leaves.
 
 **What we want:** dinosaurs only fit where their whole body fits.
 
@@ -27,9 +27,3 @@
 **Status:** open. Affects the Tyrannosaurus.
 
 **What happens:** he always lies flat, so on a slope or next to a wall parts of him sink into blocks or hang in the air. He also stays put if water flows over him, and can drown.
-
-## 5. Tame dinosaurs get stuck in forests
-
-**Status:** open. Affects every dinosaur.
-
-**What happens:** dinosaurs only break trees while hunting or fleeing. A tame one that follows its owner has to walk around every tree, and stops when there is no way.

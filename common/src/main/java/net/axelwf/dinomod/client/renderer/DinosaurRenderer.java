@@ -25,6 +25,8 @@ public class DinosaurRenderer<T extends DinosaurEntity> extends MobRenderer<T, D
         super(context, loadModel(context.getResourceManager(), species), shadowRadius);
         this.textures = RegionTextures.load(context.getResourceManager(), species, read(context.getResourceManager(), DinosaurSpecies.geometryPath(species.name())));
         textures.regions().forEach(region -> addLayer(new RegionLayer<>(this, region)));
+        addLayer(new SaddleLayer<>(this, BedrockGeometry.bake(read(context.getResourceManager(), DinosaurSpecies.saddleGeometryPath(species.name()))),
+            DinoMod.id(DinosaurSpecies.saddleTexturePath(species.name()))));
     }
 
     private static <T extends DinosaurEntity> DinosaurModel<T> loadModel(ResourceManager resources, DinosaurSpecies species) {

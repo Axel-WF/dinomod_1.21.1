@@ -7,9 +7,9 @@ import net.minecraft.world.entity.ai.control.MoveControl;
 
 /** Moves like something heavy: builds up speed, runs in curves, and slows down for sharp turns, water and cliffs. Never jumps. */
 public final class DinosaurMoveControl extends MoveControl {
-    private static final float ACCELERATION = 0.025F;
-    private static final float BRAKING = 0.05F;
-    private static final float MIN_SPEED_WHILE_TURNING = 0.1F;
+    static final float ACCELERATION = 0.025F;
+    static final float BRAKING = 0.05F;
+    static final float MIN_SPEED_WHILE_TURNING = 0.1F;
     private static final double ARRIVAL_DISTANCE = 0.3;
     /** Share of the speed it keeps when it is still turning and cannot go on the way it is facing. */
     private static final float CAUTIOUS_SPEED = 0.4F;

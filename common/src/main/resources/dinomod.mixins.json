@@ -15,7 +15,9 @@
     "ThrownPotionMixin"
   ],
   "client": [
-    "client.EntityRenderDispatcherMixin"
+    "client.CameraMixin",
+    "client.EntityRenderDispatcherMixin",
+    "client.MinecraftMixin"
   ],
   "injectors": {
     "defaultRequire": 1

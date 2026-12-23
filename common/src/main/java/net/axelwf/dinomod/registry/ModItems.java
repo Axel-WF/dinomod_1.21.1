@@ -4,6 +4,7 @@ import dev.architectury.core.item.ArchitecturySpawnEggItem;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.axelwf.dinomod.DinoMod;
+import net.axelwf.dinomod.item.DinosaurSaddleItem;
 import net.axelwf.dinomod.item.TranquilizerArrowItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.Item;
@@ -20,6 +21,9 @@ public final class ModItems {
 
     public static final RegistrySupplier<Item> TRANQUILIZER_ARROW = ITEMS.register(
         "tranquilizer_arrow", () -> new TranquilizerArrowItem(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> TYRANNOSAURUS_SADDLE = ITEMS.register(
+        "tyrannosaurus_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.TYRANNOSAURUS, new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
 
     private ModItems() {
     }

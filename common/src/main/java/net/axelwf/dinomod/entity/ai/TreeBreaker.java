@@ -19,7 +19,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
 /**
- * Lets an angry or scared dinosaur run straight through trees. Only trees that grew count: a log is safe
+ * Lets a dinosaur run straight through trees when it is angry, scared, stuck, or spurred on by its rider.
+ * Only trees that grew count: a log is safe
  * unless it is connected to leaves nobody placed, so log houses stay up.
  */
 public final class TreeBreaker {
@@ -32,11 +33,14 @@ public final class TreeBreaker {
     private static final float DROP_CHANCE = 0.3F;
     /** How far ahead of the body the way is cleared, in blocks. */
     private static final double AHEAD = 1.5;
+    /** The same with a rider, whose game has to hear about the broken blocks before running into them. */
+    private static final double AHEAD_OF_RIDER = 4.0;
 
     private final DinosaurEntity dinosaur;
     private final Long2BooleanOpenHashMap knownLogs = new Long2BooleanOpenHashMap();
     private int forgetAt;
     private int effects;
+    private int pushUntil;
 
     public TreeBreaker(DinosaurEntity dinosaur) {
         this.dinosaur = dinosaur;
@@ -54,8 +58,14 @@ public final class TreeBreaker {
         return isActive() && (!log || isTree(level, pos));
     }
 
+    /** Clears its way for a while, even when it is calm. */
+    public void pushThrough(int ticks) {
+        pushUntil = dinosaur.tickCount + ticks;
+    }
+
     private boolean isActive() {
-        return (dinosaur.isAggressive() || dinosaur.threat() != null) && dinosaur.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
+        return (dinosaur.isAggressive() || dinosaur.threat() != null || dinosaur.tickCount < pushUntil || dinosaur.riding().isCharging())
+            && dinosaur.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
     }
 
     private static boolean isGrownLeaf(BlockState state) {
@@ -107,7 +117,7 @@ public final class TreeBreaker {
             return;
         }
         effects = 0;
-        clear(dinosaur.getBoundingBox().expandTowards(dinosaur.forward().scale(AHEAD * dinosaur.getScale())));
+        clear(dinosaur.getBoundingBox().expandTowards(dinosaur.forward().scale((dinosaur.riding().isCharging() ? AHEAD_OF_RIDER : AHEAD) * dinosaur.getScale())));
         for (DinosaurPart part : dinosaur.parts()) {
             if (part.region() != HitRegion.TAIL) {
                 clear(part.getBoundingBox());

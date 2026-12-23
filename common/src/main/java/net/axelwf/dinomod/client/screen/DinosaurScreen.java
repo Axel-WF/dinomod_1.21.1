@@ -21,8 +21,12 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
     private static final int HEALTH_BAR_V = TAMING_BAR_V + BAR_HEIGHT;
     private static final int BUTTON_Y = 32;
     private static final int BUTTON_HEIGHT = 18;
+    private static final int BUTTON_WIDTH = 140;
+    /** The saddle slot's frame lies right of the background in the texture, first plain, then with a picture. */
+    private static final int SLOT_U = 176;
+    private static final int SLOT_SIZE = 18;
 
-    private Button forceFeed;
+    private Button order;
 
     public DinosaurScreen(DinosaurMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -33,16 +37,23 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
     @Override
     protected void init() {
         super.init();
-        forceFeed = addRenderableWidget(Button.builder(Component.translatable("container.dinomod.force_feed"),
-                button -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, DinosaurMenu.FORCE_FEED_BUTTON))
-            .bounds(leftPos + BAR_X, topPos + BUTTON_Y, BAR_WIDTH, BUTTON_HEIGHT).build());
-        forceFeed.active = menu.canForceFeed();
+        order = addRenderableWidget(Button.builder(Component.empty(),
+                button -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, menu.takesOrders() ? DinosaurMenu.STAY_BUTTON : DinosaurMenu.FORCE_FEED_BUTTON))
+            .bounds(leftPos + BAR_X, topPos + BUTTON_Y, BUTTON_WIDTH, BUTTON_HEIGHT).build());
+        updateOrder();
     }
 
     @Override
     protected void containerTick() {
         super.containerTick();
-        forceFeed.active = menu.canForceFeed();
+        updateOrder();
+    }
+
+    /** One button: feeds a dinosaur that is out, or tells a tame one what to do. */
+    private void updateOrder() {
+        order.setMessage(Component.translatable("container.dinomod." + (!menu.takesOrders() ? "force_feed" : menu.isStaying() ? "follow" : "stay")));
+        order.active = menu.takesOrders() || menu.canForceFeed();
+        order.setWidth(menu.isTame() ? BUTTON_WIDTH : BAR_WIDTH);
     }
 
     @Override
@@ -52,12 +63,18 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
         if (isHovering(BAR_X, BAR_Y, BAR_WIDTH, BAR_HEIGHT, mouseX, mouseY)) {
             Component hint = Component.translatable("container.dinomod." + (menu.isTame() ? "health" : "taming") + ".hint");
             graphics.renderTooltip(font, font.split(hint, BAR_WIDTH), mouseX, mouseY);
+        } else if (menu.isTame() && !menu.hasSaddle() && menu.getCarried().isEmpty() && isHovering(DinosaurMenu.SADDLE_X, DinosaurMenu.SADDLE_Y, 16, 16, mouseX, mouseY)) {
+            graphics.renderTooltip(font, Component.translatable("container.dinomod.saddle.hint"), mouseX, mouseY);
         }
     }
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         graphics.blit(BACKGROUND, leftPos, topPos, 0, 0, imageWidth, imageHeight);
+        if (menu.isTame()) {
+            graphics.blit(BACKGROUND, leftPos + DinosaurMenu.SADDLE_X - 1, topPos + DinosaurMenu.SADDLE_Y - 1,
+                menu.hasSaddle() ? SLOT_U : SLOT_U + SLOT_SIZE, 0, SLOT_SIZE, SLOT_SIZE);
+        }
         int filled = Mth.ceil(BAR_WIDTH * menu.share());
         graphics.blit(BACKGROUND, leftPos + BAR_X, topPos + BAR_Y, 0, menu.isTame() ? HEALTH_BAR_V : TAMING_BAR_V, filled, BAR_HEIGHT);
         Component label = Component.translatable("container.dinomod." + (menu.isTame() ? "health" : "taming"), Mth.floor(menu.share() * 100.0F));

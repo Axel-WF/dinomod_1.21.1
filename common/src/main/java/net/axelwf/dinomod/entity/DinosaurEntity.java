@@ -49,12 +49,15 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.HasCustomInventoryScreen;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.BodyRotationControl;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -71,7 +74,7 @@ import org.joml.Vector3f;
  * Base for every dinosaur. The entity's own box only handles movement and collision;
  * attacks, projectiles, potions and clicks land on its {@link DinosaurPart}s, which follow the animation.
  */
-public abstract class DinosaurEntity extends TamableAnimal {
+public abstract class DinosaurEntity extends TamableAnimal implements HasCustomInventoryScreen {
     public static final int INVENTORY_SIZE = 27;
     /** Bones that share the head turn, from the shoulders up. Every dinosaur model has them. */
     private static final List<String> NECK_BONES = List.of("neck_lower", "neck_upper", "head");
@@ -81,6 +84,7 @@ public abstract class DinosaurEntity extends TamableAnimal {
     private static final EntityDataAccessor<Byte> TORPOR = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BYTE);
     /** One byte per color region: 0 for the default, or the position of a color plus one. */
     private static final EntityDataAccessor<Long> COLORS = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Boolean> SADDLED = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
     private static final DinosaurColor[] ALL_COLORS = DinosaurColor.values();
     private static final String COLORS_TAG = "Colors";
     private static final DinosaurAction[] ACTIONS = DinosaurAction.values();
@@ -113,21 +117,29 @@ public abstract class DinosaurEntity extends TamableAnimal {
     private static final float LYING_HEIGHT = 3.0F;
     /** Leaves about half of its running speed when it can barely stand. */
     private static final float GROGGY_SLOWDOWN = 0.3F;
+    /** How much it nods along when its rider looks up and down. */
+    private static final float RIDER_PITCH_SHARE = 0.5F;
+    private static final double LOOK_DISTANCE = 32.0;
 
     private final DinosaurSpecies species;
     private final DinosaurAnimator animator;
     private final Pose pose;
     private final Matrix4f[] frames;
+    private final int seatBone;
     private final List<DinosaurPart> parts;
     private final @Nullable FootPlanter footPlanter;
     private final Set<Entity> bitten = new HashSet<>();
     private final TreeBreaker trees = new TreeBreaker(this);
     private final Torpor torpor;
     private final Taming taming;
+    private final Riding riding;
     private final SimpleContainer inventory = new SimpleContainer(INVENTORY_SIZE);
     private @Nullable AABB partBounds;
     private @Nullable DinosaurPart struckPart;
     private @Nullable LivingEntity threat;
+    private @Nullable Vec3 lastPosition;
+    /** From its position to where a rider sits, in blocks. */
+    private final Vector3f seat = new Vector3f();
     private float partScale = 1.0F;
     private boolean partsLying;
 
@@ -138,8 +150,10 @@ public abstract class DinosaurEntity extends TamableAnimal {
             species.walkStride(), species.runStride());
         this.torpor = new Torpor(this, species.maxTorpor());
         this.taming = new Taming(this, species.diet());
+        this.riding = new Riding(this, species.mount());
         this.pose = new Pose(species.skeleton());
         this.frames = species.skeleton().createFrames();
+        this.seatBone = species.skeleton().index(species.mount().bone());
         this.footPlanter = level.isClientSide ? new FootPlanter(species.skeleton()) : null;
         this.moveControl = new DinosaurMoveControl(this);
         this.parts = species.hitboxes().boxes().stream()
@@ -160,6 +174,7 @@ public abstract class DinosaurEntity extends TamableAnimal {
         builder.define(KNOCKED_OUT, false);
         builder.define(TORPOR, (byte) 0);
         builder.define(COLORS, 0L);
+        builder.define(SADDLED, false);
     }
 
     @Override
@@ -177,6 +192,7 @@ public abstract class DinosaurEntity extends TamableAnimal {
         super.addAdditionalSaveData(tag);
         torpor.save(tag);
         taming.save(tag);
+        riding.save(tag);
         saveColors(tag);
         ContainerHelper.saveAllItems(tag, inventory.getItems(), registryAccess());
     }
@@ -186,6 +202,7 @@ public abstract class DinosaurEntity extends TamableAnimal {
         super.readAdditionalSaveData(tag);
         torpor.load(tag);
         taming.load(tag);
+        riding.load(tag);
         loadColors(tag);
         ContainerHelper.loadAllItems(tag, inventory.getItems(), registryAccess());
     }
@@ -363,15 +380,161 @@ public abstract class DinosaurEntity extends TamableAnimal {
                 forceFeed(stack.copyWithCount(1));
                 stack.consume(1, player);
             } else if (isKnockedOut() || player.isSecondaryUseActive()) {
-                taming.tendedBy(player);
-                MenuRegistry.openMenu((ServerPlayer) player, new SimpleMenuProvider((id, playerInventory, user) -> new DinosaurMenu(id, playerInventory, this), getName()));
+                openCustomInventoryScreen(player);
+            } else if (isSaddled()) {
+                player.startRiding(this);
+            } else if (riding.accepts(stack)) {
+                riding.putOn(stack.consumeAndReturn(1, player));
             } else {
-                setOrderedToSit(!isOrderedToSit());
-                getNavigation().stop();
-                player.displayClientMessage(Component.translatable("taming.dinomod." + (isOrderedToSit() ? "stay" : "follow"), getName()), true);
+                toggleStaying(player);
             }
         }
         return InteractionResult.sidedSuccess(level().isClientSide);
+    }
+
+    /** Also what the inventory key does while riding. */
+    @Override
+    public void openCustomInventoryScreen(Player player) {
+        if (player instanceof ServerPlayer serverPlayer && canUseInventory(player)) {
+            taming.tendedBy(player);
+            MenuRegistry.openMenu(serverPlayer, new SimpleMenuProvider((id, playerInventory, user) -> new DinosaurMenu(id, playerInventory, this), getName()));
+        }
+    }
+
+    /** Switches between waiting here and following its owner. */
+    public void toggleStaying(Player player) {
+        setOrderedToSit(!isOrderedToSit());
+        getNavigation().stop();
+        player.displayClientMessage(Component.translatable("taming.dinomod." + (isOrderedToSit() ? "stay" : "follow"), getName()), true);
+    }
+
+    public Riding riding() {
+        return riding;
+    }
+
+    public boolean isSaddled() {
+        return entityData.get(SADDLED);
+    }
+
+    void setSaddled(boolean saddled) {
+        entityData.set(SADDLED, saddled);
+        if (!saddled) {
+            ejectPassengers();
+        }
+    }
+
+    @Override
+    public @Nullable LivingEntity getControllingPassenger() {
+        return isSaddled() && getFirstPassenger() instanceof Player rider ? rider : super.getControllingPassenger();
+    }
+
+    @Override
+    protected void addPassenger(Entity passenger) {
+        super.addPassenger(passenger);
+        riding.control().reset();
+        updateSeat();
+        if (!level().isClientSide) {
+            setTarget(null);
+            getNavigation().stop();
+            ((DinosaurMoveControl) moveControl).halt();
+            updateControlFlags();
+        }
+    }
+
+    /** With a rider it has no will of its own. */
+    @Override
+    protected void updateControlFlags() {
+        super.updateControlFlags();
+        boolean free = riding.rider() == null;
+        targetSelector.setControlFlag(Goal.Flag.TARGET, free);
+        if (!free) {
+            goalSelector.setControlFlag(Goal.Flag.MOVE, false);
+            goalSelector.setControlFlag(Goal.Flag.JUMP, false);
+            goalSelector.setControlFlag(Goal.Flag.LOOK, false);
+        }
+    }
+
+    /** The rider's own game moves it, like with a horse. The other sides only turn its body and head. */
+    @Override
+    protected void tickRidden(Player rider, Vec3 input) {
+        super.tickRidden(rider, input);
+        boolean steering = isControlledByLocalInstance();
+        if (steering) {
+            riding.control().tick(rider);
+        }
+        yBodyRot = getYRot();
+        float headYaw = riding.headYaw(rider);
+        float headPitch = rider.getXRot() * RIDER_PITCH_SHARE;
+        if (steering) {
+            yHeadRot = Mth.clamp(Mth.approachDegrees(yHeadRot, headYaw, getHeadRotSpeed()), yBodyRot - getMaxHeadYRot(), yBodyRot + getMaxHeadYRot());
+            setXRot(Mth.approach(getXRot(), headPitch, getHeadRotSpeed()));
+        } else if (!level().isClientSide) {
+            getLookControl().setLookAt(getEyePosition().add(Vec3.directionFromRotation(headPitch, headYaw).scale(LOOK_DISTANCE)));
+        }
+    }
+
+    @Override
+    protected Vec3 getRiddenInput(Player rider, Vec3 input) {
+        return new Vec3(0.0, 0.0, riding.control().speed());
+    }
+
+    @Override
+    protected float getRiddenSpeed(Player rider) {
+        return Math.abs(riding.control().speed());
+    }
+
+    /** Lets the rider use the sprint key. */
+    @Override
+    public boolean canSprint() {
+        return true;
+    }
+
+    /** The server's idea of the head lags behind for whoever is steering it. */
+    @Override
+    public void lerpHeadTo(float yaw, int steps) {
+        if (!isControlledByLocalInstance()) {
+            super.lerpHeadTo(yaw, steps);
+        }
+    }
+
+    /** While standing, vanilla turns the body to wherever the head looks. A rider has to be able to look around freely. */
+    @Override
+    protected BodyRotationControl createBodyControl() {
+        return new BodyRotationControl(this) {
+            @Override
+            public void clientTick() {
+                if (riding.rider() == null) {
+                    super.clientTick();
+                }
+            }
+        };
+    }
+
+    @Override
+    protected void positionRider(Entity passenger, MoveFunction move) {
+        Vec3 bottom = passenger.getVehicleAttachmentPoint(this);
+        move.accept(passenger, getX() + seat.x - bottom.x, getY() + seat.y - bottom.y, getZ() + seat.z - bottom.z);
+    }
+
+    /** Finds the seat in the current pose. Reuses the pose of the hitboxes, which is filled again every tick. */
+    private void updateSeat() {
+        if (footPlanter != null) {
+            // What the player sees also has its feet on the ground, which moves the body.
+            poseForRender(pose, species.animations(), 1.0F, Mth.wrapDegrees(yHeadRot - yBodyRot) * Mth.DEG_TO_RAD, getXRot() * Mth.DEG_TO_RAD);
+            species.skeleton().apply(pose, frames);
+        }
+        frames[seatBone].transformPosition(species.mount().seat(), seat).mul(getScale() * BLOCKS_PER_PIXEL).rotateY(modelFacing());
+    }
+
+    @Override
+    public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
+        return riding.dismountLocation(passenger);
+    }
+
+    /** Vanilla would draw rows of hearts over the rider's food bar and still not show all of its health. */
+    @Override
+    public boolean showVehicleHealth() {
+        return false;
     }
 
     public void forceFeed(ItemStack narcotic) {
@@ -394,6 +557,7 @@ public abstract class DinosaurEntity extends TamableAnimal {
     protected void dropEquipment() {
         super.dropEquipment();
         inventory.removeAllItems().forEach(this::spawnAtLocation);
+        riding.saddle().removeAllItems().forEach(this::spawnAtLocation);
     }
 
     /** It is too big to pop up next to its owner. */
@@ -467,6 +631,7 @@ public abstract class DinosaurEntity extends TamableAnimal {
     }
 
     void passOut() {
+        ejectPassengers();
         calmDown();
         setTarget(null);
         setAggressive(false);
@@ -604,14 +769,20 @@ public abstract class DinosaurEntity extends TamableAnimal {
                 tickAction();
             }
         }
+        if (isVehicle()) {
+            updateSeat();
+        }
     }
 
     /** How far the feet had to walk this tick. Actions move their own feet. */
     private float walkedDistance() {
+        // With a rider the server gets the new position before the tick, so its own old position is already the new one.
+        Vec3 from = lastPosition == null ? position() : lastPosition;
+        lastPosition = position();
         if (isRooted() || !onGround() && !isAfloat()) {
             return 0.0F;
         }
-        Vec3 moved = new Vec3(getX() - xo, 0.0, getZ() - zo);
+        Vec3 moved = position().subtract(from);
         float forward = (float) moved.dot(forward());
         float turned = Mth.degreesDifferenceAbs(yBodyRotO, yBodyRot) * Mth.DEG_TO_RAD * HIP_RADIUS * getScale();
         return forward < -1.0E-3F ? forward - turned : forward + turned;
@@ -644,22 +815,25 @@ public abstract class DinosaurEntity extends TamableAnimal {
         }
     }
 
-    /** Hurts whatever the head is touching, once per bite. */
+    /** Hurts whatever the head is touching, or whatever its rider aims at, once per bite. */
     private void bite() {
+        riding.biteTargets().forEach(this::biteOnce);
         for (DinosaurPart part : parts) {
             if (part.region() != HitRegion.HEAD) {
                 continue;
             }
             AABB reach = part.getBoundingBox().inflate(BITE_MARGIN * getScale());
-            for (LivingEntity target : level().getEntitiesOfClass(LivingEntity.class, reach, this::canBite)) {
-                if (bitten.add(target)) {
-                    doHurtTarget(target);
-                }
-            }
+            level().getEntitiesOfClass(LivingEntity.class, reach, this::canBite).forEach(this::biteOnce);
         }
     }
 
-    private boolean canBite(LivingEntity target) {
+    private void biteOnce(LivingEntity target) {
+        if (bitten.add(target)) {
+            doHurtTarget(target);
+        }
+    }
+
+    boolean canBite(LivingEntity target) {
         return target != this && target.isAlive() && !isAlliedTo(target) && !hasSameOwner(target) && !isPassengerOfSameVehicle(target);
     }
 
@@ -670,9 +844,10 @@ public abstract class DinosaurEntity extends TamableAnimal {
     /** During an action the animation decides how far the body moves. Only passing out keeps the momentum it had. */
     @Override
     public void travel(Vec3 input) {
-        if (level().isClientSide || !isRooted() || action() == DinosaurAction.FALL) {
+        boolean moving = isControlledByLocalInstance();
+        if (!moving || !isRooted() || action() == DinosaurAction.FALL) {
             super.travel(input);
-            if (!level().isClientSide && isInWater() && (!onGround() || isAfloat())) {
+            if (moving && isInWater() && (!onGround() || isAfloat())) {
                 swim();
             }
             return;

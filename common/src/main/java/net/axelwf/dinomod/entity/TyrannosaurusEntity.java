@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import net.axelwf.dinomod.entity.ai.AttackOnSightGoal;
 import net.axelwf.dinomod.entity.ai.FleeGoal;
+import net.axelwf.dinomod.entity.ai.FollowGoal;
 import net.axelwf.dinomod.entity.ai.HuntGoal;
 import net.axelwf.dinomod.entity.ai.LeaveWaterGoal;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
@@ -18,7 +19,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.goal.FollowOwnerGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
@@ -30,9 +30,15 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 
 public class TyrannosaurusEntity extends DinosaurEntity {
-    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("tyrannosaurus", 6.653F, 10.75F, 900.0F, 30, naturalColors(), hitRegions());
+    private static final float RUN_SPEED = 1.925F;
+    /** Targets that do not stand taller than this are bitten at the ground, in blocks. */
+    private static final float LOW_BITE_HEIGHT = 3.5F;
+    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("tyrannosaurus", 6.653F, 10.75F, 900.0F, 30, naturalColors(),
+        new Mount("torso", new Vector3f(0.0F, 138.93F, -26.0F), 1.2F, RUN_SPEED,
+            new Mount.BiteArea(1.5F, 10.5F, 7.0F, 7.0F), LOW_BITE_HEIGHT, 14.0F), hitRegions());
 
     public TyrannosaurusEntity(EntityType<? extends TyrannosaurusEntity> type, Level level) {
         super(type, level, SPECIES);
@@ -81,10 +87,10 @@ public class TyrannosaurusEntity extends DinosaurEntity {
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new LeaveWaterGoal(this, 1.5));
-        goalSelector.addGoal(2, new FleeGoal(this, 1.925));
-        goalSelector.addGoal(3, new HuntGoal(this, 1.925, new HuntGoal.Reach(7.0F, 12.0F), new HuntGoal.Reach(5.0F, 10.0F), 3.5F, 6.5F));
+        goalSelector.addGoal(2, new FleeGoal(this, RUN_SPEED));
+        goalSelector.addGoal(3, new HuntGoal(this, RUN_SPEED, new HuntGoal.Reach(7.0F, 12.0F), new HuntGoal.Reach(5.0F, 10.0F), LOW_BITE_HEIGHT, 6.5F));
         goalSelector.addGoal(4, new SitWhenOrderedToGoal(this));
-        goalSelector.addGoal(5, new FollowOwnerGoal(this, 1.6, 16.0F, 10.0F));
+        goalSelector.addGoal(5, new FollowGoal(this, 1.6, 16.0F, 10.0F));
         goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 1.0));
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 32.0F));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
