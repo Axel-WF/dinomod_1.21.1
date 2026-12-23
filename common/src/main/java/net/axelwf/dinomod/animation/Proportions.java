@@ -59,17 +59,18 @@ public final class Proportions {
         skeleton.apply(pose, frames);
         float feet = lowestSole();
         float clearance = Math.max(skeleton.lowestPoint(newborn.trunk, frames).y, 0.0F);
-        float depth = Math.min(skeleton.lowestPoint(newborn.head, frames).y, 0.0F);
+        float chin = skeleton.lowestPoint(newborn.head, frames).y;
+        float limit = chin > 0.0F ? chin * newborn.chinHeight : chin;
         resize(pose);
         skeleton.apply(pose, frames);
         // Down to where the feet of the adult were. The trunk stops at the ground, so this ends by itself when it lies down.
         float drop = Mth.clamp(lowestSole() - feet, 0.0F, clearance) * grounded;
         pose.raise(newborn.body, -drop);
-        if (skeleton.lowestPoint(newborn.head, frames).y - drop < depth) {
+        if (skeleton.lowestPoint(newborn.head, frames).y - drop < limit) {
             skeleton.apply(pose, frames);
             // Lying on its side, bending the neck would not get the head any higher.
             float sideways = Math.abs(frames[newborn.body].m01());
-            liftHead(pose, depth, grounded * Math.max(1.0F - sideways, 0.0F));
+            liftHead(pose, limit, grounded * Math.max(1.0F - sideways, 0.0F));
         }
     }
 

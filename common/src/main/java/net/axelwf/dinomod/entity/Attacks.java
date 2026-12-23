@@ -21,6 +21,11 @@ public record Attacks(DinosaurAction high, DinosaurAction low, DinosaurAction ru
         return new Attacks(DinosaurAction.STOMP, DinosaurAction.STOMP, DinosaurAction.STOMP, 0.3F, new Whip(behind));
     }
 
+    /** It turns around and hits with its tail, wherever the target is. */
+    public static Attacks spins(Mount.BiteArea behind) {
+        return new Attacks(DinosaurAction.SPIN, DinosaurAction.SPIN, DinosaurAction.SPIN, 0.35F, new Whip(behind));
+    }
+
     /**
      * Sweeping its tail.
      *

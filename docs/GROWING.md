@@ -30,6 +30,7 @@ All of them are first values, to tune by eye and by playing.
 | Tyrannosaurus | 2 hours | 5.2 blocks | 13.6 | 22.6 |
 | Spinosaurus | 2 hours | 6.4 | 16.4 | 27.0 |
 | Triceratops | 2 hours | 3.8 | 10.2 | 17.8 |
+| Ankylosaurus | 2 hours | 3.5 | 9.0 | 15.1 |
 | Utahraptor | 45 minutes | 1.9 | 5.1 | 8.5 |
 | Parasaurolophus | 45 minutes | 2.3 | 5.9 | 10.0 |
 | Pteranodon, standing | 45 minutes | 1.7 | 4.2 | 6.4 |

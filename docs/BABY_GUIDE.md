@@ -18,7 +18,7 @@ new NewbornShape.Parts(
     Map.of("sail_chest", 26.0F, "sail_torso", 28.0F))
 ```
 
-The first map holds sizes, the second one how many pixels a part is sunk into the body. Leave the second one out if nothing is. `Map.of` takes 10 entries, after that use `Map.ofEntries`. `NewbornShape.Parts.SAME` means a baby that is only small.
+The first map holds sizes, the second one how many pixels a part is sunk into the body. Leave the second one out if nothing is. A third value, `chinHeight`, is only for species that [carry their head low](#a-low-head). `Map.of` takes 10 entries, after that use `Map.ofEntries`. `NewbornShape.Parts.SAME` means a baby that is only small.
 
 ## The numbers
 
@@ -26,7 +26,7 @@ They describe a **newborn**. Everything in between is blended by itself, and at 
 
 | Part | Bone | Start with | Why |
 |---|---|---|---|
-| Head | `head` | 1.4 | The most important one. Less when it hangs low (Triceratops 1.25) or when there is no neck (Megalodon 1.25) |
+| Head | `head` | 1.4 | The most important one. Less when there is no neck (Megalodon 1.25). When it hangs low, give it a `chinHeight` instead, see [below](#a-low-head) |
 | Eyes | `eye` **and** `eyelid` | 1.25 times the head, so 1.75 | Forget the eyelid, and the eye does not close |
 | Neck | `neck_lower` | 0.85 | `neck_upper` follows |
 | Hind legs | `thigh` | 0.8 | |
@@ -37,6 +37,8 @@ They describe a **newborn**. Everything in between is blended by itself, and at 
 | Horns | `horn` | 0.35 | At 0.5 long horns look like needles |
 | Frill | `frill` | 0.75 | |
 | Fins | `dorsal_fin`, `pectoral` | 0.8 to 0.85 | |
+| Spikes, plates | each one, `armor_...` | 0.5 | They sit on the skin with their joint, so they shrink towards it without gaps |
+| Weapon at the end of the tail | `tail_club` | 0.55 | Smaller than the tail, but not thinner than its tip |
 | Sail | `sail_...` | sink it | See below |
 
 - **The owner likes them funny.** He kept the long snout of the baby Spinosaurus on purpose. When in doubt, go for the bigger head.
@@ -57,6 +59,14 @@ They describe a **newborn**. Everything in between is blended by itself, and at 
 - **Sink** a part that is made of several pieces side by side along the body, like the sail of the Spinosaurus. Each piece shrinks around its own joint, so smaller ones would leave gaps. Sunk by about half of what sticks out, it looks half as high and has no gaps.
 - What is sunk has to stay hidden: the trunk must be thicker than the part, and it must not come out at the belly. Look at it from the side and from below.
 - Pieces on a tail with 0.75 already sit lower. Sink them less, so the upper edge has no steps.
+
+### A low head
+
+A big head on short legs ends up on the ground when the adult already carries it low. The game only lifts it out of the ground, so the newborn Ankylosaurus stood there with his snout in the grass. A smaller head would fix that and take away what makes a baby cute.
+
+The third value of `Parts` keeps the chin up: `new NewbornShape.Parts(sizes, Map.of(), 0.8F)` bends the neck until the chin is at least 0.8 times as high as the adult's **in the same pose**. So he holds his big head up and looks at you, and still reaches the grass when he grazes, because there the adult's chin is at the ground as well. 0 is off, and that is what everybody else has.
+
+**You need it when** `head lowest` in `idle` is around 0 for the newborn, but far above 0 for the adult.
 
 ### Four legs
 
@@ -128,6 +138,8 @@ They are in `tools\baby_<species>`.
 - **Smaller sail pieces.** Gaps. That is why sinking exists.
 - **The same size for four legs.** The back tips over.
 - **Shrinking a crest at its foot.** The foot of the Parasaurolophus' crest covers his forehead, so a smaller one left a gap above the bill. It keeps the size of the head, and the tube behind it gets smaller piece by piece.
+- **Lists longer than 10.** The Ankylosaurus has 19 kinds of spikes. His sizes are put together in a method of their own, `newborn()` in `AnkylosaurusEntity`, with a loop over the names.
+- **A closed eye in a picture.** They blink. Look at a second picture before you search for a missing eye.
 - **A size per axis,** like only narrower. It skews everything that hangs on the bone as soon as it turns sideways: necks by 7°, arms by 15°. Do not add that.
 - **A step behind the head of the Megalodon.** He has no neck, so the end of his trunk (`neck_upper` 1.12) has to grow a bit with the head.
 - **Believing a strange result.** Babies that floated too low were stuck under the glass lid of my own test tank. A shark that did not move had an owner who did not notice the water. Look at the picture before you change the code.
@@ -143,4 +155,7 @@ They are in `tools\baby_<species>`.
 | Triceratops | 1.25 | 1.6 | 0.85 | 0.8 | 0.782 | 0.75 | Horns 0.35, nose horn 0.5, frill 0.75 |
 | Pteranodon | 1.4 | 1.75 | 0.85 | 0.8 | 0.844 | 0.75 | Crest 0.5 |
 | Parasaurolophus | 1.4 | 1.75 | 0.85 | 0.8 | 0.762 | 0.75 | Crest tube 1.2, 1.0 and 0.55 for `crest_1`, `crest_2` and `crest_3` |
+| Ankylosaurus | 1.45 | 1.85 | 0.85 | 0.8 | 0.787 | 0.75 | `chinHeight` 0.8. Horns 0.6, cheeks 0.75, spikes 0.5, on the tail 0.45, club 0.55 |
 | Megalodon | 1.25 | 1.7 | 1, `neck_upper` 1.12 | | | 0.85 | Back fin 0.8, side fins 0.85 |
+
+The Ankylosaurus follows what fossils show: young ones of his relative Pinacosaurus had a nearly smooth back and no club yet. So you can see how old he is by his spikes, and he grows into his weapon.

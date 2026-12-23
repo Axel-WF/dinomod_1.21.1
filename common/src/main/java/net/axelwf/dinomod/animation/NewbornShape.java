@@ -27,6 +27,8 @@ public final class NewbornShape {
     final int[] head;
     final int[] neck;
     final int body;
+    /** How high the chin stays above the ground, compared to the adult's. */
+    final float chinHeight;
 
     public NewbornShape(Skeleton skeleton, Parts parts) {
         this.skeleton = skeleton;
@@ -55,6 +57,7 @@ public final class NewbornShape {
         head = find(i -> isPartOf(i, skull));
         neck = new int[] {skeleton.index("neck_lower"), skeleton.index("neck_upper")};
         body = skeleton.index("body");
+        chinHeight = parts.chinHeight();
     }
 
     private static String withoutSide(String bone) {
@@ -78,10 +81,16 @@ public final class NewbornShape {
      * @param sizes compared to the trunk. Everything that hangs on such a bone gets the same size, unless it is listed too
      * @param sunken pixels by which a part is lowered into the body, so that less of it shows. For a sail or a fin of several
      *               pieces, which would get gaps between them if they were smaller
+     * @param chinHeight the neck bends up until the chin is at least this high above the ground, as a share of how high the adult's is
+     *                   in the same pose. For species that carry their head low. 0 only keeps it out of the ground
      */
-    public record Parts(Map<String, Float> sizes, Map<String, Float> sunken) {
+    public record Parts(Map<String, Float> sizes, Map<String, Float> sunken, float chinHeight) {
         /** The same shape as the adult. */
         public static final Parts SAME = new Parts(Map.of());
+
+        public Parts(Map<String, Float> sizes, Map<String, Float> sunken) {
+            this(sizes, sunken, 0.0F);
+        }
 
         public Parts(Map<String, Float> sizes) {
             this(sizes, Map.of());

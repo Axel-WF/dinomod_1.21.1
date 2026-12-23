@@ -97,7 +97,7 @@ public class HuntGoal extends Goal {
         return dinosaur.distanceTo(target) > ROAR_DISTANCE * dinosaur.getScale();
     }
 
-    private void roar() {
+    protected void roar() {
         if (dinosaur.tickCount >= nextRoar && dinosaur.perform(DinosaurAction.ROAR)) {
             nextRoar = dinosaur.tickCount + ROAR_INTERVAL;
         }
@@ -129,7 +129,7 @@ public class HuntGoal extends Goal {
         Vec3 point = DinosaurEntity.closestPoint(target, dinosaur.getEyePosition());
         if (dinosaur.isRooted()) {
             dinosaur.getNavigation().stop();
-            if (dinosaur.action() == DinosaurAction.ROAR || dinosaur.action() == DinosaurAction.SCRAPE || dinosaur.actionTicks() < AIM_TICKS) {
+            if (dinosaur.action() == DinosaurAction.ROAR || dinosaur.action() == DinosaurAction.SCRAPE || !dinosaur.action().isWhip() && dinosaur.actionTicks() < AIM_TICKS) {
                 dinosaur.turnTowards(point);
             }
         } else {
@@ -166,11 +166,11 @@ public class HuntGoal extends Goal {
         return distance(point) <= lunge.max() ? !isTooHigh(target) : clearRun || !navigation().isDone();
     }
 
-    private boolean isTooHigh(LivingEntity target) {
+    protected boolean isTooHigh(LivingEntity target) {
         return target.getY() - dinosaur.getY() > maxBiteHeight * dinosaur.getScale();
     }
 
-    private double distance(Vec3 point) {
+    protected double distance(Vec3 point) {
         return point.subtract(dinosaur.position()).horizontalDistance() / dinosaur.getScale();
     }
 

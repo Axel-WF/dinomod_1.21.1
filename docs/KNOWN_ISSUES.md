@@ -16,7 +16,7 @@
 
 **What happens:** bites land about 5 to 13 blocks from the centre of the Tyrannosaurus, and 7 to 16 from that of the Spinosaurus. When a target stands closer than 7 blocks, 9 for the Spinosaurus or 6 for the Triceratops, he backs up first, so someone who stays between his legs is hard to hit. For the Utahraptor and the Pteranodon it is 2 to 4 blocks, but the Utahraptor can also circle away and come back. The Megalodon swims on and turns around instead.
 
-**What we want:** a stomp or tail attack for targets that are too close. The Parasaurolophus has both: `DinosaurAction.STOMP` and `Attacks.Whip`.
+**What we want:** a stomp or tail attack for targets that are too close. The Parasaurolophus has both: `DinosaurAction.STOMP` and `Attacks.Whip`. The Ankylosaurus hits in front and behind, but steps aside first when somebody stands closer than 3 blocks to his middle.
 
 ## 3. Deep water is safe from most dinosaurs
 

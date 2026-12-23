@@ -155,6 +155,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private static final Set<Integer> GRAZE_SOUND_TICKS = Set.of(31, 53, 75);
     /** Share of a full stomach that a new one has at least. */
     private static final float LEAST_FOOD_IN_THE_WILD = 0.4F;
+    /** How much its head still looks to the side after each tick of turning around. */
+    private static final float HEAD_STRAIGHTENING = 0.7F;
 
     private final DinosaurSpecies species;
     private final DinosaurAnimator animator;
@@ -200,6 +202,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private float partsGrown = 1.0F;
     private boolean partsLying;
     private boolean partsFree;
+    /** Where its body faced when it started its action, in degrees. */
+    private float actionYaw;
 
     protected DinosaurEntity(EntityType<? extends DinosaurEntity> type, Level level, DinosaurSpecies species) {
         super(type, level);
@@ -259,6 +263,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         if (ACTION.equals(key)) {
+            actionYaw = yBodyRot;
             animator.play(action());
         } else if (KNOCKED_OUT.equals(key)) {
             refreshDimensions();
@@ -835,7 +840,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             public void clientTick() {
                 if (isFree()) {
                     yBodyRot = getYRot();
-                } else if (riding.rider() == null) {
+                } else if (riding.rider() == null && !action().isWhip()) {
                     super.clientTick();
                 }
             }
@@ -1190,6 +1195,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         animator.tickAir((float) moved.y, onGround() || isInWater(), (float) jumpSpeed());
         animator.tickWater(distance, afloat, afloat && horizontalCollision, diving.submersion());
         animator.tick(afloat ? 0.0F : distance / legSize(), isCharging(), isKnockedOut(), torporShare(), stranding.breath());
+        turnWithAction();
         animator.tickFlight((float) moved.length() / growth.pace(), (float) moved.y / growth.pace(), isAirborne());
         attitude.tick(moved, Mth.wrapDegrees(yBodyRot - yBodyRotO), isFree());
         updateParts();
@@ -1230,6 +1236,17 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         if (isVehicle()) {
             updateSeat();
         }
+    }
+
+    /** Turns as far as its action says. Both sides do this for themselves, because it is too fast for what the server sends to look smooth. */
+    private void turnWithAction() {
+        if (!isActing() || !currentAnimation().turns()) {
+            return;
+        }
+        float head = Mth.wrapDegrees(yHeadRot - yBodyRot) * HEAD_STRAIGHTENING;
+        yBodyRot = Mth.wrapDegrees(actionYaw + currentAnimation().turn(animator.actionTicks() / TICKS_PER_SECOND));
+        setYRot(yBodyRot);
+        setYHeadRot(yBodyRot + head);
     }
 
     /** For sounds that follow the animation, which each client times for itself. */
@@ -1279,6 +1296,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             hitGround();
             return;
         }
+        onActionTick(action, tick);
         boolean over = action == DinosaurAction.SLAM && flying.hasStruck() ? tick >= SHORT_SLAM_TICKS
             : !action.isEndless() && tick >= currentAnimation().length() * TICKS_PER_SECOND;
         if (!isAlive() || over) {
@@ -1286,8 +1304,18 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         }
     }
 
+    /** For what only one species does in an action. */
+    protected void onActionTick(DinosaurAction action, int tick) {
+    }
+
+    /** Where the joint of a bone was in the last tick. */
+    protected Vec3 joint(int bone) {
+        return new Vec3(frames[bone].transformPosition(species.skeleton().bones().get(bone).pivot(), new Vector3f())
+            .mul(getScale() * BLOCKS_PER_PIXEL).rotateY(modelFacing())).add(position());
+    }
+
     /** The sound moves along with it. */
-    private void play(DinosaurSounds.Sound sound) {
+    protected void play(DinosaurSounds.Sound sound) {
         if (!isSilent()) {
             level().playSound(null, this, sound.event(), getSoundSource(), sound.volume() * growth.loudness(), sound.pitch() * growth.pitch());
         }
@@ -1326,7 +1354,13 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     }
 
     private void biteOnce(LivingEntity target) {
-        if (bitten.add(target) && doHurtTarget(target) && attacks().lift() > 0.0F) {
+        if (!bitten.add(target) || !doHurtTarget(target)) {
+            return;
+        }
+        if (action().isWhip()) {
+            target.knockback(getAttributeValue(Attributes.ATTACK_KNOCKBACK) / 2.0, getX() - target.getX(), getZ() - target.getZ());
+        }
+        if (attacks().lift() > 0.0F) {
             target.push(0.0, attacks().lift() * (1.0 - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)), 0.0);
             target.hurtMarked = true;
         }
@@ -1361,6 +1395,12 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** Whether it fights back when somebody attacks it, together with others of its kind nearby. */
     public boolean defendsMates() {
         return true;
+    }
+
+    /** Vanilla pushes to where the attacker faces. Whoever a tail hits is behind it, so that would pull them closer. */
+    @Override
+    protected float getKnockback(Entity target, DamageSource source) {
+        return action().isWhip() ? 0.0F : super.getKnockback(target, source);
     }
 
     /** Never its owner, its mates or its rider. By itself it also keeps off what another one holds down. */

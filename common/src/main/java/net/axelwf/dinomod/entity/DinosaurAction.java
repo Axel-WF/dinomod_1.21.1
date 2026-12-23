@@ -62,7 +62,9 @@ public enum DinosaurAction {
     /** Hooting to warn of danger. Only moves the neck and the head, so it can do it while it runs. */
     WARN("warn", false),
     /** Pulling up some grass and chewing it. */
-    GRAZE("graze", true);
+    GRAZE("graze", true),
+    /** Turning around on the spot, so that its tail hits what was in front. See {@link net.axelwf.dinomod.animation.Animation#turn}. */
+    SPIN("spin", true, 10, 13);
 
     /** When the body hits the ground while passing out. */
     public static final int FALL_IMPACT_TICK = 31;
@@ -118,9 +120,9 @@ public enum DinosaurAction {
         return this == GRAZE;
     }
 
-    /** Whether it hits what is behind it instead of what is in front. */
+    /** Whether it hits what is behind it instead of what is in front. In a spin, that is what was in front before. */
     public boolean isWhip() {
-        return this == TAIL_WHIP || this == TAIL_WHIP_RUN;
+        return this == TAIL_WHIP || this == TAIL_WHIP_RUN || this == SPIN;
     }
 
     /** Whether this part of its body hurts what it touches. */

@@ -4,6 +4,7 @@ import dev.architectury.registry.level.entity.EntityAttributeRegistry;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.axelwf.dinomod.DinoMod;
+import net.axelwf.dinomod.entity.AnkylosaurusEntity;
 import net.axelwf.dinomod.entity.MegalodonEntity;
 import net.axelwf.dinomod.entity.ParasaurolophusEntity;
 import net.axelwf.dinomod.entity.PteranodonEntity;
@@ -81,6 +82,14 @@ public final class ModEntityTypes {
             .clientTrackingRange(10)
             .build("parasaurolophus"));
 
+    public static final RegistrySupplier<EntityType<AnkylosaurusEntity>> ANKYLOSAURUS = ENTITY_TYPES.register(
+        "ankylosaurus", () -> EntityType.Builder.of(AnkylosaurusEntity::new, MobCategory.CREATURE)
+            .sized(3.2F, 4.7F)
+            .eyeHeight(3.0F)
+            .nameTagOffset(6.2F)
+            .clientTrackingRange(10)
+            .build("ankylosaurus"));
+
     public static final RegistrySupplier<EntityType<TranquilizerArrow>> TRANQUILIZER_ARROW = ENTITY_TYPES.register(
         "tranquilizer_arrow", () -> EntityType.Builder.<TranquilizerArrow>of(TranquilizerArrow::new, MobCategory.MISC)
             .sized(0.5F, 0.5F)
@@ -101,5 +110,6 @@ public final class ModEntityTypes {
         EntityAttributeRegistry.register(MEGALODON, MegalodonEntity::createAttributes);
         EntityAttributeRegistry.register(TRICERATOPS, TriceratopsEntity::createAttributes);
         EntityAttributeRegistry.register(PARASAUROLOPHUS, ParasaurolophusEntity::createAttributes);
+        EntityAttributeRegistry.register(ANKYLOSAURUS, AnkylosaurusEntity::createAttributes);
     }
 }

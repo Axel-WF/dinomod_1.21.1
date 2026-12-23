@@ -14,12 +14,13 @@ import net.minecraft.util.Mth;
 
 /** One animation from a Bedrock animation file. Supports numeric rotation and position keys, linear or smooth. */
 public final class Animation {
-    /** Moving this bone along z is root motion: it moves the dinosaur itself instead of the model. */
+    /** Moving this bone along z or turning it around y is root motion: it moves the dinosaur itself instead of the model. */
     private static final String ROOT = "root";
 
     private final float length;
     private final List<Track> tracks = new ArrayList<>();
     private Track rootMotion;
+    private Track rootTurn;
 
     Animation(JsonObject json, Skeleton skeleton) {
         length = GsonHelper.getAsFloat(json, "animation_length");
@@ -32,8 +33,12 @@ public final class Animation {
                     throw new JsonSyntaxException("Unsupported channel " + channel + " on bone " + entry.getKey());
                 }
                 Track track = Track.read(bone, rotation, channels.get(channel));
-                if (!rotation && entry.getKey().equals(ROOT)) {
-                    rootMotion = track;
+                if (entry.getKey().equals(ROOT)) {
+                    if (rotation) {
+                        rootTurn = track;
+                    } else {
+                        rootMotion = track;
+                    }
                 } else {
                     tracks.add(track);
                 }
@@ -76,6 +81,15 @@ public final class Animation {
     /** How far the dinosaur has been carried forward by {@code time}, in pixels. */
     public float forwardMotion(float time) {
         return rootMotion == null ? 0.0F : -rootMotion.sample(time, 2);
+    }
+
+    public boolean turns() {
+        return rootTurn != null;
+    }
+
+    /** How far the dinosaur has turned to its right by {@code time}, in degrees. */
+    public float turn(float time) {
+        return rootTurn == null ? 0.0F : rootTurn.sample(time, 1) * Mth.RAD_TO_DEG;
     }
 
     private record Track(int bone, boolean rotation, float[] times, float[] values, boolean[] smooth) {

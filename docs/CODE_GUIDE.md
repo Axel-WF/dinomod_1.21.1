@@ -4,7 +4,7 @@ The step after [MODEL_GUIDE.md](MODEL_GUIDE.md): model, skin, animations and sad
 
 ## Checklist
 
-Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own, `UtahraptorEntity` for a pack, `TriceratopsEntity` for a plant eater that fights, `ParasaurolophusEntity` for one that runs away, `SpinosaurusEntity` for a swimmer, `PteranodonEntity` for a flyer, `MegalodonEntity` for the sea.
+Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own, `UtahraptorEntity` for a pack, `TriceratopsEntity` for a plant eater that fights, `AnkylosaurusEntity` for a loner that warns first and fights with its tail, `ParasaurolophusEntity` for one that runs away, `SpinosaurusEntity` for a swimmer, `PteranodonEntity` for a flyer, `MegalodonEntity` for the sea.
 
 - `entity/<Species>Entity.java`: `SPECIES`, attributes, goals, colors, sounds, hit regions
 - `ModEntityTypes` (type **and** attributes), `ModItems` (spawn egg and saddle), `DinoModClient` (renderer)
@@ -26,6 +26,7 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 - **Seat:** the point where the rider sits, in pixels of the resting model, and which bone it moves with. The rider's position in the game ends up about 0.6 blocks lower than that. That is right.
 - **Hit regions** list bones, and every listed bone needs cubes of its own. Long ones are split into up to three boxes. The Triceratops has 57 boxes, so do not list every small part.
 - `HuntGoal.Reach` is measured from the center of the body, not from the head.
+- **`closestPoint` is useless between two giants.** It takes the box around the whole body, tail and all, so two of them standing next to each other are 0 blocks apart. The Ankylosaurus backed away from that forever. Aim at `target.position()` when it matters, like `TailFightGoal`.
 
 ## Attacks
 
@@ -34,7 +35,12 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 - **New actions and colors go at the end of their enum.** Clients and servers exchange the position in the list.
 - `DinosaurAction.strikesWith` says which regions hurt during an attack: head and horns, only the front legs for a stomp, and only the tail for a whip. Add a line there for anything new.
 - A tail is too fast to check what it touches in every tick, so `Attacks.Whip` also has a box behind him, which counts with and without a rider.
-- A rider's attack also hits everything in `Mount.BiteArea`, which is a box in front of him. A spin needs one around him.
+- A rider's attack also hits everything in `Mount.BiteArea`, which is a box in front of him.
+- **An animation can turn him around.** Rotate the bone `root` around y, like moving it along z makes him lunge. The game takes that out of the model and turns the dinosaur himself (`Animation.turn`, `turnWithAction`), so his hitboxes, his rider and where he walks next are right. Client and server both do it for themselves, because half a turn in 0.3 seconds is too fast for what the server sends. They stay within 2 degrees of each other.
+- `SPIN` is such a turn. It counts as a whip: while the club hits, what was in front of him is already behind him.
+- **Vanilla's knockback pushes to where the attacker faces.** Whoever a tail hits stands behind him, so it pulled them closer. For whips `biteOnce` pushes away from his body instead.
+- What only one species does in an action, like the dust when a club comes down, goes into `onActionTick` of its class.
+- `TailFightGoal` is a `HuntGoal` that does not care which end points at the target, and `WarnOffGoal` warns players before it attacks them.
 - Rooted actions (`isRooted`) stop him, and only the `root` bone moves him then. The others play on top of walking.
 
 ## Traps
@@ -45,6 +51,9 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 - **`Entity.playSound` leaves the sound where it started.** Right for steps, but a call that lasts a few seconds stays behind him. `play` in `DinosaurEntity` lets it move along.
 - **The server still runs his `MoveControl` while he is ridden.** Anything that moves him there needs a check for `riding().rider() == null`. Without it the Triceratops was steered by two sides at once, sped up twice as fast and turned badly.
 - **`registerGoals` runs before the fields of `DinosaurEntity` are set.** A goal must not ask for `charging()`, `pack()` and so on in its constructor, only later.
+- **The body does not follow by itself when he turns on the spot.** Vanilla turns it once he moves, and something this heavy hardly does while it turns. So his body stood still and then jumped up to 20 degrees per tick. `DinosaurMoveControl` turns `yBodyRot` as well now, and `createBodyControl` limits how fast it can follow. Set both when you turn him yourself, like `turnTowards`.
+- **When standing, the body follows the head.** A goal that wants to point the tail at something has to make the head look ahead too, like `TailFightGoal`. Otherwise head and goal pull the body in opposite directions, and he freezes.
+- **Armor needs toughness against dinosaurs.** Our attacks do about 20 damage, and vanilla lets such big hits through: 12 armor took away 8%. With 10 armor and 8 toughness it is 20%, and with 16 and 12 almost half.
 - `updateControlFlags` switches his goals off with a rider, but goals that already run get `stop()`. Clean up there.
 - What a rider holds down needs two messages, pressed and released, and has to be reset when somebody gets on or off.
 - An action that is already playing makes `perform` fail. Use `start` when something has to interrupt it, like running into a wall.
@@ -57,7 +66,7 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 
 ## Testing
 
-Two scripts in `C:\Users\Axt_e\Documents\Blockbench-models\tools` test without touching the owner's screen. Both put a throwaway class into the repo, so **remove the class and its call before you build or commit.**
+Two scripts in `C:\Users\Axt_e\Documents\Blockbench-models\tools` test without touching the owner's screen. Both put a throwaway class into the repo, so **remove the class and its call before you build or commit.** `run_test.py <class>.java neoforge` does all of that in a copy, so there is nothing to remove.
 
 | | `server_test.py fabric 300` | `client_show.py neoforge 300` |
 |---|---|---|
@@ -66,6 +75,10 @@ Two scripts in `C:\Users\Axt_e\Documents\Blockbench-models\tools` test without t
 | Shows | Numbers: speeds, damage, distances, who attacks whom | Screenshots in `shots_<loader>`, and how it feels with a real rider's game |
 
 - Test on **both** loaders.
+- Two agents can test at the same time with `DINO_PORT` set to a port of their own, each in its own folder. The hidden screen is still only for one at a time. **Do not start two builds within 30 seconds:** that damaged Gradle's shared Loom cache once, and then every build says `Failed to remap 1 mods`. Move the folder with the broken mappings in `~/.gradle/caches/fabric-loom/1.21.1` aside, and the next build makes it again.
+- **Work on something big in a branch with its own folder:** `git worktree add -b <name> ../dinomod_<name>`, and `DINO_REPO` set to it. Then nobody waits for the entity classes.
+- **Let two of them fight, many times.** `HitTest_duel.java` lets an Ankylosaurus fight four rounds or more against each of the big ones, and says who won, how often each one hit, and how long he stood around. One round says little. It showed that his armor was worth nothing, and that he sometimes stood still next to his enemy.
+- Measure how far the body turns in every tick, also after a move and not only during it. Jumps are easy to miss in pictures.
 - Is the owner playing? Then never build in the repo. Copy it without `build`, `run`, `.git` and `.gradle`, and set `DINO_REPO` to the copy for both scripts.
 - How a group moves is easier to judge as a picture: log positions once a second and draw the paths from above.
 - After changing something all species share, run the Tyrannosaurus test too.

@@ -32,8 +32,9 @@ They live in `C:\Users\Axt_e\Documents\Blockbench-models\tools`, outside the rep
 | `animate_spinosaurus.py`, `animate_utahraptor.py`, `raptor_rig.py` | Animations with leg IK, contact sheets and checks. |
 | `build_triceratops.py`, `paint_triceratops.py`, `animate_triceratops.py` | The shortest ones, because they import the parts of the Spinosaurus scripts that do not depend on the animal. **Start from these for anything on four legs**, and look at how they set the `kit` values before using it. |
 | `build_parasaurolophus.py`, `paint_parasaurolophus.py`, `animate_parasaurolophus.py` | The newest ones, on top of those of the Triceratops. Start from these for anything that walks on four legs and runs on two. |
+| `build_ankylosaurus.py`, `paint_ankylosaurus.py`, `animate_ankylosaurus.py` | The ones to start from for something low, wide and covered in spikes. |
 | `ptera/` | The same for the Pteranodon, who flies. |
-| `build_*_saddle.py`, `paint_*_saddle.py` | Saddles. The Parasaurolophus' ones are the newest. |
+| `build_*_saddle.py`, `paint_*_saddle.py` | Saddles. The Ankylosaurus' ones are the newest, with wood, wicker, ores and glass. |
 | `baby_test.py` | Checks and photographs the babies of any species in the game, see [BABY_GUIDE.md](BABY_GUIDE.md). |
 | `paint_wounds.py` | Paints the wound map of every species from its finished model and skin. Nothing to change for a new one except its colors in `LOOKS`. |
 | `preview_tex.py` | Draws a model from any side, in any pose, tinted like in the game. |
@@ -81,6 +82,7 @@ For Blockbench there is an MCP server at `http://localhost:3000/bb-mcp` while th
 | Spinosaurus | 433 | 81 | 179 | 512 x 1024 | 1024 x 2048 |
 | Triceratops | 257, and 28 more for the horns | 104 | 200 | 512 x 1024 | 1024 x 2048 |
 | Parasaurolophus | 229 (shown at scale 0.7) | 72 | 136 | 512 x 512 | 1024 x 1024 |
+| Ankylosaurus | 243 | 98 | 336 | 512 x 1024 | 1024 x 2048 |
 
 More cubes are fine where they carry shape: body, limbs, head. Save them on large flat parts.
 
@@ -100,6 +102,7 @@ Side, front, top, three quarters from front and back, close-ups of head, arms an
 - The line between upper and lower coat is one clean, gently wavy line from jaw to tail tip. No cream islands behind arms or legs.
 - Stripes are few, broad wedges with a rhythm, long and short ones taking turns, and they reach onto thighs, calves and arms.
 - One strong accent carries the animal: red feathers, orange sail.
+- **Red bands on the body look like wounds.** They did on the Ankylosaurus, so his bands are dark brown and only head and tail are red.
 - **The game lights whatever points up almost twice as much as flanks, and Blockbench does not show that.** Where a cube sticks out of the next one by less than a pixel, its edge becomes a bright line. `darken_steps` in `paint_parasaurolophus.py` gives those edges darker shades.
 - Feathers and sails need big shapes. Too many fine lines look like fur.
 - Face: an iris of only a few skin pixels in a dark rim, slit pupil, one glint. Dark nostril, pale lip line, dark red mouth, pink tongue. **Everything on the center line is exactly mirrored,** front teeth above all.
@@ -118,6 +121,7 @@ Side, front, top, three quarters from front and back, close-ups of head, arms an
 
 Every species needs a wound map, see the [README](../README.md#wounds). Run `paint_wounds.py <species> images` once shape and skin are final, and again after every change to either, because the map uses the same places in the texture. Then look at all steps from both sides. What made the first ones look good:
 
+- **Parts that share one skin all get the same wound.** One hit on a spike of the Ankylosaurus showed on all of them, so the script leaves out every bone with `armor` in its name. Name spikes and plates like that.
 - **Few big wounds instead of many small ones**, and each as big as the body is thick there. Small ones look like stickers.
 - Blood runs straight down over every edge, dark with a brighter drop at the end. That makes the difference between hurt and nearly dead.
 - A dark rim around every wound keeps it visible on red coats.
@@ -152,6 +156,7 @@ Names, lengths and key moments are fixed, because all species share the code. Th
 - The neck must not hit the rider in any animation he can be ridden in. Test it with the saddle and a seated player.
 - Look at contact sheets from the side and three quarters, and close-ups of hands and feet through all of `fall` and `wake`.
 - **Give a special move its own animation.** The Triceratops does not just run with his head down, he charges in a gallop of his own (`charge`). It has a longer stride than the run and starts as the same foot lands, so the game can mix the two.
+- **To turn him around, rotate `root` around y.** The game turns the dinosaur himself, so the animation has to end at exactly 180 degrees, and settle before it is over.
 - What plays on top of walking or running (`uppercut_run`, `toss`, `groggy`, `eat`) must not touch trunk or legs.
 - **One big readable motion beats several small ones.** The uppercut goes down first, then all the way up with the front feet off the ground, and hits small and big targets alike. It is the owner's favorite.
 - On four legs all four feet are solved, not only the hind ones. When the front of the body goes up, the hind feet have to carry it.
@@ -162,6 +167,8 @@ Names, lengths and key moments are fixed, because all species share the code. Th
 - Its own character: the Spinosaurus has rope, shells, a bone handle and a river-blue blanket.
 - It must stand out on light and dark coats. Its item icon shows the same colors.
 - **Let the shape come from what he does.** The Triceratops charges, so he has a war saddle: a high backrest, horns to hold on to, footrests, shields and a roll of hay.
+- The Ankylosaurus will mine, so he carries a lantern, a pickaxe and two baskets with ores. Things people know from the game are recognized at once.
+- **Stitches and holes need room.** On a strap of 5 pixels they made it look like a ladder. Leave them for big faces.
 - Few materials, each with about five flat tones: his has wool, leather, iron, gold, hay and horn, 29 colors in total. The blanket carries the color, everything else stays calm.
 - **Count a pattern out before you paint it.** Center it and make a whole number of repeats fit, or the last one is cut off. Look at what lies on top as well: the front buckle covers one of his golden horns.
 - **Under about 12 pixels a face turns into a smiley.** His head on the shield did. Show one feature instead: now it is just three horns.
@@ -192,6 +199,7 @@ The owner picks. These were suggested, and much of what they need is there alrea
 | Allosaurus | The pack of the Utahraptor, without the pounce |
 | Carnotaurus | `Charge`, with a lighter body and quicker turns |
 | Baryonyx | The swimming and fishing of the Spinosaurus |
-| Ankylosaurus, Brachiosaurus | `Attacks` and the tail whip of the Parasaurolophus (`Attacks.Whip`), with the tail spin and the neck whip from [Animations](#animations). Both hit with something other than the head, see [CODE_GUIDE.md](CODE_GUIDE.md#attacks) |
+| Stegosaurus | The tail whip and the quick turns of the Ankylosaurus (`TailFightGoal`), and how his spikes are placed |
+| Brachiosaurus | `Attacks`, with the neck whip from [Animations](#animations). It hits with something other than the head, see [CODE_GUIDE.md](CODE_GUIDE.md#attacks) |
 
 Every species also has babies. They use the same model with other proportions, which takes no modeling, only a few numbers: [BABY_GUIDE.md](BABY_GUIDE.md). It helps if eyes and eyelids are bones of their own, and if a crest or horn is one chain of bones. Later dinosaurs also grow and spawn in the world on their own. Neither does yet.
