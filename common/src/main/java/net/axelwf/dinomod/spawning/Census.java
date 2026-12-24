@@ -3,8 +3,10 @@ package net.axelwf.dinomod.spawning;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 import net.axelwf.dinomod.config.DinoModConfig;
 import net.axelwf.dinomod.entity.DinosaurEntity;
@@ -33,7 +35,13 @@ public final class Census {
                 census.counts.mergeInt(dinosaur.getType(), 1, Integer::sum);
             }
         }
-        SpawnRules.all().forEach(rule -> census.points.merge(rule.realm(), rule.points() * census.counts.getInt(rule.species()), Float::sum));
+        // Some species have several rules, but everybody takes room only once.
+        Set<EntityType<?>> counted = new HashSet<>();
+        for (SpawnRule rule : SpawnRules.all()) {
+            if (counted.add(rule.species())) {
+                census.points.merge(rule.realm(), rule.points() * census.counts.getInt(rule.species()), Float::sum);
+            }
+        }
         return census;
     }
 

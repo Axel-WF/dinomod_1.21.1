@@ -92,17 +92,17 @@ One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs
 | Triceratops | Plains, savannas, meadows | 3 to 7 | 10 |
 | Pteranodon | Beaches, stony shores, windswept hills | 2 to 5 | 10 |
 | Utahraptor | Forests, savannas, badlands, jungles, taigas | 3 to 5 | 5 |
-| Stegosaurus | Plains, forests, savannas, old growth taigas | 2 to 4 | 5 |
+| Stegosaurus | Plains, forests, savannas, redwood forests | 2 to 4 | 5 |
 | Ankylosaurus | Savannas, badlands, stony hills | 1 | 5 |
 | Chimerarachne | Caves in every biome, only in the dark | 1 | 5 |
-| Allosaurus | Savannas, forests, badlands, old growth taigas | 2 to 3 | 3 |
+| Allosaurus | Savannas, forests, badlands, redwood forests | 2 to 3 | 3 |
 | Argentavis | Mountains, meadows, windswept hills | 1 to 2 | 3 |
 | Spinosaurus | Swamps, mangroves, jungles, rivers | 1 | 3 |
 | Megalodon | Deep oceans | 1 | 3 |
-| Tyrannosaurus | Forests, taigas, plains | 1, seldom 2 | 2 |
+| Tyrannosaurus | Forests, taigas, plains | 1, seldom 2 | 2, and 4 in redwood forests (a second file, weights add up) |
 
 - Small groups are more likely than big ones.
-- **The old growth taigas are the most prehistoric place in vanilla,** so they have as many species as a forest. The snowy taiga only has the Tyrannosaurus.
+- **The redwood forests (old growth taigas in vanilla's world types) are the most prehistoric place,** so they have as many species as a forest. The snowy taiga only has the Tyrannosaurus.
 - **Jungles are nearly empty.** They are too dense for the Spinosaurus, who only finds room at rivers in there. They need small animals.
 - To try it: `/dinomod wildlife` counts them. `HitTest_forest.java` measures how far they walk in forests. `HitTest_spawner.java` visits 13 biomes, `HitTest_caves.java` three caves, `HitTest_visit.java` tests the limits and the leaving, and `HitTest_trip.java` the trip and the cost. All but the one for the limits need `DINO_LEVEL=normal`.
 

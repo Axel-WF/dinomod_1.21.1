@@ -1,6 +1,6 @@
 # World
 
-**Status:** the land is built, as the world type "DinoMod" (`dinomod:land`). It still has vanilla's trees. Ours are designed, as pictures.
+**Status:** the land is built, as the world type "DinoMod" (`dinomod:land`). The [redwood forest](#the-redwood-forest) is built as well. Everywhere else still grow vanilla's trees.
 
 Vanilla's land is too small and too crowded for giants. A normal forest tries to place 10 trees in every chunk, and a Tyrannosaurus is 22 blocks long. So the mod gets land of its own.
 
@@ -12,7 +12,9 @@ Vanilla's land is too small and too crowded for giants. A normal forest tries to
 - **Snow lands have to be large,** because most mammals of the ice age will live there. They may be far away.
 - Fewer trees, but large and thick prehistoric ones.
 - They are made of vanilla blocks, not of new models.
-- **They fall when they are chopped** and become normal wood blocks.
+- **They fall when they are chopped** and become normal wood blocks. Not built yet.
+- Small vanilla trees and bushes made of leaves stand between them, so that the forest is not empty.
+- **3 x 3 saplings grow into a giant.**
 - **A Tyrannosaurus only knocks down small trees.** Giant ones stop everybody, so a thick trunk is a place to hide.
 
 ## The trees
@@ -29,7 +31,7 @@ Vanilla's land is too small and too crowded for giants. A normal forest tries to
 - A Tyrannosaurus is about 11 blocks high, so it fits under all but the tree fern.
 - **Leaves decay when they are more than 6 blocks away from a log,** counted from side to side and never across a corner. The script leaves those out. They must not be `persistent`, or dinosaurs cannot walk through them.
 - About one giant tree per two chunks leaves enough room.
-- `TreeBreaker` takes away at most 256 logs. A redwood has about 1400, so without a rule for giant trees its top would stay in the air.
+- `TreeBreaker` calls everything with at least 256 connected logs a giant, and nobody breaks those.
 
 ## The land
 
@@ -53,11 +55,29 @@ Vanilla's generator with other numbers, made and tested outside of the game with
 - Rivers this wide need dinosaurs that swim across.
 - All water is at sea level. Lakes and waterfalls high up would have to be features, like trees.
 
+## The redwood forest
+
+A biome of our own (`dinomod:redwood_forest`), in the places of vanilla's two old growth taigas. Those still exist in vanilla's world types. `RENAMED` in `world_lab.py` does that, and `ground` gives it its podzol and moss.
+
+| Per chunk | How many |
+|---|---|
+| Giant redwoods, 42 to 62 blocks high (`RedwoodFeature`) | About 1 in 4 or 5 chunks, because they need even ground and 12 blocks between them |
+| Small spruces and pines | 2 tries, vanilla has 10. With 4 the forest felt tight |
+| Bushes, one log with leaves around it | 3 tries, in three kinds, mostly the smallest |
+| Fallen trunks (`FallenTrunkFeature`), hollow and just wide enough for a player | 1 try in 7 chunks |
+| Patches of large ferns | 3 in 4 chunks, and half a patch of moss carpet |
+
+- How many is in `data/dinomod/worldgen/placed_feature`, so numbers can change without code.
+- `GiantTree` puts a tree together in memory first, and tells every leaf how far it is from a log. All other giant trees should use it.
+- **Trees reach into the chunks around them.** A feature may only change blocks up to 16 away from its own chunk, so no giant can be wider than about 32 blocks from the middle of a chunk's edge. The ancient oak with its 37 needs to be a bit smaller.
+- **Saplings:** 3 x 3 spruce saplings become a redwood if there is room (`TreeGrowerMixin`). If a house, a roof or another giant is in the way, they grow like in vanilla.
+- `HitTest_redwood.java` counts what grows, looks for leaves that would decay, and measures how far dinosaurs walk. A Tyrannosaurus got 160 blocks far in 4 minutes. `HitTest_sapling.java` tests the saplings.
+
 ## Reworking vanilla's biomes
 
 | Biomes | What changes |
 |---|---|
-| Old growth taigas | Become the redwood forest: moss, ferns, boulders, giant redwoods |
+| Old growth taigas | Done, they are the redwood forest |
 | Forest, birch and dark forest | Ancient oaks with clearings instead of ten trees per chunk |
 | Plains | Ferns instead of grass, single ancient oaks |
 | Savanna | Araucarias and cycads |

@@ -1,0 +1,14 @@
+{
+  "species": "dinomod:tyrannosaurus",
+  "biomes": [
+    "dinomod:redwood_forest"
+  ],
+  "weight": 2,
+  "group": {
+    "min": 1,
+    "max": 2
+  },
+  "points": 3.0,
+  "realm": "land",
+  "place": "land"
+}

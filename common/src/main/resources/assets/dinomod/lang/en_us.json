@@ -225,6 +225,7 @@
   "commands.dinomod.tame.success": "Tamed %s dinosaur(s)",
   "commands.dinomod.tame.none": "No wild dinosaur there",
   "commands.dinomod.color.success": "Changed the colors of %s dinosaur(s)",
+  "biome.dinomod.redwood_forest": "Redwood Forest",
   "generator.dinomod.land": "DinoMod",
   "gamerule.dinomodVanillaMobs": "Spawn vanilla mobs in the Overworld",
   "gamerule.dinomodVanillaMobs.description": "If off, only creatures from DinoMod appear by themselves there. Turn it off before creating a world, because creatures that already live in one stay.",

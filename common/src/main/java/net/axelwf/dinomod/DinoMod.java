@@ -17,6 +17,7 @@ import net.axelwf.dinomod.registry.ModComponents;
 import net.axelwf.dinomod.registry.ModCreativeTabs;
 import net.axelwf.dinomod.registry.ModEffects;
 import net.axelwf.dinomod.registry.ModEntityTypes;
+import net.axelwf.dinomod.registry.ModFeatures;
 import net.axelwf.dinomod.registry.ModGameRules;
 import net.axelwf.dinomod.registry.ModItems;
 import net.axelwf.dinomod.registry.ModMenus;
@@ -46,6 +47,7 @@ public final class DinoMod {
         ModItems.register();
         ModMenus.register();
         ModGameRules.register();
+        ModFeatures.register();
         Remains.register();
         Herds.register();
         RiderActionPayload.register();

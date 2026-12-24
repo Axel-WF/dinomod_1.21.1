@@ -21,8 +21,10 @@ import net.minecraft.world.phys.AABB;
  * What trees are to a dinosaur. Leaves always give way to its body. The big ones also run straight through trunks when they are angry,
  * scared, stuck, or spurred on by their rider, and that breaks the tree.
  * Only trees that grew count: a log is safe unless it is connected to leaves nobody placed, so log houses stay up.
+ * Nobody breaks a giant tree. Its trunk is a place to hide.
  */
 public final class TreeBreaker {
+    /** Whatever has at least this many logs is a giant. The largest vanilla trees have about 150. */
     private static final int MAX_LOGS = 256;
     /** Leaves touching the logs needed to call them a tree. */
     private static final int MIN_LEAVES = 4;
@@ -103,8 +105,11 @@ public final class TreeBreaker {
         open.add(start.immutable());
         seen.add(start.asLong());
         int leaves = 0;
-        while (!open.isEmpty() && logs.size() < MAX_LOGS) {
+        boolean giant = false;
+        while (!open.isEmpty() && !giant) {
             BlockPos log = open.poll();
+            // What is connected to a giant is part of it, so most of its logs only have to find one that is known already.
+            giant = logs.size() >= MAX_LOGS || !knownLogs.getOrDefault(log.asLong(), true);
             logs.add(log);
             for (BlockPos neighbor : BlockPos.betweenClosed(log.offset(-1, -1, -1), log.offset(1, 1, 1))) {
                 if (!seen.add(neighbor.asLong())) {
@@ -118,7 +123,7 @@ public final class TreeBreaker {
                 }
             }
         }
-        boolean tree = leaves >= MIN_LEAVES;
+        boolean tree = !giant && leaves >= MIN_LEAVES;
         logs.forEach(log -> knownLogs.put(log.asLong(), tree));
         return logs;
     }

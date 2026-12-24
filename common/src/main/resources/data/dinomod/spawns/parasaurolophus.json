@@ -6,6 +6,7 @@
     "#c:is_swamp",
     "minecraft:old_growth_pine_taiga",
     "minecraft:old_growth_spruce_taiga",
+    "dinomod:redwood_forest",
     "minecraft:taiga"
   ],
   "weight": 10,
