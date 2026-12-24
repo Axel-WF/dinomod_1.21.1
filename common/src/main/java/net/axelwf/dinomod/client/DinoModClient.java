@@ -9,6 +9,7 @@ import dev.architectury.registry.menu.MenuRegistry;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.client.renderer.DinosaurRenderer;
 import net.axelwf.dinomod.client.renderer.EggRenderer;
+import net.axelwf.dinomod.client.renderer.FallingTreeRenderer;
 import net.axelwf.dinomod.client.renderer.NestRenderer;
 import net.axelwf.dinomod.client.renderer.TranquilizerArrowRenderer;
 import net.axelwf.dinomod.client.screen.DinosaurScreen;
@@ -61,6 +62,7 @@ public final class DinoModClient {
         EntityRendererRegistry.register(ModEntityTypes.CHIMERARACHNE, context -> new DinosaurRenderer<>(context, ChimerarachneEntity.SPECIES, 1.5F));
         EntityRendererRegistry.register(ModEntityTypes.TRANQUILIZER_ARROW, TranquilizerArrowRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.SILK_BALL, ThrownItemRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.FALLING_TREE, FallingTreeRenderer::new);
         ModBlocks.EGG_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, EggRenderer::new));
         ModBlocks.NEST_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, NestRenderer::new));
         ColorHandlerRegistry.registerItemColors((stack, layer) -> {

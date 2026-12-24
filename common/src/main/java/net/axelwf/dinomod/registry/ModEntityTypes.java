@@ -11,6 +11,7 @@ import net.axelwf.dinomod.entity.AnkylosaurusEntity;
 import net.axelwf.dinomod.entity.ArgentavisEntity;
 import net.axelwf.dinomod.entity.ChimerarachneEntity;
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.FallingTreeEntity;
 import net.axelwf.dinomod.entity.MegalodonEntity;
 import net.axelwf.dinomod.entity.ParasaurolophusEntity;
 import net.axelwf.dinomod.entity.PteranodonEntity;
@@ -146,6 +147,17 @@ public final class ModEntityTypes {
             .clientTrackingRange(4)
             .updateInterval(10)
             .build("silk_ball"));
+
+    /** Only for a moment, so it is never saved. */
+    public static final RegistrySupplier<EntityType<FallingTreeEntity>> FALLING_TREE = ENTITY_TYPES.register(
+        "falling_tree", () -> EntityType.Builder.<FallingTreeEntity>of(FallingTreeEntity::new, MobCategory.MISC)
+            .sized(0.5F, 0.5F)
+            .noSave()
+            .noSummon()
+            .fireImmune()
+            .clientTrackingRange(16)
+            .updateInterval(Integer.MAX_VALUE)
+            .build("falling_tree"));
 
     public static List<Supplier<? extends EntityType<? extends DinosaurEntity>>> dinosaurs() {
         return List.of(TYRANNOSAURUS, UTAHRAPTOR, PTERANODON, SPINOSAURUS, MEGALODON, TRICERATOPS, PARASAUROLOPHUS, ANKYLOSAURUS, STEGOSAURUS, ALLOSAURUS, ARGENTAVIS, CHIMERARACHNE);

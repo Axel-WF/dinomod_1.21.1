@@ -12,7 +12,7 @@ Vanilla's land is too small and too crowded for giants. A normal forest tries to
 - **Snow lands have to be large,** because most mammals of the ice age will live there. They may be far away.
 - Fewer trees, but large and thick prehistoric ones.
 - They are made of vanilla blocks, not of new models.
-- **They fall when they are chopped** and become normal wood blocks. Not built yet.
+- **They fall when they are chopped:** they tip over and lie there as normal logs. See [falling trees](#falling-trees).
 - Small vanilla trees and bushes made of leaves stand between them, so that the forest is not empty.
 - **3 x 3 saplings grow into a giant.**
 - **A Tyrannosaurus only knocks down small trees.** Giant ones stop everybody, so a thick trunk is a place to hide.
@@ -73,6 +73,25 @@ A biome of our own (`dinomod:redwood_forest`), in the places of vanilla's two ol
 - **Saplings:** 3 x 3 spruce saplings become a redwood if there is room (`TreeGrowerMixin`). If a house, a roof or another giant is in the way, they grow like in vanilla.
 - `HitTest_redwood.java` counts what grows, looks for leaves that would decay, and measures how far dinosaurs walk. A Tyrannosaurus got 160 blocks far in 4 minutes. `HitTest_sapling.java` tests the saplings.
 
+## Falling trees
+
+Only giants fall. Vanilla's trees are chopped as always.
+
+- **When:** nothing connects the trunk to the ground anymore. A single log is enough to hold it, even if it only touches diagonally, and so is anything solid that somebody puts under it, so players can live inside of a trunk. The cut does not have to be even.
+- **Where:** away from whoever chopped it.
+- **How** (`FallingTree`, about 6 seconds):
+  1. A `FallingTreeEntity` appears that looks exactly like the tree. Behind it the real blocks disappear. All of that in one tick is fine: 2000 blocks take 10 to 33 ms.
+  2. The copy tips over. Only the players' computers draw that, for the server it is a single entity that does nothing.
+  3. All logs are put on the ground at once, in the same shape. The trunk is always straight: it lies level, or follows the ground if that slopes by more than 5 blocks, rests on the highest place and leaves hollows open.
+- **Leaves** become items in up to 16 piles of each kind around the upper part, with their saplings and sticks.
+- **The ground is what is below all wood.** Otherwise the trunk would rest on the roots and branches of other trees, or on its own stump. It merges into trees in its way.
+- Logs without a place, because of a house, another trunk or a dinosaur, lie at the stump as items. In the redwood forest that is about 0 to 2 %, and more if another giant is in the way.
+- If the server stops during a fall, the rest happens at once, so nothing gets lost.
+- **It touches nothing on its way.** It goes through other trees, and hurts nobody.
+- A tree house made of the same logs falls as well, if it hangs on the trunk.
+
+`HitTest_falling.java` tests the rules, `HitTest_fell_forest.java` fells trees in the real forest, and `ClientShow_falling.java` makes pictures of the fall.
+
 ## Reworking vanilla's biomes
 
 | Biomes | What changes |
@@ -104,7 +123,7 @@ A biome of our own (`dinomod:redwood_forest`), in the places of vanilla's two ol
 
 1. **Larger biomes and flatter land.** Vanilla's "Large Biomes" is a good start: the same land with noises that are four times as wide.
 2. **The giant trees,** and fewer of the small ones.
-3. **Falling trees.**
+3. **Falling trees.** Done.
 4. Biomes of our own, like fern plains.
 
 All of this only changes new land. A world that already exists would get walls where old and new land meet, so it needs a world type of its own.
