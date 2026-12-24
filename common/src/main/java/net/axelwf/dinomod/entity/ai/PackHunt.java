@@ -10,6 +10,7 @@ import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Several dinosaurs after the same target. They take turns: one or two attack, while the others circle it and wait.
@@ -29,11 +30,17 @@ final class PackHunt {
     private static final double LEAD = 0.6;
     /** The farthest they head around the ring in one go, so nobody cuts across the middle. In radians. */
     private static final double MAX_LEAD = 1.0;
+    /** How far from the enemy the young of a herd gather at least, in blocks. */
+    private static final double SHELTER_DISTANCE = 14.0;
 
     private final LivingEntity target;
     /** Whoever attacked last is at the end. */
     private final List<DinosaurEntity> members = new ArrayList<>();
     private final Map<DinosaurEntity, Turn> turns = new HashMap<>();
+    /** For herds that shield their young, see {@link ShieldYoungGoal}: who attacks, and where the young are and which way the enemy was at first. */
+    private final List<DinosaurEntity> attackers = new ArrayList<>();
+    private @Nullable Vec3 refuge;
+    private Vec3 front = Vec3.ZERO;
     /** 1 or -1. They all circle the same way, or they would keep passing each other. */
     private final int way;
     private long updatedAt = -1;
@@ -71,13 +78,62 @@ final class PackHunt {
         return turns.containsKey(dinosaur);
     }
 
+    private void prune() {
+        members.removeIf(member -> !member.isAlive() || member.isKnockedOut() || member.getTarget() != target);
+    }
+
+    /** Whether this member is one of the few that attack. Those were the closest ones at first, and go on until they give up. */
+    boolean isAttacker(DinosaurEntity dinosaur, int most) {
+        prune();
+        attackers.retainAll(members);
+        while (attackers.size() < most) {
+            DinosaurEntity next = members.stream().filter(member -> !attackers.contains(member)).min(Comparator.comparingDouble(member -> member.distanceToSqr(target))).orElse(null);
+            if (next == null) {
+                break;
+            }
+            attackers.add(next);
+        }
+        return attackers.contains(dinosaur);
+    }
+
+    /** The others, always in the same order. */
+    List<DinosaurEntity> guards() {
+        prune();
+        return members.stream().filter(member -> !attackers.contains(member)).sorted(Comparator.comparingInt(DinosaurEntity::getId)).toList();
+    }
+
+    /**
+     * Where the young gather, for the whole fight: in the middle of where they are now, but not too close to the enemy. Without any of them
+     * it is the middle of the herd.
+     *
+     * @param member of the herd
+     */
+    Vec3 refuge(DinosaurEntity member) {
+        if (refuge == null) {
+            List<DinosaurEntity> herd = new ArrayList<>(member.pack().mates(Pack.CALL_DISTANCE));
+            herd.add(member);
+            List<DinosaurEntity> young = herd.stream().filter(DinosaurEntity::isTimid).toList();
+            List<DinosaurEntity> all = young.isEmpty() ? herd : young;
+            Vec3 middle = all.stream().map(DinosaurEntity::position).reduce(Vec3.ZERO, Vec3::add).scale(1.0 / all.size());
+            Vec3 away = middle.subtract(target.position()).multiply(1.0, 0.0, 1.0);
+            front = away.normalize().reverse();
+            refuge = middle.add(away.normalize().scale(Math.max(SHELTER_DISTANCE - away.length(), 0.0)));
+        }
+        return refuge;
+    }
+
+    /** The way from there to where the enemy came from, of length 1. */
+    Vec3 front() {
+        return front;
+    }
+
     /** Whether one of them is in the middle of a leap. Two at once would land on top of each other. */
     boolean isLeaping() {
         return members.stream().anyMatch(member -> member.action() == DinosaurAction.POUNCE);
     }
 
     private void update(long now) {
-        members.removeIf(member -> !member.isAlive() || member.isKnockedOut() || member.getTarget() != target);
+        prune();
         turns.keySet().retainAll(members);
         if (members.stream().anyMatch(member -> member.action() == DinosaurAction.PIN)) {
             turns.keySet().removeIf(member -> member.action() != DinosaurAction.PIN);

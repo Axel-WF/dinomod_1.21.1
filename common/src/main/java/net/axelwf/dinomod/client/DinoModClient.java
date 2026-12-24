@@ -20,6 +20,7 @@ import net.axelwf.dinomod.entity.ArgentavisEntity;
 import net.axelwf.dinomod.entity.ChimerarachneEntity;
 import net.axelwf.dinomod.entity.CompsognathusEntity;
 import net.axelwf.dinomod.entity.DinosaurColor;
+import net.axelwf.dinomod.entity.MammothEntity;
 import net.axelwf.dinomod.entity.MegalodonEntity;
 import net.axelwf.dinomod.entity.ParasaurolophusEntity;
 import net.axelwf.dinomod.entity.PteranodonEntity;
@@ -65,6 +66,7 @@ public final class DinoModClient {
         EntityRendererRegistry.register(ModEntityTypes.PULMONOSCORPIUS, context -> new DinosaurRenderer<>(context, PulmonoscorpiusEntity.SPECIES, 1.5F));
         EntityRendererRegistry.register(ModEntityTypes.COMPSOGNATHUS, context -> new DinosaurRenderer<>(context, CompsognathusEntity.SPECIES, 0.5F));
         EntityRendererRegistry.register(ModEntityTypes.SMILODON, context -> new DinosaurRenderer<>(context, SmilodonEntity.SPECIES, 1.4F));
+        EntityRendererRegistry.register(ModEntityTypes.MAMMOTH, context -> new DinosaurRenderer<>(context, MammothEntity.SPECIES, 3.0F));
         EntityRendererRegistry.register(ModEntityTypes.TRANQUILIZER_ARROW, TranquilizerArrowRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.SILK_BALL, ThrownItemRenderer::new);
         ModBlocks.EGG_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, EggRenderer::new));

@@ -36,6 +36,7 @@ For an adult. Trophies only drop when a player or his dinosaur made the kill.
 | Pulmonoscorpius | 1 to 3 | | | | 1 to 2 spider eyes, 1 venom | 1 stinger |
 | Compsognathus | 0 to 1 | | | | 0 to 2 feathers | quill, 33% |
 | Smilodon | 3 to 5 | | | 1 to 3 | 1 to 3 leather | 1 to 2 saber teeth |
+| Mammoth | 10 to 14 | 2 to 3 | 3 to 5 | 4 to 6 | 3 to 5 leather, 3 to 6 brown wool | 1 to 2 tusks |
 
 ## How it works
 
@@ -61,8 +62,8 @@ With [vanilla mobs off](SPAWNING.md#vanilla-mobs) these have no good source in t
 | Item | Needed for | Could come from |
 |---|---|---|
 | String | Bows, wool, most saddles | Insects or spiders |
-| Wool | Every saddle, beds | A woolly mammal |
-| Leather | Books, armor, item frames | **First source:** Smilodon. Other mammals next. Saddles already take thick hide |
+| Wool | Every saddle, beds | **Done:** Mammoth, 8 to 12 from a tame one with shears |
+| Leather | Books, armor, item frames | **Done:** Smilodon and Mammoth. Saddles already take thick hide |
 | Eggs, milk | Cake | Remade chickens and cows |
 | Fish | Pteranodon, Spinosaurus and Megalodon | Remade fish. Fishing still works |
 | Ink | Books | Belemnites |
@@ -75,7 +76,7 @@ With [vanilla mobs off](SPAWNING.md#vanilla-mobs) these have no good source in t
 
 Rotten flesh is no longer needed, because narcotics also work with a brown mushroom. Ender pearls and blaze rods still come from the Nether, so the dragon can be reached.
 
-**So vanilla mobs should stay on by default until at least string and wool have a source.** Otherwise nobody can make a saddle.
+**So vanilla mobs should stay on by default until string has a better source than a cave.** So far it only comes from the Chimerarachne, and wool from the snow, so somebody who starts in a desert could not make a saddle.
 
 ## Later
 

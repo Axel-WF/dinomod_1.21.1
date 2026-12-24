@@ -16,6 +16,8 @@
 
 **What happens:** bites land about 5 to 13 blocks from the centre of the Tyrannosaurus, and 7 to 16 from that of the Spinosaurus. When a target stands closer than 7 blocks, 9 for the Spinosaurus or 6 for the Triceratops, he backs up first, so someone who stays between his legs is hard to hit. For the Utahraptor and the Pteranodon it is 2 to 4 blocks, but the Utahraptor can also circle away and come back. The Megalodon swims on and turns around instead.
 
+Two giants do not stop each other, so they end up with their heads next to each other's bodies. The jaws of the Tyrannosaurus then come down behind a Mammoth, which is shorter than he is: in tests he lost without hitting it once.
+
 **What we want:** a stomp or tail attack for targets that are too close. The Parasaurolophus has both: `DinosaurAction.STOMP` and `Attacks.Whip`. The Ankylosaurus hits in front and behind, but steps aside first when somebody stands closer than 3 blocks to his middle.
 
 ## 3. Deep water is safe from most dinosaurs
@@ -55,11 +57,3 @@
 **What happens:** the server does not accept the way up that the rider's game took and puts the raptor back for up to a second. The log then says `moved wrongly!`. That happened 3 times in 20 minutes of riding.
 
 **Not known yet:** why. Probably the two sides disagree about whether he stands on the ground right after a jump, and only then he steps up. To find out, let a client jump against steps of different heights and compare both sides.
-
-## 8. The Smilodon eats with its paw
-
-**Status:** open, small.
-
-**What happens:** when it takes food from the ground it plays `bite_low`, and for the Smilodon that is a swipe with its paw. The food disappears without its mouth getting there.
-
-**What we want:** an animation of its own for picking something up.

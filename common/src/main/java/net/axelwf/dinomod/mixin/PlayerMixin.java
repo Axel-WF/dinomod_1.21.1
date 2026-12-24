@@ -34,10 +34,11 @@ abstract class PlayerMixin {
         }
     }
 
-    /** Sneaking in the air would be a long way down. */
+    /** Sneaking in the air would be a long way down, and nobody just gets out of a trunk. */
     @Inject(method = "wantsToStopRiding", at = @At("HEAD"), cancellable = true)
     private void dinomod$holdOn(CallbackInfoReturnable<Boolean> info) {
-        if (((Player) (Object) this).getVehicle() instanceof DinosaurEntity dinosaur && dinosaur.isAirborne()) {
+        if (((Player) (Object) this).getVehicle() instanceof DinosaurEntity dinosaur
+            && (dinosaur.isAirborne() || dinosaur.grasping().holds((Player) (Object) this))) {
             info.setReturnValue(false);
         }
     }

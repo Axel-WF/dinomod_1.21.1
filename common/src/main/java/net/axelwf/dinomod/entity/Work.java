@@ -12,6 +12,7 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
@@ -81,6 +82,15 @@ public final class Work {
         });
         bag.clear();
         trip = 0;
+        showHaul();
+    }
+
+    /** Shows the first log it carries, if its species does that, or none. */
+    public void showHaul() {
+        Job job = dinosaur.job();
+        if (job != null && job.haul() != null) {
+            dinosaur.setHaul(bag.stream().filter(stack -> stack.is(ItemTags.LOGS)).findFirst().map(stack -> stack.copyWithCount(1)).orElse(ItemStack.EMPTY));
+        }
     }
 
     /** Runs on the server. */
@@ -145,6 +155,7 @@ public final class Work {
         bag.replaceAll(antenna::store);
         bag.removeIf(ItemStack::isEmpty);
         trip = 0;
+        showHaul();
     }
 
     /** What it could eat from what it carries. */
@@ -179,6 +190,7 @@ public final class Work {
         for (Tag item : tag.getList(BAG_TAG, Tag.TAG_COMPOUND)) {
             ItemStack.parse(dinosaur.registryAccess(), item).ifPresent(bag::add);
         }
+        showHaul();
     }
 
     /** What it is doing at work. */
@@ -186,6 +198,7 @@ public final class Work {
         LOOKING,
         DIGGING,
         COLLECTING,
+        FELLING,
         DELIVERING,
         /** Everything around is dug up or picked up. */
         NOTHING_LEFT,

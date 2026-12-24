@@ -4,7 +4,7 @@ The step after [MODEL_GUIDE.md](MODEL_GUIDE.md): model, skin, animations and sad
 
 ## Checklist
 
-Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own, `UtahraptorEntity` for a pack, `TriceratopsEntity` for a plant eater that fights, `AllosaurusEntity` for a pack without the pounce, `AnkylosaurusEntity` for a loner that warns first and fights with its tail, `ParasaurolophusEntity` for one that runs away, `SpinosaurusEntity` for a swimmer, `PteranodonEntity` for a flyer, `ArgentavisEntity` for a flyer that hunts from above, `MegalodonEntity` for the sea, `ChimerarachneEntity` for many legs, no neck, and shooting, `PulmonoscorpiusEntity` for one that hides, holds its prey or stings, `CompsognathusEntity` for a tiny one that nobody rides, `SmilodonEntity` for an ambusher and for every mammal.
+Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own, `UtahraptorEntity` for a pack, `TriceratopsEntity` for a plant eater that fights, `AllosaurusEntity` for a pack without the pounce, `AnkylosaurusEntity` for a loner that warns first and fights with its tail, `ParasaurolophusEntity` for one that runs away, `SpinosaurusEntity` for a swimmer, `PteranodonEntity` for a flyer, `ArgentavisEntity` for a flyer that hunts from above, `MegalodonEntity` for the sea, `ChimerarachneEntity` for many legs, no neck, and shooting, `PulmonoscorpiusEntity` for one that hides, holds its prey or stings, `CompsognathusEntity` for a tiny one that nobody rides, `SmilodonEntity` for an ambusher, `MammothEntity` for a mammal that grazes, a herd that shields its young, a trunk, two riders, wool or wood.
 
 - `entity/<Species>Entity.java`: `SPECIES`, attributes, goals, colors, sounds, hit regions
 - `ModEntityTypes` (type **and** attributes, and `dinosaurs()`), `ModItems` (spawn egg and saddle), `DinoModClient` (renderer)
@@ -36,18 +36,21 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `Stinging`, `Venom` | A needle: torpor for dinosaurs, effects for everybody else | `sting()` | Pulmonoscorpius |
 | `Hiding` | Staying hidden until prey is close: in the ground with the `BurrowGoal`, or sneaking up on it with the `StalkGoal` | `hide()`, with a `Burrow` or a `Stalk` | Pulmonoscorpius; Smilodon |
 | `Noticing` | How close somebody who treads softly has to come until a wild one notices him. All goals that look for players, prey or danger ask it | `quietness()` | Smilodon |
-| `HandFeeding`, `LostGoal` | Winning over the wild young of mammals, and how those behave without their parents | `Mammal` in `load` | Smilodon |
+| `HandFeeding`, `LostGoal` | Winning over the wild young of mammals, and how those behave without their parents | `Mammal` in `load` | Smilodon, Mammoth |
+| `PackHunt`, `ShieldYoungGoal` | Who of a herd attacks, and who stands around the young. The goal comes right before the one that attacks | how many attack, how far apart they stand | Mammoth. `PackHunt` also for all packs |
 | `Victims` | Who a leap, a grab or a sting gets, and who is never one | none | everybody with one of those |
-| `Harvesting` | Something from a tame one, for a tool, with a pause | `harvest()` | Pulmonoscorpius |
-| `Work`, `WorkGoal` | A job at the work antenna. What it does there is one `Chore` each: `DigChore`, `CollectChore` | `job()` | Parasaurolophus; Compsognathus |
+| `Harvesting` | Something from a tame one, for a tool, with a pause, shorter for those that are well fed if it `needsFood` | `harvest()` | Pulmonoscorpius, Mammoth |
+| `Work`, `WorkGoal` | A job at the work antenna. What it does there is one `Chore` each: `DigChore`, `CollectChore`, `FellChore` | `job()`, and a `Haul` for what it carries in sight | Parasaurolophus; Compsognathus; Mammoth |
+| `TreeBreaker` | What belongs to a tree, and breaking it, with the logs for the inventory if it `gathersWood` | `breaksTrees`, `gathersWood()` | everybody big; Mammoth |
+| `Riding` | Who sits where, who may get on, and who steers | list of seats in `Mount` | everybody; two on the Mammoth |
 | `Collecting` | Finding things that lie around, claiming and picking them up. For the antenna and for the herd (`CollectGoal`) | reach of its mouth | Compsognathus |
 | `Stealing` | Food out of a player's inventory with a leap, and what is in its mouth | `steal()` | Compsognathus |
 | `Perching` | Sitting on the shoulder of its owner | `perch()` | Compsognathus |
 | `AlarmGoal` | Noticing danger: a wild one calls its herd, a tame one warns its owner, from the ground, with a rider or from a shoulder | when it is awake | Parasaurolophus, Compsognathus |
 | `Pockets` | The inventory, with fewer slots without a saddle | `slotsWithoutSaddle()` | Compsognathus |
-| `Grasping` | Carrying prey through the air | `Flight.Grasp` | Argentavis |
+| `Grasping`, `GrabGoal` | Carrying prey: through the air in claws, or in a trunk that throws it | `grasp()`, with `Claws` or a `Trunk` | Argentavis; Mammoth |
 | `Charging` | Running things over | `Charge` in `load` | Triceratops |
-| `Bleeding` | Wounds that go on bleeding | called in `afterStrike` with the number of wounds | Allosaurus, Smilodon |
+| `Bleeding` | Wounds that go on bleeding | called in `afterStrike` | Allosaurus, Smilodon |
 | `Flying`, `Diving`, `Stranding` | Air, water, and out of it | `Flight`, `Dive` in `load` | Pteranodon, Argentavis; Spinosaurus, Megalodon; Megalodon |
 
 - What the strikes of `Holding` do besides hurting goes into `afterStrike`, with `action()` as `PIN`. A snarl or a jerk in between that does not hurt goes into `onActionTick`.
@@ -57,12 +60,15 @@ One system, one file, one test. The class of an animal only says what it uses, w
 - How fast a target moves is measured by `Quarry`. Players do not report their speed to the server.
 - `isTimid()` is true for whoever runs instead of fighting: newborns, and wild young mammals.
 - How long reaching out takes is up to the length of `seize`. Only the claws always close at 0.40 s, like the jaws in a bite.
-- A species whose paw or claws hurt instead of its head overrides `strikesWith`, and can ask the part for its `bone()`. If they come in lower than its head, it also overrides `placeToStrike` with `closestPointBelow`, or it goes for the chest of a giant and hits nothing.
+- A species whose paw or claws hurt instead of its head overrides `strikesWith`, and can ask the part for its `bone()`. If they come in lower than its head, it also overrides `placeToStrike` with `placeToStrikeLow`, or it goes for the head or the chest of a giant, ends up right under it and hits nothing. The Mammoth does the same for his tusks.
 - The next small pet for a shoulder: a `Perch`, the animations `shoulder` and `shoulder_call`, and an `AlarmGoal` if it warns. The key, saving, and coming down are all in `Perching`.
-- Felling trees for the mammoth: a `FellChore` next to `DigChore`, and a method in `Job`. `WorkGoal` stays as it is.
+- The next one with a trunk or with hands: a `Trunk` in `grasp()`, the animations `grab`, `hold` and `throw`, and the `GrabGoal` instead of the `HuntGoal`. What hangs there is a passenger without a seat (`Riding.seated`).
+- More seats, like for the Brachiosaurus: one more point in the list of its `Mount`. The first one steers.
+- **Plant eaters among the mammals only open the tip of the mouth.** No shared code turns a jaw, only the animations do. The Mammoth stays under 26 degrees when he trumpets and under 17 otherwise.
 - Baskets that always look full, like those of the Ankylosaurus: list their bones in `saddleLoad()`.
 - The next ambusher, like a Dilophosaurus: a `Hide` with a `Stalk`, the animations `stalk`, `stalk_idle` and `growl`, and a `StalkGoal` right before the goal that attacks openly. `Hiding` knows when it is over: the target is closer than `ambush`, gone, hurts it, or has looked at it for too long. With a `Pounce` the `StalkGoal` also leaps, without one it only gets close.
-- Wool from a mammoth: a `Harvest` with shears already works, also with several pieces. To hide a part of the model until it is back, set the size of its bones to 0 in `adjust` while `harvesting().isEmpty()`, which clients know as well.
+- To hide a part of the model until it is back, like wool, set the size of its bones to 0 in `adjust` while `harvesting().isEmpty()`, which clients know as well.
+- Horns or tusks far apart miss whoever stands between them. Give them a bigger `biteMargin` in the `Physique`.
 
 | Test | For |
 |---|---|
@@ -72,6 +78,8 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `HitTest_work_alarm.java` | `Work`, `DigChore` and `AlarmGoal` of a Parasaurolophus: every digit. Run it before and after a change and compare |
 | `HitTest_compsognathus.java` | `Stealing`, `ShyGoal`, `Perching`, `Collecting`, `Pockets` |
 | `HitTest_smilodon.java` | `StalkGoal`, `Hiding` without a burrow, a hold with one bite, `Noticing`, `HandFeeding`, young ones from the spawn rule, herd points |
+| `HitTest_mammoth.java` | `Grasping` with a trunk and everything that ends it, seats, `FellChore`, `TreeBreaker` with logs, wool, `ShieldYoungGoal`. `ONLY` picks single cases |
+| `HitTest_argentavis.java` | `Grasping` with claws |
 | `HitTest_reach_food.java` | `ScavengeGoal`: how long every species needs to reach food, as an adult and as a newborn. Run it before and after a change and compare |
 | `HitTest_scorpion_desert.java` | Whether wild scorpions find places to appear and to hide. Needs `DINO_LEVEL=normal` |
 | `AdultBoxes.java` | The hitboxes of all adults, see [BABY_GUIDE.md](BABY_GUIDE.md#checking) |

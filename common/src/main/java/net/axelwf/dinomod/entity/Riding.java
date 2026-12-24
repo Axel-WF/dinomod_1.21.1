@@ -11,6 +11,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
@@ -22,8 +23,12 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 
-/** Carrying its owner: the saddle, getting off, and what a rider can make it do. */
+/**
+ * Carrying its owner: the saddle, getting off, and what a rider can make it do. Some have room for more behind him. The front seat is only for
+ * its owner, and nobody else steers. Guests get on while he sits there, and may stay when he gets off.
+ */
 public final class Riding {
+    static final int NOBODY = -1;
     private static final String SADDLE_TAG = "SaddleItem";
     /** Looking further down than this means biting the ground, in degrees. */
     private static final float LOOKING_DOWN = 25.0F;
@@ -67,7 +72,77 @@ public final class Riding {
 
     /** Whether anybody rides its species. */
     public boolean isRideable() {
-        return mount.seat() != null;
+        return !mount.seats().isEmpty();
+    }
+
+    /** Whether somebody besides its owner fits onto it. */
+    private boolean takesGuests() {
+        return mount.seats().size() > 1;
+    }
+
+    /** Whoever sits in front, or null. */
+    @Nullable Player driver() {
+        if (!takesGuests()) {
+            return dinosaur.getFirstPassenger() instanceof Player player ? player : null;
+        }
+        for (Entity passenger : dinosaur.getPassengers()) {
+            if (passenger instanceof Player player && passenger.getId() == dinosaur.driver()) {
+                return player;
+            }
+        }
+        return null;
+    }
+
+    /** Which seat this passenger has. Guests fill up from the front. */
+    int seat(Entity passenger) {
+        if (!takesGuests() || passenger.getId() == dinosaur.driver()) {
+            return 0;
+        }
+        int seat = 1;
+        for (Entity other : dinosaur.getPassengers()) {
+            if (other == passenger) {
+                break;
+            }
+            if (isGuest(other)) {
+                seat++;
+            }
+        }
+        return Math.min(seat, mount.seats().size() - 1);
+    }
+
+    private boolean isGuest(Entity passenger) {
+        return passenger.getId() != dinosaur.driver() && !dinosaur.grasping().holds(passenger);
+    }
+
+    /** Whether there is a free seat for this one. The first one waits for its owner. */
+    boolean hasSeatFor(Entity passenger) {
+        if (!takesGuests()) {
+            return dinosaur.getPassengers().isEmpty();
+        }
+        return isOwner(passenger) ? driver() == null : passenger instanceof Player && dinosaur.getPassengers().stream().filter(this::isGuest).count() < mount.seats().size() - 1;
+    }
+
+    private boolean isOwner(Entity passenger) {
+        return passenger instanceof Player player && dinosaur.isOwnedBy(player);
+    }
+
+    /** Whether somebody who does not own it may get on: only behind its owner. */
+    boolean invites(Player guest) {
+        return takesGuests() && driver() != null && !dinosaur.isOwnedBy(guest) && canCarry() && hasSeatFor(guest);
+    }
+
+    /** Somebody sat down. Runs on the server. */
+    void seated(Entity passenger) {
+        if (takesGuests() && isOwner(passenger)) {
+            dinosaur.setDriver(passenger.getId());
+        }
+    }
+
+    /** Somebody got off. Runs on the server. */
+    void left(Entity passenger) {
+        if (passenger.getId() == dinosaur.driver()) {
+            dinosaur.setDriver(NOBODY);
+        }
     }
 
     /** Whether it is old enough for a rider, or for a saddle. */

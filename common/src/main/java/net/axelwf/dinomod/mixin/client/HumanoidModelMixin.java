@@ -1,6 +1,7 @@
 package net.axelwf.dinomod.mixin.client;
 
 import net.axelwf.dinomod.client.RiderLean;
+import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -27,6 +28,10 @@ abstract class HumanoidModelMixin {
     private void dinomod$resetRoll(LivingEntity entity, float limbSwing, float limbSwingAmount, float age, float headYaw, float headPitch, CallbackInfo info) {
         if (entity instanceof AbstractClientPlayer) {
             head.zRot = 0.0F;
+        }
+        if (entity.getVehicle() instanceof DinosaurEntity dinosaur && dinosaur.grasping().holdsUpright(entity)) {
+            // Nobody sits in a trunk.
+            ((HumanoidModel<?>) (Object) this).riding = false;
         }
     }
 

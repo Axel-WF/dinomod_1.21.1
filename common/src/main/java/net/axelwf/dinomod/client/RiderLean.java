@@ -18,7 +18,7 @@ public final class RiderLean {
 
     /** Tilts everything drawn after this around the place where the rider sits. */
     public static void apply(LivingEntity rider, PoseStack stack, float riderYaw, float partialTick, float scale) {
-        if (!(rider.getVehicle() instanceof DinosaurEntity dinosaur)) {
+        if (!(rider.getVehicle() instanceof DinosaurEntity dinosaur) || dinosaur.grasping().holds(rider)) {
             return;
         }
         float facing = Mth.PI - Mth.rotLerp(partialTick, dinosaur.yBodyRotO, dinosaur.yBodyRot) * Mth.DEG_TO_RAD;
@@ -32,7 +32,7 @@ public final class RiderLean {
 
     /** Undoes the tilt for the head. Only right after {@link #apply} for the same rider. */
     public static void straighten(LivingEntity rider, ModelPart head) {
-        if (rider.getVehicle() instanceof DinosaurEntity) {
+        if (rider.getVehicle() instanceof DinosaurEntity dinosaur && !dinosaur.grasping().holds(rider)) {
             Vector3f angles = Pose.angles(new Quaternionf(HEAD_CORRECTION).mul(new Quaternionf().rotationZYX(head.zRot, head.yRot, head.xRot)));
             head.setRotation(angles.x, angles.y, angles.z);
         }

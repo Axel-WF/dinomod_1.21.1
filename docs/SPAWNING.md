@@ -63,7 +63,7 @@ Each species costs points, and around each player is room for 48 on land, 18 in 
 
 | | Points each |
 |---|---|
-| Tyrannosaurus, Spinosaurus, Megalodon | 3 |
+| Tyrannosaurus, Spinosaurus, Megalodon, Mammoth | 3 |
 | Triceratops, Ankylosaurus, Stegosaurus, Allosaurus, Argentavis, Smilodon | 2 |
 | Parasaurolophus, Utahraptor, Pteranodon, Chimerarachne, Pulmonoscorpius | 1 |
 | Compsognathus | 0.5 |
@@ -95,6 +95,7 @@ One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs
 | Utahraptor | Forests, savannas, badlands, jungles | 3 to 5 | 5 |
 | Compsognathus | Forests, jungles | 5 to 8 | 8 |
 | Smilodon | Snowy plains and taigas, groves, slopes, peaks, windswept hills | 1 or 2, and a cub with every third pair | 6 |
+| Mammoth | Snowy plains and taigas, ice spikes, groves | 2 to 5, and 1 or 2 calves with every third herd | 6 |
 | Stegosaurus | Plains, forests, savannas | 2 to 4 | 5 |
 | Ankylosaurus | Savannas, badlands, stony hills | 1 | 5 |
 | Pulmonoscorpius | Deserts, badlands | 1 | 8 |
@@ -111,7 +112,7 @@ One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs
 - **Jungles are nearly empty.** They are too dense for the Spinosaurus, who only finds room at rivers in there. The Compsognathus is the first small one there. They need more.
 - To try it: `/dinomod wildlife` counts them. `HitTest_forest.java` measures how far they walk in forests. `HitTest_spawner.java` visits 13 biomes, `HitTest_caves.java` three caves, `HitTest_visit.java` tests the limits and the leaving, and `HitTest_trip.java` the trip and the cost. All but the one for the limits need `DINO_LEVEL=normal`.
 
-Mushroom islands have nobody yet, and in the snow there is only the Smilodon. Deserts look empty by day, because the only ones who live there are [buried](../README.md#scorpions). Without monsters nights are safe, so the Velociraptor (night packs) should be among the next animals.
+Mushroom islands have nobody yet, and in the snow there are only the Smilodon and the Mammoth. Deserts look empty by day, because the only ones who live there are [buried](../README.md#scorpions). Without monsters nights are safe, so the Velociraptor (night packs) should be among the next animals.
 
 ## Nests
 

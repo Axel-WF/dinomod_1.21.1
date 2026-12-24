@@ -12,6 +12,7 @@ import net.axelwf.dinomod.entity.ArgentavisEntity;
 import net.axelwf.dinomod.entity.ChimerarachneEntity;
 import net.axelwf.dinomod.entity.CompsognathusEntity;
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.MammothEntity;
 import net.axelwf.dinomod.entity.MegalodonEntity;
 import net.axelwf.dinomod.entity.ParasaurolophusEntity;
 import net.axelwf.dinomod.entity.PteranodonEntity;
@@ -161,6 +162,15 @@ public final class ModEntityTypes {
             .clientTrackingRange(10)
             .build("smilodon"));
 
+    /** Up to the back. The hump and the head are above the box, and so is the name. */
+    public static final RegistrySupplier<EntityType<MammothEntity>> MAMMOTH = ENTITY_TYPES.register(
+        "mammoth", () -> EntityType.Builder.of(MammothEntity::new, MobCategory.CREATURE)
+            .sized(3.0F, 5.6F)
+            .eyeHeight(5.0F)
+            .nameTagOffset(6.6F)
+            .clientTrackingRange(10)
+            .build("mammoth"));
+
     public static final RegistrySupplier<EntityType<TranquilizerArrow>> TRANQUILIZER_ARROW = ENTITY_TYPES.register(
         "tranquilizer_arrow", () -> EntityType.Builder.<TranquilizerArrow>of(TranquilizerArrow::new, MobCategory.MISC)
             .sized(0.5F, 0.5F)
@@ -177,7 +187,7 @@ public final class ModEntityTypes {
             .build("silk_ball"));
 
     public static List<Supplier<? extends EntityType<? extends DinosaurEntity>>> dinosaurs() {
-        return List.of(TYRANNOSAURUS, UTAHRAPTOR, PTERANODON, SPINOSAURUS, MEGALODON, TRICERATOPS, PARASAUROLOPHUS, ANKYLOSAURUS, STEGOSAURUS, ALLOSAURUS, ARGENTAVIS, CHIMERARACHNE, PULMONOSCORPIUS, COMPSOGNATHUS, SMILODON);
+        return List.of(TYRANNOSAURUS, UTAHRAPTOR, PTERANODON, SPINOSAURUS, MEGALODON, TRICERATOPS, PARASAUROLOPHUS, ANKYLOSAURUS, STEGOSAURUS, ALLOSAURUS, ARGENTAVIS, CHIMERARACHNE, PULMONOSCORPIUS, COMPSOGNATHUS, SMILODON, MAMMOTH);
     }
 
     private ModEntityTypes() {
@@ -200,5 +210,6 @@ public final class ModEntityTypes {
         EntityAttributeRegistry.register(PULMONOSCORPIUS, PulmonoscorpiusEntity::createAttributes);
         EntityAttributeRegistry.register(COMPSOGNATHUS, CompsognathusEntity::createAttributes);
         EntityAttributeRegistry.register(SMILODON, SmilodonEntity::createAttributes);
+        EntityAttributeRegistry.register(MAMMOTH, MammothEntity::createAttributes);
     }
 }

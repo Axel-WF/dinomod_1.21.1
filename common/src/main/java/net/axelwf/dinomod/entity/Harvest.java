@@ -11,6 +11,10 @@ import net.minecraft.world.item.ItemStack;
  * @param tool what that takes. It wears out if it can, or else one of them is used up
  * @param yield what comes out, asked anew each time
  * @param pause ticks until there is more
+ * @param needsFood whether that takes only two thirds of the time while it is well fed
  */
-public record Harvest(Item tool, Supplier<ItemStack> yield, int pause, SoundEvent sound) {
+public record Harvest(Item tool, Supplier<ItemStack> yield, int pause, SoundEvent sound, boolean needsFood) {
+    public Harvest(Item tool, Supplier<ItemStack> yield, int pause, SoundEvent sound) {
+        this(tool, yield, pause, sound, false);
+    }
 }

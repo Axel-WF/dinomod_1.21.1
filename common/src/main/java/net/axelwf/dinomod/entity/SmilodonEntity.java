@@ -50,14 +50,14 @@ public class SmilodonEntity extends DinosaurEntity {
     /** Targets that do not stand taller than this are hit at the ground. A sheep does. */
     private static final float LOW_SWIPE_HEIGHT = 1.0F / SCALE;
     private static final HuntGoal.Reach SWIPE = new HuntGoal.Reach(2.5F, 3.9F);
+    /** Where its mouth gets to the ground. */
+    private static final HuntGoal.Reach MOUTH = new HuntGoal.Reach(3.2F, 4.6F);
     /** How high its paw swings. */
     private static final float PAW_HEIGHT = 2.0F;
     /** When it snarls while it holds its prey, and when the teeth go in. */
     private static final List<Integer> SNARLS = List.of(14, 30);
     private static final int BITE = 46;
     private static final int GROWL_TICK = 4;
-    /** How many wounds the long teeth leave at once, see {@link Bleeding}. */
-    private static final int DEEP = 2;
     private static final Sound PAW = new Sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F, 0.75F);
     private static final Mammal MAMMAL = new Mammal(5, 2 * 60 * 20, 2, new Sound(SoundEvents.CAT_BEG_FOR_FOOD, 1.5F, 0.8F));
 
@@ -142,8 +142,8 @@ public class SmilodonEntity extends DinosaurEntity {
         goalSelector.addGoal(4, new PackHuntGoal(this, RUN_SPEED, SWIPE, new HuntGoal.Reach(2.3F, 4.3F), LOW_SWIPE_HEIGHT, 3.2F, 12.0));
         goalSelector.addGoal(5, new SitWhenOrderedToGoal(this));
         goalSelector.addGoal(5, new LostGoal(this));
-        goalSelector.addGoal(6, new ScavengeGoal(this, 1.7, SWIPE, true));
-        goalSelector.addGoal(6, new ScavengeGoal(this, 1.7, SWIPE, false));
+        goalSelector.addGoal(6, new ScavengeGoal(this, 1.7, MOUTH, true));
+        goalSelector.addGoal(6, new ScavengeGoal(this, 1.7, MOUTH, false));
         goalSelector.addGoal(7, new FollowGoal(this));
         goalSelector.addGoal(8, new HerdGoal(this, 1.2));
         goalSelector.addGoal(9, new StrollGoal(this, 1.0));
@@ -181,8 +181,7 @@ public class SmilodonEntity extends DinosaurEntity {
     /** Its paw does not get up to the chest of a giant, so it goes for the legs. */
     @Override
     public Vec3 placeToStrike(LivingEntity target) {
-        Vec3 paw = position().add(0.0, PAW_HEIGHT * getScale(), 0.0);
-        return target instanceof DinosaurEntity giant ? giant.closestPointBelow(paw) : closestPoint(target, paw);
+        return placeToStrikeLow(target, PAW_HEIGHT);
     }
 
     private static boolean isSwipe(DinosaurAction action) {
@@ -214,7 +213,7 @@ public class SmilodonEntity extends DinosaurEntity {
     @Override
     protected void afterStrike(LivingEntity target) {
         if (action() == DinosaurAction.PIN || action() == DinosaurAction.LAND) {
-            Bleeding.wound(target, this, DEEP);
+            Bleeding.wound(target, this);
         }
     }
 

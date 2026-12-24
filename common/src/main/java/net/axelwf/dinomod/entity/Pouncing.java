@@ -183,7 +183,7 @@ public final class Pouncing {
     private Vec3 wayToLook(Player rider) {
         double range = pounce.maxDistance() * dinosaur.getScale();
         // From where the rider sits at rest, because the crouch moves the saddle up and down.
-        double height = dinosaur.riding().mount().seat().y() * dinosaur.getScale() / 16.0 + EYES_ABOVE_SEAT;
+        double height = dinosaur.riding().mount().seats().getFirst().y() * dinosaur.getScale() / 16.0 + EYES_ABOVE_SEAT;
         Vec3 eyes = new Vec3(rider.getX(), dinosaur.getY() + height, rider.getZ());
         BlockHitResult hit = dinosaur.level().clip(new ClipContext(eyes, eyes.add(rider.getLookAngle().scale(range * 2.0)),
             ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, dinosaur));

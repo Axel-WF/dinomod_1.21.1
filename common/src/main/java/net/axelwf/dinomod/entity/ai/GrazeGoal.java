@@ -33,6 +33,7 @@ public final class GrazeGoal extends Goal {
     private final Company company;
     private final Mouth mouth;
     private final boolean staying;
+    private final boolean digs;
     private @Nullable BlockPos grass;
     private boolean eating;
     private boolean swallowed;
@@ -44,6 +45,12 @@ public final class GrazeGoal extends Goal {
      * @param staying whether this is for one that was told to stay, which only turns around on the spot. It needs one goal for each
      */
     public GrazeGoal(DinosaurEntity dinosaur, double mouthDistance, boolean staying) {
+        this(dinosaur, mouthDistance, staying, false);
+    }
+
+    /** @param digs whether it also gets to grass under deep snow */
+    public GrazeGoal(DinosaurEntity dinosaur, double mouthDistance, boolean staying, boolean digs) {
+        this.digs = digs;
         this.dinosaur = dinosaur;
         this.company = new Company(dinosaur);
         this.mouth = new Mouth(dinosaur, mouthDistance);
@@ -136,7 +143,7 @@ public final class GrazeGoal extends Goal {
         for (int up = -climb; up <= climb; up++) {
             BlockPos pos = feet.above(up);
             BlockState state = dinosaur.level().getBlockState(pos);
-            if (isPlant(state) || state.getCollisionShape(dinosaur.level(), pos).isEmpty() && state.getFluidState().isEmpty()
+            if (isPlant(state) || (state.getCollisionShape(dinosaur.level(), pos).isEmpty() && state.getFluidState().isEmpty() || digs && state.is(Blocks.SNOW))
                 && dinosaur.level().getBlockState(pos.below()).is(Blocks.GRASS_BLOCK)) {
                 return pos;
             }
@@ -158,6 +165,9 @@ public final class GrazeGoal extends Goal {
             if (isPlant(level.getBlockState(pos))) {
                 level.destroyBlock(pos, false, dinosaur);
             } else {
+                if (digs && level.getBlockState(pos).is(Blocks.SNOW)) {
+                    level.destroyBlock(pos, false, dinosaur);
+                }
                 BlockPos ground = pos.below();
                 level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, ground, Block.getId(level.getBlockState(ground)));
                 level.setBlock(ground, Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS);

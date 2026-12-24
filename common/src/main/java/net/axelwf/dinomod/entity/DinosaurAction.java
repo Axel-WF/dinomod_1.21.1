@@ -65,7 +65,7 @@ public enum DinosaurAction {
     GRAZE("graze", true),
     /** Turning around on the spot, so that its tail hits what was in front. See {@link net.axelwf.dinomod.animation.Animation#turn}. */
     SPIN("spin", true, 10, 13),
-    /** Reaching for something with its claws, in the air. Only moves the legs, like the next one. See {@link Grasping}. */
+    /** Reaching for something with its claws in the air, or with its trunk. Only moves those, and the next one only the legs. See {@link Grasping}. */
     GRAB("grab", false),
     /** Letting go of it. */
     DROP("drop", false),
@@ -87,7 +87,18 @@ public enum DinosaurAction {
     /** The same as {@link #WARN}, but sitting on the shoulder of its owner, see {@link Perching}. */
     WARN_FROM_SHOULDER("shoulder_call", false),
     /** A quiet warning before it sneaks up on somebody. Only moves the neck and the head. */
-    GROWL("growl", false);
+    GROWL("growl", false),
+    /** Taking something from the ground with its mouth, for species that hit with something else. */
+    PICK_UP("pick_up", true),
+    /** Hurling away what it holds in its trunk. */
+    THROW("throw", true),
+    /** Getting used to being shorn. */
+    SHAKE("shake", true),
+    /** Pushing a tree over, see {@link net.axelwf.dinomod.entity.ai.FellChore}. */
+    FELL("fell", true),
+    /** Picking a log up to carry it, and laying it down again. */
+    LOAD("load", true),
+    UNLOAD("unload", true);
 
     /** When the body hits the ground while passing out. */
     public static final int FALL_IMPACT_TICK = 31;

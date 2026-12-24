@@ -127,7 +127,7 @@ public final class DinosaurMenu extends AbstractContainerMenu {
 
     public boolean isRideable() {
         DinosaurSpecies species = DinosaurSpecies.of(BuiltInRegistries.ENTITY_TYPE.byId(data.get(SPECIES_DATA)));
-        return species == null || species.mount().seat() != null;
+        return species == null || !species.mount().seats().isEmpty();
     }
 
     public boolean isTame() {

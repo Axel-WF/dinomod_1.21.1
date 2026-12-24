@@ -50,8 +50,10 @@ public class ArgentavisEntity extends DinosaurEntity {
         new Mount("chest", new Vector3f(0.0F, 63.5F, -16.0F), 1.3F, RUN_SPEED,
             new Mount.BiteArea(0.6F / SCALE, 5.0F / SCALE, 4.0F / SCALE, 3.5F / SCALE, 1.5F / SCALE), LOW_BITE_HEIGHT, 2.2F, 9.0F / SCALE), Attacks.BITES,
         null, new Flight(new FreeMotion(16.0F, 26.0F, 4.0F, 12.0F, 18.0F, 5.0F, 95.0F, 80.0F), 45.0F,
-            new Flight.Slam(8.0F, 26.0F, 3.0F), new Sound(SoundEvents.PHANTOM_FLAP, 1.4F, 0.5F), new Flight.Grasp(1.7F, 2.9F, 2.07F, 0.63F, 2.0F)), null, null, false, hitRegions(),
+            new Flight.Slam(8.0F, 26.0F, 3.0F), new Sound(SoundEvents.PHANTOM_FLAP, 1.4F, 0.5F)), null, null, false, hitRegions(),
         new NewbornShape.Parts(Map.of("head", 1.4F, "eye", 1.6F, "eyelid", 1.6F, "neck_lower", 0.85F, "thigh", 0.85F, "arm", 0.7F, "tail_1", 0.6F)));
+
+    private static final Grasp GRASP = new Grasp(1.7F, 2.9F, 2.0F, new Grasp.Claws(2.07F, 0.63F), null);
 
     public ArgentavisEntity(EntityType<? extends ArgentavisEntity> type, Level level) {
         super(type, level, SPECIES);
@@ -131,6 +133,11 @@ public class ArgentavisEntity extends DinosaurEntity {
         targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));
         targetSelector.addGoal(3, new HurtByTargetGoal(this));
         targetSelector.addGoal(4, new HuntPreyGoal(this));
+    }
+
+    @Override
+    public Grasp grasp() {
+        return GRASP;
     }
 
     @Override

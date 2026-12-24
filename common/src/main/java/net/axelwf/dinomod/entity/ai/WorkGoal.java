@@ -166,7 +166,7 @@ public final class WorkGoal extends Goal {
         if (distance < DELIVERY_DISTANCE || stopped && distance < FARTHEST_DELIVERY) {
             dinosaur.getNavigation().stop();
             if (mouth.aimAt(container)) {
-                bending = dinosaur.pickUp();
+                bending = dinosaur.layDown();
             }
         } else if (stopped) {
             dinosaur.work().setActivity(Activity.NO_WAY);

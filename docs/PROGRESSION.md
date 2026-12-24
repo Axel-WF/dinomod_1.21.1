@@ -71,7 +71,8 @@ An antenna that a player sticks onto a container. His dinosaurs work around it a
 - **Containers of other mods:** vanilla's `Container` is not enough. Fabric has `ItemStorage.SIDED` and NeoForge `Capabilities.ItemHandler.BLOCK`. That is the first code that has to differ between the loaders, so keep it to one small method: put this in there, and return what does not fit.
 - `GrazeGoal` already knows how to reach the ground with the mouth. Share that part instead of copying it.
 - `work.speed` in the [config](../README.md) changes how often they find something.
-- **A new helper:** `job()` in its species and a `WorkGoal` in its goals, a block tag `<species>_digs` and a loot table `gameplay/digging/<species>`. Whatever is not digging or collecting is a `Chore` of its own, like mining for the Doedicurus.
+- **A new helper:** `job()` in its species and a `WorkGoal` in its goals, a block tag `<species>_digs` and a loot table `gameplay/digging/<species>`. Whatever is not digging, collecting or felling is a `Chore` of its own, like mining for the Doedicurus.
+- **What it carries in sight:** `Job.haul` shows the first item of its bag on the model (`Haul`), like the logs on the tusks of a Mammoth, and plays `load`, `haul` and `unload` for it.
 
 ## Choosing dinosaurs
 
@@ -92,7 +93,7 @@ What the block decides is in `RosterHost`: how many places there are, who fits, 
 
 ## Hand feeding
 
-For mammals and other small animals that lay no eggs. **Built** (`HandFeeding`), with the Smilodon as the first one. How it works for the player is in the [README](../README.md#feeding-by-hand).
+For mammals and other small animals that lay no eggs. **Built** (`HandFeeding`), for the Smilodon and the Mammoth. How it works for the player is in the [README](../README.md#feeding-by-hand).
 
 Decided by the owner:
 
@@ -104,7 +105,7 @@ Decided by the owner:
 
 For the next mammal, first values:
 
-- Small ones need about 5 meals, Doedicurus about 10. That, the pause, what one costs in a herd and how its young whimper are in its `Mammal`.
+- The Smilodon needs 5 meals and the Mammoth 8, Doedicurus about 10. That, the pause, what one costs in a herd and how its young whimper are in its `Mammal`.
 - In its goals it needs the `LostGoal`. In its class `social` has to be true, or its parents are nobody to it.
 - Its spawn rule says how many young come with a pair, see [SPAWNING.md](SPAWNING.md#who-lives-where). Nothing but a young one ever makes a tame one, so do not make them too rare.
 - Megalodons are no mammals and lay no eggs either. How to get one is open.
@@ -168,7 +169,7 @@ The offering decides who comes. Most trophies have no other use yet, see [LOOT.m
 |---|---|---|---|
 | Predators | Teeth, sickle claw | Utahraptors, then Tyrannosaurus | Now |
 | Herbivores | Horns, tail club | A stampede that does not run away this time | Now |
-| Mammals | Fur, tusks | Mammoths, Smilodons and others | Needs more mammals |
+| Mammals | Saber teeth, tusks | Mammoths, Smilodons and others | Now, better with more mammals |
 | Insects | Stinger, silk | Swarms, out of the ground | Needs more than the Chimerarachne |
 | Mixed | One of each | Everybody. The finale | Last |
 

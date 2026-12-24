@@ -9,9 +9,11 @@ import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.hitbox.DinosaurPart;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -95,6 +97,15 @@ public final class TreeBreaker {
         return knownLogs.get(pos.asLong());
     }
 
+    /** All logs of the tree this one belongs to, or none if it is no tree that grew. */
+    List<BlockPos> tree(BlockGetter level, BlockPos log) {
+        if (!level.getBlockState(log).is(BlockTags.OVERWORLD_NATURAL_LOGS)) {
+            return List.of();
+        }
+        List<BlockPos> logs = findLogs(level, log);
+        return knownLogs.get(log.asLong()) ? logs : List.of();
+    }
+
     /** Collects the logs connected to this one, and remembers whether they are a tree. */
     private List<BlockPos> findLogs(BlockGetter level, BlockPos start) {
         List<BlockPos> logs = new ArrayList<>();
@@ -156,10 +167,19 @@ public final class TreeBreaker {
     }
 
     private void breakBlock(BlockPos pos, boolean drop) {
-        if (drop || effects++ < EFFECTS_PER_TICK) {
+        if (drop && gathersWood()) {
+            Block.getDrops(dinosaur.level().getBlockState(pos), (ServerLevel) dinosaur.level(), pos, null).stream().map(dinosaur.inventory()::addItem)
+                .filter(left -> !left.isEmpty()).forEach(dinosaur::spawnAtLocation);
+            dinosaur.level().destroyBlock(pos, false, dinosaur);
+        } else if (drop || effects++ < EFFECTS_PER_TICK) {
             dinosaur.level().destroyBlock(pos, drop, dinosaur);
         } else {
             dinosaur.level().removeBlock(pos, false);
         }
+    }
+
+    /** Whether the wood goes into its inventory: with a rider, if bringing wood is its job. */
+    private boolean gathersWood() {
+        return dinosaur.riding().rider() != null && dinosaur.job() != null && dinosaur.job().haul() != null;
     }
 }

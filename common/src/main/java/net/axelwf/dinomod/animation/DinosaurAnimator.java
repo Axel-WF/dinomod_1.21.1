@@ -35,6 +35,8 @@ public final class DinosaurAnimator {
     private boolean flies;
     private float lifted;
     private float liftedO;
+    /** The animation while it carries something. It keeps the last one until that has faded out. */
+    private String carryPose = "carry";
     private float carrying;
     private float carryingO;
     private float perched;
@@ -179,10 +181,13 @@ public final class DinosaurAnimator {
         perched = Mth.approach(perched, perches ? 1.0F : 0.0F, 1.0F / FADE_OUT_TICKS);
     }
 
-    /** Whether it has something in its claws or its mouth. */
-    public void tickCarrying(boolean carries) {
+    /** @param pose the animation for what it has in its claws, its trunk or its mouth, or null if that is nothing */
+    public void tickCarrying(@Nullable String pose) {
+        if (pose != null) {
+            carryPose = pose;
+        }
         carryingO = carrying;
-        carrying = Mth.approach(carrying, carries ? 1.0F : 0.0F, 1.0F / FADE_OUT_TICKS);
+        carrying = Mth.approach(carrying, pose != null ? 1.0F : 0.0F, 1.0F / FADE_OUT_TICKS);
     }
 
     /** True on the tick its wings come down in the air. */
@@ -265,7 +270,7 @@ public final class DinosaurAnimator {
             shoulder.replace(pose, (float) ((age + partialTick) / TICKS_PER_SECOND % shoulder.length()), Mth.lerp(partialTick, perchedO, perched));
         }
         if (carrying + carryingO > 0.0F) {
-            Animation carry = set.get("carry");
+            Animation carry = set.get(carryPose);
             carry.replace(pose, (float) ((age + partialTick) / TICKS_PER_SECOND % carry.length()), Mth.lerp(partialTick, carryingO, carrying));
         }
         Animation stagger = set.get("groggy");

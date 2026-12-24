@@ -65,7 +65,7 @@ public class CompsognathusEntity extends DinosaurEntity {
 
     public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("compsognathus", 1.3F, 3.2F, 1.6F, 25.0F, 100.0F, 1.0F, 30, new EggTraits(EggTraits.Size.SMALL, 20, 45.0F, 0.55F), 0, naturalColors(),
         new Physique(0.15F, 0.35F, 0.46F, 0.15F, 0.4F, 2.0F / SCALE, 0.3F / SCALE, 14.0F / 16.0F, 0.12F, 1.4F / SCALE, 8, false, new Physique.Agility(18.0F, 6.0F, 0.1F, 0.15F)), sounds(),
-        new Mount("torso", null, 1.2F, RUN_SPEED, new Mount.BiteArea(0.0F, 2.3F, 1.5F, 1.5F, 0.5F), LOW_BITE_HEIGHT, 1.0F, 4.0F / SCALE), Attacks.BITES,
+        new Mount("torso", List.of(), 1.2F, RUN_SPEED, new Mount.BiteArea(0.0F, 2.3F, 1.5F, 1.5F, 0.5F), LOW_BITE_HEIGHT, 1.0F, 4.0F / SCALE), Attacks.BITES,
         new Pounce(1.0F / SCALE, 4.0F / SCALE, 1.5F / SCALE, 2.0F, 1.3F), null, null, null, true, hitRegions(),
         new NewbornShape.Parts(Map.of("head", 1.6F, "eye", 2.1F, "eyelid", 2.1F, "neck_lower", 0.8F, "thigh", 0.75F, "arm", 0.8F, "tail_1", 0.6F)));
 

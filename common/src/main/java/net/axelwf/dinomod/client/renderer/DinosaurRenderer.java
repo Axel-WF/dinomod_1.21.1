@@ -38,6 +38,7 @@ public class DinosaurRenderer<T extends DinosaurEntity> extends MobRenderer<T, D
         addLayer(new SaddleLayer<>(this, BedrockGeometry.bake(read(context.getResourceManager(), DinosaurSpecies.saddleGeometryPath(species.name()))),
             DinoMod.id(DinosaurSpecies.saddleTexturePath(species.name()))));
         addLayer(new MouthLayer<>(this, context.getItemInHandRenderer()));
+        addLayer(new HaulLayer<>(this, context.getBlockRenderDispatcher()));
     }
 
     private static <T extends DinosaurEntity> DinosaurModel<T> loadModel(ResourceManager resources, DinosaurSpecies species) {

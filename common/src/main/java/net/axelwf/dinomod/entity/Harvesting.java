@@ -12,6 +12,8 @@ import net.minecraft.world.item.ItemUtils;
 /** Getting something from a tame, grown one again and again, like venom with a glass bottle. {@link Harvest} says what. It only recovers while it is loaded. */
 public final class Harvesting {
     private static final int TICKS_PER_MINUTE = 60 * 20;
+    /** Above this share of a full stomach it counts as well fed. */
+    private static final float WELL_FED = 0.6F;
     private static final String TAG = "HarvestPause";
 
     private final DinosaurEntity dinosaur;
@@ -45,6 +47,7 @@ public final class Harvesting {
         }
         setPause(harvest.pause());
         dinosaur.playSound(harvest.sound(), 1.0F, 1.0F);
+        dinosaur.animate(DinosaurAction.SHAKE);
         ItemStack yield = harvest.yield().get();
         if (stack.isDamageableItem()) {
             stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
@@ -58,7 +61,8 @@ public final class Harvesting {
     /** Runs on the server. */
     void tick() {
         if (pause > 0) {
-            setPause(pause - 1);
+            boolean faster = dinosaur.tickCount % 2 == 0 && dinosaur.harvest() != null && dinosaur.harvest().needsFood() && dinosaur.food().share() >= WELL_FED;
+            setPause(Math.max(pause - (faster ? 2 : 1), 0));
         }
     }
 

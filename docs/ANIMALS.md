@@ -58,7 +58,7 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 | 24 | Castorocauda | Middle Jurassic | 45 cm | 5x | **2.3 blocks** | Beaver-tailed swimmer, brings fish |
 | 25 | Volaticotherium | Middle Jurassic | 14 cm | 8x | **1.1 blocks** | Glider, shoulder pet, slows your fall |
 | 26 | Adalatherium | Late Cretaceous | 52 cm | 4x | **2.1 blocks** | Digs up seeds and roots |
-| 27 | Woolly mammoth | Ice Age | 3 m shoulder height | 1.9x | **5.7 blocks** shoulder height | Snow herds, wood gathering |
+| 27 | Woolly mammoth (in the mod) | Ice Age | 3 m shoulder height | 1.9x | **5.7 blocks** shoulder height | Snow herds that shield their calves, trunk that grabs and throws, two riders, wood and wool |
 | 28 | Smilodon (in the mod) | Ice Age | 1.75 m | 2.6x | **4.6 blocks** | Snow and mountain ambusher, silent mount, its cubs are tamed by hand |
 | 29 | Doedicurus | Ice Age | 3.6 m | 1.1x | **4.0 blocks** | First miner, for stone. Curls up when hurt |
 | 30 | Megatherium | Ice Age | 6 m | 1.9x | **11.4 blocks** | Giant sloth, strips trees |

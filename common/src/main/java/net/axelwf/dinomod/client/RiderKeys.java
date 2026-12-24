@@ -14,6 +14,8 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.Nullable;
 
@@ -25,6 +27,7 @@ public final class RiderKeys {
     private static final KeyMapping DIVE = new KeyMapping("key.dinomod.dive", InputConstants.KEY_V, CATEGORY);
 
     private static boolean wasRiding;
+    private static boolean wasHeld;
     private static boolean switchedCamera;
     private static boolean wasJumping;
 
@@ -60,7 +63,18 @@ public final class RiderKeys {
                 }
             }
             updateCamera(minecraft);
+            boolean held = heldBy(minecraft.player) != null;
+            if (held && !wasHeld) {
+                // Vanilla tells whoever sits on something how to get off, but he cannot.
+                minecraft.gui.setOverlayMessage(Component.translatable("grasping.dinomod.held", minecraft.options.keyAttack.getTranslatedKeyMessage()), false);
+            }
+            wasHeld = held;
         });
+    }
+
+    /** What holds this player in its trunk. */
+    private static @Nullable DinosaurEntity heldBy(@Nullable LocalPlayer player) {
+        return player != null && player.getVehicle() instanceof DinosaurEntity dinosaur && dinosaur.grasping().holds(player) ? dinosaur : null;
     }
 
     /** On foot, the same key lets a small pet onto the shoulder and down again. */
@@ -110,6 +124,20 @@ public final class RiderKeys {
 
     public static void bite(LocalPlayer player) {
         order(player, RiderActionPayload.Order.BITE);
+    }
+
+    /** Hits what holds this player, because he cannot aim at something he rides on. Returns whether anything does. */
+    public static boolean hitTrunk(Minecraft minecraft) {
+        LocalPlayer player = minecraft.player;
+        DinosaurEntity dinosaur = heldBy(player);
+        if (dinosaur == null || minecraft.gameMode == null) {
+            return false;
+        }
+        dinosaur.parts().stream().filter(part -> part.bone() == dinosaur.grasping().bone()).findFirst().ifPresent(part -> {
+            minecraft.gameMode.attack(player, part);
+            player.swing(InteractionHand.MAIN_HAND);
+        });
+        return true;
     }
 
     private static void order(@Nullable LocalPlayer player, RiderActionPayload.Order order) {
