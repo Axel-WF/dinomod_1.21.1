@@ -18,9 +18,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
 /**
- * Lets a dinosaur run straight through trees when it is angry, scared, stuck, or spurred on by its rider.
- * Only trees that grew count: a log is safe
- * unless it is connected to leaves nobody placed, so log houses stay up. Small species never do this.
+ * What trees are to a dinosaur. Leaves always give way to its body. The big ones also run straight through trunks when they are angry,
+ * scared, stuck, or spurred on by their rider, and that breaks the tree.
+ * Only trees that grew count: a log is safe unless it is connected to leaves nobody placed, so log houses stay up.
  */
 public final class TreeBreaker {
     private static final int MAX_LOGS = 256;
@@ -50,11 +50,19 @@ public final class TreeBreaker {
         if (state.isAir()) {
             return false;
         }
+        if (brushesAside(state)) {
+            return true;
+        }
         boolean log = state.is(BlockTags.OVERWORLD_NATURAL_LOGS);
         if (!log && !isGrownLeaf(state) && !state.is(Blocks.BAMBOO)) {
             return false;
         }
         return isActive() && (!log || isTree(level, pos));
+    }
+
+    /** Whether it walks through this without breaking it. Those that fly would end up inside of treetops. */
+    public boolean brushesAside(BlockState state) {
+        return !dinosaur.flying().canFly() && isGrownLeaf(state);
     }
 
     /** Clears its way for a while, even when it is calm. */

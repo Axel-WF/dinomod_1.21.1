@@ -17,6 +17,13 @@ public class StrollGoal extends WaterAvoidingRandomStrollGoal {
         this.company = new Company(dinosaur);
     }
 
+    /** Vanilla animals stand still when no player is within 32 blocks. These are seen from much further away. */
+    @Override
+    public boolean canUse() {
+        mob.setNoActionTime(0);
+        return super.canUse();
+    }
+
     @Override
     protected @Nullable Vec3 getPosition() {
         LivingEntity owner = company.owner();

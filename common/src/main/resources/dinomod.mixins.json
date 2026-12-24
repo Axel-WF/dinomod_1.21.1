@@ -10,6 +10,7 @@
     "EntityAccessor",
     "GameRulesInvoker",
     "IntegerValueInvoker",
+    "LeavesBlockMixin",
     "LevelMixin",
     "LivingEntityAccessor",
     "MobMixin",
