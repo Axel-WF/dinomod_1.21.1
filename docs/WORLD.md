@@ -82,10 +82,10 @@ Only giants fall. Vanilla's trees are chopped as always.
 - **How** (`FallingTree`, about 6 seconds):
   1. A `FallingTreeEntity` appears that looks exactly like the tree. Behind it the real blocks disappear. All of that in one tick is fine: 2000 blocks take 10 to 33 ms.
   2. The copy tips over. Only the players' computers draw that, for the server it is a single entity that does nothing.
-  3. All logs are put on the ground at once, in the same shape. The trunk is always straight: it lies level, or follows the ground if that slopes by more than 5 blocks, rests on the highest place and leaves hollows open.
+  3. All logs are put on the ground at once, in the same shape. The trunk is always straight: it lies level, or follows the ground if that slopes by more than 5 blocks, rests on the high places and leaves hollows open. Short bumps and walls stick into it instead of lifting it. Its thick foot sinks into the ground, or it would hold up the rest.
 - **Leaves** become items in up to 16 piles of each kind around the upper part, with their saplings and sticks.
 - **The ground is what is below all wood.** Otherwise the trunk would rest on the roots and branches of other trees, or on its own stump. It merges into trees in its way.
-- Logs without a place, because of a house, another trunk or a dinosaur, lie at the stump as items. In the redwood forest that is about 0 to 2 %, and more if another giant is in the way.
+- Logs without a place, because of a house, another trunk or a dinosaur, lie at the stump as items. In the redwood forest that is about 2 to 4 %, and more if another giant is in the way.
 - If the server stops during a fall, the rest happens at once, so nothing gets lost.
 - **It touches nothing on its way.** It goes through other trees, and hurts nobody.
 - A tree house made of the same logs falls as well, if it hangs on the trunk.

@@ -68,14 +68,16 @@ final class FallingTree {
     /** The ground it lands on may be this much higher or lower than the cut. */
     private static final int HIGHER = 12;
     private static final int LOWER = 30;
+    /** Layers above the cut that may still belong to the thick foot of the trunk. */
+    private static final int FOOT = 7;
     /** How far to the sides the ground is looked at. */
     private static final int LANE = 2;
     /** Blocks up per block of length. On anything steeper it stays in the air at one end. */
     private static final double STEEPEST = 0.5;
     /** It lies level if its ends would differ by less than this. */
     private static final double LEVEL = 5.0;
-    /** A single bump lifts all of it by this much at most. */
-    private static final int BUMP = 2;
+    /** This share of its length lies on the ground or above it. Bumps and walls that are shorter than the rest stick into the trunk instead of lifting it. */
+    private static final double TOUCHING = 0.85;
     /** Into how many piles its leaves fall. */
     private static final int PILES = 16;
 
@@ -393,7 +395,7 @@ final class FallingTree {
         return reach - stump;
     }
 
-    /** A straight line that follows the slope of the ground. It touches the highest place on its way and leaves hollows open. */
+    /** A straight line that follows the slope of the ground. It lies on the high places on its way and leaves hollows open. */
     private int[] findRest(int[] bottom) {
         int[] ground = new int[height + 1];
         double layers = 0.0;
@@ -433,15 +435,19 @@ final class FallingTree {
         if (Math.abs(slope * height) < LEVEL) {
             slope = 0.0;
         }
-        double lift = 0.0;
-        for (int layer = 0; layer <= height; layer++) {
+        // Its foot is thicker and sinks into the ground. Otherwise it would hold up all of the rest.
+        double[] lifts = new double[height + 1];
+        int count = 0;
+        for (int layer = Math.min(FOOT, height); layer <= height; layer++) {
             if (ground[layer] != Integer.MIN_VALUE) {
-                // The upper part is thinner, so it does not touch the ground that early.
-                lift = Math.max(lift, ground[layer] - (stump - bottom[layer]) - average - slope * (layer - middle));
+                // The upper part is thinner still, so it does not touch the ground that early.
+                lifts[count++] = ground[layer] - (stump - bottom[layer]) - average - slope * (layer - middle);
             }
         }
+        Arrays.sort(lifts, 0, count);
+        double lift = count == 0 ? 0.0 : lifts[(int) ((count - 1) * TOUCHING)];
         for (int layer = 0; layer <= height; layer++) {
-            rest[layer] = (int) Math.ceil(average + slope * (layer - middle) + Math.min(lift, BUMP) - 0.01);
+            rest[layer] = (int) Math.ceil(average + slope * (layer - middle) + lift - 0.01);
         }
         return rest;
     }
