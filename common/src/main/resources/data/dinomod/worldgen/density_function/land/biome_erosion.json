@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:flat_cache",
+  "argument": {
+    "type": "minecraft:add",
+    "argument1": 0.3,
+    "argument2": {
+      "type": "minecraft:mul",
+      "argument1": "dinomod:land/dry",
+      "argument2": {
+        "type": "minecraft:add",
+        "argument1": "dinomod:land/erosion",
+        "argument2": -0.3
+      }
+    }
+  }
+}

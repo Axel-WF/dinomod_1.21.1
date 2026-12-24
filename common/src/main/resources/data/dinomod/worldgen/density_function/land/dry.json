@@ -1,0 +1,62 @@
+{
+  "type": "minecraft:flat_cache",
+  "argument": {
+    "type": "minecraft:min",
+    "argument1": {
+      "type": "minecraft:spline",
+      "spline": {
+        "coordinate": "dinomod:land/river",
+        "points": [
+          {
+            "location": -1,
+            "value": 0,
+            "derivative": 0.0
+          },
+          {
+            "location": 0.044,
+            "value": 0,
+            "derivative": 0
+          },
+          {
+            "location": 0.05,
+            "value": 1,
+            "derivative": 0
+          },
+          {
+            "location": 2,
+            "value": 1,
+            "derivative": 0.0
+          }
+        ]
+      }
+    },
+    "argument2": {
+      "type": "minecraft:spline",
+      "spline": {
+        "coordinate": "dinomod:land/stream",
+        "points": [
+          {
+            "location": -1,
+            "value": 0,
+            "derivative": 0.0
+          },
+          {
+            "location": 0.022264,
+            "value": 0,
+            "derivative": 0
+          },
+          {
+            "location": 0.0253,
+            "value": 1,
+            "derivative": 0
+          },
+          {
+            "location": 2,
+            "value": 1,
+            "derivative": 0.0
+          }
+        ]
+      }
+    }
+  }
+}

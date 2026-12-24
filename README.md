@@ -19,6 +19,10 @@ Open problems are listed in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md). To mak
 
 Jars land in `fabric/build/libs` and `neoforge/build/libs`.
 
+## Our own land
+
+Choose the world type **DinoMod** when you create a world: large continents and biomes, wide plains, large rivers, and mountains up to 312 blocks high. Minecraft warns about experimental settings, as with every world type that is not its own. How it works is in [docs/WORLD.md](docs/WORLD.md).
+
 ## Vanilla mobs
 
 The game rule `dinomodVanillaMobs` decides whether vanilla mobs still appear by themselves in the Overworld. It is on for now, because hungry hunters need the small animals, and some things only come from vanilla mobs. See [docs/SPAWNING.md](docs/SPAWNING.md#vanilla-mobs).

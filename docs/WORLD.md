@@ -1,12 +1,15 @@
 # World
 
-**Status:** planned, nothing of it is built yet. The trees are designed, as pictures.
+**Status:** the land is built, as the world type "DinoMod" (`dinomod:land`). It still has vanilla's trees. Ours are designed, as pictures.
 
 Vanilla's land is too small and too crowded for giants. A normal forest tries to place 10 trees in every chunk, and a Tyrannosaurus is 22 blocks long. So the mod gets land of its own.
 
 ## Decided by the owner
 
-- Larger biomes, flatter land, and more room to roam.
+- Larger biomes, flatter land, and more room to roam. Large continents and rivers, and mountains that are rare but majestic.
+- **Every vanilla biome stays.** We rework them, and add our own later.
+- Less desert than in vanilla's "Large Biomes".
+- **Snow lands have to be large,** because most mammals of the ice age will live there. They may be far away.
 - Fewer trees, but large and thick prehistoric ones.
 - They are made of vanilla blocks, not of new models.
 - **They fall when they are chopped** and become normal wood blocks.
@@ -27,6 +30,55 @@ Vanilla's land is too small and too crowded for giants. A normal forest tries to
 - **Leaves decay when they are more than 6 blocks away from a log,** counted from side to side and never across a corner. The script leaves those out. They must not be `persistent`, or dinosaurs cannot walk through them.
 - About one giant tree per two chunks leaves enough room.
 - `TreeBreaker` takes away at most 256 logs. A redwood has about 1400, so without a rule for giant trees its top would stay in the air.
+
+## The land
+
+Vanilla's generator with other numbers, made and tested outside of the game with `world/world_lab.py` in the tools folder. It runs Minecraft's own generator, so its maps are what the game would make. The pictures are in `world previews`.
+
+| Average of four worlds, 16 x 16 km each | Vanilla | Ours |
+|---|---|---|
+| Flat land: at most 8 blocks up and down within 128 | 1% | 25 to 32% |
+| Width of rivers | 18 | About 100 |
+| Width of a biome | 340 | 1100 to 2100 |
+| Highest peaks | Up to 256 | Up to 312 |
+
+- **To change it:** edit `LAND` or `RULES` in the script, run `world_lab.install()`, and all files in `data/dinomod/worldgen` are written again. `HitTest_land.java` checks that the game makes the land from the maps. Worlds that exist already get walls where old and new land meet.
+- **Rivers** follow the valleys of the ridge noise. That one is five times as wide as in vanilla in flat land, and only twice as wide in the mountains, or they would be gentle hills.
+- **Flat land** comes from bending the erosion noise, and from a higher `factor`, which makes the ground follow the 3D noise less.
+- **Peaks:** vanilla fades everything into air between 240 and 256, ours between 296 and 312.
+- **Biomes** use vanilla's table with three changes: hot and damp land becomes savanna or jungle instead of desert, half of the damp taiga is old growth, and ice spikes do not need it as dry.
+- **Snow:** the temperature noise is bent, so that about 16% of the land is flat land with snow. A typical snow land is 13 km wide, measured in eight worlds of 49 x 49 km (`lands` in the script). Every one of them had some, between 9 and 24%.
+- **Water:** `river` and `stream` say how far a place is from the middle of one, and `offset` never lets the ground be higher than their bed there. Large rivers go right through mountains, as deep valleys. Small ones of about 30 blocks are only in low land, or they would cut the mountains to pieces. Where `lake` is high, a large river gets wide.
+- The river biome comes from `biome_erosion` and `biome_ridges`, which only choose the biome. Otherwise a river in the mountains would have the biome of a peak.
+- Rivers this wide need dinosaurs that swim across.
+- All water is at sea level. Lakes and waterfalls high up would have to be features, like trees.
+
+## Reworking vanilla's biomes
+
+| Biomes | What changes |
+|---|---|
+| Old growth taigas | Become the redwood forest: moss, ferns, boulders, giant redwoods |
+| Forest, birch and dark forest | Ancient oaks with clearings instead of ten trees per chunk |
+| Plains | Ferns instead of grass, single ancient oaks |
+| Savanna | Araucarias and cycads |
+| Jungles | Tree ferns and giant trees, open ground below |
+| Swamp and mangrove swamp | Giant cypresses, more solid ground between the water |
+| Mushroom fields | Prototaxites: giant fungus towers, which really existed before there were trees |
+
+## New biomes
+
+| Biome | What it is | For |
+|---|---|---|
+| Fern prairie | Endless ferns without trees | Large herds |
+| Cretaceous floodplain | Braided rivers, sand banks, mud | Spinosaurus, Parasaurolophus |
+| Araucaria highlands | Dry hills under umbrella trees | Stegosaurus, Allosaurus |
+| Volcanic land | Black ash, basalt, burnt trunks, lava streams | Few animals, rare ores |
+| Hot springs | Steam, colorful pools, geysers | Warm ground for [eggs](EGGS.md) |
+| Tar pits | Black pools that hold whoever steps in | Traps, bones |
+| Bone desert | Giant skeletons half buried in the sand | Fossils |
+| Ginkgo grove | Golden trees and leaves on the ground | A rare, beautiful one |
+| Misty valley | Deep, green and foggy, between steep mountains | Rare nests |
+| Shallow inland sea | Warm, bright, with reefs | Small sea life, Megalodon |
 
 ## Order
 
