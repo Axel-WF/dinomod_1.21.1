@@ -3,7 +3,10 @@
   "biomes": [
     "#c:is_plains",
     "#minecraft:is_forest",
-    "#c:is_swamp"
+    "#c:is_swamp",
+    "minecraft:old_growth_pine_taiga",
+    "minecraft:old_growth_spruce_taiga",
+    "minecraft:taiga"
   ],
   "weight": 10,
   "group": {
