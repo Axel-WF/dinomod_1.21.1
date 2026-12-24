@@ -1,0 +1,217 @@
+package net.axelwf.dinomod.spawning;
+
+import dev.architectury.event.events.common.LifecycleEvent;
+import dev.architectury.event.events.common.TickEvent;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.WeakHashMap;
+import net.axelwf.dinomod.config.DinoModConfig;
+import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Brings wild dinosaurs into the Overworld. Land that was not loaded for a while has some from the start, see {@link SettledLand}. After that,
+ * unlike vanilla, it does not look into every chunk all the time, but around every player now and then: whether there is room, who lives there,
+ * and where a whole group fits without anybody seeing it appear.
+ */
+public final class DinosaurSpawner {
+    /** Together with nobody else, a species with this weight comes at the first opportunity. Rarer ones take longer. */
+    static final int RARITY = 20;
+    private static final int LOOK_INTERVAL = 40;
+    /** How far out of sight they appear, in blocks. The world is hardly loaded any further. */
+    private static final double BEYOND_SIGHT = 16.0;
+    /** Share of the tries that go there. The rest looks for places closer by that are hidden. */
+    private static final float BEYOND_CHANCE = 0.5F;
+    /** The same in caves, where hardly any place fits, but looking at one costs next to nothing. */
+    private static final int CAVE_TRIES = 60;
+    /** How far away they appear in caves at most, in blocks. */
+    private static final double CAVE_FAR = 72.0;
+    /** Whoever covers more than this between two looks is on his way, in blocks. Then they appear ahead of him, up to this far to the side in radians. */
+    private static final double TRAVELLING = 6.0;
+    private static final double AHEAD = 1.0;
+    /** Places per look. */
+    private static final int TRIES = 12;
+    /** The chance per look that somebody comes. In an empty land that is every 7 seconds, and once it is half full every minute. */
+    private static final float CHANCE = 0.3F;
+    private static final float CHANCE_WHEN_FULLER = 1.0F / 30.0F;
+    /** Ticks between two looks for new land. */
+    private static final int ARRIVAL_INTERVAL = 4;
+    /** How many squares of land around a player's own that covers, to every side. */
+    private static final int ARRIVAL_REACH = 3;
+    /** The chance that a group lives in a square, if anybody lives in that biome at all. */
+    private static final float SETTLED_CHANCE = 0.3F;
+
+    private static @Nullable DinosaurSpawner current;
+
+    private final ServerLevel level;
+    /** Where each player was at the last look. */
+    private final Map<ServerPlayer, Vec3> places = new WeakHashMap<>();
+    private final SettledLand land;
+    /** The one that is just appearing. */
+    private @Nullable ArrivingGroup group;
+
+    private DinosaurSpawner(ServerLevel level) {
+        this.level = level;
+        this.land = SettledLand.of(level);
+    }
+
+    public static void register() {
+        SpawnRules.register();
+        TickEvent.SERVER_LEVEL_POST.register(level -> {
+            if (level.dimension() == Level.OVERWORLD) {
+                if (current == null || current.level != level) {
+                    current = new DinosaurSpawner(level);
+                }
+                current.tick();
+            }
+        });
+        LifecycleEvent.SERVER_STOPPED.register(server -> current = null);
+    }
+
+    private void tick() {
+        if (group != null) {
+            // One per tick, so that a herd is never noticed as a stutter.
+            if (!group.placeNext()) {
+                group = null;
+            }
+            return;
+        }
+        if (!level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) {
+            return;
+        }
+        for (ServerPlayer player : level.players()) {
+            if (player.isSpectator()) {
+                continue;
+            }
+            long time = level.getGameTime() + player.getId();
+            if (group == null && time % ARRIVAL_INTERVAL == 0) {
+                group = arrive(player);
+            }
+            if (group == null && time % LOOK_INTERVAL == 0) {
+                group = look(player);
+            }
+        }
+    }
+
+    /** Finds out who lives in the next square of land around him that has just been loaded. */
+    private @Nullable ArrivingGroup arrive(ServerPlayer player) {
+        float amount = DinoModConfig.get().world().dinosaurs();
+        if (amount == 0.0F) {
+            return null;
+        }
+        long now = level.getGameTime();
+        int middleX = Math.floorDiv(player.getBlockX(), SettledLand.SIZE);
+        int middleZ = Math.floorDiv(player.getBlockZ(), SettledLand.SIZE);
+        for (int squareX = middleX - ARRIVAL_REACH; squareX <= middleX + ARRIVAL_REACH; squareX++) {
+            for (int squareZ = middleZ - ARRIVAL_REACH; squareZ <= middleZ + ARRIVAL_REACH; squareZ++) {
+                int x = squareX * SettledLand.SIZE;
+                int z = squareZ * SettledLand.SIZE;
+                // Whoever lives further away than the census goes would not be counted.
+                boolean near = Math.hypot(x + SettledLand.SIZE / 2.0 - player.getX(), z + SettledLand.SIZE / 2.0 - player.getZ()) < Census.AREA;
+                if (!near || !level.hasChunksAt(x, z, x + SettledLand.SIZE - 1, z + SettledLand.SIZE - 1)) {
+                    continue;
+                }
+                long square = ChunkPos.asLong(squareX, squareZ);
+                boolean isNew = land.isNew(square, now);
+                land.visit(square, now);
+                if (isNew) {
+                    // One at a time. The others are still new at the next look.
+                    return level.random.nextFloat() < SETTLED_CHANCE * amount ? inhabit(player, x, z) : null;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Somebody who already lives in this square, or null. Hidden if possible, but land that has just been loaded was not there before either. */
+    private @Nullable ArrivingGroup inhabit(ServerPlayer player, int x, int z) {
+        RandomSource random = level.random;
+        BlockPos middle = surface(x + SettledLand.SIZE / 2, z + SettledLand.SIZE / 2);
+        Census census = Census.around(level, player.position());
+        SpawnRule rule = pick(SpawnRules.all().stream().filter(census::hasRoomFor).toList(), false, level.getBiome(middle), random);
+        if (rule == null || !(rule.species().create(level) instanceof DinosaurEntity first)) {
+            return null;
+        }
+        double nearest = rule.place().nearest();
+        for (int i = 0; i < TRIES; i++) {
+            BlockPos place = surface(x + random.nextInt(SettledLand.SIZE), z + random.nextInt(SettledLand.SIZE));
+            if (rule.livesIn(level.getBiome(place)) && SpawnPlaces.settle(level, first, rule.place(), place)
+                && (i < TRIES / 2 ? SpawnPlaces.isHidden(level, first, nearest) : SpawnPlaces.isAway(level, first, nearest))) {
+                return new ArrivingGroup(level, rule, first, Math.min(rule.group().size(random), census.roomFor(rule)), true);
+            }
+        }
+        return null;
+    }
+
+    private BlockPos surface(int x, int z) {
+        return new BlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z), z);
+    }
+
+    private @Nullable ArrivingGroup look(ServerPlayer player) {
+        Vec3 way = player.position().subtract(Objects.requireNonNullElse(places.put(player, player.position()), player.position()));
+        Census census = Census.around(level, player.position());
+        List<SpawnRule> rules = SpawnRules.all().stream().filter(census::hasRoomFor).toList();
+        if (rules.isEmpty()) {
+            return null;
+        }
+        RandomSource random = level.random;
+        float luck = random.nextFloat();
+        if (luck >= CHANCE) {
+            return null;
+        }
+        // The land above goes on living while he is in a cave.
+        boolean cave = level.getBrightness(LightLayer.SKY, player.blockPosition()) == 0 && random.nextBoolean();
+        int tries = cave ? CAVE_TRIES : TRIES;
+        for (int i = 0; i < tries; i++) {
+            double angle = way.horizontalDistance() > TRAVELLING ? Math.atan2(way.z, way.x) + Mth.nextDouble(random, -AHEAD, AHEAD) : random.nextDouble() * Math.PI * 2.0;
+            double distance = cave ? Mth.nextDouble(random, SpawnRule.Place.CAVE.nearest(), CAVE_FAR) : distanceOnLand(player, random);
+            int x = Mth.floor(player.getX() + Math.cos(angle) * distance);
+            int z = Mth.floor(player.getZ() + Math.sin(angle) * distance);
+            if (!level.isLoaded(new BlockPos(x, 0, z))) {
+                continue;
+            }
+            BlockPos place = cave ? new BlockPos(x, player.getBlockY(), z) : surface(x, z);
+            SpawnRule rule = pick(rules, cave, level.getBiome(place), random);
+            if (rule == null || census.share(rule.realm()) >= 0.5F && luck >= CHANCE_WHEN_FULLER) {
+                continue;
+            }
+            if (rule.species().create(level) instanceof DinosaurEntity first && SpawnPlaces.settle(level, first, rule.place(), place) && SpawnPlaces.isHidden(level, first, rule.place().nearest())) {
+                return new ArrivingGroup(level, rule, first, Math.min(rule.group().size(random), census.roomFor(rule)), false);
+            }
+        }
+        return null;
+    }
+
+    private double distanceOnLand(ServerPlayer player, RandomSource random) {
+        double nearest = SpawnRule.Place.LAND.nearest();
+        double sight = Math.max(SpawnPlaces.sight(level, player, SpawnPlaces.TRACKED), nearest);
+        return random.nextFloat() < BEYOND_CHANCE ? sight + random.nextDouble() * BEYOND_SIGHT : Mth.nextDouble(random, nearest, sight);
+    }
+
+    /** Null if nobody lives there, or if only rare ones do and none of them comes this time. */
+    private static @Nullable SpawnRule pick(List<SpawnRule> rules, boolean cave, Holder<Biome> biome, RandomSource random) {
+        List<SpawnRule> locals = rules.stream().filter(rule -> (rule.place() == SpawnRule.Place.CAVE) == cave && rule.livesIn(biome)).toList();
+        int number = random.nextInt(Math.max(locals.stream().mapToInt(SpawnRule::weight).sum(), RARITY));
+        for (SpawnRule rule : locals) {
+            number -= rule.weight();
+            if (number < 0) {
+                return rule;
+            }
+        }
+        return null;
+    }
+}

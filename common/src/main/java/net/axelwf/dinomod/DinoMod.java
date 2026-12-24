@@ -21,6 +21,7 @@ import net.axelwf.dinomod.registry.ModGameRules;
 import net.axelwf.dinomod.registry.ModItems;
 import net.axelwf.dinomod.registry.ModMenus;
 import net.axelwf.dinomod.remains.Remains;
+import net.axelwf.dinomod.spawning.DinosaurSpawner;
 import net.minecraft.resources.ResourceLocation;
 
 public final class DinoMod {
@@ -54,6 +55,7 @@ public final class DinoMod {
             NetworkManager.registerS2CPayloadType(RosterViewPayload.TYPE, RosterViewPayload.CODEC);
             NetworkManager.registerS2CPayloadType(HerdPayload.TYPE, HerdPayload.CODEC);
         });
+        DinosaurSpawner.register();
         CommandRegistrationEvent.EVENT.register((dispatcher, registry, selection) -> DinoModCommand.register(dispatcher));
     }
 

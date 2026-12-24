@@ -1,0 +1,16 @@
+{
+  "species": "dinomod:allosaurus",
+  "biomes": [
+    "#minecraft:is_savanna",
+    "#minecraft:is_forest",
+    "#minecraft:is_badlands"
+  ],
+  "weight": 3,
+  "group": {
+    "min": 2,
+    "max": 3
+  },
+  "points": 2.0,
+  "realm": "land",
+  "place": "land"
+}

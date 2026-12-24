@@ -1,0 +1,17 @@
+{
+  "species": "dinomod:utahraptor",
+  "biomes": [
+    "#minecraft:is_forest",
+    "#minecraft:is_savanna",
+    "#minecraft:is_badlands",
+    "#minecraft:is_jungle"
+  ],
+  "weight": 5,
+  "group": {
+    "min": 3,
+    "max": 5
+  },
+  "points": 1.0,
+  "realm": "land",
+  "place": "land"
+}

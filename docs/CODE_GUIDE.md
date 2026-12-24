@@ -16,6 +16,7 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 - Recipe **and** its advancement in `data/dinomod/advancement/recipes`, or the recipe book never shows it
 - Item tags `<species>_favorites` and `<species>_foods`
 - Loot table and trophy, see [LOOT.md](LOOT.md#a-new-species)
+- Where it lives: `data/dinomod/spawns/<species>.json`, see [SPAWNING.md](SPAWNING.md#who-lives-where)
 - `textures/entity/<species>_wounds.png`, or the game stops while loading
 - The shape of its babies, the last argument of `DinosaurSpecies.load`, see [BABY_GUIDE.md](BABY_GUIDE.md)
 - `blockbench/<species>.bbmodel`
@@ -71,6 +72,7 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 - **`flyTowards` slows down in front of its goal and sees the ground behind it as a wall.** To pass a place at full speed, use `flyThrough` and aim at the place itself, never past it. At 26 blocks per second it takes about 8 blocks to level out, so `SnatchGoal` starts that early.
 - `Footing` answers whether he can walk somewhere in a straight line, and `hasWall` whether something solid is the reason he cannot. Use them instead of testing blocks yourself.
 - `MoveControl` forgets where to go after every tick. A goal that uses `setWantedPosition` has to call it every tick, also when it only thinks every fifth one. Otherwise he keeps braking and hardly moves.
+- **Vanilla animals stand still when no player is within 32 blocks** (`noActionTime`). Ours are seen from 160, so they looked like statues. `StrollGoal` turns that off. Any other goal made from `RandomStrollGoal` needs the same.
 - **Never use vanilla's `FollowOwnerGoal` or a plain random stroll for a tame one.** They count from the middle of the body and send everyone to the same spot, so the owner ends up inside of them. Use `FollowGoal` and `StrollGoal`, and `Company` for anything else that brings him near his owner.
 - **The herd needs nothing from a species.** `DinosaurEntity` adds its goals (`HerdTargetGoal`, `HerdGuardGoal`, `HerdHomeGoal`), and `FollowGoal` runs at the `runSpeed` of its `Mount`. What it costs is the size of its eggs. A new goal that attacks somebody has to ask `canAttack`, or a passive herd fights anyway.
 - `FootPlanter` finds four-legged animals by itself: the `finger_middle` bones have to be as low as the toes.

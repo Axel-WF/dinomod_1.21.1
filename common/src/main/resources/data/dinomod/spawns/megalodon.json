@@ -1,0 +1,14 @@
+{
+  "species": "dinomod:megalodon",
+  "biomes": [
+    "#minecraft:is_deep_ocean"
+  ],
+  "weight": 3,
+  "group": {
+    "min": 1,
+    "max": 1
+  },
+  "points": 3.0,
+  "realm": "sea",
+  "place": "water"
+}

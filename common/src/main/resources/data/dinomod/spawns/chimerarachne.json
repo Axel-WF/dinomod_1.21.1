@@ -1,0 +1,14 @@
+{
+  "species": "dinomod:chimerarachne",
+  "biomes": [
+    "#minecraft:is_overworld"
+  ],
+  "weight": 5,
+  "group": {
+    "min": 1,
+    "max": 1
+  },
+  "points": 1.0,
+  "realm": "caves",
+  "place": "cave"
+}

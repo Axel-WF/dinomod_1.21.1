@@ -1,6 +1,6 @@
 # Spawning
 
-**Status:** the [switch for vanilla mobs](#vanilla-mobs) and the [nest as a block](#the-block) work. The spawner and the nests in the world are planned, nothing of them is built yet.
+**Status:** the [switch for vanilla mobs](#vanilla-mobs) and the [nest as a block](#the-block) work. So does the [spawner](#the-spawner). The nests in the world are planned, nothing of them is built yet.
 
 The Overworld belongs to the dinosaurs. Our own spawner replaces vanilla's, with a list of species per biome like in Cobblemon. Rare nests hold a family and its eggs.
 
@@ -20,8 +20,7 @@ Everything with a number below is a first value, to tune by playing.
 
 ## Vanilla mobs
 
-The game rule `dinomodVanillaMobs` turns them off, see the [README](../README.md#vanilla-mobs). It is on for now, because nothing of ours spawns yet. **Change its default in `ModGameRules` once all of this is true:**
-  - Step 2 below works.
+The game rule `dinomodVanillaMobs` turns them off, see the [README](../README.md#vanilla-mobs). It is on for now. **Change its default in `ModGameRules` once all of this is true:**
   - String and wool have [a source](LOOT.md#not-from-dinosaurs).
   - There is small prey. Hungry wild Tyrannosaurus, Utahraptor and Spinosaurus live on `Animal`s within 32 blocks (`HuntPreyGoal`), and a Tyrannosaurus eats about 4 the size of a cow per hour. Without any they stay hungry and attack every player they see.
 
@@ -32,19 +31,35 @@ The game rule `dinomodVanillaMobs` turns them off, see the [README](../README.md
 
 ## The spawner
 
-One look every 2 seconds per player, instead of vanilla's look into every chunk in every tick:
+Built, in `spawning/`. It has two parts: new land already has dinosaurs when a player gets there, and after that more of them come now and then.
 
-1. **Is there room?** Count the dinosaurs around the player with `DinosaurTracker`, which already has the list. No room, nothing more to do.
-2. **Pick a place** 48 to 112 blocks away in a loaded chunk, where the player cannot see it: behind him, or behind a hill or trees. After 8 tries it gives up until the next look.
-3. **Pick a species** from those that live in this biome, by weight.
-4. **Check the ground:** level enough and free for the whole body, not only for the movement box. Deep enough water for swimmers.
-5. **Place the group,** one animal per tick, so that a herd never causes a stutter.
+### New land
 
-It respects `doMobSpawning`, and works the same with the vanilla mobs on or off.
+- The land is split into squares of 64 blocks. `SettledLand` remembers for one day in the game when each of them was loaded last. A square it does not know is new: nobody has been there yet, or not for so long that others live there now.
+- In 3 of 10 new squares lives a group, as long as there is [room](#how-many) around the player, picked by the weights of the biome in its middle. Rare ones stay rare, because there is only one pick.
+- It appears as soon as the whole square is loaded. With a view distance of 12 that is further away than dinosaurs can be seen. With less it looks for a hidden place first, and otherwise takes any that is 48 blocks away, because the land was not there a moment before either.
+- Not during world generation like cows: that only sees a few chunks at a time, which is too small for a herd of giants.
+- On a trip of 2 km nobody was within 128 blocks about 8% of the time. Before this it was half of the time.
+
+### More of them
+
+One look every 2 seconds per player, instead of vanilla's look into every chunk in every tick (`DinosaurSpawner`). A look costs about 0.3 ms.
+
+1. **Is there room?** `Census` counts the wild ones around the player. No room, nothing more to do.
+2. **Does somebody come this time?** 30% of the looks in an empty land, but only one in 30 once half of the room is taken. So a herd you have killed is not replaced at once.
+3. **Pick a place,** 12 tries. Half of them are up to 16 blocks beyond sight, the other half closer by but hidden. For somebody who is travelling only ahead of him.
+4. **Pick a species** that lives in that biome, by weight.
+5. **Does it fit?** Natural ground (`dinomod:dinosaurs_appear_on`), no light from torches, room for its movement box, and even ground from head to tail (`SpawnPlaces`). Water that is deep enough for swimmers, and water close by for those at the shore.
+6. **Place the group,** one animal per tick, so that a herd never causes a stutter (`ArrivingGroup`). From the third on, one in four is young.
+
+- **Out of sight** means more than 160 blocks away (192 for the Argentavis), because the game does not show our dinosaurs any further, or outside of the view, or behind something. Never closer than 48 blocks.
+- **Only beyond sight ahead of a traveller.** At first they only appeared where he could not see them, so behind him, and on a trip of 2 km nobody was around half of the time.
+- **Caves have a search of their own,** for as long as the player is somewhere without any daylight. Every second look goes there, with 60 tries instead of 12, because only 2 to 7 of 100 places in a cave fit: 24 to 72 blocks away, up to 24 higher or lower than him, completely dark, a natural floor (`dinomod:cave_dinosaurs_appear_on`), and a block of room on all sides. The other half keeps the land above alive.
+- It respects `doMobSpawning`, and works the same with the vanilla mobs on or off.
 
 ### How many
 
-Each species costs points, and each player has room for 16 on land, 6 in the sea and 6 in the air. Players close to each other share.
+Each species costs points, and around each player is room for 48 on land, 18 in the sea, 18 in the air and 6 in caves (`SpawnRule.Realm`). `world.dinosaurs` in the [config](../README.md#settings) multiplies that.
 
 | | Points each |
 |---|---|
@@ -52,36 +67,45 @@ Each species costs points, and each player has room for 16 on land, 6 in the sea
 | Triceratops, Ankylosaurus, Stegosaurus, Allosaurus, Argentavis | 2 |
 | Parasaurolophus, Utahraptor, Pteranodon, Chimerarachne | 1 |
 
-- Tame ones, families of a nest and [carcasses](../README.md#loot) do not count. Otherwise a big base would empty the land around it.
+- **At most three groups of a kind** (`Census.GROUPS`). Otherwise the taiga slowly fills up with Tyrannosaurus, because nobody else lives there. Caves are the exception: there is rock between them, so one of them somewhere does not mean that anybody ever meets it.
+- The census goes 192 blocks far, more than what is loaded. With 128 herds walked out of it, others took their place, and then they came back.
+- The owner tried a third of that first, and the land felt empty.
+- There can be a few more for a while, when a herd walks in from further away.
+- Two players next to each other share most of the room, but together they load more land, so there are up to one and a half times as many.
+- Tame ones and [carcasses](../README.md#loot) do not count, and families of a nest will not either.
 - The remade small animals get room of their own, or a herd of cows would keep the dinosaurs away.
-- **Measure before choosing the final numbers.** A dinosaur costs far more than a cow. Compare the time per tick with 10, 20 and 40 of them, for one and for four players.
+- **What they cost:** measured in a savanna, 10 dinosaurs add 1 to 2.5 ms per tick, 20 add 2 to 5, and 40 add 3 to 6.
 
 ### Coming and going
 
-- Vanilla never removes our animals, because they count as animals like cows. Without a rule of our own they would pile up.
-- A wild one that comes back into a loaded chunk after more than one day in the game goes away, and new ones take its place.
-- It stays for good when it is tame, belongs to a nest, has a name, is knocked out, or was hurt by a player.
+- Vanilla never removes our animals, because they count as animals like cows. `Visit` does it for those the spawner brought.
+- One that comes back into a loaded chunk after more than one day in the game goes away, and new ones take its place. The same after 5 minutes without a player within 192 blocks.
+- It stays for good when it is tame, has a name, or was hurt by a player, and as long as it is knocked out. Those from spawn eggs, commands and eggs always stay.
 
 ### Who lives where
 
-One file per species in `data/dinomod/spawns/`, so that data packs can change it: biomes, weight, group size, points, and whether it needs land, water or a coast.
+One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs can change it. A weight of 0 turns a species off. In a biome where all weights together are less than 20, the rest is the chance that nobody comes, so rare ones stay rare there.
 
-| Species | Biomes | Group | How common |
+| Species | Biomes | Group | Weight |
 |---|---|---|---|
-| Parasaurolophus | Plains, forests, swamps | 4 to 8 | Common |
-| Triceratops | Plains, savannas, meadows | 3 to 7 | Common |
-| Utahraptor | Forests, savannas, badlands | 3 to 5 | Uncommon |
-| Ankylosaurus | Savannas, badlands, stony hills | 1 | Uncommon |
-| Stegosaurus | Plains, forests, savannas | 2 to 4 | Uncommon |
-| Allosaurus | Savannas, forests, badlands | 2 to 3 | Rare |
-| Argentavis | Mountains, windswept hills, meadows | 1 to 2 | Rare |
-| Pteranodon | Beaches, stony shores, windswept hills | 2 to 5 | Common |
-| Chimerarachne | Caves in every biome, only in the dark | 1 | Uncommon |
-| Tyrannosaurus | Forests, taigas, plains | 1, seldom 2 | Rare |
-| Spinosaurus | Swamps, mangroves, jungles, rivers | 1 | Rare |
-| Megalodon | Deep oceans | 1 | Rare |
+| Parasaurolophus | Plains, forests, swamps | 4 to 8 | 10 |
+| Triceratops | Plains, savannas, meadows | 3 to 7 | 10 |
+| Pteranodon | Beaches, stony shores, windswept hills | 2 to 5 | 10 |
+| Utahraptor | Forests, savannas, badlands, jungles | 3 to 5 | 5 |
+| Stegosaurus | Plains, forests, savannas | 2 to 4 | 5 |
+| Ankylosaurus | Savannas, badlands, stony hills | 1 | 5 |
+| Chimerarachne | Caves in every biome, only in the dark | 1 | 5 |
+| Allosaurus | Savannas, forests, badlands | 2 to 3 | 3 |
+| Argentavis | Mountains, meadows, windswept hills | 1 to 2 | 3 |
+| Spinosaurus | Swamps, mangroves, jungles, rivers | 1 | 3 |
+| Megalodon | Deep oceans | 1 | 3 |
+| Tyrannosaurus | Forests, taigas, plains | 1, seldom 2 | 2 |
 
-Deserts, snow and mushroom islands have nobody yet. Without monsters nights are safe, so the Velociraptor (night packs) should be among the next animals. Caves need places in the dark below the surface, so the Chimerarachne cannot use the search for the others.
+- Small groups are more likely than big ones.
+- **Jungles are nearly empty.** They are too dense for the Spinosaurus, who only finds room at rivers in there. They need small animals.
+- To try it: `/dinomod wildlife` counts them. `HitTest_forest.java` measures how far they walk in forests. `HitTest_spawner.java` visits 13 biomes, `HitTest_caves.java` three caves, `HitTest_visit.java` tests the limits and the leaving, and `HitTest_trip.java` the trip and the cost. All but the one for the limits need `DINO_LEVEL=normal`.
+
+Deserts, snow and mushroom islands have nobody yet. Without monsters nights are safe, so the Velociraptor (night packs) should be among the next animals.
 
 ## Nests
 
@@ -144,7 +168,7 @@ Deserts, snow and mushroom islands have nobody yet. Without monsters nights are 
 ## Order
 
 1. **The nest as a block:** done.
-2. **The spawner** with the table above.
+2. **The spawner:** done.
 3. **Nests in the world,** with family and new eggs.
 4. Stealing, the hunt for the thief and hatching, see [TAMING.md](TAMING.md).
 
@@ -154,9 +178,6 @@ The work is split between two sessions: this one does the nest, the spawner, the
 
 ## Checks
 
-- Fly around for 20 minutes: never more than the points allow, and never fewer than half of them where somebody lives.
-- Nobody appears in view, in a wall, on a tree or on a slope.
-- Time per tick with the vanilla mobs on, off, and with our spawner.
 - Leave a nest and come back 20 times, with parents far away, dead and asleep: always one family.
 - An egg laid by an orange and a grey parent only has colors of those two.
 - Break a nest while its family is not loaded, then come back after 3 days: nobody new, and the old ones are ordinary wild ones.

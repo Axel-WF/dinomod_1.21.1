@@ -1,0 +1,16 @@
+{
+  "species": "dinomod:triceratops",
+  "biomes": [
+    "#c:is_plains",
+    "#minecraft:is_savanna",
+    "minecraft:meadow"
+  ],
+  "weight": 10,
+  "group": {
+    "min": 3,
+    "max": 7
+  },
+  "points": 2.0,
+  "realm": "land",
+  "place": "land"
+}

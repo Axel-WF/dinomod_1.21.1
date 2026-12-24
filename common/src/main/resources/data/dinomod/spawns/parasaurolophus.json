@@ -1,0 +1,16 @@
+{
+  "species": "dinomod:parasaurolophus",
+  "biomes": [
+    "#c:is_plains",
+    "#minecraft:is_forest",
+    "#c:is_swamp"
+  ],
+  "weight": 10,
+  "group": {
+    "min": 4,
+    "max": 8
+  },
+  "points": 1.0,
+  "realm": "land",
+  "place": "land"
+}

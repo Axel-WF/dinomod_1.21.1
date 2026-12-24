@@ -17,6 +17,11 @@ public final class ModTags {
     /** Whoever has no blood to lose. */
     public static final TagKey<EntityType<?>> BLOODLESS = TagKey.create(Registries.ENTITY_TYPE, DinoMod.id("bloodless"));
 
+    /** Natural ground, where wild dinosaurs appear. */
+    public static final TagKey<Block> DINOSAURS_APPEAR_ON = TagKey.create(Registries.BLOCK, DinoMod.id("dinosaurs_appear_on"));
+    /** Dark caves have these floors. What players build with is not among them. */
+    public static final TagKey<Block> CAVE_DINOSAURS_APPEAR_ON = TagKey.create(Registries.BLOCK, DinoMod.id("cave_dinosaurs_appear_on"));
+
     private ModTags() {
     }
 }

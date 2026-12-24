@@ -1,0 +1,17 @@
+{
+  "species": "dinomod:argentavis",
+  "biomes": [
+    "#minecraft:is_mountain",
+    "minecraft:windswept_hills",
+    "minecraft:windswept_gravelly_hills",
+    "minecraft:windswept_forest"
+  ],
+  "weight": 3,
+  "group": {
+    "min": 1,
+    "max": 2
+  },
+  "points": 2.0,
+  "realm": "air",
+  "place": "land"
+}

@@ -21,7 +21,7 @@ Jars land in `fabric/build/libs` and `neoforge/build/libs`.
 
 ## Vanilla mobs
 
-The game rule `dinomodVanillaMobs` decides whether vanilla mobs still appear by themselves in the Overworld. It is on for now, because no dinosaur spawns in the world yet. The plan is in [docs/SPAWNING.md](docs/SPAWNING.md), and what dinosaurs will drop in [docs/LOOT.md](docs/LOOT.md).
+The game rule `dinomodVanillaMobs` decides whether vanilla mobs still appear by themselves in the Overworld. It is on for now, because hungry hunters need the small animals, and some things only come from vanilla mobs. See [docs/SPAWNING.md](docs/SPAWNING.md#vanilla-mobs).
 
 - Turn it off under **More > Game Rules** while creating a world, or with `/gamerule dinomodVanillaMobs false`. Mobs that already live in a world stay.
 - Off means no animals, monsters, fish, villagers, patrols, traders or bee nests, nothing from vanilla mobs in spawners, and sleeping trial spawners. Mobs of other mods that spawn in the same ways stay away too.
@@ -42,12 +42,24 @@ The game rule `dinomodVanillaMobs` decides whether vanilla mobs still appear by 
 | `fighting.wild_health`, `wild_damage` | Health and damage of wild ones | Health 0.1 to 100, damage 0 to 100 |
 | `fighting.tame_health`, `tame_damage` | The same for tame ones | |
 | `work.speed` | How often dinosaurs at a [work antenna](#work-antennas) find something | 0.1 to 100 |
+| `world.dinosaurs` | How many wild ones there are. 0 means no new ones | 0 to 100 |
 | `world.break_trees` | Whether the big ones break trees. The game rule `mobGriefing` has to be on as well | true or false |
 
 - Numbers are factors: 1 is normal, 2 is twice as much, 0.5 is half.
 - Minecraft allows no more than 1024 health, about 5 times that of a Tyrannosaurus.
 - With a mistake in the file everything stays as it was, and `/dinomod reload` says what is wrong.
 - Growth speed and vanilla mobs are game rules, so every world can have its own: [`dinomodGrowthSpeed`](#growing) and [`dinomodVanillaMobs`](#vanilla-mobs).
+
+## Wild dinosaurs
+
+They appear by themselves in the Overworld, each species in its own biomes. Who lives where and how it works is in [SPAWNING.md](docs/SPAWNING.md#the-spawner).
+
+- Land you enter for the first time, or after more than a day in the game, already has dinosaurs in it.
+- Later ones appear out of sight: behind you, behind a hill, or too far away to see. Never closer than 48 blocks.
+- Only on natural ground, and not where torches or other lights shine.
+- One group of a kind at a time around a player, and never more than the land has room for.
+- They leave when nobody was near for a day in the game. Tame ones, named ones, knocked out ones and those you have hurt stay.
+- `/dinomod wildlife` says who is around and how much room is left. The game rule `doMobSpawning` turns new ones off.
 
 ## Adding or editing a dinosaur model
 
@@ -259,7 +271,7 @@ Babies hatch from [eggs](docs/EGGS.md): place one 2 blocks from a campfire, cove
 - On a Triceratops hold G to [charge](#charging).
 - On an Argentavis G reaches for whatever is in front of its feet in the air, and lets go of it again, see [Carrying](#carrying).
 - On a Chimerarachne G shoots silk where you look, once every 2 seconds, also while it runs. See [Silk](#silk).
-- Ridden at a run the Tyrannosaurus, the Spinosaurus, the Allosaurus, the Triceratops, the Ankylosaurus and the Stegosaurus break trees, at a walk they do not. The Utahraptor, the Parasaurolophus and the Chimerarachne never do. While following they only do it after being stuck for 3 seconds (`FollowGoal`).
+- Ridden at a run the Tyrannosaurus, the Spinosaurus, the Allosaurus, the Triceratops, the Ankylosaurus and the Stegosaurus break trees, at a walk they do not. Leaves of grown trees give way to all of them except those that fly, only trunks and leaves placed by players are in their way (`LeavesBlockMixin`). The Utahraptor, the Parasaurolophus and the Chimerarachne never do. While following they only do it after being stuck for 3 seconds (`FollowGoal`).
 - He throws his rider off when he passes out.
 - The plates next to the rider of a Stegosaurus lean aside to make room for him (`adjust`).
 - The species' `Mount` says where the rider sits, how fast he walks and runs, where a rider's bite hits, where he gets off, and how far away the third person camera is.

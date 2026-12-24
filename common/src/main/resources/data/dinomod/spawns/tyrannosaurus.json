@@ -1,0 +1,16 @@
+{
+  "species": "dinomod:tyrannosaurus",
+  "biomes": [
+    "#c:is_plains",
+    "#minecraft:is_forest",
+    "#minecraft:is_taiga"
+  ],
+  "weight": 2,
+  "group": {
+    "min": 1,
+    "max": 2
+  },
+  "points": 3.0,
+  "realm": "land",
+  "place": "land"
+}

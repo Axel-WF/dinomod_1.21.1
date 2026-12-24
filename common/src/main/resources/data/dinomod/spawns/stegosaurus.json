@@ -1,0 +1,16 @@
+{
+  "species": "dinomod:stegosaurus",
+  "biomes": [
+    "#c:is_plains",
+    "#minecraft:is_forest",
+    "#minecraft:is_savanna"
+  ],
+  "weight": 5,
+  "group": {
+    "min": 2,
+    "max": 4
+  },
+  "points": 2.0,
+  "realm": "land",
+  "place": "land"
+}

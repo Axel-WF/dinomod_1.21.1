@@ -41,7 +41,7 @@ public record DinoModConfig(Hunger hunger, Stamina stamina, Taming taming, Fight
         Work.CODEC.fieldOf("work").forGetter(DinoModConfig::work),
         World.CODEC.fieldOf("world").forGetter(DinoModConfig::world)).apply(instance, DinoModConfig::new));
     private static final DinoModConfig NORMAL = new DinoModConfig(new Hunger(1.0F, true), new Stamina(1.0F, 1.0F), new Taming(1.0F, 1.0F),
-        new Fighting(1.0F, 1.0F, 1.0F, 1.0F), new Work(1.0F), new World(true));
+        new Fighting(1.0F, 1.0F, 1.0F, 1.0F), new Work(1.0F), new World(true, 1.0F));
 
     private static DinoModConfig current = NORMAL;
 
@@ -150,9 +150,13 @@ public record DinoModConfig(Hunger hunger, Stamina stamina, Taming taming, Fight
             factor("work", "speed", LEAST).forGetter(Work::speed)).apply(instance, Work::new));
     }
 
-    /** @param breakTrees whether big ones run through trees. The game rule {@code mobGriefing} has to allow it as well */
-    public record World(boolean breakTrees) {
+    /**
+     * @param breakTrees whether big ones run through trees. The game rule {@code mobGriefing} has to allow it as well
+     * @param dinosaurs  how many wild ones there are
+     */
+    public record World(boolean breakTrees, float dinosaurs) {
         private static final Codec<World> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.BOOL.fieldOf("break_trees").forGetter(World::breakTrees)).apply(instance, World::new));
+            Codec.BOOL.fieldOf("break_trees").forGetter(World::breakTrees),
+            factor("world", "dinosaurs", 0.0F).forGetter(World::dinosaurs)).apply(instance, World::new));
     }
 }

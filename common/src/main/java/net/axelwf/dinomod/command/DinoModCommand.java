@@ -27,6 +27,7 @@ import net.axelwf.dinomod.nest.NestBlock;
 import net.axelwf.dinomod.nest.NestBlockEntity;
 import net.axelwf.dinomod.registry.ModBlocks;
 import net.axelwf.dinomod.registry.ModEntityTypes;
+import net.axelwf.dinomod.spawning.Census;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -54,6 +55,7 @@ import net.minecraft.world.item.ItemStack;
  * <li>{@code /dinomod color <targets> random} gives dinosaurs a new coat like one from the wild.
  * <li>{@code /dinomod color <targets> <region> <color>} changes one color region.
  * <li>{@code /dinomod nest <place> <species> <eggs>} builds a nest.
+ * <li>{@code /dinomod wildlife} says how many wild ones are around, and how much room that leaves.
  * <li>{@code /dinomod reload} reads the config again.
  * </ul>
  */
@@ -99,6 +101,7 @@ public final class DinoModCommand {
         dispatcher.register(Commands.literal(DinoMod.MOD_ID)
             .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
             .then(Commands.literal("reload").executes(DinoModCommand::reload))
+            .then(Commands.literal("wildlife").executes(DinoModCommand::countWildlife))
             .then(Commands.literal("animate").then(targets))
             .then(egg)
             .then(Commands.literal("nest").then(nest))
@@ -152,6 +155,12 @@ public final class DinoModCommand {
             }
         }
         context.getSource().sendSuccess(() -> Component.translatable("commands.dinomod.nest.success", type.getDescription()), true);
+        return 1;
+    }
+
+    private static int countWildlife(CommandContext<CommandSourceStack> context) {
+        Census census = Census.around(context.getSource().getLevel(), context.getSource().getPosition());
+        context.getSource().sendSuccess(() -> Component.translatable("commands.dinomod.wildlife.success", census.toString()), false);
         return 1;
     }
 

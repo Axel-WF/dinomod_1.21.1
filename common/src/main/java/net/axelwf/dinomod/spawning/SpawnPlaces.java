@@ -1,0 +1,167 @@
+package net.axelwf.dinomod.spawning;
+
+import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.registry.ModTags;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+
+/** Finds out where a dinosaur can appear without standing in a wall, on a tree or in somebody's sight. */
+final class SpawnPlaces {
+    /** Most of our dinosaurs are not even sent to players further away than this, see {@link net.axelwf.dinomod.registry.ModEntityTypes}. */
+    static final int TRACKED = 160;
+    /** The cosine of how far from the middle of the view something still is in the picture. That is about 75 degrees. */
+    private static final double EDGE_OF_VIEW = 0.26;
+    /** How much higher or lower than its feet the ground under its body may be, in blocks. */
+    private static final int UNEVEN = 3;
+    /** Share of its body that may still be over a hole or in a trunk. */
+    private static final double TOLERANCE = 0.1;
+    private static final double STEP = 1.5;
+    /** How far the water may be from a shore. */
+    private static final int SHORE = 24;
+    private static final int SHORE_LOOKS = 16;
+    /** Water above and below a swimmer. */
+    private static final int WATER_ABOVE = 4;
+    private static final int WATER_BELOW = 2;
+    /** How far above and below somebody in a cave they look for a floor. */
+    private static final int CAVE_LOOK = 24;
+
+    private SpawnPlaces() {
+    }
+
+    /** Moves it into this column if it fits there. Returns false if it does not. The height only matters in caves. */
+    static boolean settle(ServerLevel level, DinosaurEntity dinosaur, SpawnRule.Place place, BlockPos column) {
+        int x = column.getX();
+        int z = column.getZ();
+        int reach = Mth.ceil(dinosaur.bodyRadius());
+        if (!level.getWorldBorder().isWithinBounds(column) || !level.hasChunksAt(x - reach, z - reach, x + reach, z + reach)) {
+            return false;
+        }
+        RandomSource random = level.random;
+        float yaw = random.nextFloat() * 360.0F;
+        int y = switch (place) {
+            case WATER -> swimmingHeight(level, dinosaur, x, z);
+            case CAVE -> caveFloor(level, column);
+            case LAND, SHORE -> groundHeight(level, x, z);
+        };
+        if (y == Integer.MIN_VALUE) {
+            return false;
+        }
+        dinosaur.moveTo(x + 0.5, y, z + 0.5, yaw, 0.0F);
+        dinosaur.yBodyRot = yaw;
+        dinosaur.setYHeadRot(yaw);
+        return level.noCollision(dinosaur) && switch (place) {
+            case WATER -> true;
+            case CAVE -> hasRoomToMove(level, dinosaur);
+            case LAND -> isLevel(level, dinosaur);
+            case SHORE -> isLevel(level, dinosaur) && hasWater(level, x, z);
+        };
+    }
+
+    /** Where feet would stand, or the lowest number there is if that is nothing for a dinosaur. Torches keep them away. */
+    private static int groundHeight(ServerLevel level, int x, int z) {
+        BlockPos pos = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+        return level.getBlockState(pos.below()).is(ModTags.DINOSAURS_APPEAR_ON) && level.getBrightness(LightLayer.BLOCK, pos) == 0 ? pos.getY() : Integer.MIN_VALUE;
+    }
+
+    private static int swimmingHeight(ServerLevel level, DinosaurEntity dinosaur, int x, int z) {
+        int surface = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+        int lowest = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) + WATER_BELOW;
+        int highest = surface - WATER_ABOVE - Mth.ceil(dinosaur.getBbHeight());
+        return highest < lowest || !level.getFluidState(new BlockPos(x, surface - 1, z)).is(FluidTags.WATER) ? Integer.MIN_VALUE : Mth.nextInt(level.random, lowest, highest);
+    }
+
+    /** Any of the floors in this column that are completely dark, or the lowest number there is if there are none. */
+    private static int caveFloor(ServerLevel level, BlockPos column) {
+        BlockPos.MutableBlockPos pos = column.mutable();
+        int floors = 0;
+        int chosen = Integer.MIN_VALUE;
+        boolean open = false;
+        for (int y = column.getY() + CAVE_LOOK; y >= Math.max(column.getY() - CAVE_LOOK, level.getMinBuildHeight()); y--) {
+            BlockState state = level.getBlockState(pos.setY(y));
+            if (open && state.is(ModTags.CAVE_DINOSAURS_APPEAR_ON) && level.getRawBrightness(pos.above(), 0) == 0 && level.random.nextInt(++floors) == 0) {
+                chosen = y + 1;
+            }
+            open = state.isAir();
+        }
+        return chosen;
+    }
+
+    /** Whether it is in a cave instead of a crack. The floor may be uneven. */
+    private static boolean hasRoomToMove(ServerLevel level, DinosaurEntity dinosaur) {
+        return level.noCollision(dinosaur, dinosaur.getBoundingBox().inflate(1.0, 0.0, 1.0).move(0.0, 1.0, 0.0));
+    }
+
+    /** Whether there is ground under it from head to tail, and no trunk in the way. Leaves do not matter. */
+    private static boolean isLevel(ServerLevel level, DinosaurEntity dinosaur) {
+        Vec3 forward = dinosaur.forward();
+        Vec3 side = new Vec3(-forward.z, 0.0, forward.x).scale(dinosaur.getBbWidth() / 2.0);
+        double reach = dinosaur.bodyRadius();
+        int looks = 0;
+        int bad = 0;
+        for (double along = -reach; along <= reach; along += STEP) {
+            for (int across = -1; across <= 1; across++) {
+                Vec3 point = dinosaur.position().add(forward.scale(along)).add(side.scale(across));
+                int height = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(point.x), Mth.floor(point.z));
+                looks++;
+                if (Math.abs(height - dinosaur.getBlockY()) > UNEVEN) {
+                    bad++;
+                }
+            }
+        }
+        return bad <= looks * TOLERANCE;
+    }
+
+    private static boolean hasWater(ServerLevel level, int x, int z) {
+        for (int look = 0; look < SHORE_LOOKS; look++) {
+            int waterX = x + Mth.nextInt(level.random, -SHORE, SHORE);
+            int waterZ = z + Mth.nextInt(level.random, -SHORE, SHORE);
+            BlockPos pos = new BlockPos(waterX, 0, waterZ);
+            if (level.isLoaded(pos) && level.getFluidState(pos.atY(level.getHeight(Heightmap.Types.WORLD_SURFACE, waterX, waterZ) - 1)).is(FluidTags.WATER)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Further away than this a player does not get to see what is sent to him from {@code tracked} on, in blocks. */
+    static int sight(ServerLevel level, ServerPlayer player, int tracked) {
+        return Math.min(Mth.clamp(player.requestedViewDistance(), 2, level.getServer().getPlayerList().getViewDistance()) * 16, tracked);
+    }
+
+    /** Whether every player is at least that many blocks away. */
+    static boolean isAway(ServerLevel level, DinosaurEntity dinosaur, double nearest) {
+        return level.players().stream().allMatch(player -> player.position().subtract(dinosaur.position()).horizontalDistance() >= nearest);
+    }
+
+    /** Whether nobody would see it appear: it is far away, behind everyone, or behind something. Never closer than {@code nearest} blocks. */
+    static boolean isHidden(ServerLevel level, DinosaurEntity dinosaur, double nearest) {
+        if (!isAway(level, dinosaur, nearest)) {
+            return false;
+        }
+        int tracked = dinosaur.getType().clientTrackingRange() * 16;
+        Vec3 middle = dinosaur.position().add(0.0, dinosaur.getBbHeight() * 0.5, 0.0);
+        Vec3 top = dinosaur.position().add(0.0, dinosaur.getBbHeight() * 1.2, 0.0);
+        for (ServerPlayer player : level.players()) {
+            Vec3 eye = player.getEyePosition();
+            Vec3 way = middle.subtract(eye);
+            if (way.horizontalDistance() < sight(level, player, tracked) && way.normalize().dot(player.getLookAngle()) > EDGE_OF_VIEW && (sees(level, player, eye, middle) || sees(level, player, eye, top))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean sees(ServerLevel level, ServerPlayer player, Vec3 eye, Vec3 point) {
+        return level.clip(new ClipContext(eye, point, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS;
+    }
+}

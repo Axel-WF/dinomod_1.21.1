@@ -212,6 +212,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private final Stranding stranding = new Stranding(this);
     private final Carcass carcass = new Carcass(this);
     private final Might might = new Might(this);
+    private final Visit visit = new Visit(this);
     private final Attitude attitude = new Attitude();
     private final int rootBone;
     /** Its whole body tilts around the joint of this one. */
@@ -339,6 +340,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         flying.save(tag);
         diving.save(tag);
         carcass.save(tag);
+        visit.save(tag);
         saveColors(tag);
         tag.putBoolean(FEMALE_TAG, isFemale());
         ContainerHelper.saveAllItems(tag, inventory.getItems(), registryAccess());
@@ -358,6 +360,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         flying.load(tag);
         diving.load(tag);
         carcass.load(tag);
+        visit.load(tag);
         loadColors(tag);
         // Those from before there were females get one or the other for good.
         setFemale(tag.contains(FEMALE_TAG) ? tag.getBoolean(FEMALE_TAG) : (getUUID().getLeastSignificantBits() & 1L) == 0L);
@@ -1058,6 +1061,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return might;
     }
 
+    /** Whether it came by itself and will leave again. */
+    public Visit visit() {
+        return visit;
+    }
+
     void becomeCarcass() {
         entityData.set(CARCASS, true);
         // Anything less, and it would stir like before waking up.
@@ -1418,6 +1426,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         } else {
             growth.tick();
             might.tick();
+            visit.tick();
             torpor.tick();
             taming.tick();
             food.tick();
@@ -1837,6 +1846,9 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         if (hurt) {
             taming.hurt(damage);
             pouncing.hurt(damage);
+            if (source.getEntity() instanceof Player) {
+                visit.end();
+            }
             if (!growth.hasReached(GrowthStage.JUVENILE) && isAlive() && !isKnockedOut() && source.getEntity() instanceof LivingEntity attacker && !isOwnedBy(attacker)) {
                 fleeFrom(attacker);
             }
