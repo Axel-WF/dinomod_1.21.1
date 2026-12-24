@@ -15,6 +15,10 @@ import net.axelwf.dinomod.animation.Proportions;
 import net.axelwf.dinomod.config.DinoModConfig;
 import net.axelwf.dinomod.entity.ai.DinosaurMoveControl;
 import net.axelwf.dinomod.entity.ai.DinosaurNavigation;
+import net.axelwf.dinomod.entity.ai.HerdGuardGoal;
+import net.axelwf.dinomod.entity.ai.HerdHomeGoal;
+import net.axelwf.dinomod.entity.ai.HerdTargetGoal;
+import net.axelwf.dinomod.entity.ai.Herding;
 import net.axelwf.dinomod.entity.ai.Pack;
 import net.axelwf.dinomod.entity.ai.TreeBreaker;
 import net.axelwf.dinomod.entity.hitbox.DinosaurPart;
@@ -66,8 +70,10 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.BodyRotationControl;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.animal.AbstractGolem;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -172,6 +178,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private static final float HEAD_STRAIGHTENING = 0.7F;
     /** How much faster than it can turn its body follows when it was left behind. */
     private static final float CATCHING_UP = 1.5F;
+    /** Of the goals that every species shares. Orders to attack come first. */
+    private static final int HERD_PRIORITY = 5;
 
     private final DinosaurSpecies species;
     private final DinosaurAnimator animator;
@@ -192,6 +200,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private final Food food;
     private final Taming taming;
     private final Work work = new Work(this);
+    private final Herding herding = new Herding(this);
     private final Riding riding;
     private final Pouncing pouncing;
     private final Flying flying;
@@ -259,6 +268,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             .toList();
         // Reserves consecutive ids, so client and server agree on the parts' ids without sending them.
         setId(EntityAccessor.dinomod$entityCounter().getAndAdd(parts.size() + 1) + 1);
+        if (!level.isClientSide) {
+            targetSelector.addGoal(0, new HerdTargetGoal(this));
+            targetSelector.addGoal(HERD_PRIORITY, new HerdGuardGoal(this));
+            goalSelector.addGoal(HERD_PRIORITY, new HerdHomeGoal(this));
+        }
     }
 
     private static EntityDimensions dimensions(HitboxRig.Size size) {
@@ -320,6 +334,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         food.save(tag);
         taming.save(tag);
         work.save(tag);
+        herding.save(tag);
         riding.save(tag);
         flying.save(tag);
         diving.save(tag);
@@ -338,6 +353,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         food.load(tag);
         taming.load(tag);
         work.load(tag);
+        herding.load(tag);
         riding.load(tag);
         flying.load(tag);
         diving.load(tag);
@@ -746,9 +762,13 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return null;
     }
 
-    /** Whether it goes where its owner goes: not when it is wild, told to stay, on a leash or at work. */
+    public Herding herding() {
+        return herding;
+    }
+
+    /** Whether it goes where its owner goes: not when it is wild, told to stay, on a leash, at work or on its way home. */
     public boolean followsOwner() {
-        return isTame() && !unableToMoveToOwner() && !work.isEmployed();
+        return isTame() && !unableToMoveToOwner() && !work.isEmployed() && !herding.isHomeBound();
     }
 
     public SimpleContainer inventory() {
@@ -984,6 +1004,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     protected void dropEquipment() {
         super.dropEquipment();
         work.leave();
+        herding.leave();
         inventory.removeAllItems().forEach(this::spawnAtLocation);
         riding.saddle().removeAllItems().forEach(this::spawnAtLocation);
     }
@@ -1056,7 +1077,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         }
     }
 
-    /** It is too big to pop up next to its owner. */
+    /** It is too big to pop up next to its owner. Those in a herd do that, but only when they are lost, see {@link Herding}. */
     @Override
     public boolean shouldTryTeleportToOwner() {
         return false;
@@ -1121,9 +1142,19 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return threat;
     }
 
+    /** Suddenly stands somewhere else. */
+    public void appearAt(Vec3 place) {
+        getNavigation().stop();
+        ((DinosaurMoveControl) moveControl).halt();
+        teleportTo(place.x, place.y, place.z);
+        setDeltaMovement(Vec3.ZERO);
+        // It did not walk there.
+        lastPosition = position();
+    }
+
     @Override
     public boolean canAttack(LivingEntity target) {
-        return threat == null && growth.hasReached(GrowthStage.JUVENILE) && super.canAttack(target);
+        return threat == null && growth.hasReached(GrowthStage.JUVENILE) && herding.allows(target) && super.canAttack(target);
     }
 
     void passOut() {
@@ -1226,6 +1257,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     public double groundSpeed(double speedModifier) {
         double speed = getAttributeValue(Attributes.MOVEMENT_SPEED) * speedModifier;
         return speed * speed * GROUND_SPEED_FACTOR;
+    }
+
+    /** Multiple of its speed when it runs as fast as it can. */
+    public float runSpeed() {
+        return species.mount().runSpeed();
     }
 
     /** The opposite of {@link #groundSpeed}. */
@@ -1386,6 +1422,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             taming.tick();
             food.tick();
             work.tick();
+            herding.tick();
             entityData.set(MAY_BREAK_TREES, DinoModConfig.get().world().breakTrees() && level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING));
             trees.tick();
             if (isActing()) {
@@ -1598,10 +1635,15 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return action().isWhip() ? 0.0F : super.getKnockback(target, source);
     }
 
-    /** Never its owner, its mates or its rider. By itself it also keeps off what another one holds down. */
+    /** Never its owner, its mates or its rider. By itself it also keeps off what another one holds down, and a tame one off whoever stands next to its target. */
     public boolean canBite(LivingEntity target) {
         return target != this && target.isAlive() && !isAlliedTo(target) && !hasSameOwner(target) && !isPassengerOfSameVehicle(target)
-            && !pack.isMate(target) && (riding.rider() != null || !pouncing.isTaken(target));
+            && !pack.isMate(target) && (riding.rider() != null || !pouncing.isTaken(target) && (!isTame() || target == getTarget() || !isBystander(target)));
+    }
+
+    /** Whether nobody wants this one to get hurt by accident. */
+    private static boolean isBystander(LivingEntity target) {
+        return target instanceof Player || target instanceof AbstractVillager || target instanceof AbstractGolem || target instanceof OwnableEntity pet && pet.getOwnerUUID() != null;
     }
 
     private Animation currentAnimation() {

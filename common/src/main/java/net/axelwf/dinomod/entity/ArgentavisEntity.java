@@ -122,7 +122,7 @@ public class ArgentavisEntity extends DinosaurEntity {
         goalSelector.addGoal(6, new ScavengeGoal(this, 1.5, LUNGE, true));
         goalSelector.addGoal(6, new ScavengeGoal(this, 1.5, LUNGE, false));
         goalSelector.addGoal(7, new FlyAfterOwnerGoal(this));
-        goalSelector.addGoal(8, new FollowGoal(this, 1.8));
+        goalSelector.addGoal(8, new FollowGoal(this));
         goalSelector.addGoal(9, new SoarGoal(this, true));
         goalSelector.addGoal(10, new StrollGoal(this, 1.0));
         goalSelector.addGoal(11, new LookAtPlayerGoal(this, Player.class, 24.0F));

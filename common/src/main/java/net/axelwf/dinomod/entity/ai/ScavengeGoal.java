@@ -86,7 +86,7 @@ public final class ScavengeGoal extends Goal {
     }
 
     private boolean isFreeToEat() {
-        return dinosaur.food().isHungry() && !dinosaur.isAirborne() && dinosaur.isOrderedToSit() == staying;
+        return dinosaur.food().isHungry() && !dinosaur.isAirborne() && dinosaur.isOrderedToSit() == staying && !dinosaur.herding().isLost();
     }
 
     private boolean isWorthIt(Entity food) {

@@ -110,7 +110,7 @@ public class TyrannosaurusEntity extends DinosaurEntity {
         goalSelector.addGoal(4, new SitWhenOrderedToGoal(this));
         goalSelector.addGoal(4, new ScavengeGoal(this, 1.3, new HuntGoal.Reach(7.0F, 12.0F), true));
         goalSelector.addGoal(4, new ScavengeGoal(this, 1.3, new HuntGoal.Reach(7.0F, 12.0F), false));
-        goalSelector.addGoal(5, new FollowGoal(this, 1.6));
+        goalSelector.addGoal(5, new FollowGoal(this));
         goalSelector.addGoal(6, new StrollGoal(this, 1.0));
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 32.0F));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));

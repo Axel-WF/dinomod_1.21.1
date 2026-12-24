@@ -17,6 +17,11 @@ public interface RosterHost {
     /** How many it takes. */
     int places();
 
+    /** In how many rows the screen shows them. */
+    default int rows() {
+        return 1;
+    }
+
     /** What the screen says at the top, line by line. */
     List<Component> info();
 
@@ -26,8 +31,8 @@ public interface RosterHost {
     /** Why it cannot take this one, or null if it can. */
     @Nullable Component objection(DinosaurEntity dinosaur);
 
-    /** Whether this one is registered somewhere else, and would leave that. */
-    boolean isTakenElsewhere(DinosaurEntity dinosaur);
+    /** What this one is registered for somewhere else, and would leave. Null if there is nothing. */
+    @Nullable Component duty(DinosaurEntity dinosaur);
 
     /** Whether this player may register and send away the dinosaurs of that owner here. */
     boolean mayManage(ServerPlayer player, UUID owner);

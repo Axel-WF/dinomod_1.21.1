@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dinomod:block/herd_station"
+    },
+    "facing=east": {
+      "model": "dinomod:block/herd_station",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dinomod:block/herd_station",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dinomod:block/herd_station",
+      "y": 270
+    }
+  }
+}

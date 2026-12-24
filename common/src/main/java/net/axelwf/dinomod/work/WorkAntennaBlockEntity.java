@@ -160,8 +160,9 @@ public final class WorkAntennaBlockEntity extends BlockEntity implements RosterH
     }
 
     @Override
-    public boolean isTakenElsewhere(DinosaurEntity dinosaur) {
-        return dinosaur.work().isEmployed() && !dinosaur.work().isAt(this);
+    public @Nullable Component duty(DinosaurEntity dinosaur) {
+        String duty = dinosaur.herding().isMember() ? "herd" : dinosaur.work().isEmployed() && !dinosaur.work().isAt(this) ? "works" : null;
+        return duty == null ? null : Component.translatable("container.dinomod.roster." + duty);
     }
 
     /** Teammates share their workers. */

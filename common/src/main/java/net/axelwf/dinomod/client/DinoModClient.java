@@ -72,6 +72,7 @@ public final class DinoModClient {
             return egg == null ? 0.0F : egg.traits().size().ordinal() / 2.0F;
         }));
         RiderKeys.register();
+        HerdKeys.register();
         MountBars.register();
         NetworkManager.registerReceiver(NetworkManager.s2c(), RosterViewPayload.TYPE, RosterViewPayload.CODEC, (payload, context) -> context.queue(() -> {
             if (context.getPlayer().containerMenu instanceof RosterMenu menu && menu.containerId == payload.menu()) {

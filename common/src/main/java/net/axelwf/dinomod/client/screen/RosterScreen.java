@@ -9,6 +9,7 @@ import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.network.RosterMovePayload;
 import net.axelwf.dinomod.roster.Member;
 import net.axelwf.dinomod.roster.RosterMenu;
+import net.axelwf.dinomod.roster.RosterView;
 import net.axelwf.dinomod.roster.RosterView.Access;
 import net.axelwf.dinomod.roster.RosterView.Entry;
 import net.minecraft.client.gui.GuiGraphics;
@@ -27,21 +28,27 @@ import org.joml.Vector3f;
 /** Chooses dinosaurs: what this is about at the top, the registered ones in the middle, and everyone else around in a list at the bottom. */
 public final class RosterScreen extends AbstractContainerScreen<RosterMenu> {
     private static final int WIDTH = 248;
-    private static final int HEIGHT = 214;
     private static final int MARGIN = 8;
     private static final int INFO_Y = 18;
     private static final int LINE = 11;
     private static final int PLACES_Y = 44;
     private static final int PLACE_HEIGHT = 58;
+    /** The same when there are two rows. */
+    private static final int LOW_PLACE_HEIGHT = 42;
+    /** How many there are next to each other then. */
+    private static final int MANY_COLUMNS = 6;
     private static final int GAP = 4;
-    private static final int LIST_Y = PLACES_Y + PLACE_HEIGHT + 6;
+    private static final int LIST_GAP = 6;
     private static final int ROW_HEIGHT = 24;
     private static final int ROWS = 4;
+    private static final int BOTTOM = 10;
     private static final int ROW_PICTURE = 40;
     private static final int SCROLLBAR = 6;
     /** Share of a picture that the dinosaur fills. Its radius goes to the tip of the tail, so the whole body is shorter than twice that. */
     private static final float FILL_WIDTH = 1.35F;
     private static final float FILL_HEIGHT = 0.8F;
+
+    private static final float SMALLEST_TEXT = 0.5F;
 
     private static final int BODY = 0xFFC6C6C6;
     private static final int BRIGHT = 0xFFFFFFFF;
@@ -68,7 +75,34 @@ public final class RosterScreen extends AbstractContainerScreen<RosterMenu> {
     public RosterScreen(RosterMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         imageWidth = WIDTH;
-        imageHeight = HEIGHT;
+        imageHeight = height(menu.view());
+    }
+
+    /** The server only says how much there is to show once this is open. */
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        if (imageHeight != height(menu.view())) {
+            imageHeight = height(menu.view());
+            topPos = (height - imageHeight) / 2;
+        }
+    }
+
+    private static int height(RosterView view) {
+        return listY(view) + rows(view) * ROW_HEIGHT + BOTTOM;
+    }
+
+    /** Lines of the list. More places leave less room for it. */
+    private static int rows(RosterView view) {
+        return view.rows() > 1 ? ROWS - 1 : ROWS;
+    }
+
+    private static int placeHeight(RosterView view) {
+        return view.rows() > 1 ? LOW_PLACE_HEIGHT : PLACE_HEIGHT;
+    }
+
+    private static int listY(RosterView view) {
+        return PLACES_Y + view.rows() * (placeHeight(view) + GAP) - GAP + LIST_GAP;
     }
 
     @Override
@@ -101,7 +135,7 @@ public final class RosterScreen extends AbstractContainerScreen<RosterMenu> {
 
     private void panel(GuiGraphics graphics) {
         int right = leftPos + WIDTH;
-        int bottom = topPos + HEIGHT;
+        int bottom = topPos + imageHeight;
         graphics.fill(leftPos + 1, topPos, right - 1, bottom, OUTLINE);
         graphics.fill(leftPos, topPos + 1, right, bottom - 1, OUTLINE);
         graphics.fill(leftPos + 1, topPos + 1, right - 1, bottom - 1, DARK);
@@ -117,29 +151,38 @@ public final class RosterScreen extends AbstractContainerScreen<RosterMenu> {
 
     // ---- the registered ones
 
+    private int columns() {
+        return menu.view().rows() > 1 ? MANY_COLUMNS : Math.max(menu.view().places(), 1);
+    }
+
     private int placeWidth() {
-        return (WIDTH - 2 * MARGIN - (menu.view().places() - 1) * GAP) / Math.max(menu.view().places(), 1);
+        return (WIDTH - 2 * MARGIN - (columns() - 1) * GAP) / columns();
     }
 
     private int placeX(int place) {
-        return leftPos + MARGIN + place * (placeWidth() + GAP);
+        return leftPos + MARGIN + place % columns() * (placeWidth() + GAP);
+    }
+
+    private int placeY(int place) {
+        return topPos + PLACES_Y + place / columns() * (placeHeight(menu.view()) + GAP);
     }
 
     private void renderPlaces(GuiGraphics graphics, int mouseX, int mouseY) {
         List<Entry> members = menu.view().members();
         Entry hovered = memberAt(mouseX, mouseY);
         int width = placeWidth();
-        int y = topPos + PLACES_Y;
+        int height = placeHeight(menu.view());
         for (int i = 0; i < menu.view().places(); i++) {
             int x = placeX(i);
+            int y = placeY(i);
             Entry entry = i < members.size() ? members.get(i) : null;
-            slot(graphics, x, y, width, PLACE_HEIGHT, entry != null && entry == hovered && entry.access() != Access.NONE ? HOVERED : SLOT);
+            slot(graphics, x, y, width, height, entry != null && entry == hovered && entry.access() != Access.NONE ? HOVERED : SLOT);
             if (entry != null) {
-                picture(graphics, entry.dinosaur(), x + 1, y + 1, width - 2, PLACE_HEIGHT - 24);
-                small(graphics, entry.dinosaur().name(), x + 3, y + PLACE_HEIGHT - 20, width - 6, LIGHT_TEXT);
-                entry.note().ifPresent(note -> small(graphics, note, x + 3, y + PLACE_HEIGHT - 10, width - 6, DIM_TEXT));
+                picture(graphics, entry.dinosaur(), x + 1, y + 1, width - 2, height - 24);
+                small(graphics, entry.dinosaur().name(), x + 3, y + height - 20, width - 6, LIGHT_TEXT);
+                entry.note().ifPresent(note -> small(graphics, note, x + 3, y + height - 10, width - 6, DIM_TEXT));
             } else {
-                graphics.drawCenteredString(font, "+", x + width / 2, y + PLACE_HEIGHT / 2 - 4, DIM_TEXT);
+                graphics.drawCenteredString(font, "+", x + width / 2, y + height / 2 - 4, DIM_TEXT);
             }
         }
     }
@@ -147,7 +190,7 @@ public final class RosterScreen extends AbstractContainerScreen<RosterMenu> {
     private @Nullable Entry memberAt(double mouseX, double mouseY) {
         List<Entry> members = menu.view().members();
         for (int i = 0; i < members.size(); i++) {
-            if (isHovering(placeX(i) - leftPos, PLACES_Y, placeWidth(), PLACE_HEIGHT, mouseX, mouseY)) {
+            if (isHovering(placeX(i) - leftPos, placeY(i) - topPos, placeWidth(), placeHeight(menu.view()), mouseX, mouseY)) {
                 return members.get(i);
             }
         }
@@ -157,7 +200,7 @@ public final class RosterScreen extends AbstractContainerScreen<RosterMenu> {
     // ---- everyone else
 
     private int maxScroll() {
-        return Math.max(menu.view().others().size() - ROWS, 0);
+        return Math.max(menu.view().others().size() - rows(menu.view()), 0);
     }
 
     private int rowWidth() {
@@ -167,21 +210,22 @@ public final class RosterScreen extends AbstractContainerScreen<RosterMenu> {
     private void renderList(GuiGraphics graphics, int mouseX, int mouseY) {
         List<Entry> others = menu.view().others();
         int x = leftPos + MARGIN;
-        int y = topPos + LIST_Y;
+        int y = topPos + listY(menu.view());
+        int rows = rows(menu.view());
         if (others.isEmpty()) {
-            slot(graphics, x, y, rowWidth(), ROWS * ROW_HEIGHT, SLOT);
-            graphics.drawCenteredString(font, Component.translatable("container.dinomod.roster.empty"), leftPos + WIDTH / 2, y + ROWS * ROW_HEIGHT / 2 - 4, DIM_TEXT);
+            slot(graphics, x, y, rowWidth(), rows * ROW_HEIGHT, SLOT);
+            graphics.drawCenteredString(font, Component.translatable("container.dinomod.roster.empty"), leftPos + WIDTH / 2, y + rows * ROW_HEIGHT / 2 - 4, DIM_TEXT);
             return;
         }
         Entry hovered = otherAt(mouseX, mouseY);
-        for (int row = 0; row < Math.min(ROWS, others.size()); row++) {
+        for (int row = 0; row < Math.min(rows, others.size()); row++) {
             Entry entry = others.get(scroll + row);
             renderRow(graphics, entry, x, y + row * ROW_HEIGHT, entry == hovered);
         }
         if (maxScroll() > 0) {
-            int height = ROWS * ROW_HEIGHT;
+            int height = rows * ROW_HEIGHT;
             int barX = x + rowWidth() + 2;
-            int size = Math.max(height * ROWS / others.size(), 8);
+            int size = Math.max(height * rows / others.size(), 8);
             int top = y + (height - size) * scroll / maxScroll();
             graphics.fill(barX, y, barX + SCROLLBAR, y + height, SLOT_SHADOW);
             graphics.fill(barX, top, barX + SCROLLBAR, top + size, SCROLLER);
@@ -205,10 +249,10 @@ public final class RosterScreen extends AbstractContainerScreen<RosterMenu> {
     }
 
     private @Nullable Entry otherAt(double mouseX, double mouseY) {
-        if (!isHovering(MARGIN, LIST_Y, rowWidth(), ROWS * ROW_HEIGHT - 1, mouseX, mouseY)) {
+        if (!isHovering(MARGIN, listY(menu.view()), rowWidth(), rows(menu.view()) * ROW_HEIGHT - 1, mouseX, mouseY)) {
             return null;
         }
-        int row = scroll + (int) (mouseY - topPos - LIST_Y) / ROW_HEIGHT;
+        int row = scroll + (int) (mouseY - topPos - listY(menu.view())) / ROW_HEIGHT;
         return row < menu.view().others().size() ? menu.view().others().get(row) : null;
     }
 
@@ -242,13 +286,14 @@ public final class RosterScreen extends AbstractContainerScreen<RosterMenu> {
 
     // ---- drawing dinosaurs
 
-    /** Text that shrinks until it fits. */
+    /** Text that shrinks until it fits, but not so much that nobody can read it. */
     private void small(GuiGraphics graphics, Component text, int x, int y, int width, int color) {
-        float scale = Math.min((float) width / font.width(text), 1.0F);
+        float scale = Mth.clamp((float) width / font.width(text), SMALLEST_TEXT, 1.0F);
+        String visible = font.substrByWidth(text, Mth.floor(width / scale)).getString();
         graphics.pose().pushPose();
-        graphics.pose().translate(x + (width - font.width(text) * scale) / 2.0F, y + (font.lineHeight - font.lineHeight * scale) / 2.0F, 0.0F);
+        graphics.pose().translate(x + (width - font.width(visible) * scale) / 2.0F, y + (font.lineHeight - font.lineHeight * scale) / 2.0F, 0.0F);
         graphics.pose().scale(scale, scale, 1.0F);
-        graphics.drawString(font, text, 0, 0, color);
+        graphics.drawString(font, visible, 0, 0, color);
         graphics.pose().popPose();
     }
 

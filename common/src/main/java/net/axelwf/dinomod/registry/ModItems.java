@@ -78,6 +78,9 @@ public final class ModItems {
     public static final RegistrySupplier<Item> WORK_ANTENNA = ITEMS.register(
         "work_antenna", () -> new BlockItem(ModBlocks.WORK_ANTENNA.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
+    public static final RegistrySupplier<Item> HERD_STATION = ITEMS.register(
+        "herd_station", () -> new BlockItem(ModBlocks.HERD_STATION.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
     /** Whose they are is in its components, see {@link net.axelwf.dinomod.remains.Remains}. */
     public static final RegistrySupplier<Item> REMAINS = ITEMS.register(
         "remains", () -> new RemainsItem(ModBlocks.REMAINS.get(), new Item.Properties().stacksTo(1).fireResistant()));

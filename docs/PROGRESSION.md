@@ -1,6 +1,6 @@
 # Progression
 
-**Status:** planned with the owner. The [work antenna](#work-antenna) works, with the Parasaurolophus as the first helper, and tame dinosaurs leave their [remains](#remains-and-cloning). Nothing else is built yet.
+**Status:** planned with the owner. The [work antenna](#work-antenna) works, with the Parasaurolophus as the first helper, tame dinosaurs leave their [remains](#remains-and-cloning), and players lead a [herd](../README.md#your-herd). Nothing else is built yet.
 
 From the first night to the Great Hunt: which dinosaur a player gets when, what it is good for, and what all the breeding is for. **Every dinosaur should help to get the next one.**
 
@@ -14,7 +14,8 @@ From the first night to the Great Hunt: which dinosaur a player gets when, what 
 - Hunts take place in an arena in a dimension of its own, so nobody can build, dig or cheat.
 - Tame dinosaurs can die for good there. A [cloning machine](#remains-and-cloning) brings them back as babies.
 - The helpers start with the Parasaurolophus.
-- One [screen to choose dinosaurs](#choosing-dinosaurs) for everything that needs some: the antenna now, the altar later.
+- One [screen to choose dinosaurs](#choosing-dinosaurs) for everything that needs some: the antenna and the herd station now, the altar later.
+- A herd has 12 points: small ones cost 1, medium ones 2, giants 3. Only those in a herd teleport to their owner, when they are lost.
 
 Everything with a number below is a first value, to tune by playing. What is not in this list is a suggestion.
 
@@ -176,7 +177,7 @@ The offering decides who comes. Most trophies have no other use yet, see [LOOT.m
 1. Work antenna with the Parasaurolophus. **Done**
 2. Nests in the world, parents and the theft, in a session of their own, see [SPAWNING.md](SPAWNING.md)
 3. Hand feeding, then Doedicurus and the other small helpers
-4. Remains. **Done**
+4. Remains and the herd. **Done**
 5. Better [setups for eggs](EGGS.md#setups), breeding and stats
 6. Cloning machine
 7. A first Hunt with predators, to test how many the game can take. Then the others

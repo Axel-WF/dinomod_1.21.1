@@ -148,7 +148,7 @@ public class ChimerarachneEntity extends DinosaurEntity {
         goalSelector.addGoal(4, new SitWhenOrderedToGoal(this));
         goalSelector.addGoal(4, new ScavengeGoal(this, 1.5, LUNGE, true));
         goalSelector.addGoal(4, new ScavengeGoal(this, 1.5, LUNGE, false));
-        goalSelector.addGoal(5, new FollowGoal(this, 1.8));
+        goalSelector.addGoal(5, new FollowGoal(this));
         goalSelector.addGoal(6, new LurkGoal(this, 1.0));
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));

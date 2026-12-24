@@ -146,8 +146,8 @@ Watch one in-game with `/dinomod animate @e[type=dinomod:tyrannosaurus,limit=1,s
 - The Tyrannosaurus needs 30 meals, about 15 minutes, and the Utahraptor 10, about 5 minutes. The Pteranodon needs 10 as well, the Spinosaurus 25 and the Megalodon 35. Beef, porkchop and mutton are whole meals, other raw or cooked meat is half of one. The Pteranodon only eats fish: raw cod and salmon are whole meals, tropical and cooked fish half of one. The same goes for the Spinosaurus, who also takes raw meat for half a meal. For the Megalodon fish is only half a meal. The Triceratops needs 25 and eats plants: hay bales, pumpkins and melons are whole meals, wheat, carrots, potatoes, beetroots, melon slices and apples half of one. The Parasaurolophus needs 12: hay bales, apples and pumpkins are whole meals, wheat, carrots, potatoes, beetroots, melon slices, berries and kelp half of one. The lists are the item tags `dinomod:<species>_favorites` and `dinomod:<species>_foods`. The Ankylosaurus needs 20: hay bales, sweet berries and beetroots are whole meals, wheat, carrots, potatoes, apples, melon slices, glow berries, pumpkins and mushrooms half of one. The Stegosaurus also needs 20, and eats the same as the Triceratops. The Allosaurus needs 18 and the Argentavis 15, and both eat the same as the Tyrannosaurus. The Chimerarachne needs 10. It only takes raw meat, and spider eyes are whole meals, rotten flesh half of one.
 - They only sleep for 10 minutes, so the Tyrannosaurus needs narcotics: use the button in his inventory, or right-click him with one. Each adds 90 torpor, one more minute for him and more for smaller animals.
 - Hurting him sets the taming back, and waking up undoes it. He goes to the player who last fed him or opened his inventory.
-- Once tame, right-click switches between staying and following, and sneaking + right-click opens his inventory. With a saddle on, right-click gets on him instead. He fights for his owner, and eats from his inventory when he is [hungry](#food) or hurt. He never teleports to his owner: looking after him is part of the game.
-- Following, he keeps a distance that fits his size, counted from the end of his body: 4 to 7 blocks of room between him and you. Several of them spread out around you, each in a place of its own, and stroll without walking over you. Stand under one for more than a second or two and he steps aside. He waits longer while you look at him, and stays while you use his inventory (`FollowGoal`, `Company`).
+- Once tame, right-click switches between staying and following, and sneaking + right-click opens his inventory. With a saddle on, right-click gets on him instead. He fights for his owner, and eats from his inventory when he is [hungry](#food) or hurt. He never teleports to his owner, because looking after him is part of the game. Only those in [your herd](#your-herd) do, when they are lost.
+- Following, he keeps a distance that fits his size, counted from the end of his body: 4 to 7 blocks of room between him and you. He runs as fast as you ride, a bit faster to catch up, and heads for where you are going. Several of them spread out around you, each in a place of its own, and stroll without walking over you. Stand under one for more than a second or two and he steps aside. He waits longer while you look at him, and stays while you use his inventory (`FollowGoal`, `Company`).
 - `/dinomod tame <targets>` tames dinosaurs right away.
 
 ## Food
@@ -185,6 +185,30 @@ A Parasaurolophus can gather berries and seeds for you. The plan behind it is in
 - It works up to 24 blocks around, brings everything to the container, and eats some of it. While it works it does not follow you.
 - The light is green when somebody works, yellow when nobody does, and red when the container is full.
 - Players in the same `/team` can move each other's dinosaurs there.
+
+## Your herd
+
+A herd travels close around you and fights when you say so.
+
+- Craft a Herd Station from 4 sticks, a bone, leather or thick hide, and 2 planks. Right-click it and choose your dinosaurs, like at the work antenna.
+- There is room for **12 points**: small ones cost 1, medium ones 2 and giants 3. That is the size of their eggs, and a Megalodon is a giant. Babies cannot join.
+- **Tap H** while you look at an animal to send the herd at it. Tap it while you look at nothing, and they come back. Villagers, golems and pets take the wheel, so that you never hit them by accident.
+- **Hold H** for the wheel, point at an order and let go. You keep walking meanwhile. They hear you from up to 64 blocks away.
+
+| Order | What they do |
+|---|---|
+| Attack | Fight what you were looking at |
+| Follow | Come with you, and stop fighting |
+| Stay | Wait right there |
+| Go home | Walk to the station you used last, and wait there. It has to be within 64 blocks |
+| Add, Remove | Take the dinosaur you look at into the herd, or out of it |
+| Passive | Never fight, unless you tell them to attack |
+| Defensive | Fight whoever hurts you or them, and whoever you hurt. This is normal |
+| Aggressive | Also attack monsters and wild hunters that come close, but never villagers, pets or players |
+
+- They only hurt villagers, golems, pets and other players when those are their target, not when they stand next to it. A dinosaur you ride bites whatever is in front of it.
+- Whoever is stuck or far behind for about 10 seconds turns up near you. Never in a fight, and not in another dimension, in the air or in the water.
+- A dinosaur is either in the herd or at a work antenna.
 
 ## Remains
 

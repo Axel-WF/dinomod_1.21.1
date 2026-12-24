@@ -9,6 +9,7 @@ import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.egg.EggBlock;
 import net.axelwf.dinomod.egg.EggBlockEntity;
 import net.axelwf.dinomod.egg.EggTraits;
+import net.axelwf.dinomod.herd.HerdStationBlock;
 import net.axelwf.dinomod.nest.NestBlock;
 import net.axelwf.dinomod.nest.NestBlockEntity;
 import net.axelwf.dinomod.remains.RemainsBlock;
@@ -45,6 +46,9 @@ public final class ModBlocks {
 
     public static final RegistrySupplier<WorkAntennaBlock> WORK_ANTENNA = BLOCKS.register("work_antenna", () -> new WorkAntennaBlock(BlockBehaviour.Properties.of()
         .mapColor(MapColor.COLOR_ORANGE).strength(1.0F).sound(SoundType.COPPER).noOcclusion().lightLevel(state -> ANTENNA_GLOW).pushReaction(PushReaction.DESTROY)));
+
+    public static final RegistrySupplier<HerdStationBlock> HERD_STATION = BLOCKS.register("herd_station", () -> new HerdStationBlock(BlockBehaviour.Properties.of()
+        .mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD).noOcclusion().ignitedByLava()));
 
     /** No explosion and no piston takes it from its owner. */
     public static final RegistrySupplier<RemainsBlock> REMAINS = BLOCKS.register("remains", () -> new RemainsBlock(BlockBehaviour.Properties.of()

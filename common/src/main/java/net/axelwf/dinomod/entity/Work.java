@@ -60,6 +60,7 @@ public final class Work {
     /** Leaves its old place for this one. */
     public void start(WorkAntennaBlockEntity antenna) {
         leave();
+        dinosaur.herding().leave();
         place = GlobalPos.of(antenna.getLevel().dimension(), antenna.getBlockPos());
         activity = Activity.LOOKING;
         dinosaur.setOrderedToSit(false);

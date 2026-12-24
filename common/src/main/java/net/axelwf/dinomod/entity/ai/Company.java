@@ -20,6 +20,25 @@ final class Company {
     /** How much further away its owner may get before it follows. */
     private static final double SLACK = 3.0;
     private static final double SLACK_SHARE = 0.3;
+    /** Those in a herd stay closer. */
+    private static final double HERD_GAP = 1.5;
+    private static final double HERD_GAP_SHARE = 0.1;
+    private static final double HERD_SLACK = 1.5;
+    private static final double HERD_SLACK_SHARE = 0.1;
+    /** How many ticks ahead of its owner it thinks. */
+    private static final double LEAD_TICKS = 20.0;
+    /** How quickly it notices that its owner changes pace, from 0 to 1. Anyone faster than this has teleported, in blocks per tick. */
+    private static final double ATTENTION = 0.2;
+    private static final double TOP_SPEED = 3.0;
+    private static final int FORGET_TICKS = 40;
+    /** Slower than this its owner stands, in blocks per tick. */
+    private static final double STANDING_SPEED = 0.04;
+    /** How far those in a herd turn around their owner in one go to spread out evenly, and what is even enough, in degrees. */
+    private static final double MAX_TURN = 40.0;
+    private static final double EVEN = 6.0;
+    private static final double TURN_PER_PUSH = 20.0;
+    /** The closer two of them are the more they push each other away, but never more than at this angle. */
+    private static final double CLOSEST_ANGLE = 12.0;
     /** How far apart two of them want to stand, as a share of both their sizes, and how close they put up with. */
     private static final double SPACING = 0.55;
     private static final double TOO_CLOSE = 0.65;
@@ -36,6 +55,10 @@ final class Company {
     private static final double PASSING = 0.8;
 
     private final DinosaurEntity dinosaur;
+    /** How its owner moves, level with the ground and in blocks per tick. */
+    private Vec3 pace = Vec3.ZERO;
+    private Vec3 lastSeen = Vec3.ZERO;
+    private int lastLook = -FORGET_TICKS;
 
     Company(DinosaurEntity dinosaur) {
         this.dinosaur = dinosaur;
@@ -47,19 +70,121 @@ final class Company {
         return owner != null && owner.level() == dinosaur.level() ? owner : null;
     }
 
+    /** Notices how its owner moves. Players do not report their speed to the server, so it is measured. */
+    void watch(LivingEntity owner) {
+        int ticks = dinosaur.tickCount - lastLook;
+        if (ticks <= 0) {
+            return;
+        }
+        Vec3 here = center(owner);
+        Vec3 step = here.subtract(lastSeen).multiply(1.0, 0.0, 1.0).scale(1.0 / ticks);
+        pace = ticks > FORGET_TICKS || step.length() > TOP_SPEED ? Vec3.ZERO : pace.lerp(step, 1.0 - Math.pow(1.0 - ATTENTION, ticks));
+        lastSeen = here;
+        lastLook = dinosaur.tickCount;
+    }
+
+    /** How its owner moves, in blocks per tick. */
+    Vec3 pace() {
+        return pace;
+    }
+
+    boolean isOwnerMoving() {
+        return pace.length() > STANDING_SPEED;
+    }
+
+    /** From where its owner is to where they will be in a moment. */
+    Vec3 lead() {
+        return isOwnerMoving() ? pace.scale(LEAD_TICKS) : Vec3.ZERO;
+    }
+
     /** How far from its owner the middle of its body stays. */
     double distance(LivingEntity owner) {
         double size = dinosaur.bodyRadius();
         double mount = owner.getRootVehicle() instanceof DinosaurEntity other ? other.bodyRadius() : 0.0;
-        return size + GAP + size * GAP_SHARE + mount;
+        boolean close = dinosaur.herding().isMember();
+        return size + mount + (close ? HERD_GAP + size * HERD_GAP_SHARE : GAP + size * GAP_SHARE);
     }
 
     private double farthest(LivingEntity owner) {
-        return distance(owner) + SLACK + dinosaur.bodyRadius() * SLACK_SHARE;
+        double size = dinosaur.bodyRadius();
+        return dinosaur.herding().isMember() ? Math.max(distance(owner), ring(herd())) + HERD_SLACK + size * HERD_SLACK_SHARE
+            : distance(owner) + SLACK + size * SLACK_SHARE;
     }
 
+    /** Whether its owner is too far away, or soon will be. */
     boolean isLeftBehind(LivingEntity owner) {
-        return horizontal(dinosaur.position(), center(owner)) > farthest(owner);
+        double farthest = farthest(owner);
+        return missing(owner, farthest) > 0.0 || horizontal(dinosaur.position(), center(owner).add(lead())) > farthest;
+    }
+
+    /** How much too far away its owner is, in blocks. Counts height as well. */
+    double missing(LivingEntity owner) {
+        return missing(owner, farthest(owner));
+    }
+
+    private double missing(LivingEntity owner, double farthest) {
+        return Math.max(horizontal(dinosaur.position(), center(owner)), Math.abs(dinosaur.getY() - owner.getY())) - farthest;
+    }
+
+    /**
+     * Its place in the herd around its owner. Nobody has a fixed one: they push each other apart until they are all around, and leave the way
+     * ahead free for their owner to see and to go.
+     */
+    Vec3 placeInHerd(LivingEntity owner) {
+        List<DinosaurEntity> herd = herd();
+        Vec3 center = center(owner);
+        double angle = angle(dinosaur.position().subtract(center));
+        double push = isOwnerMoving() ? push(angle, angle(pace), true) : 0.0;
+        for (DinosaurEntity mate : herd) {
+            push += push(angle, angle(mate.position().subtract(center)), dinosaur.getId() > mate.getId());
+        }
+        // Pushes grow with their number, the room for each shrinks with it.
+        double turn = Mth.clamp(push * TURN_PER_PUSH / (herd.size() + 1), -MAX_TURN, MAX_TURN);
+        angle += Math.abs(turn) < EVEN ? 0.0 : turn;
+        double distance = Math.max(distance(owner), ring(herd));
+        return center.add(lead()).add(new Vec3(distance, 0.0, 0.0).yRot((float) -angle * Mth.DEG_TO_RAD));
+    }
+
+    /** How strongly something in one direction from its owner pushes it around them, in the other direction. Whoever is in the same one needs a tie broken. */
+    private static double push(double angle, double other, boolean tie) {
+        double gap = Mth.wrapDegrees(angle - other);
+        double side = Math.abs(gap) < 1.0 ? tie ? 1.0 : -1.0 : Math.signum(gap);
+        // Nothing left on the far side, so that two of them end up opposite of each other.
+        return side * (180.0 / Math.max(Math.abs(gap), CLOSEST_ANGLE) - 1.0);
+    }
+
+    private static double angle(Vec3 way) {
+        return Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG;
+    }
+
+    /** How far from their owner everyone in the herd has room next to each other. */
+    private double ring(List<DinosaurEntity> herd) {
+        double around = dinosaur.bodyRadius();
+        for (DinosaurEntity mate : herd) {
+            around += mate.bodyRadius();
+        }
+        return around * 2.0 * SPACING / Math.TAU;
+    }
+
+    /** The others in its herd that follow their owner right now. */
+    private List<DinosaurEntity> herd() {
+        return others().stream().filter(other -> other.herding().isMember() && other.followsOwner()).toList();
+    }
+
+    /** Free ground around a place where its whole body fits, or null. Starts in one direction, in degrees, and goes around to both sides. */
+    @Nullable Vec3 placeToAppear(Vec3 center, double distance, float yaw) {
+        List<DinosaurEntity> others = others();
+        for (int ring = 0; ring < RINGS; ring++) {
+            for (int i = 0; i < DIRECTIONS; i++) {
+                float turn = (i % 2 == 0 ? i / 2 : -(i + 1) / 2) * 360.0F / DIRECTIONS;
+                Vec3 place = center.add(Vec3.directionFromRotation(0.0F, yaw + turn).scale(distance + ring * dinosaur.bodyRadius()));
+                Vec3 ground = isFree(place, others) ? ground(place) : null;
+                if (ground != null && dinosaur.level().noCollision(dinosaur, dinosaur.getBoundingBox().move(ground.subtract(dinosaur.position())))) {
+                    return ground;
+                }
+            }
+        }
+        return null;
     }
 
     /** Whether it stands on top of its owner, who is not busy with its inventory. */
@@ -102,7 +227,7 @@ final class Company {
     }
 
     private @Nullable Vec3 place(LivingEntity owner, boolean onGround, int from, int to) {
-        Vec3 center = center(owner);
+        Vec3 center = center(owner).add(lead());
         List<DinosaurEntity> others = others();
         double start = Mth.atan2(dinosaur.getZ() - center.z, dinosaur.getX() - center.x);
         for (int ring = 0; ring < RINGS; ring++) {

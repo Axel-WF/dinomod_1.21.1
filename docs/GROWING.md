@@ -9,7 +9,7 @@ Babies like in ARK: a big head on a small body, slowly growing into the full ani
 - A newborn is small, with a big head, big eyes, short legs and a short tail.
 - It grows a little all the time, without jumps, until it looks exactly like an adult today.
 - It keeps its colors for life.
-- It needs protection. It never teleports to its owner, like every other tame.
+- It needs protection. It never teleports to its owner, and it is too young for a [herd](../README.md#your-herd), where that can happen.
 - A neglected baby loses health and can die for good, slowly and with clear signs. Its [wounds](../README.md#wounds) already show lost health, because it wears the skin of an adult. [Hunger](../README.md#food) works, cold comes with hatching, see [TAMING.md](TAMING.md#babies).
 
 | Stage | Grown | What it can do |

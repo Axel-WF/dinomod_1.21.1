@@ -13,14 +13,16 @@ import net.minecraft.network.codec.StreamCodec;
 /**
  * Everything the screen shows, as the server sees it.
  *
+ * @param rows in how many the places are shown
  * @param members everyone who is registered
  * @param others tame dinosaurs around that are not
  */
-public record RosterView(List<Component> info, int places, List<Entry> members, List<Entry> others) {
-    public static final RosterView EMPTY = new RosterView(List.of(), 0, List.of(), List.of());
+public record RosterView(List<Component> info, int places, int rows, List<Entry> members, List<Entry> others) {
+    public static final RosterView EMPTY = new RosterView(List.of(), 0, 1, List.of(), List.of());
     private static final Codec<RosterView> CODEC = RecordCodecBuilder.create(view -> view.group(
         ComponentSerialization.CODEC.listOf().fieldOf("info").forGetter(RosterView::info),
         Codec.INT.fieldOf("places").forGetter(RosterView::places),
+        Codec.INT.fieldOf("rows").forGetter(RosterView::rows),
         Entry.CODEC.listOf().fieldOf("members").forGetter(RosterView::members),
         Entry.CODEC.listOf().fieldOf("others").forGetter(RosterView::others)).apply(view, RosterView::new));
     public static final StreamCodec<RegistryFriendlyByteBuf, RosterView> STREAM_CODEC = ByteBufCodecs.fromCodecWithRegistries(CODEC);

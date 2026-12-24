@@ -75,7 +75,7 @@ public final class RosterMenu extends AbstractContainerMenu {
         List<Member> members = host.members();
         List<Entry> others = around().filter(dinosaur -> !isMember(dinosaur.getUUID())).map(this::candidate)
             .sorted(Comparator.comparing(Entry::access).thenComparingInt(Entry::distance)).toList();
-        return new RosterView(host.info(), host.places(), members.stream().map(this::member).toList(), others);
+        return new RosterView(host.info(), host.places(), host.rows(), members.stream().map(this::member).toList(), others);
     }
 
     /** All tame dinosaurs close enough that this player may move. */
@@ -97,9 +97,8 @@ public final class RosterMenu extends AbstractContainerMenu {
         if (objection == null && host.members().size() >= host.places()) {
             objection = Component.translatable("container.dinomod.roster.full");
         }
-        boolean taken = objection == null && host.isTakenElsewhere(dinosaur);
-        Optional<Component> note = taken ? Optional.of(Component.translatable("container.dinomod.roster.taken")) : Optional.ofNullable(objection);
-        return entry(dinosaur, note, objection != null ? Access.NONE : taken ? Access.TAKEN : Access.FREE);
+        Component duty = objection == null ? host.duty(dinosaur) : null;
+        return entry(dinosaur, Optional.ofNullable(objection != null ? objection : duty), objection != null ? Access.NONE : duty != null ? Access.TAKEN : Access.FREE);
     }
 
     private Entry member(Member member) {

@@ -171,7 +171,7 @@ public class StegosaurusEntity extends DinosaurEntity {
         goalSelector.addGoal(4, new GrazeGoal(this, MOUTH_DISTANCE, true));
         goalSelector.addGoal(4, new ScavengeGoal(this, 1.3, MOUTH, true));
         goalSelector.addGoal(4, new ScavengeGoal(this, 1.3, MOUTH, false));
-        goalSelector.addGoal(5, new FollowGoal(this, RUN_SPEED));
+        goalSelector.addGoal(5, new FollowGoal(this));
         goalSelector.addGoal(6, new HerdGoal(this, 1.1));
         goalSelector.addGoal(7, new GrazeGoal(this, MOUTH_DISTANCE, false));
         goalSelector.addGoal(8, new StrollGoal(this, 1.0));

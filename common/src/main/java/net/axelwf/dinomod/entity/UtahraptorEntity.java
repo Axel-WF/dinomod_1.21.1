@@ -116,7 +116,7 @@ public class UtahraptorEntity extends DinosaurEntity {
         goalSelector.addGoal(4, new SitWhenOrderedToGoal(this));
         goalSelector.addGoal(4, new ScavengeGoal(this, 1.5, new HuntGoal.Reach(3.3F, 6.2F), true));
         goalSelector.addGoal(4, new ScavengeGoal(this, 1.5, new HuntGoal.Reach(3.3F, 6.2F), false));
-        goalSelector.addGoal(5, new FollowGoal(this, 1.8));
+        goalSelector.addGoal(5, new FollowGoal(this));
         goalSelector.addGoal(6, new HerdGoal(this, 1.2));
         goalSelector.addGoal(7, new StrollGoal(this, 1.0));
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 24.0F));

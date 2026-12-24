@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "#dinomod:nests"
+    "#dinomod:nests",
+    "dinomod:herd_station"
   ]
 }

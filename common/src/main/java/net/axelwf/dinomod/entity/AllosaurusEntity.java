@@ -118,7 +118,7 @@ public class AllosaurusEntity extends DinosaurEntity {
         goalSelector.addGoal(4, new SitWhenOrderedToGoal(this));
         goalSelector.addGoal(4, new ScavengeGoal(this, 1.4, LUNGE, true));
         goalSelector.addGoal(4, new ScavengeGoal(this, 1.4, LUNGE, false));
-        goalSelector.addGoal(5, new FollowGoal(this, 1.7));
+        goalSelector.addGoal(5, new FollowGoal(this));
         goalSelector.addGoal(6, new HerdGoal(this, 1.15));
         goalSelector.addGoal(7, new StrollGoal(this, 1.0));
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 28.0F));

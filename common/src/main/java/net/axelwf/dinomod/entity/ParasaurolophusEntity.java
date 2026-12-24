@@ -132,7 +132,7 @@ public class ParasaurolophusEntity extends DinosaurEntity {
         goalSelector.addGoal(5, new GrazeGoal(this, MOUTH_DISTANCE, true));
         goalSelector.addGoal(5, new ScavengeGoal(this, 1.5, new HuntGoal.Reach(3.0F, 5.0F), true));
         goalSelector.addGoal(5, new ScavengeGoal(this, 1.5, new HuntGoal.Reach(3.0F, 5.0F), false));
-        goalSelector.addGoal(6, new FollowGoal(this, RUN_SPEED));
+        goalSelector.addGoal(6, new FollowGoal(this));
         goalSelector.addGoal(6, new WorkGoal(this, JOB));
         goalSelector.addGoal(7, new HerdGoal(this, 1.2));
         goalSelector.addGoal(8, new GrazeGoal(this, MOUTH_DISTANCE, false));

@@ -118,7 +118,7 @@ public class PteranodonEntity extends DinosaurEntity {
         goalSelector.addGoal(5, new ScavengeGoal(this, 1.5, new HuntGoal.Reach(3.2F, 5.8F), true));
         goalSelector.addGoal(5, new ScavengeGoal(this, 1.5, new HuntGoal.Reach(3.2F, 5.8F), false));
         goalSelector.addGoal(6, new FlyAfterOwnerGoal(this));
-        goalSelector.addGoal(7, new FollowGoal(this, 1.8));
+        goalSelector.addGoal(7, new FollowGoal(this));
         goalSelector.addGoal(8, new SoarGoal(this, false));
         goalSelector.addGoal(9, new StrollGoal(this, 1.0));
         goalSelector.addGoal(10, new LookAtPlayerGoal(this, Player.class, 16.0F));
