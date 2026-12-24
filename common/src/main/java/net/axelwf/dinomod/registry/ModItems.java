@@ -7,6 +7,7 @@ import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.egg.EggItem;
 import net.axelwf.dinomod.item.DinosaurSaddleItem;
 import net.axelwf.dinomod.item.TranquilizerArrowItem;
+import net.axelwf.dinomod.remains.RemainsItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
@@ -60,6 +61,10 @@ public final class ModItems {
 
     public static final RegistrySupplier<Item> WORK_ANTENNA = ITEMS.register(
         "work_antenna", () -> new BlockItem(ModBlocks.WORK_ANTENNA.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    /** Whose they are is in its components, see {@link net.axelwf.dinomod.remains.Remains}. */
+    public static final RegistrySupplier<Item> REMAINS = ITEMS.register(
+        "remains", () -> new RemainsItem(ModBlocks.REMAINS.get(), new Item.Properties().stacksTo(1).fireResistant()));
 
     public static final RegistrySupplier<Item> NARCOTIC = ITEMS.register(
         "narcotic", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));

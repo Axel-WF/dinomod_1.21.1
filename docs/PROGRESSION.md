@@ -1,6 +1,6 @@
 # Progression
 
-**Status:** planned with the owner. The [work antenna](#work-antenna) works, with the Parasaurolophus as the first helper. Nothing else is built yet.
+**Status:** planned with the owner. The [work antenna](#work-antenna) works, with the Parasaurolophus as the first helper, and tame dinosaurs leave their [remains](#remains-and-cloning). Nothing else is built yet.
 
 From the first night to the Great Hunt: which dinosaur a player gets when, what it is good for, and what all the breeding is for. **Every dinosaur should help to get the next one.**
 
@@ -114,12 +114,14 @@ Helpers stay slower than a player who does it himself, or a farm built with reds
 
 ## Remains and cloning
 
-- When a tame dinosaur dies, it leaves its **remains**: one item with its species, colors, sex, stats and name. **Build this long before the machine,** so that nobody loses one for good until then.
+- **Built:** when a tame dinosaur dies, it leaves its **remains**, a small pile of bones with its species, colors, sex, name and the bonus from its egg. Stats join them once they exist, see `Remains`.
+  - Small ones leave it at once. The body of a big one has to go first: cut up, eaten or rotted. The owner gets a message with the place.
+  - Sneak and right-click picks it up, and players can put it down anywhere, for example in a graveyard.
+  - Explosions, fire and pistons do nothing to it, and as an item it never disappears. Breaking the pile in creative mode or dropping the item into the void does destroy it, like any other item, and other players can take it. It lands on solid ground below or close by. Without any, as in the void or in the middle of a lava lake, its owner gets it, and when he is not there it waits at the spawn point of the world.
 - The **cloning machine** is a big glass tank full of liquid, like the one Mewtwo comes from. The baby floats inside and grows until the tank opens.
 - It comes out as a **baby** and has to grow up again. So death costs time, but not the bloodline.
 - One set of remains makes one baby, so nobody can copy his best dinosaur.
 - It costs a lot of power and material, and belongs to the end of stage 4.
-- Remains touch `die`, `becomeCarcass` and `Carcass`.
 
 ## The Great Hunt
 
@@ -174,7 +176,7 @@ The offering decides who comes. Most trophies have no other use yet, see [LOOT.m
 1. Work antenna with the Parasaurolophus. **Done**
 2. Nests in the world, parents and the theft, in a session of their own, see [SPAWNING.md](SPAWNING.md)
 3. Hand feeding, then Doedicurus and the other small helpers
-4. Remains
+4. Remains. **Done**
 5. Better [setups for eggs](EGGS.md#setups), breeding and stats
 6. Cloning machine
 7. A first Hunt with predators, to test how many the game can take. Then the others

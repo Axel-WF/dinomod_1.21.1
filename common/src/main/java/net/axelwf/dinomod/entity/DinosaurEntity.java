@@ -24,6 +24,7 @@ import net.axelwf.dinomod.entity.hitbox.HitboxRig;
 import net.axelwf.dinomod.inventory.DinosaurMenu;
 import net.axelwf.dinomod.mixin.EntityAccessor;
 import net.axelwf.dinomod.registry.ModItems;
+import net.axelwf.dinomod.remains.Remains;
 import net.axelwf.dinomod.work.Job;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -965,12 +966,22 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     @Override
     public void die(DamageSource source) {
+        boolean before = dead;
         super.die(source);
+        // Mods for NeoForge can stop it from dying.
+        if (before || !dead) {
+            return;
+        }
         if (carcass.isFilled()) {
             becomeCarcass();
             if (!isKnockedOut()) {
                 passOut();
             }
+            if (isTame() && getOwner() instanceof ServerPlayer owner) {
+                owner.sendSystemMessage(Component.translatable("remains.dinomod.body", getName()));
+            }
+        } else {
+            Remains.leave(this);
         }
     }
 

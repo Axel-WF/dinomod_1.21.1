@@ -5,6 +5,7 @@ import dev.architectury.registry.registries.RegistrySupplier;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.egg.DinosaurEgg;
 import net.axelwf.dinomod.egg.EggCare;
+import net.axelwf.dinomod.remains.Remains;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 
@@ -18,6 +19,9 @@ public final class ModComponents {
     /** Only on eggs that somebody has looked after already. */
     public static final RegistrySupplier<DataComponentType<EggCare>> EGG_CARE = COMPONENTS.register("egg_care",
         () -> DataComponentType.<EggCare>builder().persistent(EggCare.CODEC).networkSynchronized(EggCare.STREAM_CODEC).build());
+
+    public static final RegistrySupplier<DataComponentType<Remains>> REMAINS = COMPONENTS.register("remains",
+        () -> DataComponentType.<Remains>builder().persistent(Remains.CODEC).networkSynchronized(Remains.STREAM_CODEC).build());
 
     private ModComponents() {
     }

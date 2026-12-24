@@ -168,6 +168,13 @@ public record DinosaurEgg(EntityType<?> species, Map<Integer, DinosaurColor> col
         strengthen(baby, Attributes.MOVEMENT_SPEED, Math.sqrt(1.0 + bonus) - 1.0);
     }
 
+    /** What a hatched dinosaur still has of the care for its egg, see {@link #hatch}. */
+    public static float careOf(DinosaurEntity dinosaur) {
+        AttributeInstance health = dinosaur.getAttribute(Attributes.MAX_HEALTH);
+        AttributeModifier bonus = health == null ? null : health.getModifier(CARE);
+        return bonus == null ? 0.0F : (float) Mth.clamp(bonus.amount() / CARE_BONUS, 0.0, 1.0);
+    }
+
     private static void strengthen(DinosaurEntity baby, Holder<Attribute> attribute, double bonus) {
         AttributeInstance instance = baby.getAttribute(attribute);
         if (instance != null && bonus > 0.0) {

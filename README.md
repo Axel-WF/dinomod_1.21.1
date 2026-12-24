@@ -182,6 +182,14 @@ A Parasaurolophus can gather berries and seeds for you. The plan behind it is in
 - The light is green when somebody works, yellow when nobody does, and red when the container is full.
 - Players in the same `/team` can move each other's dinosaurs there.
 
+## Remains
+
+When a tame dinosaur dies, it leaves a small pile of bones that remembers its species, colors, sex and name. Keep it: a machine to bring it back as a baby is [planned](docs/PROGRESSION.md#remains-and-cloning).
+
+- Small ones leave it at once. Cut up the body of a big one to get it, or wait until it is gone. The chat says where it lies.
+- Sneak and right-click with empty hands picks it up. Right-click says who it was.
+- It never disappears, and fire, lava and explosions do nothing to it. Only the void destroys it, and breaking the pile in creative mode.
+
 ## Growing
 
 Babies hatch from [eggs](docs/EGGS.md): place one 2 blocks from a campfire, cover it with straw every evening and give it water. Nothing lays eggs yet, so get one from creative mode or with `/dinomod egg <species>`. `/gamerule dinomodHatchingSpeed <percent>` changes how fast they hatch. How growing works is in [GROWING.md](docs/GROWING.md), and how to make the babies of a new species in [BABY_GUIDE.md](docs/BABY_GUIDE.md).

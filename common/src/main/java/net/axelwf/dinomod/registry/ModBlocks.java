@@ -11,6 +11,8 @@ import net.axelwf.dinomod.egg.EggBlockEntity;
 import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.nest.NestBlock;
 import net.axelwf.dinomod.nest.NestBlockEntity;
+import net.axelwf.dinomod.remains.RemainsBlock;
+import net.axelwf.dinomod.remains.RemainsBlockEntity;
 import net.axelwf.dinomod.work.WorkAntennaBlock;
 import net.axelwf.dinomod.work.WorkAntennaBlockEntity;
 import net.minecraft.core.registries.Registries;
@@ -44,6 +46,10 @@ public final class ModBlocks {
     public static final RegistrySupplier<WorkAntennaBlock> WORK_ANTENNA = BLOCKS.register("work_antenna", () -> new WorkAntennaBlock(BlockBehaviour.Properties.of()
         .mapColor(MapColor.COLOR_ORANGE).strength(1.0F).sound(SoundType.COPPER).noOcclusion().lightLevel(state -> ANTENNA_GLOW).pushReaction(PushReaction.DESTROY)));
 
+    /** No explosion and no piston takes it from its owner. */
+    public static final RegistrySupplier<RemainsBlock> REMAINS = BLOCKS.register("remains", () -> new RemainsBlock(BlockBehaviour.Properties.of()
+        .mapColor(MapColor.SAND).strength(1.0F, 1200.0F).sound(SoundType.BONE_BLOCK).noOcclusion().forceSolidOn().pushReaction(PushReaction.BLOCK)));
+
     public static final RegistrySupplier<BlockEntityType<EggBlockEntity>> EGG_ENTITY = ENTITIES.register("egg",
         () -> BlockEntityType.Builder.of(EggBlockEntity::new, EGG.get()).build(null));
 
@@ -52,6 +58,9 @@ public final class ModBlocks {
 
     public static final RegistrySupplier<BlockEntityType<WorkAntennaBlockEntity>> WORK_ANTENNA_ENTITY = ENTITIES.register("work_antenna",
         () -> BlockEntityType.Builder.of(WorkAntennaBlockEntity::new, WORK_ANTENNA.get()).build(null));
+
+    public static final RegistrySupplier<BlockEntityType<RemainsBlockEntity>> REMAINS_ENTITY = ENTITIES.register("remains",
+        () -> BlockEntityType.Builder.of(RemainsBlockEntity::new, REMAINS.get()).build(null));
 
     private ModBlocks() {
     }

@@ -39,6 +39,7 @@ For an adult. Trophies only drop when a player or his dinosaur made the kill.
 - `/kill` and the void leave no body. `/kill` also removes one that is already there.
 - `Food.wants` and `Food.eat` work with a body like with an item on the ground, and `ScavengeGoal` goes for both.
 - Killing a big one is no instant meal (`killedEntity`), the hunter has to eat from the body. So `HuntPreyGoal` and `SmellPreyGoal` pause while `Food.findBody` finds one. Otherwise it would kill one animal after the other and never eat.
+- A tame one also leaves its [remains](PROGRESSION.md#remains-and-cloning) when its body is gone (`Carcass.vanish`), or right away when it leaves none (`DinosaurEntity.die`). They are no loot, so `doMobLoot` does not matter.
 - Hits by a player's dinosaur count for the player. Vanilla only does that for wolves.
 
 ## A new species

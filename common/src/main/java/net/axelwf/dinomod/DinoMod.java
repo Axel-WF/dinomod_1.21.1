@@ -17,6 +17,7 @@ import net.axelwf.dinomod.registry.ModEntityTypes;
 import net.axelwf.dinomod.registry.ModGameRules;
 import net.axelwf.dinomod.registry.ModItems;
 import net.axelwf.dinomod.registry.ModMenus;
+import net.axelwf.dinomod.remains.Remains;
 import net.minecraft.resources.ResourceLocation;
 
 public final class DinoMod {
@@ -41,6 +42,7 @@ public final class DinoMod {
         ModItems.register();
         ModMenus.register();
         ModGameRules.register();
+        Remains.register();
         RiderActionPayload.register();
         RosterMovePayload.register();
         EnvExecutor.runInEnv(Env.SERVER, () -> () -> NetworkManager.registerS2CPayloadType(RosterViewPayload.TYPE, RosterViewPayload.CODEC));

@@ -2,6 +2,7 @@ package net.axelwf.dinomod.entity;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.axelwf.dinomod.remains.Remains;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -163,6 +164,7 @@ public final class Carcass {
             Vec3 center = body.getCenter();
             level.sendParticles(ParticleTypes.POOF, center.x, center.y, center.z, CLOUDS, body.getXsize() / 4.0, body.getYsize() / 4.0, body.getZsize() / 4.0, 0.02);
         }
+        Remains.leave(dinosaur);
         dinosaur.discard();
     }
 

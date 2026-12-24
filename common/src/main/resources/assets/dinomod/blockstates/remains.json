@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dinomod:block/remains"
+    },
+    "facing=east": {
+      "model": "dinomod:block/remains",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dinomod:block/remains",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dinomod:block/remains",
+      "y": 270
+    }
+  }
+}
