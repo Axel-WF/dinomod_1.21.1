@@ -10,6 +10,9 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.ProjectileDeflection;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
@@ -47,6 +50,20 @@ public final class DinosaurPart extends Entity {
     @Override
     public EntityDimensions getDimensions(Pose pose) {
         return (dinosaur.isLyingDown() ? lying : dinosaur.isFree() ? free : standing).scale(dinosaur.getScale() * dinosaur.boneSize(bone));
+    }
+
+    /** Plates send arrows back, also those of whoever wants to put it to sleep. */
+    public boolean deflects(Projectile projectile) {
+        return region == HitRegion.PLATE && projectile instanceof AbstractArrow && dinosaur.isAlive();
+    }
+
+    @Override
+    public ProjectileDeflection deflection(Projectile projectile) {
+        if (!deflects(projectile)) {
+            return ProjectileDeflection.NONE;
+        }
+        dinosaur.playDeflection();
+        return ProjectileDeflection.REVERSE;
     }
 
     @Override

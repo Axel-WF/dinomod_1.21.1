@@ -16,9 +16,11 @@
 |---|---|---|---|
 | Tyrannosaurus | large | 60 | 40 to 70 |
 | Spinosaurus | large | 60 | 60 to 90 |
-| Triceratops, Ankylosaurus | medium | 60 | 40 to 70 |
+| Triceratops, Ankylosaurus, Stegosaurus | medium | 60 | 40 to 70 |
+| Allosaurus, Argentavis | medium | 45 | 40 to 70 |
 | Parasaurolophus | medium | 30 | 40 to 70 |
 | Utahraptor | small | 30 | 25 to 55 |
+| Chimerarachne | small | 30 | 45 to 75 |
 | Pteranodon | small | 30 | 60 to 90 |
 
 These numbers are in `EggTraits` of each species, and the rest in `EggCare` and `EggBlockEntity`. Only eggs in loaded chunks change.

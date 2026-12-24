@@ -37,6 +37,8 @@ public final class Flying {
     /** Its way has to be this steep, and this many times faster than normal, to count as a dive. */
     private static final float DIVE_WAY = 40.0F;
     private static final float DIVE_PACE = 1.4F;
+    /** Steepest way down it takes by itself when it does not want to stop there. */
+    private static final float STOOP_WAY = 45.0F;
     /** How long after pulling out of a dive it still counts as one, in ticks. */
     private static final int DIVE_MEMORY = 5;
     /** Blocks per second under which it hovers. */
@@ -74,6 +76,7 @@ public final class Flying {
     private @Nullable Touch touch;
     private @Nullable Vec3 destination;
     private float destinationSpeed;
+    private boolean stopsThere;
     private int ticksSinceDive = DIVE_MEMORY + 1;
     private float divePace;
 
@@ -115,6 +118,13 @@ public final class Flying {
     public void flyTowards(Vec3 place, float blocksPerSecond) {
         destination = place;
         destinationSpeed = blocksPerSecond;
+        stopsThere = true;
+    }
+
+    /** The same without slowing down in front of it. */
+    public void flyThrough(Vec3 place, float blocksPerSecond) {
+        flyTowards(place, blocksPerSecond);
+        stopsThere = false;
     }
 
     /** Blocks per second without hurrying, and with. */
@@ -157,7 +167,8 @@ public final class Flying {
             go(new Course(dinosaur.getYRot(), 0.0F, 0.0F, true));
             return;
         }
-        go(wayFinder.course(destination.subtract(dinosaur.position()), destinationSpeed, DIVE_WAY));
+        Vec3 way = destination.subtract(dinosaur.position());
+        go(stopsThere ? wayFinder.course(way, destinationSpeed, DIVE_WAY) : wayFinder.courseThrough(way, destinationSpeed, STOOP_WAY));
         destination = null;
     }
 
@@ -305,7 +316,7 @@ public final class Flying {
     }
 
     private boolean canStrike(LivingEntity target) {
-        return !struck.contains(target) && dinosaur.canBite(target) && target.canBeSeenAsEnemy();
+        return dinosaur.action() != DinosaurAction.GRAB && !struck.contains(target) && dinosaur.canBite(target) && target.canBeSeenAsEnemy();
     }
 
     private void splash(AABB middle) {

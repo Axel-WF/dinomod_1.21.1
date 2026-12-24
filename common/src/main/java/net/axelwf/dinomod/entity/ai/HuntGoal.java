@@ -25,6 +25,8 @@ public class HuntGoal extends Goal {
     private static final int AIM_TICKS = 5;
     private static final float MAX_ANGLE = 18.0F;
     private static final float BACK_UP_SPEED = -0.5F;
+    /** How far under its feet its jaws reach. In blocks at scale 1. */
+    private static final double DEEPEST_BITE = 2.0;
     /** Blocks per tick under which a target counts as standing still. */
     private static final double STANDING_SPEED = 0.06;
     private static final double VELOCITY_SMOOTHING = 0.3;
@@ -126,7 +128,7 @@ public class HuntGoal extends Goal {
         ownVelocity = dinosaur.position().subtract(ownPosition).multiply(1.0, 0.0, 1.0);
         ownPosition = dinosaur.position();
         dinosaur.getLookControl().setLookAt(target, dinosaur.getHeadRotSpeed(), dinosaur.getMaxHeadXRot());
-        Vec3 point = DinosaurEntity.closestPoint(target, dinosaur.getEyePosition());
+        Vec3 point = placeToBite(target);
         if (dinosaur.isRooted()) {
             dinosaur.getNavigation().stop();
             if (dinosaur.action() == DinosaurAction.ROAR || dinosaur.action() == DinosaurAction.SCRAPE || !dinosaur.action().isWhip() && dinosaur.actionTicks() < AIM_TICKS) {
@@ -147,6 +149,22 @@ public class HuntGoal extends Goal {
         }
     }
 
+    /**
+     * Its closest point, unless that is too close for the jaws. Something huge can begin right here and still have enough body where the jaws
+     * come down. If it does not, this is its middle: the closest point is somewhere else in every tick, so whoever turns towards that while
+     * backing up never gets anywhere.
+     */
+    private Vec3 placeToBite(LivingEntity target) {
+        Vec3 closest = DinosaurEntity.closestPoint(target, dinosaur.getEyePosition());
+        if (distance(closest) >= lunge.min()) {
+            return closest;
+        }
+        Vec3 way = target.position().subtract(dinosaur.position()).multiply(1.0, 0.0, 1.0).normalize();
+        Vec3 jaws = new Vec3(dinosaur.getX(), closest.y, dinosaur.getZ()).add(way.scale((lunge.min() + lunge.max()) / 2.0 * dinosaur.getScale()));
+        Vec3 inReach = DinosaurEntity.closestPoint(target, jaws);
+        return distance(inReach) >= lunge.min() ? inReach : new Vec3(target.getX(), closest.y, target.getZ());
+    }
+
     /** Goes for the target. Runs every tick in which it is free to move. */
     protected void attack(LivingEntity target, Vec3 point) {
         if (targetVelocity.length() < STANDING_SPEED && distance(point) <= lunge.max()) {
@@ -163,11 +181,16 @@ public class HuntGoal extends Goal {
 
     /** False once it stands right under the target, or as close as any path leads. */
     protected boolean canReach(LivingEntity target, Vec3 point) {
-        return distance(point) <= lunge.max() ? !isTooHigh(target) : clearRun || !navigation().isDone();
+        return distance(point) <= lunge.max() ? !isTooHigh(target) && !isTooLow(target) : clearRun || !navigation().isDone();
     }
 
     protected boolean isTooHigh(LivingEntity target) {
         return target.getY() - dinosaur.getY() > maxBiteHeight * dinosaur.getScale();
+    }
+
+    /** Like at the foot of the cliff it stands on. */
+    private boolean isTooLow(LivingEntity target) {
+        return dinosaur.getY() - target.getBoundingBox().maxY > DEEPEST_BITE * dinosaur.getScale();
     }
 
     protected double distance(Vec3 point) {
@@ -178,7 +201,7 @@ public class HuntGoal extends Goal {
     protected void corner(LivingEntity target, Vec3 point) {
         dinosaur.getNavigation().stop();
         float angle = dinosaur.turnTowards(point);
-        if (isTooHigh(target)) {
+        if (isTooHigh(target) || isTooLow(target)) {
             roar();
         } else if (distance(point) < lunge.min()) {
             dinosaur.getMoveControl().strafe(BACK_UP_SPEED, 0.0F);

@@ -96,7 +96,8 @@ public final class BedrockGeometry {
             return Direction.WEST;
         }
         if (size[1] == 0.0F) {
-            return Direction.UP;
+            // Model parts are upside down, so this is the side seen from above
+            return Direction.DOWN;
         }
         return size[2] == 0.0F ? Direction.NORTH : null;
     }

@@ -6,7 +6,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
-/** What a wild one does all day: takes off, flies rounds over the nearest shore, and comes down to rest. */
+/** What a wild one does all day: takes off, flies rounds over the nearest shore or the highest place around, and comes down to rest. */
 public final class SoarGoal extends FlyGoal {
     /** On average, in ticks. */
     private static final int REST_TICKS = 1200;
@@ -18,7 +18,11 @@ public final class SoarGoal extends FlyGoal {
     private static final double MORE_RADIUS = 12.0;
     private static final double MIN_HEIGHT = 11.0;
     private static final double MORE_HEIGHT = 9.0;
+    /** How much wider and higher the rounds above a peak are. */
+    private static final double PEAK_SCALE = 1.8;
     private static final double LANDING_RADIUS = 20.0;
+
+    private final boolean likesPeaks;
 
     private Vec3 center = Vec3.ZERO;
     private double radius;
@@ -26,8 +30,10 @@ public final class SoarGoal extends FlyGoal {
     private boolean clockwise;
     private int landAt;
 
-    public SoarGoal(DinosaurEntity dinosaur) {
+    /** @param likesPeaks whether it prefers mountains to the water */
+    public SoarGoal(DinosaurEntity dinosaur, boolean likesPeaks) {
         super(dinosaur);
+        this.likesPeaks = likesPeaks;
     }
 
     /** Also takes over when it is already in the air for another reason, so that it looks for a good place to land. */
@@ -45,9 +51,10 @@ public final class SoarGoal extends FlyGoal {
     @Override
     public void start() {
         super.start();
-        center = findShore();
-        radius = MIN_RADIUS + dinosaur.getRandom().nextDouble() * MORE_RADIUS;
-        height = MIN_HEIGHT + dinosaur.getRandom().nextDouble() * MORE_HEIGHT;
+        double scale = likesPeaks ? PEAK_SCALE : 1.0;
+        center = likesPeaks ? findPeak() : findShore();
+        radius = (MIN_RADIUS + dinosaur.getRandom().nextDouble() * MORE_RADIUS) * scale;
+        height = (MIN_HEIGHT + dinosaur.getRandom().nextDouble() * MORE_HEIGHT) * scale;
         clockwise = dinosaur.getRandom().nextBoolean();
         landAt = dinosaur.tickCount + MIN_FLIGHT + dinosaur.getRandom().nextInt(MORE_FLIGHT);
     }
@@ -75,6 +82,22 @@ public final class SoarGoal extends FlyGoal {
             }
         }
         return here;
+    }
+
+    /** The highest ground around here. */
+    private Vec3 findPeak() {
+        Vec3 best = dinosaur.position();
+        double highest = groundAt(best);
+        for (double distance = 16.0; distance <= SEARCH_DISTANCE; distance += 16.0) {
+            for (int i = 0; i < DIRECTIONS; i++) {
+                Vec3 place = dinosaur.position().add(Vec3.directionFromRotation(0.0F, i * 360.0F / DIRECTIONS).scale(distance));
+                if (groundAt(place) > highest) {
+                    highest = groundAt(place);
+                    best = place;
+                }
+            }
+        }
+        return best;
     }
 
     private boolean isWater(Vec3 place) {

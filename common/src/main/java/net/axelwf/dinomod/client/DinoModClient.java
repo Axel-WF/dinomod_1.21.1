@@ -14,12 +14,16 @@ import net.axelwf.dinomod.client.renderer.TranquilizerArrowRenderer;
 import net.axelwf.dinomod.client.screen.DinosaurScreen;
 import net.axelwf.dinomod.client.screen.RosterScreen;
 import net.axelwf.dinomod.egg.DinosaurEgg;
+import net.axelwf.dinomod.entity.AllosaurusEntity;
 import net.axelwf.dinomod.entity.AnkylosaurusEntity;
+import net.axelwf.dinomod.entity.ArgentavisEntity;
+import net.axelwf.dinomod.entity.ChimerarachneEntity;
 import net.axelwf.dinomod.entity.DinosaurColor;
 import net.axelwf.dinomod.entity.MegalodonEntity;
 import net.axelwf.dinomod.entity.ParasaurolophusEntity;
 import net.axelwf.dinomod.entity.PteranodonEntity;
 import net.axelwf.dinomod.entity.SpinosaurusEntity;
+import net.axelwf.dinomod.entity.StegosaurusEntity;
 import net.axelwf.dinomod.entity.TriceratopsEntity;
 import net.axelwf.dinomod.entity.TyrannosaurusEntity;
 import net.axelwf.dinomod.entity.UtahraptorEntity;
@@ -29,6 +33,7 @@ import net.axelwf.dinomod.registry.ModEntityTypes;
 import net.axelwf.dinomod.registry.ModItems;
 import net.axelwf.dinomod.registry.ModMenus;
 import net.axelwf.dinomod.roster.RosterMenu;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.util.FastColor;
 
 public final class DinoModClient {
@@ -50,7 +55,12 @@ public final class DinoModClient {
         EntityRendererRegistry.register(ModEntityTypes.TRICERATOPS, context -> new DinosaurRenderer<>(context, TriceratopsEntity.SPECIES, 3.0F));
         EntityRendererRegistry.register(ModEntityTypes.PARASAUROLOPHUS, context -> new DinosaurRenderer<>(context, ParasaurolophusEntity.SPECIES, 2.0F));
         EntityRendererRegistry.register(ModEntityTypes.ANKYLOSAURUS, context -> new DinosaurRenderer<>(context, AnkylosaurusEntity.SPECIES, 3.0F));
+        EntityRendererRegistry.register(ModEntityTypes.STEGOSAURUS, context -> new DinosaurRenderer<>(context, StegosaurusEntity.SPECIES, 2.8F));
+        EntityRendererRegistry.register(ModEntityTypes.ALLOSAURUS, context -> new DinosaurRenderer<>(context, AllosaurusEntity.SPECIES, 2.2F));
+        EntityRendererRegistry.register(ModEntityTypes.ARGENTAVIS, context -> new DinosaurRenderer<>(context, ArgentavisEntity.SPECIES, 1.6F));
+        EntityRendererRegistry.register(ModEntityTypes.CHIMERARACHNE, context -> new DinosaurRenderer<>(context, ChimerarachneEntity.SPECIES, 1.5F));
         EntityRendererRegistry.register(ModEntityTypes.TRANQUILIZER_ARROW, TranquilizerArrowRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.SILK_BALL, ThrownItemRenderer::new);
         ModBlocks.EGG_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, EggRenderer::new));
         ModBlocks.NEST_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, NestRenderer::new));
         ColorHandlerRegistry.registerItemColors((stack, layer) -> {

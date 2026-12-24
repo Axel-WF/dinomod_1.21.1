@@ -6,15 +6,20 @@ import dev.architectury.registry.registries.RegistrySupplier;
 import java.util.List;
 import java.util.function.Supplier;
 import net.axelwf.dinomod.DinoMod;
+import net.axelwf.dinomod.entity.AllosaurusEntity;
 import net.axelwf.dinomod.entity.AnkylosaurusEntity;
+import net.axelwf.dinomod.entity.ArgentavisEntity;
+import net.axelwf.dinomod.entity.ChimerarachneEntity;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.MegalodonEntity;
 import net.axelwf.dinomod.entity.ParasaurolophusEntity;
 import net.axelwf.dinomod.entity.PteranodonEntity;
 import net.axelwf.dinomod.entity.SpinosaurusEntity;
+import net.axelwf.dinomod.entity.StegosaurusEntity;
 import net.axelwf.dinomod.entity.TriceratopsEntity;
 import net.axelwf.dinomod.entity.TyrannosaurusEntity;
 import net.axelwf.dinomod.entity.UtahraptorEntity;
+import net.axelwf.dinomod.entity.projectile.SilkBall;
 import net.axelwf.dinomod.entity.projectile.TranquilizerArrow;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
@@ -93,6 +98,40 @@ public final class ModEntityTypes {
             .clientTrackingRange(10)
             .build("ankylosaurus"));
 
+    /** Up to its back. The plates are higher, and so is the name. */
+    public static final RegistrySupplier<EntityType<StegosaurusEntity>> STEGOSAURUS = ENTITY_TYPES.register(
+        "stegosaurus", () -> EntityType.Builder.of(StegosaurusEntity::new, MobCategory.CREATURE)
+            .sized(3.0F, 6.8F)
+            .eyeHeight(3.8F)
+            .nameTagOffset(9.8F)
+            .clientTrackingRange(10)
+            .build("stegosaurus"));
+
+    public static final RegistrySupplier<EntityType<AllosaurusEntity>> ALLOSAURUS = ENTITY_TYPES.register(
+        "allosaurus", () -> EntityType.Builder.of(AllosaurusEntity::new, MobCategory.CREATURE)
+            .sized(2.0F, 5.6F)
+            .eyeHeight(5.2F)
+            .nameTagOffset(7.0F)
+            .clientTrackingRange(10)
+            .build("allosaurus"));
+
+    public static final RegistrySupplier<EntityType<ArgentavisEntity>> ARGENTAVIS = ENTITY_TYPES.register(
+        "argentavis", () -> EntityType.Builder.of(ArgentavisEntity::new, MobCategory.CREATURE)
+            .sized(2.2F, 4.6F)
+            .eyeHeight(4.5F)
+            .nameTagOffset(5.6F)
+            .clientTrackingRange(12)
+            .build("argentavis"));
+
+    /** Only its body. The legs reach much further, so that it still fits into caves. */
+    public static final RegistrySupplier<EntityType<ChimerarachneEntity>> CHIMERARACHNE = ENTITY_TYPES.register(
+        "chimerarachne", () -> EntityType.Builder.of(ChimerarachneEntity::new, MobCategory.CREATURE)
+            .sized(2.0F, 1.75F)
+            .eyeHeight(1.4F)
+            .nameTagOffset(3.2F)
+            .clientTrackingRange(10)
+            .build("chimerarachne"));
+
     public static final RegistrySupplier<EntityType<TranquilizerArrow>> TRANQUILIZER_ARROW = ENTITY_TYPES.register(
         "tranquilizer_arrow", () -> EntityType.Builder.<TranquilizerArrow>of(TranquilizerArrow::new, MobCategory.MISC)
             .sized(0.5F, 0.5F)
@@ -101,8 +140,15 @@ public final class ModEntityTypes {
             .updateInterval(20)
             .build("tranquilizer_arrow"));
 
+    public static final RegistrySupplier<EntityType<SilkBall>> SILK_BALL = ENTITY_TYPES.register(
+        "silk_ball", () -> EntityType.Builder.<SilkBall>of(SilkBall::new, MobCategory.MISC)
+            .sized(0.4F, 0.4F)
+            .clientTrackingRange(4)
+            .updateInterval(10)
+            .build("silk_ball"));
+
     public static List<Supplier<? extends EntityType<? extends DinosaurEntity>>> dinosaurs() {
-        return List.of(TYRANNOSAURUS, UTAHRAPTOR, PTERANODON, SPINOSAURUS, MEGALODON, TRICERATOPS, PARASAUROLOPHUS, ANKYLOSAURUS);
+        return List.of(TYRANNOSAURUS, UTAHRAPTOR, PTERANODON, SPINOSAURUS, MEGALODON, TRICERATOPS, PARASAUROLOPHUS, ANKYLOSAURUS, STEGOSAURUS, ALLOSAURUS, ARGENTAVIS, CHIMERARACHNE);
     }
 
     private ModEntityTypes() {
@@ -118,5 +164,9 @@ public final class ModEntityTypes {
         EntityAttributeRegistry.register(TRICERATOPS, TriceratopsEntity::createAttributes);
         EntityAttributeRegistry.register(PARASAUROLOPHUS, ParasaurolophusEntity::createAttributes);
         EntityAttributeRegistry.register(ANKYLOSAURUS, AnkylosaurusEntity::createAttributes);
+        EntityAttributeRegistry.register(STEGOSAURUS, StegosaurusEntity::createAttributes);
+        EntityAttributeRegistry.register(ALLOSAURUS, AllosaurusEntity::createAttributes);
+        EntityAttributeRegistry.register(ARGENTAVIS, ArgentavisEntity::createAttributes);
+        EntityAttributeRegistry.register(CHIMERARACHNE, ChimerarachneEntity::createAttributes);
     }
 }

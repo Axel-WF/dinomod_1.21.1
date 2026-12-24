@@ -145,7 +145,7 @@ public class SpinosaurusEntity extends DinosaurEntity {
 
     /** Several of them often share the same water. Left alone, they snap past each other there, or every fish would end in a fight. */
     @Override
-    boolean canBite(LivingEntity target) {
+    public boolean canBite(LivingEntity target) {
         return super.canBite(target) && (target.getType() != getType() || target == getTarget() || riding().rider() != null);
     }
 

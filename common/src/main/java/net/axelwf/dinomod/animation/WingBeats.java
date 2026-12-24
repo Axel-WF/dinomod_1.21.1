@@ -14,7 +14,7 @@ final class WingBeats {
     private static final float GLIDE_FROM = -0.12F;
     /** It dives when it is this many times faster than normal and falls this steeply. */
     private static final float DIVE_SPEED = 1.2F;
-    private static final float DIVE_FROM = -0.6F;
+    private static final float DIVE_FROM = -0.42F;
     /** Faster than this many times its normal speed, it keeps beating. */
     private static final float HURRY = 1.15F;
     /** Level flight is a few beats, then a glide. */

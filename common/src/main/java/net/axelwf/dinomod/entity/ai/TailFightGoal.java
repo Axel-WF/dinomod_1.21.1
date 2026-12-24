@@ -19,11 +19,28 @@ public final class TailFightGoal extends HuntGoal {
 
     private final Reach reach;
     private int nextSwing;
+    /** Whether its last swing hit nothing. */
+    private boolean missed;
 
     /** @param reach where a target has to be for the tail to hit it */
     public TailFightGoal(DinosaurEntity dinosaur, double speed, Reach reach, float maxHeight) {
         super(dinosaur, speed, reach, reach, maxHeight, maxHeight);
         this.reach = reach;
+    }
+
+    @Override
+    public void start() {
+        super.start();
+        missed = false;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        LivingEntity target = dinosaur.getTarget();
+        if (target != null && dinosaur.action().isWhip()) {
+            missed = !dinosaur.hasBitten(target);
+        }
     }
 
     @Override
@@ -33,7 +50,7 @@ public final class TailFightGoal extends HuntGoal {
             return;
         }
         navigation().stop();
-        // The closest point of something huge can be right here, because it is taken from a box around all of it.
+        // The closest point of something huge can be the tip of its tail, which is somewhere else a moment later.
         Vec3 middle = target.position();
         Vec3 gap = middle.subtract(dinosaur.position());
         boolean behind = gap.dot(dinosaur.forward()) < 0.0;
@@ -47,6 +64,9 @@ public final class TailFightGoal extends HuntGoal {
             roar();
         } else if (distance(middle) < reach.min()) {
             dinosaur.getMoveControl().strafe(behind ? STEP_SPEED : -STEP_SPEED, 0.0F);
+        } else if (missed && distance(middle) > reach.max() && dinosaur.tickCount < nextSwing) {
+            // It only reached for the tail of another giant, so it moves closer until the next swing.
+            dinosaur.getMoveControl().strafe(behind ? -STEP_SPEED : STEP_SPEED, 0.0F);
         } else if (angle <= MAX_ANGLE && canBite() && dinosaur.tickCount >= nextSwing && dinosaur.perform(behind ? DinosaurAction.TAIL_WHIP : DinosaurAction.SPIN)) {
             nextSwing = dinosaur.tickCount + SWING_INTERVAL;
         }

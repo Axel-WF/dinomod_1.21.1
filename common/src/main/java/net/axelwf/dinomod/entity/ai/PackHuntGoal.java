@@ -20,8 +20,8 @@ public final class PackHuntGoal extends HuntGoal {
     private static final double RUNNING_SPEED = 0.15;
     /** How long it circles against the others after running into something. */
     private static final int TURN_BACK_TICKS = 60;
-    /** Farther away than this it just catches up, in blocks at scale 1. */
-    private static final double CIRCLING_DISTANCE = 17.0;
+    /** Farther away than this it just catches up, in blocks at scale 1 outside of the ring. */
+    private static final double CATCH_UP_DISTANCE = 5.0;
     /** Blocks per tick it speeds up for every block it is away from its place. */
     private static final double PACING = 0.06;
     /** Ticks between snapping or screeching at the target while waiting: at least, and at most that much longer. */
@@ -33,6 +33,7 @@ public final class PackHuntGoal extends HuntGoal {
     /** On its own and with less health than this share, it runs. */
     private static final float COWARD_HEALTH = 0.25F;
 
+    private final double ring;
     private int turnedBackUntil;
     private boolean blocked;
     private Vec3 place = Vec3.ZERO;
@@ -41,8 +42,13 @@ public final class PackHuntGoal extends HuntGoal {
     private int nextLeapCheck;
     private int nextThreat;
 
-    public PackHuntGoal(DinosaurEntity dinosaur, double speed, Reach lunge, Reach snap, float lowBiteHeight, float maxBiteHeight) {
+    /**
+     * @param ring where it aims while circling, in blocks at scale 1 from the middle of the target. It cuts the corners, so it ends up
+     *             at about five sixths of that
+     */
+    public PackHuntGoal(DinosaurEntity dinosaur, double speed, Reach lunge, Reach snap, float lowBiteHeight, float maxBiteHeight, double ring) {
         super(dinosaur, speed, lunge, snap, lowBiteHeight, maxBiteHeight);
+        this.ring = ring;
     }
 
     @Override
@@ -90,7 +96,7 @@ public final class PackHuntGoal extends HuntGoal {
             } else if (hunt.isLeaping() || !leap(target)) {
                 super.attack(target, point);
             }
-        } else if (dinosaur.distanceTo(target) > CIRCLING_DISTANCE * dinosaur.getScale()) {
+        } else if (dinosaur.distanceTo(target) > (ring + CATCH_UP_DISTANCE) * dinosaur.getScale()) {
             super.attack(target, point);
         } else {
             circle(hunt, target);
@@ -115,7 +121,7 @@ public final class PackHuntGoal extends HuntGoal {
     private void circle(PackHunt hunt, LivingEntity target) {
         if (dinosaur.tickCount >= nextPlace) {
             nextPlace = dinosaur.tickCount + LOOK_INTERVAL;
-            place = hunt.placeAround(dinosaur, dinosaur.tickCount < turnedBackUntil);
+            place = hunt.placeAround(dinosaur, ring * dinosaur.getScale(), dinosaur.tickCount < turnedBackUntil);
             blocked = !navigation().canWalkStraightTo(place);
             if (blocked) {
                 // Tries the other way for a while, and this way again if that is no better.

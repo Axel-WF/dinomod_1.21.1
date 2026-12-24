@@ -112,7 +112,7 @@ public class UtahraptorEntity extends DinosaurEntity {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new LeaveWaterGoal(this, 1.7));
         goalSelector.addGoal(2, new FleeGoal(this, RUN_SPEED));
-        goalSelector.addGoal(3, new PackHuntGoal(this, RUN_SPEED, new HuntGoal.Reach(3.3F, 6.2F), new HuntGoal.Reach(2.6F, 4.7F), LOW_BITE_HEIGHT, 3.0F));
+        goalSelector.addGoal(3, new PackHuntGoal(this, RUN_SPEED, new HuntGoal.Reach(3.3F, 6.2F), new HuntGoal.Reach(2.6F, 4.7F), LOW_BITE_HEIGHT, 3.0F, 12.0));
         goalSelector.addGoal(4, new SitWhenOrderedToGoal(this));
         goalSelector.addGoal(4, new ScavengeGoal(this, 1.5, new HuntGoal.Reach(3.3F, 6.2F), true));
         goalSelector.addGoal(4, new ScavengeGoal(this, 1.5, new HuntGoal.Reach(3.3F, 6.2F), false));

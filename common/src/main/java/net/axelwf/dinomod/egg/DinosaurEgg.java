@@ -4,7 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.function.BiFunction;
+import java.util.function.Function;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.entity.ColorPalette;
 import net.axelwf.dinomod.entity.DinosaurColor;
@@ -91,23 +91,17 @@ public record DinosaurEgg(EntityType<?> species, Map<Integer, DinosaurColor> col
 
     /** Of nobody in particular, with colors like in the wild. */
     public static DinosaurEgg natural(EntityType<?> species, RandomSource random) {
-        return painted(species, (palette, region) -> palette.randomColor(region, random), Mth.nextFloat(random, MIN_SIZE, MAX_SIZE));
+        return painted(species, palette -> palette.randomColors(random), Mth.nextFloat(random, MIN_SIZE, MAX_SIZE));
     }
 
     /** With the most common colors. */
     public static DinosaurEgg plain(EntityType<?> species) {
-        return painted(species, ColorPalette::defaultColor, 1.0F);
+        return painted(species, ColorPalette::defaultColors, 1.0F);
     }
 
-    private static DinosaurEgg painted(EntityType<?> species, BiFunction<ColorPalette, Integer, DinosaurColor> paint, float size) {
-        Map<Integer, DinosaurColor> colors = new HashMap<>();
+    private static DinosaurEgg painted(EntityType<?> species, Function<ColorPalette, Map<Integer, DinosaurColor>> paint, float size) {
         DinosaurSpecies known = DinosaurSpecies.of(species);
-        for (int region = 1; known != null && region <= ColorPalette.REGIONS; region++) {
-            if (known.palette().uses(region)) {
-                colors.put(region, paint.apply(known.palette(), region));
-            }
-        }
-        return new DinosaurEgg(species, colors, size);
+        return new DinosaurEgg(species, known == null ? Map.of() : paint.apply(known.palette()), size);
     }
 
     /** What is in this item, or null if it is not an egg. */

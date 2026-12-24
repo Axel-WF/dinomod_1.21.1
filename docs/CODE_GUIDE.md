@@ -4,13 +4,14 @@ The step after [MODEL_GUIDE.md](MODEL_GUIDE.md): model, skin, animations and sad
 
 ## Checklist
 
-Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own, `UtahraptorEntity` for a pack, `TriceratopsEntity` for a plant eater that fights, `AnkylosaurusEntity` for a loner that warns first and fights with its tail, `ParasaurolophusEntity` for one that runs away, `SpinosaurusEntity` for a swimmer, `PteranodonEntity` for a flyer, `MegalodonEntity` for the sea.
+Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own, `UtahraptorEntity` for a pack, `TriceratopsEntity` for a plant eater that fights, `AllosaurusEntity` for a pack without the pounce, `AnkylosaurusEntity` for a loner that warns first and fights with its tail, `ParasaurolophusEntity` for one that runs away, `SpinosaurusEntity` for a swimmer, `PteranodonEntity` for a flyer, `ArgentavisEntity` for a flyer that hunts from above, `MegalodonEntity` for the sea, `ChimerarachneEntity` for many legs, no neck, and shooting.
 
 - `entity/<Species>Entity.java`: `SPECIES`, attributes, goals, colors, sounds, hit regions
 - `ModEntityTypes` (type **and** attributes, and `dinosaurs()`), `ModItems` (spawn egg and saddle), `DinoModClient` (renderer)
 - `EggTraits` in the species, with one of the three egg sizes, or `null` if it lays none. Region 2 has to be the belly and region 3 the pattern, because the egg shows them
 - Has it a job for [work antennas](PROGRESSION.md#how-to-build-it)? Then `job()` and a `WorkGoal`
 - `en_us.json`: entity, spawn egg, saddle
+- Colors that only go together: `ColorPalette.oneOf` with one palette per look, or a wild one mixes them
 - `models/item/<species>_spawn_egg.json` and `<species>_saddle.json`
 - Recipe **and** its advancement in `data/dinomod/advancement/recipes`, or the recipe book never shows it
 - Item tags `<species>_favorites` and `<species>_foods`
@@ -29,7 +30,9 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 - **Seat:** the point where the rider sits, in pixels of the resting model, and which bone it moves with. The rider's position in the game ends up about 0.6 blocks lower than that. That is right.
 - **Hit regions** list bones, and every listed bone needs cubes of its own. Long ones are split into up to three boxes. The Triceratops has 57 boxes, so do not list every small part.
 - `HuntGoal.Reach` is measured from the center of the body, not from the head.
-- **`closestPoint` is useless between two giants.** It takes the box around the whole body, tail and all, so two of them standing next to each other are 0 blocks apart. The Ankylosaurus backed away from that forever. Aim at `target.position()` when it matters, like `TailFightGoal`.
+- **`closestPoint` is misleading between two giants.** It takes the nearest part of the body, which is often a tail, and that is somewhere else a moment later. The Ankylosaurus and the Tyrannosaurus backed away from it forever, and the Ankylosaurus also stood still and kept missing a Stegosaurus, whose tail was the only thing in reach. So he steps closer after a miss. `HuntGoal.placeToBite` looks for a part of the target where the jaws come down. In other goals aim at `target.position()` when it matters, like `TailFightGoal`.
+
+- **Eight legs:** `FootPlanter` has two kinds of legs. With `left_leg_1` in the model it takes those of a spider, `leg_n`, `_knee`, `_shin` and `_foot` for four pairs: each bends in its own direction, and the body stays where it is, because they are long enough to reach down. Everybody else sinks to the lowest foot. The movement box of a spider is only its body, or it would not fit into a cave.
 
 ## Attacks
 
@@ -43,7 +46,10 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 - `SPIN` is such a turn. It counts as a whip: while the club hits, what was in front of him is already behind him.
 - **Vanilla's knockback pushes to where the attacker faces.** Whoever a tail hits stands behind him, so it pulled them closer. For whips `biteOnce` pushes away from his body instead.
 - What only one species does in an action, like the dust when a club comes down, goes into `onActionTick` of its class.
+- What only its hits do, like bleeding or making slow, goes into `afterStrike`. `glow` lets a color region shine, also at night, and `adjust` moves bones on top of every animation, like the plates that make room for the rider of a Stegosaurus.
 - `TailFightGoal` is a `HuntGoal` that does not care which end points at the target, and `WarnOffGoal` warns players before it attacks them.
+- What the key G does is `pounce()` of its class. By default it leaps or uses its claws.
+- A `Pounce` with a width of 0 holds nothing down: it hits, lands and lets go, and needs no `pin` animation.
 - Rooted actions (`isRooted`) stop him, and only the `root` bone moves him then. The others play on top of walking.
 
 ## Traps
@@ -62,6 +68,7 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 - What a rider holds down needs two messages, pressed and released, and has to be reset when somebody gets on or off.
 - An action that is already playing makes `perform` fail. Use `start` when something has to interrupt it, like running into a wall.
 - Everything that can end a special move needs a thought: passing out, deep water, no stamina, getting off, cliffs, walls, dying.
+- **`flyTowards` slows down in front of its goal and sees the ground behind it as a wall.** To pass a place at full speed, use `flyThrough` and aim at the place itself, never past it. At 26 blocks per second it takes about 8 blocks to level out, so `SnatchGoal` starts that early.
 - `Footing` answers whether he can walk somewhere in a straight line, and `hasWall` whether something solid is the reason he cannot. Use them instead of testing blocks yourself.
 - `MoveControl` forgets where to go after every tick. A goal that uses `setWantedPosition` has to call it every tick, also when it only thinks every fifth one. Otherwise he keeps braking and hardly moves.
 - **Never use vanilla's `FollowOwnerGoal` or a plain random stroll for a tame one.** They count from the middle of the body and send everyone to the same spot, so the owner ends up inside of them. Use `FollowGoal` and `StrollGoal`, and `Company` for anything else that brings him near his owner.
@@ -88,6 +95,7 @@ Two scripts in `C:\Users\Axt_e\Documents\Blockbench-models\tools` test without t
 - Is the owner playing? Then never build in the repo. Copy it without `build`, `run`, `.git` and `.gradle`, and set `DINO_REPO` to the copy for both scripts.
 - How a group moves is easier to judge as a picture: log positions once a second and draw the paths from above.
 - After changing something all species share, run the Tyrannosaurus test too.
+- `HitTest_balance.java` lets the big ones fight each other, also packs. Run it after changing `HuntGoal` or the strength of anyone. Fixing how giants stand to each other made the Tyrannosaurus a lot stronger.
 - Measure the special move over time. "It works" hides a charge that is twice as fast as planned.
 - Test the ends as well: walls, cliffs, water, no stamina, knocked out in the middle of it, something small, medium and huge in the way.
 - The test players on the server do not tick. Their `invulnerableTime` never runs out, so reset it, or every second hit is missing. They also do not fly when they are hit.

@@ -64,7 +64,17 @@ public enum DinosaurAction {
     /** Pulling up some grass and chewing it. */
     GRAZE("graze", true),
     /** Turning around on the spot, so that its tail hits what was in front. See {@link net.axelwf.dinomod.animation.Animation#turn}. */
-    SPIN("spin", true, 10, 13);
+    SPIN("spin", true, 10, 13),
+    /** Reaching for something with its claws, in the air. Only moves the legs, like the next one. See {@link Grasping}. */
+    GRAB("grab", false),
+    /** Letting go of it. */
+    DROP("drop", false),
+    /** Bending its abdomen over its back to shoot silk ahead. */
+    SILK("silk", true),
+    /** The same as far as a rider leaves room for it. Only moves the abdomen, so it can do it while it runs. */
+    SILK_RUN("silk_run", false),
+    /** Holding its tail up to feel who walks nearby. */
+    SENSE("sense", false);
 
     /** When the body hits the ground while passing out. */
     public static final int FALL_IMPACT_TICK = 31;
@@ -132,13 +142,13 @@ public enum DinosaurAction {
 
     /** Whether it goes for a target with this. */
     public boolean isAttack() {
-        return lastBiteTick > 0 || this == POUNCE || this == LAND || this == PIN;
+        return lastBiteTick > 0 || this == POUNCE || this == LAND || this == PIN || this == SILK || this == SILK_RUN;
     }
 
     /** How old it has to be to do this by itself. */
     GrowthStage from() {
         return switch (this) {
-            case ROAR, CALL, POUNCE, TAKE_OFF, SCRAPE -> GrowthStage.ADOLESCENT;
+            case ROAR, CALL, POUNCE, TAKE_OFF, SCRAPE, GRAB, SILK, SILK_RUN -> GrowthStage.ADOLESCENT;
             default -> isAttack() ? GrowthStage.JUVENILE : GrowthStage.BABY;
         };
     }

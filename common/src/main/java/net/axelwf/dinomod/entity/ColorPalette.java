@@ -1,6 +1,10 @@
 package net.axelwf.dinomod.entity;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.WeightedEntry;
 import net.minecraft.util.random.WeightedRandom;
@@ -8,8 +12,10 @@ import net.minecraft.util.random.WeightedRandom;
 /**
  * The colors a species has in the wild, for regions 1 to {@link #REGIONS}. What a region covers is up to the species:
  * it is drawn in its region map. The first color of a region is the default. A region without colors is unused.
+ *
+ * @param looks palettes of which a wild one has just one, for colors that only go together. Empty if every region is on its own
  */
-public record ColorPalette(List<List<WeightedEntry.Wrapper<DinosaurColor>>> regions) {
+public record ColorPalette(List<List<WeightedEntry.Wrapper<DinosaurColor>>> regions, List<WeightedEntry.Wrapper<ColorPalette>> looks) {
     public static final int REGIONS = 6;
 
     public ColorPalette {
@@ -18,8 +24,17 @@ public record ColorPalette(List<List<WeightedEntry.Wrapper<DinosaurColor>>> regi
         }
     }
 
-    public static WeightedEntry.Wrapper<DinosaurColor> natural(DinosaurColor color, int weight) {
-        return WeightedEntry.wrap(color, weight);
+    public ColorPalette(List<List<WeightedEntry.Wrapper<DinosaurColor>>> regions) {
+        this(regions, List.of());
+    }
+
+    /** The first one is the default. All of them use the same regions. */
+    public static ColorPalette oneOf(List<WeightedEntry.Wrapper<ColorPalette>> looks) {
+        return new ColorPalette(looks.getFirst().data().regions(), looks);
+    }
+
+    public static <T> WeightedEntry.Wrapper<T> natural(T colors, int weight) {
+        return WeightedEntry.wrap(colors, weight);
     }
 
     /** @param region from 1 */
@@ -31,7 +46,21 @@ public record ColorPalette(List<List<WeightedEntry.Wrapper<DinosaurColor>>> regi
         return regions.get(region - 1).getFirst().data();
     }
 
-    public DinosaurColor randomColor(int region, RandomSource random) {
-        return WeightedRandom.getRandomItem(random, regions.get(region - 1)).orElseThrow().data();
+    public Map<Integer, DinosaurColor> defaultColors() {
+        return IntStream.rangeClosed(1, REGIONS).filter(this::uses).boxed().collect(Collectors.toMap(region -> region, this::defaultColor));
+    }
+
+    /** One for each region it uses. */
+    public Map<Integer, DinosaurColor> randomColors(RandomSource random) {
+        if (!looks.isEmpty()) {
+            return WeightedRandom.getRandomItem(random, looks).orElseThrow().data().randomColors(random);
+        }
+        Map<Integer, DinosaurColor> colors = new HashMap<>();
+        for (int region = 1; region <= REGIONS; region++) {
+            if (uses(region)) {
+                colors.put(region, WeightedRandom.getRandomItem(random, regions.get(region - 1)).orElseThrow().data());
+            }
+        }
+        return colors;
     }
 }

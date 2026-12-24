@@ -51,7 +51,7 @@ They describe a **newborn**. Everything in between is blended by itself, and at 
 - Leave out `left_` and `right_`. One entry covers both sides.
 - A name that does not exist stops the game while loading, and the message says which one.
 - Bones that hang on the same one do not know of each other. If a crest is made of `crest_base` and `crest_1`, both on the head, list both.
-- The model needs `body`, `head`, `neck_lower`, `neck_upper`, and with legs `toe_middle`. All our models have them.
+- The model needs `body` and `head`, and with legs `toe_middle`. Without `neck_lower` and `neck_upper` nothing lifts the head out of the ground, so keep what hangs from it small. A spider stands on the tips of `leg_1_foot` to `leg_4_foot`.
 
 ### Shrink or sink?
 
@@ -156,6 +156,10 @@ They are in `tools\baby_<species>`.
 | Pteranodon | 1.4 | 1.75 | 0.85 | 0.8 | 0.844 | 0.75 | Crest 0.5 |
 | Parasaurolophus | 1.4 | 1.75 | 0.85 | 0.8 | 0.762 | 0.75 | Crest tube 1.2, 1.0 and 0.55 for `crest_1`, `crest_2` and `crest_3` |
 | Ankylosaurus | 1.45 | 1.85 | 0.85 | 0.8 | 0.787 | 0.75 | `chinHeight` 0.8. Horns 0.6, cheeks 0.75, spikes 0.5, on the tail 0.45, club 0.55 |
+| Stegosaurus | 1.45 | 1.8 | 0.85 | 0.8 | 0.698 | 0.75 | `chinHeight` 0.8. Plates and spikes 0.45 |
+| Allosaurus | 1.4 | 1.75 | 0.85 | 0.8 | 0.8 | 0.75 | Horns 0.6 |
+| Argentavis | 1.4 | 1.6 | 0.85 | 0.85 | 0.7 (wings) | 0.6 | |
+| Chimerarachne | 1.4 | 1.9 | | `leg_1` to `leg_4` 0.85 | | 0.6 | No neck. Fangs 0.75, feelers 0.8, abdomen 1.1 |
 | Megalodon | 1.25 | 1.7 | 1, `neck_upper` 1.12 | | | 0.85 | Back fin 0.8, side fins 0.85 |
 
 The Ankylosaurus follows what fossils show: young ones of his relative Pinacosaurus had a nearly smooth back and no club yet. So you can see how old he is by his spikes, and he grows into his weapon.
