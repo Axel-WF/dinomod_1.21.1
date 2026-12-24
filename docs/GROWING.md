@@ -36,7 +36,10 @@ All of them are first values, to tune by eye and by playing.
 | Utahraptor | 45 minutes | 1.9 | 5.1 | 8.5 |
 | Parasaurolophus | 45 minutes | 2.3 | 5.9 | 10.0 |
 | Argentavis, standing | 1 and a quarter hours | 1.0 | 2.3 | 3.5 |
+| Smilodon | 1 hour | 1.0 | 2.8 | 4.6 |
 | Chimerarachne | 45 minutes | 1.1 | 3.1 | 5.2 |
+| Pulmonoscorpius | 45 minutes | 1.0 | 2.5 | 4.1 |
+| Compsognathus | 30 minutes | 0.5 | 1.2 | 2.0 |
 | Pteranodon, standing | 45 minutes | 1.7 | 4.2 | 6.4 |
 | Megalodon | 2 hours | about 6 | about 16 | 25.0 |
 
@@ -133,8 +136,8 @@ Those bites are for juveniles and older, whose heads are smaller already. Asleep
 
 | What | Where | From |
 |---|---|---|
-| Fighting at all | `DinosaurEntity.canAttack`, which every target goal asks | Juvenile |
-| Running from whoever hurts it, also when tame | `hurt` calls `fleeFrom`. A tame one stops after 24 blocks and comes back to its owner | Only babies |
+| Fighting at all | `DinosaurEntity.canAttack`, which every target goal asks, and that asks `isTimid` | Juvenile. Wild young mammals never do |
+| Running from whoever hurts it, also when tame | `hurt` calls `fleeFrom`. A tame one stops after 24 blocks and comes back to its owner. So does a young mammal, but it waits there | Only babies, and wild young mammals |
 | Helping mates, and babies that run | `JoinPackGoal` | Adolescent |
 | Attacking on sight and hunting | `isWildHunter`, for `AttackOnSightGoal`, `HuntPreyGoal`, `FishGoal`, `SmellPreyGoal` | Adolescent |
 | Roar, pounce, charge, take-off | `DinosaurEntity.perform`, `Pouncing.start`, `Charging`, `Flying` | Adolescent |

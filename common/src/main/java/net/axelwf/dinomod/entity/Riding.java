@@ -65,7 +65,12 @@ public final class Riding {
         return saddle;
     }
 
-    /** Whether it is old enough for a rider. */
+    /** Whether anybody rides its species. */
+    public boolean isRideable() {
+        return mount.seat() != null;
+    }
+
+    /** Whether it is old enough for a rider, or for a saddle. */
     public boolean canCarry() {
         return dinosaur.growth().hasReached(GrowthStage.ADOLESCENT);
     }

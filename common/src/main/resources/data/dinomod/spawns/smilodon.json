@@ -1,0 +1,34 @@
+{
+  "species": "dinomod:smilodon",
+  "biomes": [
+    "minecraft:snowy_plains",
+    "minecraft:ice_spikes",
+    "minecraft:snowy_taiga",
+    "minecraft:grove",
+    "minecraft:snowy_slopes",
+    "minecraft:jagged_peaks",
+    "minecraft:frozen_peaks",
+    "minecraft:stony_peaks",
+    "minecraft:windswept_hills",
+    "minecraft:windswept_gravelly_hills",
+    "minecraft:windswept_forest"
+  ],
+  "weight": 6,
+  "group": {
+    "min": 1,
+    "max": 2,
+    "even": true
+  },
+  "young": {
+    "chance": 0.33,
+    "count": {
+      "min": 1,
+      "max": 1
+    },
+    "youngest": 0.15,
+    "oldest": 0.4
+  },
+  "points": 2.0,
+  "realm": "land",
+  "place": "land"
+}

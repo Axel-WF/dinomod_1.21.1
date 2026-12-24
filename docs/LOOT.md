@@ -33,6 +33,9 @@ For an adult. Trophies only drop when a player or his dinosaur made the kill.
 | Utahraptor | 2 to 4 | | 0 to 1 | 1 to 2 | 2 to 5 feathers | Sickle claw, 1 in 3 |
 | Pteranodon | 1 to 3 | | | 1 to 2 | | 1 to 2 wing skins |
 | Chimerarachne | 1 to 3 | | | | 4 to 8 string, 1 to 2 spider eyes | 1 to 2 fangs |
+| Pulmonoscorpius | 1 to 3 | | | | 1 to 2 spider eyes, 1 venom | 1 stinger |
+| Compsognathus | 0 to 1 | | | | 0 to 2 feathers | quill, 33% |
+| Smilodon | 3 to 5 | | | 1 to 3 | 1 to 3 leather | 1 to 2 saber teeth |
 
 ## How it works
 
@@ -59,12 +62,12 @@ With [vanilla mobs off](SPAWNING.md#vanilla-mobs) these have no good source in t
 |---|---|---|
 | String | Bows, wool, most saddles | Insects or spiders |
 | Wool | Every saddle, beds | A woolly mammal |
-| Leather | Books, armor, item frames | Mammals. Saddles already take thick hide |
+| Leather | Books, armor, item frames | **First source:** Smilodon. Other mammals next. Saddles already take thick hide |
 | Eggs, milk | Cake | Remade chickens and cows |
 | Fish | Pteranodon, Spinosaurus and Megalodon | Remade fish. Fishing still works |
 | Ink | Books | Belemnites |
 | Slime balls | Leads, sticky pistons | Beelzebufo, the giant frog |
-| Spider eyes | Potions | Pulmonoscorpius |
+| Spider eyes | Potions | **Done:** Pulmonoscorpius and Chimerarachne |
 | Gunpowder | Rockets, TNT | Ghasts in the Nether for now |
 | Phantom membrane | Repairing elytra | Open |
 | Honey | | Open |

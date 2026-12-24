@@ -12,6 +12,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 
 public final class ModItems {
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(DinoMod.MOD_ID, Registries.ITEM);
@@ -64,6 +65,17 @@ public final class ModItems {
         "chimerarachne_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.CHIMERARACHNE, 0x4A4542, 0xBFE4F5,
             new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
+    public static final RegistrySupplier<Item> PULMONOSCORPIUS_SPAWN_EGG = ITEMS.register(
+        "pulmonoscorpius_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.PULMONOSCORPIUS, 0x1F2A52, 0x2A9C90,
+            new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> COMPSOGNATHUS_SPAWN_EGG = ITEMS.register(
+        "compsognathus_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.COMPSOGNATHUS, 0x5A3E2A, 0xE07A28,
+            new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> SMILODON_SPAWN_EGG = ITEMS.register(
+        "smilodon_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.SMILODON, 0xCC9C60, 0x4A3224,
+            new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
     /** Who is inside is in its components, see {@link net.axelwf.dinomod.egg.DinosaurEgg}. */
     public static final RegistrySupplier<Item> EGG = ITEMS.register(
         "egg", () -> new EggItem(ModBlocks.EGG.get(), new Item.Properties().stacksTo(1)));
@@ -89,7 +101,15 @@ public final class ModItems {
         "narcotic", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
     public static final RegistrySupplier<Item> TRANQUILIZER_ARROW = ITEMS.register(
-        "tranquilizer_arrow", () -> new TranquilizerArrowItem(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+        "tranquilizer_arrow", () -> new TranquilizerArrowItem(30.0F, new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    /** The same arrow with venom in it. */
+    public static final RegistrySupplier<Item> STRONG_TRANQUILIZER_ARROW = ITEMS.register(
+        "strong_tranquilizer_arrow", () -> new TranquilizerArrowItem(60.0F, new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    /** From scorpions, dead or alive. The bottle comes back when it is used. */
+    public static final RegistrySupplier<Item> VENOM = ITEMS.register(
+        "venom", () -> new Item(new Item.Properties().craftRemainder(Items.GLASS_BOTTLE).arch$tab(ModCreativeTabs.MAIN)));
 
     public static final RegistrySupplier<Item> TYRANNOSAURUS_SADDLE = ITEMS.register(
         "tyrannosaurus_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.TYRANNOSAURUS, new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
@@ -127,6 +147,15 @@ public final class ModItems {
     public static final RegistrySupplier<Item> CHIMERARACHNE_SADDLE = ITEMS.register(
         "chimerarachne_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.CHIMERARACHNE, new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
 
+    public static final RegistrySupplier<Item> PULMONOSCORPIUS_SADDLE = ITEMS.register(
+        "pulmonoscorpius_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.PULMONOSCORPIUS, new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
+
+    /** Nobody rides it, so this is a basket. */
+    public static final RegistrySupplier<Item> COMPSOGNATHUS_SADDLE = ITEMS.register(
+        "compsognathus_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.COMPSOGNATHUS, new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> SMILODON_SADDLE = ITEMS.register(
+        "smilodon_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.SMILODON, new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
     public static final RegistrySupplier<Item> RAW_MEAT = ITEMS.register(
         "raw_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.3F).build()).arch$tab(ModCreativeTabs.MAIN)));
 
@@ -180,6 +209,14 @@ public final class ModItems {
 
     public static final RegistrySupplier<Item> CHIMERARACHNE_FANG = ITEMS.register(
         "chimerarachne_fang", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> PULMONOSCORPIUS_STINGER = ITEMS.register(
+        "pulmonoscorpius_stinger", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+    public static final RegistrySupplier<Item> COMPSOGNATHUS_QUILL = ITEMS.register(
+        "compsognathus_quill", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> SMILODON_SABER = ITEMS.register(
+        "smilodon_saber", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
     private ModItems() {
     }

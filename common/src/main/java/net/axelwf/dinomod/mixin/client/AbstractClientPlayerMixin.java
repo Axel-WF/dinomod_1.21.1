@@ -12,7 +12,7 @@ abstract class AbstractClientPlayerMixin {
     /** Vanilla zooms in the slower a player is. Whoever is held down needs to see what is biting them. */
     @Inject(method = "getFieldOfViewModifier", at = @At("HEAD"), cancellable = true)
     private void dinomod$keepView(CallbackInfoReturnable<Float> info) {
-        if (((AbstractClientPlayer) (Object) this).hasEffect(ModEffects.pinned())) {
+        if (ModEffects.isHeld((AbstractClientPlayer) (Object) this)) {
             info.setReturnValue(1.0F);
         }
     }

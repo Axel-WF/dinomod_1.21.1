@@ -65,7 +65,7 @@ public class ChimerarachneEntity extends DinosaurEntity {
         new Mount("body", new Vector3f(0.0F, 22.71F, 2.5F), 1.3F, RUN_SPEED,
             new Mount.BiteArea(0.4F / SCALE, 3.2F / SCALE, 3.0F / SCALE, 2.5F / SCALE, 1.5F / SCALE), LOW_BITE_HEIGHT, 2.8F, 6.0F / SCALE), Attacks.BITES,
         // Too light to hold anything down, so it bites once and lets go.
-        new Pounce(3.0F / SCALE, 9.0F / SCALE, 3.0F / SCALE, 5.0F, 0.0F, 0.0F, 1.2F, 0.0F, 0.0F), null, null, null, false, hitRegions(), newborn());
+        new Pounce(3.0F / SCALE, 9.0F / SCALE, 3.0F / SCALE, 5.0F, 1.2F), null, null, null, false, hitRegions(), newborn());
 
     private static final int LEFT_SPINNERET = SPECIES.skeleton().index("left_spinneret_1");
     private static final int RIGHT_SPINNERET = SPECIES.skeleton().index("right_spinneret_1");

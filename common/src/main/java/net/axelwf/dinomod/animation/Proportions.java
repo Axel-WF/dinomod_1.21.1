@@ -40,7 +40,7 @@ public final class Proportions {
 
     /** The same for the legs, or 1 without any. */
     public float legSize() {
-        return newborn.soles.length == 0 ? 1.0F : size(newborn.soles[0]);
+        return newborn.leg < 0 ? 1.0F : size(newborn.leg);
     }
 
     /**

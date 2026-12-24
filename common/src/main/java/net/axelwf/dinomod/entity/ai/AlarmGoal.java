@@ -5,9 +5,11 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.function.BooleanSupplier;
 import java.util.stream.Stream;
 import net.axelwf.dinomod.entity.DinosaurAction;
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.Noticing;
 import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -15,7 +17,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 
 /**
  * Notices danger early. A wild one calls, and its whole herd runs away. A tame one stays and warns its owner, also while it is ridden,
- * of hunting dinosaurs nearby and of whatever is after one of them. Uses no flags, because a rider switches those off.
+ * of hunting dinosaurs nearby and of whatever is after one of them. Uses no flags, because a rider and a shoulder switch those off.
  */
 public final class AlarmGoal extends Goal {
     private static final int LOOK_INTERVAL = 10;
@@ -36,6 +38,7 @@ public final class AlarmGoal extends Goal {
     private static final int REPEAT_TICKS = 1200;
 
     private final DinosaurEntity dinosaur;
+    private final BooleanSupplier awake;
     private final Set<LivingEntity> warnedOf = Collections.newSetFromMap(new WeakHashMap<>());
     /** What it has just noticed, closest first. */
     private List<? extends Mob> dangers = List.of();
@@ -44,12 +47,18 @@ public final class AlarmGoal extends Goal {
     private int nextRepeat;
 
     public AlarmGoal(DinosaurEntity dinosaur) {
+        this(dinosaur, () -> true);
+    }
+
+    /** @param awake when it pays attention at all */
+    public AlarmGoal(DinosaurEntity dinosaur, BooleanSupplier awake) {
         this.dinosaur = dinosaur;
+        this.awake = awake;
     }
 
     @Override
     public boolean canUse() {
-        if (dinosaur.tickCount < nextLook || dinosaur.threat() != null) {
+        if (dinosaur.tickCount < nextLook || dinosaur.threat() != null || !awake.getAsBoolean()) {
             return false;
         }
         nextLook = dinosaur.tickCount + LOOK_INTERVAL + dinosaur.getRandom().nextInt(LOOK_INTERVAL);
@@ -79,7 +88,7 @@ public final class AlarmGoal extends Goal {
             Mob closest = dangers.getFirst();
             boolean calm = dinosaur.distanceTo(closest) > NO_TIME && !closest.isAggressive();
             raise(dinosaur, closest, calm ? DinosaurAction.ROAR : DinosaurAction.WARN);
-        } else if (dinosaur.perform(DinosaurAction.WARN)) {
+        } else if (dinosaur.perform(dinosaur.perching().isActive() ? DinosaurAction.WARN_FROM_SHOULDER : DinosaurAction.WARN)) {
             if (warnedOf.isEmpty()) {
                 nextRepeat = dinosaur.tickCount + REPEAT_TICKS;
             }
@@ -100,11 +109,15 @@ public final class AlarmGoal extends Goal {
 
     private Stream<DinosaurEntity> hunters(double distance) {
         return ((DinosaurTracker) dinosaur.level()).dinomod$dinosaurs().stream().filter(other -> other != dinosaur && other.isScary()
-            && other.closerThan(dinosaur, other.diving().isAquatic() ? SHORE : distance) && !(dinosaur.isTame() && other.isTame()));
+            && isNear(other, other.diving().isAquatic() ? SHORE : distance) && !(dinosaur.isTame() && other.isTame()));
     }
 
     private boolean notices(LivingEntity hunter) {
-        return hunter.closerThan(dinosaur, HEARING) || dinosaur.getSensing().hasLineOfSight(hunter);
+        return isNear(hunter, HEARING) || dinosaur.getSensing().hasLineOfSight(hunter);
+    }
+
+    private boolean isNear(LivingEntity hunter, double distance) {
+        return hunter.closerThan(dinosaur, distance) && !Noticing.slipsPast(dinosaur, hunter, distance);
     }
 
     /** Whatever is after it, its owner or its rider. */

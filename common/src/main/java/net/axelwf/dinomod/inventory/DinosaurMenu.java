@@ -1,6 +1,7 @@
 package net.axelwf.dinomod.inventory;
 
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.DinosaurSpecies;
 import net.axelwf.dinomod.item.DinosaurSaddleItem;
 import net.axelwf.dinomod.registry.ModItems;
 import net.axelwf.dinomod.registry.ModMenus;
@@ -34,14 +35,15 @@ public final class DinosaurMenu extends AbstractContainerMenu {
     /** Minutes until it is grown up, {@link #NEVER} or {@link #NO_ROOM}. */
     private static final int GROWING_DATA = 7;
     private static final int FEMALE_DATA = 8;
-    private static final int DATA_COUNT = 9;
+    private static final int SLOTS_DATA = 9;
+    private static final int DATA_COUNT = 10;
     private static final int NEVER = -1;
     private static final int NO_ROOM = -2;
-    private static final int COLUMNS = 9;
-    private static final int ROWS = DinosaurEntity.INVENTORY_SIZE / COLUMNS;
-    private static final int SLOT_SIZE = 18;
-    private static final int LEFT = 8;
-    private static final int DINOSAUR_TOP = 54;
+    public static final int COLUMNS = 9;
+    public static final int ROWS = DinosaurEntity.INVENTORY_SIZE / COLUMNS;
+    public static final int SLOT_SIZE = 18;
+    public static final int LEFT = 8;
+    public static final int DINOSAUR_TOP = 54;
     private static final int PLAYER_TOP = 122;
     private static final int HOTBAR_TOP = 180;
     /** Comes after the dinosaur's and the player's slots. */
@@ -65,7 +67,9 @@ public final class DinosaurMenu extends AbstractContainerMenu {
         this.container = container;
         this.data = data;
         this.dinosaur = dinosaur;
-        addSlots(container, 0, ROWS, DINOSAUR_TOP);
+        for (int slot = 0; slot < DinosaurEntity.INVENTORY_SIZE; slot++) {
+            addSlot(new Pocket(container, slot));
+        }
         addSlots(playerInventory, COLUMNS, 3, PLAYER_TOP);
         addSlots(playerInventory, 0, 1, HOTBAR_TOP);
         addSlot(new SaddleSlot(saddle));
@@ -89,6 +93,7 @@ public final class DinosaurMenu extends AbstractContainerMenu {
                     case KNOCKED_OUT_DATA -> dinosaur.isKnockedOut() ? 1 : 0;
                     case STAYING_DATA -> dinosaur.isOrderedToSit() ? 1 : 0;
                     case FEMALE_DATA -> dinosaur.isFemale() ? 1 : 0;
+                    case SLOTS_DATA -> dinosaur.openSlots();
                     case SPECIES_DATA -> BuiltInRegistries.ENTITY_TYPE.getId(dinosaur.getType());
                     case FOOD_DATA -> Math.round(SHARE_STEPS * dinosaur.food().share());
                     // Rounded down, so it never looks older than it is.
@@ -110,9 +115,19 @@ public final class DinosaurMenu extends AbstractContainerMenu {
         };
     }
 
+    /** How many slots it has right now. The rest needs its saddle. */
+    public int openSlots() {
+        return data.get(SLOTS_DATA);
+    }
+
     /** Its name in the registry, without the mod's. */
     public String species() {
         return BuiltInRegistries.ENTITY_TYPE.getKey(BuiltInRegistries.ENTITY_TYPE.byId(data.get(SPECIES_DATA))).getPath();
+    }
+
+    public boolean isRideable() {
+        DinosaurSpecies species = DinosaurSpecies.of(BuiltInRegistries.ENTITY_TYPE.byId(data.get(SPECIES_DATA)));
+        return species == null || species.mount().seat() != null;
     }
 
     public boolean isTame() {
@@ -216,6 +231,23 @@ public final class DinosaurMenu extends AbstractContainerMenu {
     @Override
     public boolean stillValid(Player player) {
         return dinosaur == null || dinosaur.canUseInventory(player);
+    }
+
+    /** Closed while it needs its saddle for that. */
+    private final class Pocket extends Slot {
+        private Pocket(Container container, int slot) {
+            super(container, slot, LEFT + slot % COLUMNS * SLOT_SIZE, DINOSAUR_TOP + slot / COLUMNS * SLOT_SIZE);
+        }
+
+        @Override
+        public boolean mayPlace(ItemStack stack) {
+            return isActive();
+        }
+
+        @Override
+        public boolean isActive() {
+            return getContainerSlot() < openSlots();
+        }
     }
 
     /** Only for tame dinosaurs. The client cannot tell the species, so there it takes any saddle until the server corrects it. */

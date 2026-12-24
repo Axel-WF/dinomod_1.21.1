@@ -6,14 +6,18 @@ import dev.architectury.networking.NetworkManager;
 import dev.architectury.registry.client.keymappings.KeyMappingRegistry;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.Flying;
+import net.axelwf.dinomod.entity.Perching;
+import net.axelwf.dinomod.entity.hitbox.DinosaurPart;
+import net.axelwf.dinomod.network.PerchPayload;
 import net.axelwf.dinomod.network.RiderActionPayload;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.Nullable;
 
-/** The rider's controls and camera, apart from steering. */
+/** The rider's controls and camera, apart from steering, and what the same keys do on foot. */
 public final class RiderKeys {
     private static final String CATEGORY = "key.categories.dinomod";
     private static final KeyMapping ROAR = new KeyMapping("key.dinomod.roar", InputConstants.KEY_R, CATEGORY);
@@ -36,7 +40,11 @@ public final class RiderKeys {
                 order(minecraft.player, RiderActionPayload.Order.ROAR);
             }
             while (POUNCE.consumeClick()) {
-                order(minecraft.player, RiderActionPayload.Order.POUNCE);
+                if (isRiding(minecraft.player)) {
+                    order(minecraft.player, RiderActionPayload.Order.POUNCE);
+                } else if (minecraft.player != null) {
+                    perch(minecraft.player, minecraft.crosshairPickEntity);
+                }
             }
             if (isRiding(minecraft.player) && minecraft.player.getVehicle() instanceof DinosaurEntity dinosaur) {
                 if (dinosaur.flying().canFly()) {
@@ -53,6 +61,14 @@ public final class RiderKeys {
             }
             updateCamera(minecraft);
         });
+    }
+
+    /** On foot, the same key lets a small pet onto the shoulder and down again. */
+    private static void perch(LocalPlayer player, @Nullable Entity lookedAt) {
+        DinosaurEntity pet = lookedAt instanceof DinosaurPart part ? part.dinosaur() : null;
+        if (Perching.on(player) != null || pet != null && pet.perch() != null) {
+            NetworkManager.sendToServer(new PerchPayload(pet == null ? PerchPayload.NOTHING : pet.getId()));
+        }
     }
 
     /** The jump key takes off and lands. */

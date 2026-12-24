@@ -69,7 +69,7 @@ public final class NestRenderer implements BlockEntityRenderer<NestBlockEntity> 
             DinosaurEgg egg = block.egg(spot);
             if (egg != null) {
                 ModelPart part = model.egg().get(spot);
-                part.xScale = part.yScale = part.zScale = egg.size();
+                part.xScale = part.yScale = part.zScale = egg.drawnSize();
                 renderShell(model, part, egg, pose, buffers, light, overlay);
             }
         }

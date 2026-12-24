@@ -1,6 +1,6 @@
 # Taming by egg
 
-**Status:** decided in outline. [Growing](GROWING.md), [hunger](#hunger) and [hatching](EGGS.md) are built, nests come next. Until nests work, knocking out still tames, so the mod stays playable.
+**Status:** decided in outline. [Growing](GROWING.md), [hunger](#hunger) and [hatching](EGGS.md) are built, nests come next. Until nests work, knocking out still tames the older ones, so the mod stays playable. New species only come from eggs: the Pulmonoscorpius and the Compsognathus have 0 for their meals (`Taming.isPossible`). Mammals lay none, and their young are won over [by hand](PROGRESSION.md#hand-feeding), which is built.
 
 Find a nest, steal an egg, hatch it, raise the baby. Knocking out no longer tames anyone. It becomes a tool for the theft.
 
@@ -10,7 +10,7 @@ Find a nest, steal an egg, hatch it, raise the baby. Knocking out no longer tame
 - Dinosaurs are male or female. The stat window shows it later, and breeding needs one of each.
 - A nest has at least one pair. For herd animals there are a few more, of different ages.
 - Dinosaurs also live in the wild without a nest. Herd animals then usually come as a herd.
-- Wild babies cannot be stolen.
+- Wild babies of species that lay eggs cannot be taken. Those of mammals can, because there is no egg to steal: they are [fed by hand](PROGRESSION.md#hand-feeding). Grown mammals are never tamed. Babies by pregnancy come with [breeding](#breeding-and-mutations).
 - Parents hunt an egg thief very far, without a short leash. Stealing has to be dangerous.
 - Neglected babies can die for good. Neglected adults starve too, and can die of it.
 - Starving ones look thin and pale, with ribs and hip bones showing. The look is approved from a preview.
@@ -22,6 +22,7 @@ Find a nest, steal an egg, hatch it, raise the baby. Knocking out no longer tame
 - Tracks, eggshells and bones around it, and parents carrying food home, make it a search instead of luck.
 - Up to 3 eggs, each the child of two dinosaurs from that herd. A player carries one at a time.
 - One parent guards while the other hunts, then they switch. That is the moment to sneak in.
+- **Compsognathus: the whole swarm hunts the thief,** at any health, and not only the parents. Without an egg they only dare to attack somebody who is nearly dead (`Stealing.dares`), and run from whoever hits them, so the hunt has to come first.
 - In a herd only the parents hunt the thief. The others close ranks around the young. A Triceratops takes about 27 full arrows to knock out, so nobody can put a whole herd to sleep.
 - Parents left alive lay again: every few minutes there is a chance for a new egg. Lost members come back slowly, but a nest never grows past its first size. Sizes, numbers and how it works are in [SPAWNING.md](SPAWNING.md#nests).
 - Placed when the world is made, with distance between them. That keeps them out of the limit for animals.

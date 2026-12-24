@@ -25,6 +25,8 @@ public final class NewbornShape {
     final float[] sunken;
     /** Bones whose joint touches the ground. Empty without legs. */
     final int[] soles;
+    /** Any bone that is as big as its legs, or -1 without any. The paws may be bigger. */
+    final int leg;
     /** Whether it is the lowest corner of those bones instead. */
     final boolean onTips;
     final int[] trunk;
@@ -59,6 +61,7 @@ public final class NewbornShape {
         onTips = tips.length > 0;
         soles = onTips ? tips : find(i -> SOLES.contains(withoutSide(bones.get(i).name()))
             && frames[i].transformPosition(bones.get(i).pivot(), new Vector3f()).y < ON_THE_GROUND);
+        leg = soles.length == 0 ? -1 : skeleton.has("left_thigh") ? skeleton.index("left_thigh") : soles[0];
         trunk = find(i -> TRUNK.contains(bones.get(i).name()));
         int skull = skeleton.index("head");
         head = find(i -> isPartOf(i, skull));
@@ -87,7 +90,8 @@ public final class NewbornShape {
      *
      * @param sizes compared to the trunk. Everything that hangs on such a bone gets the same size, unless it is listed too
      * @param sunken pixels by which a part is lowered into the body, so that less of it shows. For a sail or a fin of several
-     *               pieces, which would get gaps between them if they were smaller
+     *               pieces, which would get gaps between them if they were smaller. Less than 0 raises it, like claws that are too big for
+     *               the short legs
      * @param chinHeight the neck bends up until the chin is at least this high above the ground, as a share of how high the adult's is
      *                   in the same pose. For species that carry their head low. 0 only keeps it out of the ground
      */

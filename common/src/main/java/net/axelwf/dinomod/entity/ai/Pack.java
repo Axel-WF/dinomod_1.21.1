@@ -38,6 +38,11 @@ public final class Pack {
             .filter(other -> isMate(other) && other.isAlive() && !other.isKnockedOut() && other.closerThan(dinosaur, distance)).toList();
     }
 
+    /** Whether one of its mates has just been hurt by this enemy, or is after it openly. */
+    boolean isFighting(LivingEntity enemy) {
+        return mates(CALL_DISTANCE).stream().anyMatch(mate -> mate.getLastHurtByMob() == enemy || mate.pack().hunt != null && mate.pack().hunt.target() == enemy);
+    }
+
     /** The way it walks with its herd, level with the ground and of length 1, or null while it rests. */
     @Nullable Vec3 way() {
         return way;

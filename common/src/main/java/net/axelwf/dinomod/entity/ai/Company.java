@@ -261,10 +261,10 @@ final class Company {
         return others.stream().noneMatch(other -> horizontal(destination(other), place) < spacing(other));
     }
 
-    /** Everyone else around with the same owner, except the one they ride. */
+    /** Everyone else around with the same owner, except the one they ride and the one on their shoulder. */
     private List<DinosaurEntity> others() {
         return ((DinosaurTracker) dinosaur.level()).dinomod$dinosaurs().stream()
-            .filter(other -> other != dinosaur && other.isAlive() && dinosaur.hasSameOwner(other) && !other.isVehicle() && other.closerThan(dinosaur, SIGHT)).toList();
+            .filter(other -> other != dinosaur && other.isAlive() && dinosaur.hasSameOwner(other) && !other.isVehicle() && !other.perching().isActive() && other.closerThan(dinosaur, SIGHT)).toList();
     }
 
     private double spacing(DinosaurEntity other) {

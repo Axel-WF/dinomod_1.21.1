@@ -1,6 +1,7 @@
 package net.axelwf.dinomod.entity.ai;
 
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.Noticing;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
@@ -79,7 +80,7 @@ public final class HuntPreyGoal extends NearestAttackableTargetGoal<LivingEntity
     }
 
     private boolean isPrey(LivingEntity target) {
-        if (!(target instanceof Animal) || target instanceof Enemy || target.getType() == dinosaur.getType() || !dinosaur.canHuntIn(target)) {
+        if (!(target instanceof Animal) || target instanceof Enemy || target.getType() == dinosaur.getType() || !dinosaur.canHuntIn(target) || Noticing.slipsPast(dinosaur, target, DISTANCE)) {
             return false;
         }
         if (target instanceof DinosaurEntity other) {

@@ -11,7 +11,7 @@ import net.minecraft.sounds.SoundEvent;
  * @param bite the jaws snapping shut, or whatever else it attacks with
  * @param collapse passing out
  * @param impact the body hitting the ground after that
- * @param warning one hoot when it warns of danger
+ * @param warning one hoot when it warns of danger, or one growl
  */
 public record DinosaurSounds(Sound step, Sound swim, Sound breath, Sound roar, Sound bite, Sound eat, Sound collapse, Sound impact, Sound wake, Sound warning) {
     /** For species that never warn anyone. */

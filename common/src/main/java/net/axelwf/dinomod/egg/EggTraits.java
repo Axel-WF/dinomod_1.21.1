@@ -8,10 +8,15 @@ import net.minecraft.util.StringRepresentable;
  *
  * @param hatchMinutes how long they take
  * @param driest the least moisture they like, in percent
+ * @param scale how big they are drawn, compared to the model of that size. For species whose babies are smaller than that
  */
-public record EggTraits(Size size, int hatchMinutes, float driest) {
+public record EggTraits(Size size, int hatchMinutes, float driest, float scale) {
     /** For species that have none. Only commands can make one. */
     static final EggTraits UNKNOWN = new EggTraits(Size.LARGE, 60, 40.0F);
+    public EggTraits(Size size, int hatchMinutes, float driest) {
+        this(size, hatchMinutes, driest, 1.0F);
+    }
+
     /** What every species likes, in °C. Night takes more than that, so no campfire is right all day. */
     public static final float COLDEST = 27.0F;
     public static final float HOTTEST = 33.0F;

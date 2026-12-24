@@ -37,6 +37,8 @@ public final class DinosaurAnimator {
     private float liftedO;
     private float carrying;
     private float carryingO;
+    private float perched;
+    private float perchedO;
     private final int[] neck;
     private float groggy;
     private float groggyO;
@@ -59,10 +61,11 @@ public final class DinosaurAnimator {
      *  @param chargeStride blocks one charge cycle covers, or 0 if it never charges
      *  @param swimStride blocks one swimming cycle covers
      *  @param diveStride the same under water, or 0 if it does not dive
-     *  @param flightSpeed blocks per tick it normally flies, or 0 if it does not */
-    public DinosaurAnimator(AnimationSet animations, int[] neck, float walkStride, float runStride, float chargeStride, float swimStride, float diveStride, float flightSpeed) {
+     *  @param flightSpeed blocks per tick it normally flies, or 0 if it does not
+     *  @param stalkStride blocks one cycle of sneaking covers, or 0 if it never does that */
+    public DinosaurAnimator(AnimationSet animations, int[] neck, float walkStride, float runStride, float chargeStride, float swimStride, float diveStride, float flightSpeed, float stalkStride) {
         this.animations = animations;
-        this.gait = walkStride > 0.0F ? new Gait(animations, walkStride, runStride, chargeStride) : null;
+        this.gait = walkStride > 0.0F ? new Gait(animations, walkStride, runStride, chargeStride, stalkStride) : null;
         this.flopping = gait == null ? new Flopping() : null;
         this.airtime = animations.has("jump") ? new Airtime() : null;
         this.swimming = new Swimming(swimStride, diveStride, animations.get("swim").length() * TICKS_PER_SECOND);
@@ -79,12 +82,19 @@ public final class DinosaurAnimator {
         }
     }
 
+    /** Skips fading into the current action, because it has been doing that for a while. */
+    public void settle() {
+        actionWeight = 1.0F;
+        actionWeightO = 1.0F;
+    }
+
     /** @param distance blocks walked this tick at scale 1, negative when backing up
      *  @param charging whether it runs with its head down
+     *  @param stalking whether it sneaks up on something
      *  @param alive whether it still breathes
      *  @param torpor share of the maximum
      *  @param breath share of what it has in the water. Only for species that live there */
-    public void tick(float distance, boolean charging, boolean knockedOut, boolean alive, float torpor, float breath) {
+    public void tick(float distance, boolean charging, boolean stalking, boolean knockedOut, boolean alive, float torpor, float breath) {
         this.knockedOut = knockedOut;
         groggyO = groggy;
         groggy = Mth.approach(groggy, Torpor.grogginess(torpor), GROGGY_BLEND_SPEED);
@@ -95,14 +105,14 @@ public final class DinosaurAnimator {
         }
         actionWeightO = actionWeight;
         if (gait != null) {
-            gait.tick(distance, isFlying(), charging);
+            gait.tick(distance, isFlying(), charging, stalking);
         } else {
             flopping.tick(breath);
         }
         if (acting) {
             actionTicks++;
         }
-        boolean ending = action != DinosaurAction.NONE && !action.isEndless() && actionTicks >= animations.get(action.animation()).length() * TICKS_PER_SECOND - FADE_OUT_TICKS;
+        boolean ending = action != DinosaurAction.NONE && !action.isEndless() && !action.leadsOn() && actionTicks >= animations.get(action.animation()).length() * TICKS_PER_SECOND - FADE_OUT_TICKS;
         actionWeight = acting && !ending
             ? Math.min(actionWeight + 1.0F / FADE_IN_TICKS, 1.0F)
             : Math.max(actionWeight - 1.0F / FADE_OUT_TICKS, 0.0F);
@@ -163,7 +173,13 @@ public final class DinosaurAnimator {
         }
     }
 
-    /** Whether it has something in its claws. */
+    /** Whether it sits on somebody's shoulder. */
+    public void tickPerched(boolean perches) {
+        perchedO = perched;
+        perched = Mth.approach(perched, perches ? 1.0F : 0.0F, 1.0F / FADE_OUT_TICKS);
+    }
+
+    /** Whether it has something in its claws or its mouth. */
     public void tickCarrying(boolean carries) {
         carryingO = carrying;
         carrying = Mth.approach(carrying, carries ? 1.0F : 0.0F, 1.0F / FADE_OUT_TICKS);
@@ -244,6 +260,10 @@ public final class DinosaurAnimator {
             wings.pose(pose, set, (age + partialTick) / TICKS_PER_SECOND, partialTick);
         }
         swimming.pose(pose, set, (age + partialTick) / TICKS_PER_SECOND, partialTick);
+        if (perched + perchedO > 0.0F) {
+            Animation shoulder = set.get("shoulder");
+            shoulder.replace(pose, (float) ((age + partialTick) / TICKS_PER_SECOND % shoulder.length()), Mth.lerp(partialTick, perchedO, perched));
+        }
         if (carrying + carryingO > 0.0F) {
             Animation carry = set.get("carry");
             carry.replace(pose, (float) ((age + partialTick) / TICKS_PER_SECOND % carry.length()), Mth.lerp(partialTick, carryingO, carrying));

@@ -57,6 +57,7 @@ They describe a **newborn**. Everything in between is blended by itself, and at 
 
 - **Shrink** a part that is one chain of bones: horns, a crest, a tail, a frill.
 - **Sink** a part that is made of several pieces side by side along the body, like the sail of the Spinosaurus. Each piece shrinks around its own joint, so smaller ones would leave gaps. Sunk by about half of what sticks out, it looks half as high and has no gaps.
+- **A number below 0 raises a part.** The newborn Pulmonoscorpius holds up its claws, which are too big for its short legs.
 - What is sunk has to stay hidden: the trunk must be thicker than the part, and it must not come out at the belly. Look at it from the side and from below.
 - Pieces on a tail with 0.75 already sit lower. Sink them less, so the upper edge has no steps.
 
@@ -79,6 +80,7 @@ arm = 1 - (1 - thigh) * hip height / shoulder height
 `python baby_test.py legs <species>` calculates it. It also takes the path of a `.geo.json` that is not in the repo yet.
 
 - If the shoulders are lower than the hips, the arms get smaller than the legs (Triceratops 0.782). If they are higher, they stay bigger (Pteranodon 0.844).
+- **Big paws** are cute: list `foot` and `hand` with 1.1. They make the arm longer than the formula thinks, so take a bit off it, until `baby_pose.py` shows `hand` and `foot` equally high in `idle`.
 - **An animal that walks on four legs and runs on two** needs the same number. The body is always lowered by the lowest foot, and hands in the air do not count.
 
 ## What happens by itself
@@ -97,9 +99,12 @@ Do not work around any of this in an animation or a species class:
 python baby_test.py legs <species or .geo.json> [thigh]
 python baby_test.py <species> [fabric|neoforge] [numbers|pictures]
 python baby_test.py adults [git revision]
+python baby_pose.py <species> '{"head": 1.4, ...}' ['{"claw_arm": -7}'] [head claw ...]
 ```
 
-It uses the repo as it is on the disk, also what is not committed. For work outside the repo, set `DINO_REPO` to your copy. The species has to be in the game already, with its constant in `ModEntityTypes` in capitals and its saddle called `<species>_saddle`. **Add a new species to the list in `AdultBoxes.java`.** Only one run at a time, for all agents together, because they share a port, a hidden screen and the folder with the pictures.
+The last one calculates how low parts of a newborn get in each animation, next to the adult, without starting the game. Use it to find the numbers.
+
+The others use the repo as it is on the disk, also what is not committed. For work outside the repo, set `DINO_REPO` to your copy. The species has to be in the game already, with its constant in `ModEntityTypes` in capitals and its saddle called `<species>_saddle`. **Add a new species to the list in `AdultBoxes.java`** once it is committed: it compares with a commit, so both sides have to know it. Only one run at a time, for all agents together, because they share a port, a hidden screen and the folder with the pictures.
 
 ### Numbers
 
@@ -160,6 +165,9 @@ They are in `tools\baby_<species>`.
 | Allosaurus | 1.4 | 1.75 | 0.85 | 0.8 | 0.8 | 0.75 | Horns 0.6 |
 | Argentavis | 1.4 | 1.6 | 0.85 | 0.85 | 0.7 (wings) | 0.6 | |
 | Chimerarachne | 1.4 | 1.9 | | `leg_1` to `leg_4` 0.85 | | 0.6 | No neck. Fangs 0.75, feelers 0.8, abdomen 1.1 |
+| Pulmonoscorpius | 1.75 | 2.4 | | `leg_1` to `leg_4` 0.7 | 1, `claw` 1.3 | 0.5 | No neck. Head raised by 4 and claws by 7. Stinger 0.6, spikes on the claws 0.5 and 0.4 |
+| Compsognathus | 1.6 | 2.1 | 0.8 | 0.75 | 0.8 | 0.6 | |
+| Smilodon | 1.6 | 2.1 | 0.85 | 0.72, `foot` 1.1 | 0.675, `hand` 1.1 | 0.65 | Sabers 0.8 |
 | Megalodon | 1.25 | 1.7 | 1, `neck_upper` 1.12 | | | 0.85 | Back fin 0.8, side fins 0.85 |
 
 The Ankylosaurus follows what fossils show: young ones of his relative Pinacosaurus had a nearly smooth back and no club yet. So you can see how old he is by his spikes, and he grows into his weapon.

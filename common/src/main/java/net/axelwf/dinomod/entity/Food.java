@@ -51,6 +51,8 @@ public final class Food {
     private static final int BITE_INTERVAL = 100;
     private static final int LOOK_INTERVAL = 20;
     private static final float HEALTH_PER_MEAL = 10.0F;
+    /** Whole meals that anything it has stolen is worth. */
+    private static final float LEAST_VALUE = 0.5F;
     /** What a kill is worth, for each point of its health. That is 2.5 for a cow. */
     private static final float MEALS_PER_HEALTH = 0.25F;
     /** Mates this close get their part of a kill, in blocks. */
@@ -210,6 +212,11 @@ public final class Food {
         ItemStack food = left.split(Math.max(Mth.ceil((FULL * max() - amount) / value), 1));
         item.setItem(left);
         eat(food, food.getCount() * value);
+    }
+
+    /** Whatever it is, even if it would not look for that by itself. */
+    void eat(ItemStack food) {
+        eat(food, Math.max(diet.value(food), LEAST_VALUE));
     }
 
     /** Tears a few pieces of meat off a body. */

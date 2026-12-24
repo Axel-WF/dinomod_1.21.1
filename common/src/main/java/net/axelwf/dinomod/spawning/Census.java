@@ -11,7 +11,9 @@ import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /** The wild dinosaurs around a player. Players who are close to each other have the same ones around them, so they share the room as well. */
 public final class Census {
@@ -21,6 +23,8 @@ public final class Census {
     private static final int GROUPS = 3;
 
     private final Object2IntMap<EntityType<?>> counts = new Object2IntOpenHashMap<>();
+    /** The same by rule, because some species live above the ground as well as in caves. */
+    private final Object2IntMap<SpawnRule> residents = new Object2IntOpenHashMap<>();
     private final Map<SpawnRule.Realm, Float> points = new EnumMap<>(SpawnRule.Realm.class);
 
     private Census() {
@@ -31,10 +35,24 @@ public final class Census {
         for (DinosaurEntity dinosaur : ((DinosaurTracker) level).dinomod$dinosaurs()) {
             if (dinosaur.isAlive() && !dinosaur.isTame() && dinosaur.position().subtract(place).horizontalDistanceSqr() < AREA * AREA) {
                 census.counts.mergeInt(dinosaur.getType(), 1, Integer::sum);
+                SpawnRule home = home(level, dinosaur);
+                if (home != null) {
+                    census.residents.mergeInt(home, 1, Integer::sum);
+                }
             }
         }
-        SpawnRules.all().forEach(rule -> census.points.merge(rule.realm(), rule.points() * census.counts.getInt(rule.species()), Float::sum));
+        SpawnRules.all().forEach(rule -> census.points.merge(rule.realm(), rule.points() * census.residents.getInt(rule), Float::sum));
         return census;
+    }
+
+    /** The rule it takes room from, or null if its species has none. With several of them, that depends on whether it is in a cave. */
+    private static @Nullable SpawnRule home(ServerLevel level, DinosaurEntity dinosaur) {
+        List<SpawnRule> rules = SpawnRules.of(dinosaur.getType());
+        if (rules.size() < 2) {
+            return rules.isEmpty() ? null : rules.getFirst();
+        }
+        boolean cave = level.getBrightness(LightLayer.SKY, dinosaur.blockPosition()) == 0;
+        return rules.stream().filter(rule -> (rule.place() == SpawnRule.Place.CAVE) == cave).findFirst().orElse(rules.getFirst());
     }
 
     /** What the config makes of it. */
@@ -54,7 +72,7 @@ public final class Census {
 
     /** Whether another group may come. In caves there is rock between them, so a few of them somewhere do not mean that anybody ever meets one. */
     boolean hasRoomFor(SpawnRule rule) {
-        boolean another = rule.realm() == SpawnRule.Realm.CAVES || counts.getInt(rule.species()) < rule.group().min() * Math.max(GROUPS * DinoModConfig.get().world().dinosaurs(), 1.0F);
+        boolean another = rule.realm() == SpawnRule.Realm.CAVES || residents.getInt(rule) < rule.group().min() * Math.max(GROUPS * DinoModConfig.get().world().dinosaurs(), 1.0F);
         return another && roomFor(rule) >= rule.group().min();
     }
 

@@ -1,7 +1,9 @@
 package net.axelwf.dinomod.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import net.axelwf.dinomod.client.model.DinosaurModel;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.minecraft.client.model.geom.ModelPart;
@@ -17,6 +19,8 @@ final class SaddleLayer<T extends DinosaurEntity> extends RenderLayer<T, Dinosau
     private final ModelPart saddle;
     private final Map<ModelPart, ModelPart> bones;
     private final ResourceLocation texture;
+    /** Those that show whether it carries something, see {@link DinosaurEntity#saddleLoad}. */
+    private final Map<String, Optional<ModelPart>> load = new HashMap<>();
 
     SaddleLayer(RenderLayerParent<T, DinosaurModel<T>> parent, ModelPart saddle, ResourceLocation texture) {
         super(parent);
@@ -30,6 +34,9 @@ final class SaddleLayer<T extends DinosaurEntity> extends RenderLayer<T, Dinosau
                        float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
         if (entity.isSaddled() && !entity.isInvisible()) {
             bones.forEach(ModelPart::copyFrom);
+            for (String bone : entity.saddleLoad()) {
+                load.computeIfAbsent(bone, name -> DinosaurModel.findBone(saddle, name)).ifPresent(part -> part.visible = entity.isPacked());
+            }
             saddle.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(texture)), light, LivingEntityRenderer.getOverlayCoords(entity, 0.0F));
         }
     }

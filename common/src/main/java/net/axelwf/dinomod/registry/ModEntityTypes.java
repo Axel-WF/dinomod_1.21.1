@@ -10,10 +10,13 @@ import net.axelwf.dinomod.entity.AllosaurusEntity;
 import net.axelwf.dinomod.entity.AnkylosaurusEntity;
 import net.axelwf.dinomod.entity.ArgentavisEntity;
 import net.axelwf.dinomod.entity.ChimerarachneEntity;
+import net.axelwf.dinomod.entity.CompsognathusEntity;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.MegalodonEntity;
 import net.axelwf.dinomod.entity.ParasaurolophusEntity;
 import net.axelwf.dinomod.entity.PteranodonEntity;
+import net.axelwf.dinomod.entity.PulmonoscorpiusEntity;
+import net.axelwf.dinomod.entity.SmilodonEntity;
 import net.axelwf.dinomod.entity.SpinosaurusEntity;
 import net.axelwf.dinomod.entity.StegosaurusEntity;
 import net.axelwf.dinomod.entity.TriceratopsEntity;
@@ -132,6 +135,32 @@ public final class ModEntityTypes {
             .clientTrackingRange(10)
             .build("chimerarachne"));
 
+    /** Only its body, like the spider's. The tail is much higher, and so is the name. */
+    public static final RegistrySupplier<EntityType<PulmonoscorpiusEntity>> PULMONOSCORPIUS = ENTITY_TYPES.register(
+        "pulmonoscorpius", () -> EntityType.Builder.of(PulmonoscorpiusEntity::new, MobCategory.CREATURE)
+            .sized(2.0F, 1.9F)
+            .eyeHeight(1.5F)
+            .nameTagOffset(5.4F)
+            .clientTrackingRange(10)
+            .build("pulmonoscorpius"));
+
+    public static final RegistrySupplier<EntityType<CompsognathusEntity>> COMPSOGNATHUS = ENTITY_TYPES.register(
+        "compsognathus", () -> EntityType.Builder.of(CompsognathusEntity::new, MobCategory.CREATURE)
+            .sized(0.9F, 1.4F)
+            .eyeHeight(1.3F)
+            .nameTagOffset(2.4F)
+            .clientTrackingRange(6)
+            .build("compsognathus"));
+
+    /** Only its trunk. The head is above the box, and so is the name. */
+    public static final RegistrySupplier<EntityType<SmilodonEntity>> SMILODON = ENTITY_TYPES.register(
+        "smilodon", () -> EntityType.Builder.of(SmilodonEntity::new, MobCategory.CREATURE)
+            .sized(2.0F, 3.5F)
+            .eyeHeight(3.4F)
+            .nameTagOffset(4.6F)
+            .clientTrackingRange(10)
+            .build("smilodon"));
+
     public static final RegistrySupplier<EntityType<TranquilizerArrow>> TRANQUILIZER_ARROW = ENTITY_TYPES.register(
         "tranquilizer_arrow", () -> EntityType.Builder.<TranquilizerArrow>of(TranquilizerArrow::new, MobCategory.MISC)
             .sized(0.5F, 0.5F)
@@ -148,7 +177,7 @@ public final class ModEntityTypes {
             .build("silk_ball"));
 
     public static List<Supplier<? extends EntityType<? extends DinosaurEntity>>> dinosaurs() {
-        return List.of(TYRANNOSAURUS, UTAHRAPTOR, PTERANODON, SPINOSAURUS, MEGALODON, TRICERATOPS, PARASAUROLOPHUS, ANKYLOSAURUS, STEGOSAURUS, ALLOSAURUS, ARGENTAVIS, CHIMERARACHNE);
+        return List.of(TYRANNOSAURUS, UTAHRAPTOR, PTERANODON, SPINOSAURUS, MEGALODON, TRICERATOPS, PARASAUROLOPHUS, ANKYLOSAURUS, STEGOSAURUS, ALLOSAURUS, ARGENTAVIS, CHIMERARACHNE, PULMONOSCORPIUS, COMPSOGNATHUS, SMILODON);
     }
 
     private ModEntityTypes() {
@@ -168,5 +197,8 @@ public final class ModEntityTypes {
         EntityAttributeRegistry.register(ALLOSAURUS, AllosaurusEntity::createAttributes);
         EntityAttributeRegistry.register(ARGENTAVIS, ArgentavisEntity::createAttributes);
         EntityAttributeRegistry.register(CHIMERARACHNE, ChimerarachneEntity::createAttributes);
+        EntityAttributeRegistry.register(PULMONOSCORPIUS, PulmonoscorpiusEntity::createAttributes);
+        EntityAttributeRegistry.register(COMPSOGNATHUS, CompsognathusEntity::createAttributes);
+        EntityAttributeRegistry.register(SMILODON, SmilodonEntity::createAttributes);
     }
 }

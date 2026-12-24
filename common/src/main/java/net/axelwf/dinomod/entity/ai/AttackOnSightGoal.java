@@ -1,6 +1,7 @@
 package net.axelwf.dinomod.entity.ai;
 
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.Noticing;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
@@ -27,7 +28,7 @@ public final class AttackOnSightGoal extends NearestAttackableTargetGoal<Player>
     public AttackOnSightGoal(DinosaurEntity dinosaur, double distance) {
         super(dinosaur, Player.class, true);
         this.dinosaur = dinosaur;
-        targetConditions.range(distance).selector(this::bothers);
+        targetConditions.range(distance).selector(player -> bothers(player) && !Noticing.slipsPast(dinosaur, player, distance));
         setUnseenMemoryTicks(MEMORY_TICKS);
     }
 
@@ -37,7 +38,8 @@ public final class AttackOnSightGoal extends NearestAttackableTargetGoal<Player>
         targetConditions.selector(player -> {
             double seen = distance * player.getVisibilityPercent(dinosaur);
             double away = dinosaur.distanceToSqr(player);
-            return (away <= seen * seen || away <= waterDistance * waterDistance && isAtWater(player)) && bothers(player);
+            boolean atWater = away <= waterDistance * waterDistance && isAtWater(player);
+            return (atWater || away <= seen * seen) && bothers(player) && !Noticing.slipsPast(dinosaur, player, atWater ? waterDistance : distance);
         });
     }
 

@@ -13,7 +13,7 @@ final class ArrivingGroup {
     /** How far from the first one the others stand, in widths of their bodies. */
     private static final double SPREAD = 2.0;
     private static final double MORE_SPREAD = 1.2;
-    /** In groups of at least this many some are young. */
+    /** Without young ones of its own in the rule, some are young in groups of at least this many. */
     private static final int FAMILY = 3;
     private static final float YOUNG_CHANCE = 0.25F;
     private static final float YOUNGEST = 0.15F;
@@ -22,6 +22,8 @@ final class ArrivingGroup {
     private final ServerLevel level;
     private final SpawnRule rule;
     private final DinosaurEntity first;
+    /** How many there are without the young ones of its rule, and with them. */
+    private final int grown;
     private final int size;
     private final boolean settled;
     private int placed;
@@ -34,19 +36,34 @@ final class ArrivingGroup {
         this.level = level;
         this.rule = rule;
         this.first = first;
-        this.size = size;
+        this.grown = size;
+        this.size = size + rule.young().map(young -> young.number(level.random, size)).orElse(0);
         this.settled = settled;
     }
 
     /** Returns whether there are more to come. */
     boolean placeNext() {
         if (placed == 0) {
-            add(first, false);
+            add(first);
         } else if (rule.species().create(level) instanceof DinosaurEntity next && settle(next)) {
-            // The first two are the parents.
-            add(next, placed >= FAMILY - 1 && level.random.nextFloat() < YOUNG_CHANCE);
+            add(next);
+            if (rule.young().isPresent()) {
+                SpawnRule.Young young = rule.young().get();
+                if (placed >= grown) {
+                    grow(next, young.youngest(), young.oldest());
+                } else if (placed == 1) {
+                    next.setFemale(!first.isFemale());
+                }
+            } else if (placed >= FAMILY - 1 && level.random.nextFloat() < YOUNG_CHANCE) {
+                // The first two are the parents.
+                grow(next, YOUNGEST, OLDEST);
+            }
         }
         return ++placed < size;
+    }
+
+    private void grow(DinosaurEntity young, float youngest, float oldest) {
+        young.growth().set(Mth.nextFloat(level.random, youngest, oldest));
     }
 
     private boolean settle(DinosaurEntity dinosaur) {
@@ -62,11 +79,8 @@ final class ArrivingGroup {
         return false;
     }
 
-    private void add(DinosaurEntity dinosaur, boolean young) {
+    private void add(DinosaurEntity dinosaur) {
         dinosaur.finalizeSpawn(level, level.getCurrentDifficultyAt(dinosaur.blockPosition()), MobSpawnType.NATURAL, null);
-        if (young) {
-            dinosaur.growth().set(Mth.nextFloat(level.random, YOUNGEST, OLDEST));
-        }
         dinosaur.visit().start();
         level.addFreshEntity(dinosaur);
         // Where nothing moves yet it would not be counted.

@@ -120,6 +120,11 @@ public record DinosaurEgg(EntityType<?> species, Map<Integer, DinosaurColor> col
         return known == null || known.eggs() == null ? EggTraits.UNKNOWN : known.eggs();
     }
 
+    /** Compared to the model of the egg, with everything. */
+    public float drawnSize() {
+        return size * traits().scale();
+    }
+
     /** @param region of the egg, from 1 to {@link #SHELL_REGIONS} */
     public DinosaurColor shellColor(int region) {
         return colors.getOrDefault(BELLY + region - 1, DinosaurColor.CREAM);

@@ -31,6 +31,7 @@ import org.jetbrains.annotations.Nullable;
  * @param maxFood whole meals that fill an adult
  * @param growthMinutes how long a newborn takes to grow up
  * @param eggs what its eggs are like, or null if it lays none
+ * @param mammal how its young are won over by hand, or null if it is no mammal
  * @param diet what it eats, and how much of it to be tamed
  * @param palette its colors in the wild
  * @param physique how big it is and what its body can do
@@ -44,11 +45,13 @@ import org.jetbrains.annotations.Nullable;
  * @param social whether it lives in packs or herds, which fight together
  * @param newborn how its babies differ from the model
  */
-public record DinosaurSpecies(String name, float walkStride, float runStride, float swimStride, float maxTorpor, float maxStamina, float maxFood, int growthMinutes, @Nullable EggTraits eggs, Diet diet, ColorPalette palette,
+public record DinosaurSpecies(String name, float walkStride, float runStride, float swimStride, float maxTorpor, float maxStamina, float maxFood, int growthMinutes, @Nullable EggTraits eggs, @Nullable Mammal mammal, Diet diet, ColorPalette palette,
                               Physique physique, DinosaurSounds sounds, Mount mount, Attacks attacks,
                               @Nullable Pounce pounce, @Nullable Flight flight, @Nullable Dive dive, @Nullable Charge charge, boolean social,
                               Skeleton skeleton, NewbornShape newborn, HitboxRig hitboxes, AnimationSet animations) {
     private static final Map<String, DinosaurSpecies> KNOWN = new ConcurrentHashMap<>();
+    /** What a giant costs in a herd, and everybody who neither lays eggs nor is a mammal. */
+    public static final int MOST_HERD_POINTS = 3;
 
     /**
      * Reads the model and animations from the mod jar, because a dedicated server has no resource packs.
@@ -59,11 +62,26 @@ public record DinosaurSpecies(String name, float walkStride, float runStride, fl
                                        Physique physique, DinosaurSounds sounds, Mount mount, Attacks attacks,
                                        @Nullable Pounce pounce, @Nullable Flight flight, @Nullable Dive dive, @Nullable Charge charge,
                                        boolean social, Map<String, HitRegion> regions, NewbornShape.Parts newborn) {
+        return load(name, walkStride, runStride, swimStride, maxTorpor, maxStamina, maxFood, growthMinutes, eggs, null, mealsToTame, palette, physique, sounds, mount, attacks, pounce, flight, dive, charge, social, regions, newborn);
+    }
+
+    /** The same for a mammal, which has neither eggs nor meals that tame it while it is knocked out. */
+    public static DinosaurSpecies load(String name, float walkStride, float runStride, float swimStride, float maxTorpor, float maxStamina, float maxFood, int growthMinutes, Mammal mammal, ColorPalette palette,
+                                       Physique physique, DinosaurSounds sounds, Mount mount, Attacks attacks,
+                                       @Nullable Pounce pounce, @Nullable Flight flight, @Nullable Dive dive, @Nullable Charge charge,
+                                       boolean social, Map<String, HitRegion> regions, NewbornShape.Parts newborn) {
+        return load(name, walkStride, runStride, swimStride, maxTorpor, maxStamina, maxFood, growthMinutes, null, mammal, 0, palette, physique, sounds, mount, attacks, pounce, flight, dive, charge, social, regions, newborn);
+    }
+
+    private static DinosaurSpecies load(String name, float walkStride, float runStride, float swimStride, float maxTorpor, float maxStamina, float maxFood, int growthMinutes, @Nullable EggTraits eggs, @Nullable Mammal mammal, int mealsToTame,
+                                        ColorPalette palette, Physique physique, DinosaurSounds sounds, Mount mount, Attacks attacks,
+                                        @Nullable Pounce pounce, @Nullable Flight flight, @Nullable Dive dive, @Nullable Charge charge,
+                                        boolean social, Map<String, HitRegion> regions, NewbornShape.Parts newborn) {
         Skeleton skeleton = Skeleton.read(readBundled(geometryPath(name)));
         AnimationSet animations = AnimationSet.read(readBundled(animationPath(name)), skeleton);
         String free = flight != null ? "glide" : dive != null ? "dive" : null;
         HitboxRig hitboxes = new HitboxRig(skeleton, animations.firstPose("sleep", skeleton), free == null ? null : animations.firstPose(free, skeleton), regions);
-        DinosaurSpecies species = new DinosaurSpecies(name, walkStride, runStride, swimStride, maxTorpor, maxStamina, maxFood, growthMinutes, eggs, Diet.of(name, mealsToTame, animations.has("graze")), palette, physique, sounds, mount, attacks,
+        DinosaurSpecies species = new DinosaurSpecies(name, walkStride, runStride, swimStride, maxTorpor, maxStamina, maxFood, growthMinutes, eggs, mammal, Diet.of(name, mealsToTame, animations.has("graze")), palette, physique, sounds, mount, attacks,
             pounce, flight, dive, charge, social, skeleton, new NewbornShape(skeleton, newborn), hitboxes, animations);
         KNOWN.put(name, species);
         return species;
@@ -73,6 +91,11 @@ public record DinosaurSpecies(String name, float walkStride, float runStride, fl
     public static @Nullable DinosaurSpecies of(EntityType<?> type) {
         ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
         return id.getNamespace().equals(DinoMod.MOD_ID) ? KNOWN.get(id.getPath()) : null;
+    }
+
+    /** What one of them costs in a herd: small ones 1, medium ones 2 and giants 3. */
+    public int herdPoints() {
+        return mammal != null ? mammal.herdPoints() : eggs != null ? eggs.size().ordinal() + 1 : MOST_HERD_POINTS;
     }
 
     public boolean hasLegs() {

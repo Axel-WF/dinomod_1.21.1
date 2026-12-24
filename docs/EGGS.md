@@ -20,6 +20,8 @@
 | Allosaurus, Argentavis | medium | 45 | 40 to 70 |
 | Parasaurolophus | medium | 30 | 40 to 70 |
 | Utahraptor | small | 30 | 25 to 55 |
+| Pulmonoscorpius | small | 30 | 25 to 55 |
+| Compsognathus | small, drawn at 0.55 of that | 20 | 45 to 75 |
 | Chimerarachne | small | 30 | 45 to 75 |
 | Pteranodon | small | 30 | 60 to 90 |
 
@@ -59,7 +61,7 @@ Plains with a campfire 2 blocks away: 30 by day, 22 at night, 27 at night with s
 
 ## Moisture
 
-- Most species like 40 to 70%. The Spinosaurus and the Pteranodon like it wetter, the Utahraptor drier.
+- Most species like 40 to 70%. The Spinosaurus, the Pteranodon and the Compsognathus like it wetter, the Utahraptor and the Pulmonoscorpius drier.
 - With that campfire a large egg loses 1.5% per minute and a small one 3%. Without a fire it is a third of that. Small eggs dry out faster because they have more shell for what is inside.
 - A water bottle gives 25%, a bit less than the range, so there is time to water the egg without making it too wet. Rain without a roof gives 5% per minute.
 

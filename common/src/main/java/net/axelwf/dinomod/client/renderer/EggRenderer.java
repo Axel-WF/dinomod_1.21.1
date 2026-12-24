@@ -54,7 +54,8 @@ public final class EggRenderer implements BlockEntityRenderer<EggBlockEntity> {
             float time = block.getLevel().getGameTime() % 60L + partialTick;
             pose.mulPose(Axis.ZP.rotationDegrees(ROCKING * Mth.sin(time * 1.2F) * Math.max(1.0F - time / 20.0F, 0.0F)));
         }
-        pose.scale(-egg.size(), -egg.size(), egg.size());
+        float size = egg.drawnSize();
+        pose.scale(-size, -size, size);
         // Models of creatures hang from 24 pixels above the ground.
         pose.translate(0.0F, -1.5F, 0.0F);
         if (block.hasStraw()) {

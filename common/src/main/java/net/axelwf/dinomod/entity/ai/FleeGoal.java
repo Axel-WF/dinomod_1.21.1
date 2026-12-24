@@ -18,8 +18,8 @@ import org.jetbrains.annotations.Nullable;
 public final class FleeGoal extends Goal {
     /** In blocks. Beyond the distance at which it notices or keeps hunting anyone. */
     private static final double SAFE_DISTANCE = 72.0;
-    /** A tame baby does not lose its owner. */
-    private static final double TAME_SAFE_DISTANCE = 24.0;
+    /** A tame baby does not lose its owner, and one that can still be won over does not run out of sight. */
+    private static final double SHORT_SAFE_DISTANCE = 24.0;
     private static final int CALM_TICKS = 100;
     /** When it cannot get away by then, it goes back to fighting. */
     private static final int MAX_TICKS = 800;
@@ -61,8 +61,8 @@ public final class FleeGoal extends Goal {
 
     /** Whether it is far away, and a wild one also has to have calmed down. */
     static boolean isSafe(DinosaurEntity dinosaur, LivingEntity threat) {
-        if (dinosaur.isTame()) {
-            return !dinosaur.closerThan(threat, TAME_SAFE_DISTANCE);
+        if (dinosaur.isTame() || dinosaur.handFeeding().isPossible()) {
+            return !dinosaur.closerThan(threat, SHORT_SAFE_DISTANCE);
         }
         return dinosaur.tickCount - dinosaur.getLastHurtByMobTimestamp() > CALM_TICKS && !dinosaur.closerThan(threat, SAFE_DISTANCE);
     }

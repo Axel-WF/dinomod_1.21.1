@@ -23,6 +23,16 @@ public enum HitRegion {
         return damageMultiplier;
     }
 
+    /** The same for the venom of a sting. That goes deep, so a leg takes all of it. */
+    public float venomMultiplier() {
+        return this == LEG ? 1.0F : damageMultiplier;
+    }
+
+    /** Whether no needle and no arrow gets through. */
+    public boolean isShield() {
+        return this == PLATE;
+    }
+
     /** Whether it attacks with this. */
     public boolean strikes() {
         return this == HEAD || this == HORN;

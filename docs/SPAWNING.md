@@ -50,7 +50,7 @@ One look every 2 seconds per player, instead of vanilla's look into every chunk 
 3. **Pick a place,** 12 tries. Half of them are up to 16 blocks beyond sight, the other half closer by but hidden. For somebody who is travelling only ahead of him.
 4. **Pick a species** that lives in that biome, by weight.
 5. **Does it fit?** Natural ground (`dinomod:dinosaurs_appear_on`), no light from torches, room for its movement box, and even ground from head to tail (`SpawnPlaces`). Water that is deep enough for swimmers, and water close by for those at the shore.
-6. **Place the group,** one animal per tick, so that a herd never causes a stutter (`ArrivingGroup`). From the third on, one in four is young.
+6. **Place the group,** one animal per tick, so that a herd never causes a stutter (`ArrivingGroup`). From the third on, one in four is young, unless the rule says who comes with a [pair](#who-lives-where).
 
 - **Out of sight** means more than 160 blocks away (192 for the Argentavis), because the game does not show our dinosaurs any further, or outside of the view, or behind something. Never closer than 48 blocks.
 - **Only beyond sight ahead of a traveller.** At first they only appeared where he could not see them, so behind him, and on a trip of 2 km nobody was around half of the time.
@@ -64,8 +64,9 @@ Each species costs points, and around each player is room for 48 on land, 18 in 
 | | Points each |
 |---|---|
 | Tyrannosaurus, Spinosaurus, Megalodon | 3 |
-| Triceratops, Ankylosaurus, Stegosaurus, Allosaurus, Argentavis | 2 |
-| Parasaurolophus, Utahraptor, Pteranodon, Chimerarachne | 1 |
+| Triceratops, Ankylosaurus, Stegosaurus, Allosaurus, Argentavis, Smilodon | 2 |
+| Parasaurolophus, Utahraptor, Pteranodon, Chimerarachne, Pulmonoscorpius | 1 |
+| Compsognathus | 0.5 |
 
 - **At most three groups of a kind** (`Census.GROUPS`). Otherwise the taiga slowly fills up with Tyrannosaurus, because nobody else lives there. Caves are the exception: there is rock between them, so one of them somewhere does not mean that anybody ever meets it.
 - The census goes 192 blocks far, more than what is loaded. With 128 herds walked out of it, others took their place, and then they came back.
@@ -84,7 +85,7 @@ Each species costs points, and around each player is room for 48 on land, 18 in 
 
 ### Who lives where
 
-One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs can change it. A weight of 0 turns a species off. In a biome where all weights together are less than 20, the rest is the chance that nobody comes, so rare ones stay rare there.
+One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs can change it. The Pulmonoscorpius has two, because it lives in deserts and in caves. The census counts each one where it is: without any daylight it takes room in the caves (`Census.home`). A weight of 0 turns a species off. In a biome where all weights together are less than 20, the rest is the chance that nobody comes, so rare ones stay rare there.
 
 | Species | Biomes | Group | Weight |
 |---|---|---|---|
@@ -92,20 +93,25 @@ One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs
 | Triceratops | Plains, savannas, meadows | 3 to 7 | 10 |
 | Pteranodon | Beaches, stony shores, windswept hills | 2 to 5 | 10 |
 | Utahraptor | Forests, savannas, badlands, jungles | 3 to 5 | 5 |
+| Compsognathus | Forests, jungles | 5 to 8 | 8 |
+| Smilodon | Snowy plains and taigas, groves, slopes, peaks, windswept hills | 1 or 2, and a cub with every third pair | 6 |
 | Stegosaurus | Plains, forests, savannas | 2 to 4 | 5 |
 | Ankylosaurus | Savannas, badlands, stony hills | 1 | 5 |
+| Pulmonoscorpius | Deserts, badlands | 1 | 8 |
 | Chimerarachne | Caves in every biome, only in the dark | 1 | 5 |
 | Allosaurus | Savannas, forests, badlands | 2 to 3 | 3 |
 | Argentavis | Mountains, meadows, windswept hills | 1 to 2 | 3 |
 | Spinosaurus | Swamps, mangroves, jungles, rivers | 1 | 3 |
 | Megalodon | Deep oceans | 1 | 3 |
 | Tyrannosaurus | Forests, taigas, plains | 1, seldom 2 | 2 |
+| Pulmonoscorpius | Caves in every biome, only in the dark | 1 | 1 |
 
-- Small groups are more likely than big ones.
-- **Jungles are nearly empty.** They are too dense for the Spinosaurus, who only finds room at rivers in there. They need small animals.
+- Small groups are more likely than big ones. With `"even": true` in the group every size is as likely as the others.
+- **Pairs with young ones:** `young` in a rule says with which `chance` a group of at least two has some, how many (`count`), and between which shares they are grown (`youngest`, `oldest`). They come on top of the group. Then nobody else in it is young, and the first two are male and female. For mammals, `oldest` has to stay under 0.5, or nobody can feed them.
+- **Jungles are nearly empty.** They are too dense for the Spinosaurus, who only finds room at rivers in there. The Compsognathus is the first small one there. They need more.
 - To try it: `/dinomod wildlife` counts them. `HitTest_forest.java` measures how far they walk in forests. `HitTest_spawner.java` visits 13 biomes, `HitTest_caves.java` three caves, `HitTest_visit.java` tests the limits and the leaving, and `HitTest_trip.java` the trip and the cost. All but the one for the limits need `DINO_LEVEL=normal`.
 
-Deserts, snow and mushroom islands have nobody yet. Without monsters nights are safe, so the Velociraptor (night packs) should be among the next animals.
+Mushroom islands have nobody yet, and in the snow there is only the Smilodon. Deserts look empty by day, because the only ones who live there are [buried](../README.md#scorpions). Without monsters nights are safe, so the Velociraptor (night packs) should be among the next animals.
 
 ## Nests
 
@@ -113,7 +119,7 @@ Deserts, snow and mushroom islands have nobody yet. Without monsters nights are 
 
 | | Width | Eggs | For |
 |---|---|---|---|
-| `nest_small` | 2.7 blocks | 10 pixels high | Utahraptor, Pteranodon, later the Velociraptor |
+| `nest_small` | 2.7 blocks | 10 pixels high | Utahraptor, Pteranodon, Chimerarachne, Pulmonoscorpius, Compsognathus, later the Velociraptor |
 | `nest_medium` | 4.6 blocks | 15 pixels | Parasaurolophus, Triceratops, Ankylosaurus, Stegosaurus, Allosaurus, later the Carnotaurus |
 | `nest_large` | 7 blocks | 22 pixels | Tyrannosaurus, Spinosaurus, later the Giganotosaurus and the Brachiosaurus |
 

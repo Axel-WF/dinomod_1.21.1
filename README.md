@@ -73,14 +73,24 @@ Sources live in `blockbench/` as Bedrock Entity projects.
 - `DinosaurSpecies.load` in the entity class ties the model, hitboxes and animations together, with everything that depends on the size of the animal:
   - `Physique`: legs, water depths, how much space it takes lying down, how high it jumps, whether it breaks trees, and in its `Agility` how fast it turns, speeds up and brakes.
   - `DinosaurSounds`: every sound with its volume and pitch.
-  - `Mount`: how it carries a rider, see [Riding](#riding).
+  - `Mount`: how it carries a rider, see [Riding](#riding). Without a `seat` nobody rides it, and its saddle is only for carrying things.
   - `Attacks`: what it does when it attacks on the ground: `BITES` for meat eaters, and a move of its own for every plant eater, like `UPPERCUTS`. `stomps` also gives it a tail whip for whoever is behind it.
-  - `Pounce`: how far it leaps and what it can hold down. `null` if it does not leap.
+  - `Pounce`: how far it leaps and how hard it hits. `null` if it does not leap.
   - `Flight`: how it flies, see [Flying](#flying). `null` if it does not.
   - `Dive`: how it dives, see [Diving](#diving). `null` if it does not. `aquatic` is for those that [live in the sea](#living-in-the-sea). Its entity type also belongs in the tag `minecraft:can_breathe_under_water`.
   - `Charge`: how it runs things over, see [Charging](#charging). `null` if it does not.
   - `social`: whether it lives in packs or herds, which fight together.
-- Lengths there are in blocks at scale 1, and the game multiplies them by the dinosaur's `scale` attribute. The normal scale of the Utahraptor and the Parasaurolophus is 0.7, set in `createAttributes`, so their real lengths are divided by it in their entity classes. Speeds and step height are not scaled.
+- What only some can do is a method of the entity class that returns their numbers, `null` for everybody else:
+  - `hold()`: what it can [hold](#pouncing-and-packs), how long, and when that hurts (`Hold`, `Holding`).
+  - `sting()`: what its needle does (`Sting`, `Stinging`).
+  - `hide()`: how it [lies in wait](#scorpions) or [sneaks up](#ambushers) (`Hide`, `Hiding`).
+  - `harvest()`: what a tame one [gives](#scorpions), for what, and how often (`Harvest`, `Harvesting`).
+  - `job()`: what it does for a [work antenna](#work-antennas).
+  - `steal()`: how it [steals from players](#little-thieves) (`Steal`, `Stealing`).
+  - `perch()`: where it sits on [your shoulder](#little-thieves) (`Perch`, `Perching`).
+  - `quietness()`: from how far away others [notice](#ambushers) it, compared to anybody else (`Noticing`).
+  - `slotsWithoutSaddle()` and `saddleLoad()`: for those that need their saddle to carry more, and what of it only shows while it is full.
+- Lengths there are in blocks at scale 1, and the game multiplies them by the dinosaur's `scale` attribute. The normal scale of the Utahraptor, the Parasaurolophus, the Chimerarachne, the Pulmonoscorpius and the Smilodon is 0.7, that of the Compsognathus 0.5, set in `createAttributes`, so their real lengths are divided by it in their entity classes. Speeds and step height are not scaled.
 
 ## Colors
 
@@ -101,6 +111,9 @@ Every dinosaur has up to six color regions. Paint the texture in full color, and
 - For the Allosaurus: 1 upper coat, 2 lower coat and light rings on the tail, 3 stripes, 4 horns over the eyes, 5 eyes, 6 claws and teeth.
 - For the Argentavis: 1 coat, 2 breast and the bands under the wings, 3 long feathers of wings and tail, 4 mane and edges of the feathers, 5 eyes, 6 beak and feet.
 - For the Chimerarachne: 1 armor, 2 underside, 3 pattern and joints, 4 bands, 5 eyes, 6 fangs and claws. Its wild colors only come in sets (`ColorPalette.oneOf`): dark grey, blue-green in one of four, and seldom amber.
+- For the Pulmonoscorpius: 1 armor, 2 underside, 3 plates on the back, 4 bands and spikes, 5 eyes, 6 claws and needle. The same goes for its colors: night blue with teal, pale sand in about one of four, brown in one of seven, and seldom black with red. Region 3 glows in the dark.
+- For the Compsognathus: 1 coat, 2 face and belly, 3 mask, tip of the tail and fringe, 4 patch on flanks and arms, 5 eyes, 6 snout, legs and claws. Brown, grey or olive, each with the patches that stand out on it.
+- For the Smilodon: 1 coat, 2 belly, face and inner legs, 3 spots, 4 mane and tip of the tail, 5 eyes, 6 teeth and claws. Its colors come in sets as well: fawn in nearly half of them, grey in one of five, red-brown in one of six, sandy in one of ten, and seldom white or nearly black.
 
 Try them with `/dinomod color <targets> random` or `/dinomod color <targets> <region> <color>`.
 
@@ -117,7 +130,7 @@ Every dinosaur shows how much health it has left. From about 90% on there are sc
 
 Animate in the same Blockbench project, then export with **Animation > Export Animations** to `common/src/main/resources/assets/dinomod/animations/entity/<species>.animation.json`.
 
-- Needed: `animation.<species>.idle`, `walk`, `run`, `roar`, `bite`, `bite_low`, `bite_run`, `eat`, `fall`, `sleep`, `wake`, `stir`, `groggy`, `swim` and `swim_idle`. Species that leap also need `pounce`, `land` and, if they hold their prey down, `pin`, and species that fly `take_off`, `touch_down`, `fly`, `glide`, `hover`, `dive`, `slam`, `bite_fly` and `tumble`, and species that dive `dive`, `dive_idle` and `bite_swim`. Species that live in the sea need `roar`, `bite`, `bite_swim`, `eat`, `fall`, `sleep`, `wake`, `stir`, `groggy`, `swim`, `swim_idle`, `dive`, `dive_idle`, `breach`, `thrash`, `stranded` and `gasping`. The Triceratops has `uppercut` and `uppercut_run` instead of the bites, and species that charge also need `scrape`, `charge`, `toss` and `dazed`. The Parasaurolophus has `stomp`, `tail_whip` and `tail_whip_run` instead of the bites, and also `warn` and `graze`. The Ankylosaurus and the Stegosaurus have `spin`, `tail_whip`, `tail_whip_run`, `warn` and `graze`. `spin` turns the bone `root` around, which turns the dinosaur himself. Flyers that carry prey also need `grab`, `carry` and `drop`, which only move the legs: in `grab` the claws are open from 0.25 seconds on and shut at 0.40, and in `drop` they open at 0.15.
+- Needed: `animation.<species>.idle`, `walk`, `run`, `roar`, `bite`, `bite_low`, `bite_run`, `eat`, `fall`, `sleep`, `wake`, `stir`, `groggy`, `swim` and `swim_idle`. Species that leap also need `pounce`, `land` and, if they hold their prey down, `pin`, and species that fly `take_off`, `touch_down`, `fly`, `glide`, `hover`, `dive`, `slam`, `bite_fly` and `tumble`, and species that dive `dive`, `dive_idle` and `bite_swim`. Species that live in the sea need `roar`, `bite`, `bite_swim`, `eat`, `fall`, `sleep`, `wake`, `stir`, `groggy`, `swim`, `swim_idle`, `dive`, `dive_idle`, `breach`, `thrash`, `stranded` and `gasping`. The Triceratops has `uppercut` and `uppercut_run` instead of the bites, and species that charge also need `scrape`, `charge`, `toss` and `dazed`. The Parasaurolophus has `stomp`, `tail_whip` and `tail_whip_run` instead of the bites, and also `warn` and `graze`. The Ankylosaurus and the Stegosaurus have `spin`, `tail_whip`, `tail_whip_run`, `warn` and `graze`. `spin` turns the bone `root` around, which turns the dinosaur himself. Flyers that carry prey also need `grab`, `carry` and `drop`, which only move the legs: in `grab` the claws are open from 0.25 seconds on and shut at 0.40, and in `drop` they open at 0.15. Those that reach out for prey to hold it need `seize`, which ends in the first pose of `pin`, and the claws close at 0.40. Those with a needle need `sting`. Those that dig themselves in need `dig_in`, `buried` and `dig_out`, which end and start in the pose of `buried`: the game does not move them down, the animation does. Those that sneak up need `stalk` and `stalk_idle`, which start in the same pose, and `growl`.
 - Only rotation and position keyframes with plain numbers work, linear or smooth. No scale, no Molang.
 - Walk and run stay in place, and both start as the right foot lands. The species' `walkStride` and `runStride` say how many blocks one cycle covers; the game speeds the cycle up or down to match how fast the dinosaur really moves, and mixes from walk to run as he gets faster.
 - In attacks, moving the `root` bone forward moves the dinosaur itself. The bites use this to lunge. Up, down and sideways the root does nothing, so use `body` for that.
@@ -127,16 +140,16 @@ Animate in the same Blockbench project, then export with **Animation > Export An
 - `bite_run` plays on top of the run, so leave out the `root`, `body` and leg bones. The same goes for `tail_whip_run`, which only moves the tail, and `warn`, which only moves the neck and the head.
 - `fall` has to end, and `wake` has to start, in the first pose of `sleep`. Those three need a key for every bone that any walking or idle animation moves. Lying hitboxes are sized from that same pose.
 - `stir` is added on top of `sleep` when he is about to wake up, and `groggy` on top of standing and walking when he is about to pass out.
-- In `pounce` the feet leave the ground at 0.40 seconds, and the flying pose has to last until the end. The game moves the body and cuts the animation off when it lands. `land` and `pin` start in that flying pose. In `pin` the prey lies 1.2 blocks in front of the centre (at scale 1, like the model), and the jaws shut at 0.70, 1.50 and 2.30.
+- In `pounce` the feet leave the ground at 0.40 seconds, and the flying pose has to last until the end. The game moves the body and cuts the animation off when it lands. `land` and `pin` start in that flying pose. In `pin` of the Utahraptor the prey lies 1.2 blocks in front of the centre (at scale 1, like the model), and the jaws shut at 0.70, 1.50 and 2.30. That of the Pulmonoscorpius stands 3.25 blocks away and is stung at 1.20 and 2.20. That of the Smilodon lies 2.6 blocks away and is bitten at 2.30. The numbers are in `Hold`.
 - `swim` and `swim_idle` replace the whole pose while the water carries him, `swim_idle` when he drifts. The species' `swimStride` says how many blocks one beat of the tail covers, to one side and back.
-- The water has to reach the same height in both: `swimDepth` in `Physique`, measured from the feet of the standing model (114 pixels for the Tyrannosaurus, 41 for the Utahraptor, 23 for the Pteranodon, 117 for the Spinosaurus, 72 for the Megalodon, 82 for the Triceratops, 60 for the Parasaurolophus, 58 for the Ankylosaurus, 68 for the Stegosaurus and the Allosaurus, 26 for the Argentavis, 20 for the Chimerarachne). In water less deep than that he stands and walks.
+- The water has to reach the same height in both: `swimDepth` in `Physique`, measured from the feet of the standing model (114 pixels for the Tyrannosaurus, 41 for the Utahraptor, 23 for the Pteranodon, 117 for the Spinosaurus, 72 for the Megalodon, 82 for the Triceratops, 60 for the Parasaurolophus, 58 for the Ankylosaurus, 68 for the Stegosaurus and the Allosaurus, 26 for the Argentavis, 20 for the Chimerarachne, 19 for the Pulmonoscorpius, 14 for the Compsognathus, 46 for the Smilodon). In water less deep than that he stands and walks.
 - `dive` and `dive_idle` take their place under water, so all four start in the same phase, and `dive` is as long as `swim`. How far one beat takes it there is the `stride` in `Dive`. `bite_swim` plays on top of them, like `bite_run`.
 - Species that jump also need `jump` and `jump_land`. `jump` is not played but picked by vertical speed: its start is leaving the ground, its middle the highest point, and its end coming down. It replaces the whole pose, also when falling off a ledge. `jump_land` is added on top after touching down.
 - In the air and under water the game tilts the whole body along its way and into its curves (`Attitude`), so `fly`, `glide` and `dive` keep it level. `hover` has its own angle.
 - `fly` and `hover` start with the wings in the same place, so they can be mixed at any point. `take_off` leaves the ground at 0.40 seconds and ends in the first pose of `fly`, `touch_down` starts in the first pose of `hover`, and `slam` in that of `dive`. Wings only fold and unfold in those three.
 - `bite_fly` plays on top of the others, like `bite_run`. `tumble` loops while it falls unconscious.
 - Wing hitboxes cover the bones on the ground and the skin in the air. The skin is a bone with a single flat cube, right under the bone that spreads it.
-- Eyelids (`left_eyelid`, `right_eyelid`) hide inside the head. To close them, move them 0.7 outwards and 4 down, 1.25 down on the Utahraptor, 1 outwards and 3.5 down on the Spinosaurus, 1 outwards and 4.5 down on the Triceratops, 1 outwards and 1.5 down on the Parasaurolophus, 1 outwards and 2.4 down on the Ankylosaurus and the Stegosaurus, or 1 outwards and 4 down on the Allosaurus. The Megalodon's are the white skin over his eyes: 2.9 outwards.
+- Eyelids (`left_eyelid`, `right_eyelid`) hide inside the head. To close them, move them 0.7 outwards and 4 down, 1.25 down on the Utahraptor, 1 outwards and 3.5 down on the Spinosaurus, 1 outwards and 4.5 down on the Triceratops, 1 outwards and 1.5 down on the Parasaurolophus, 1 outwards and 2.4 down on the Ankylosaurus and the Stegosaurus, or 1 outwards and 4 down on the Allosaurus. The Megalodon's are the white skin over his eyes: 2.9 outwards. The Pulmonoscorpius only has some on the first pair of eyes: 1 outwards, nothing down. On the Compsognathus it is 0.9 outwards, 0.1 up and 1 forward, and on the Smilodon 1 down and 1.3 forward.
 - `eat` only moves the jaw, because it plays both standing and lying down.
 - F3+T reloads animations for looks. Hitboxes and lunges need a restart.
 
@@ -144,13 +157,13 @@ Watch one in-game with `/dinomod animate @e[type=dinomod:tyrannosaurus,limit=1,s
 
 ## Knocking out
 
-- Torpor is hidden. Tranquilizer arrows add 30, doubled on the head and halved on the tail, and less when the bow is not fully drawn. At 1100 the Megalodon passes out, at 900 the Tyrannosaurus, at 850 the Spinosaurus, at 800 the Triceratops, at 700 the Ankylosaurus, at 650 the Stegosaurus, at 450 the Allosaurus, at 300 the Argentavis, at 250 the Utahraptor, at 200 the Parasaurolophus, at 180 the Chimerarachne, and at 170 the Pteranodon. Wings, horns, the frill and the crest of the Parasaurolophus count like the tail.
+- Torpor is hidden. Tranquilizer arrows add 30, strong ones and the sting of a [Pulmonoscorpius](#scorpions) 60, doubled on the head and halved on the tail, and less when the bow is not fully drawn. At 1100 the Megalodon passes out, at 900 the Tyrannosaurus, at 850 the Spinosaurus, at 800 the Triceratops, at 700 the Ankylosaurus, at 650 the Stegosaurus, at 450 the Allosaurus, at 300 the Argentavis and the Smilodon, at 250 the Utahraptor, at 220 the Pulmonoscorpius, at 200 the Parasaurolophus, at 180 the Chimerarachne, at 170 the Pteranodon, and at 25 the Compsognathus. Wings, horns, the frill and the crest of the Parasaurolophus count like the tail.
 - Awake, it drains 2 per second, starting 5 seconds after the last dose. Knocked out, he sleeps for 10 minutes if nothing keeps him under.
 - From 70% he runs from whoever drugs him, unless they are close enough to bite. He also runs when something he cannot reach keeps shooting him (`FleeGoal`).
 - Knocked out in the air, he drops with his rider, and both take fall damage. Half way there he flies slower and sways.
 - The signs: from half way he staggers, hangs his head and slows down. Asleep, he breathes faster, twitches and blinks when he is about to wake up.
 - `/dinomod torpor set <targets> <amount>` changes it, and `/dinomod torpor log <true|false>` switches the chat messages.
-- Narcotic: poppy + rotten flesh or a brown mushroom. Tranquilizer arrow: arrow + narcotic.
+- Narcotic: poppy + rotten flesh or a brown mushroom. Tranquilizer arrow: arrow + narcotic. Strong tranquilizer arrow: tranquilizer arrow + scorpion venom.
 
 ## Taming
 
@@ -160,7 +173,20 @@ Watch one in-game with `/dinomod animate @e[type=dinomod:tyrannosaurus,limit=1,s
 - Hurting him sets the taming back, and waking up undoes it. He goes to the player who last fed him or opened his inventory.
 - Once tame, right-click switches between staying and following, and sneaking + right-click opens his inventory. With a saddle on, right-click gets on him instead. He fights for his owner, and eats from his inventory when he is [hungry](#food) or hurt. He never teleports to his owner, because looking after him is part of the game. Only those in [your herd](#your-herd) do, when they are lost.
 - Following, he keeps a distance that fits his size, counted from the end of his body: 4 to 7 blocks of room between him and you. He runs as fast as you ride, a bit faster to catch up, and heads for where you are going. Several of them spread out around you, each in a place of its own, and stroll without walking over you. Stand under one for more than a second or two and he steps aside. He waits longer while you look at him, and stays while you use his inventory (`FollowGoal`, `Company`).
+- The Pulmonoscorpius and the Compsognathus cannot be tamed like this, only by hatching their [eggs](docs/EGGS.md). Knocked out such a one eats nothing and shows nobody its inventory, but narcotics still keep it asleep. The same goes for the Smilodon, whose young are won over [by hand](#feeding-by-hand).
 - `/dinomod tame <targets>` tames dinosaurs right away.
+
+### Feeding by hand
+
+Mammals lay no eggs, and nobody ever tames a grown one. Their young learn to trust you (`HandFeeding`). So far that is the Smilodon.
+
+- Find one that is less than half grown. About every third pair of Smilodons has a cub.
+- **It only eats while no grown one of its kind is awake within 24 blocks.** Lure them away, put them to sleep with arrows, or fight them.
+- Then the cub stays where it is and whimpers (`LostGoal`). Come slowly: it runs from everybody who sprints, and from whoever hits it, but never far.
+- Right-click it with its favorite food. A Smilodon wants beef, porkchop, mutton, raw meat or raw prime meat, 5 meals in all, and chews for 2 minutes after each. Hearts and a message show how much it trusts you.
+- Every hit by a player costs a meal. After a day without food it forgets one, and then another one every quarter of a day.
+- Once it trusts somebody it may get older than half grown. With several players it goes to whoever fed it the most. After the last meal it follows, and grows up like any other baby.
+- `Mammal` in `DinosaurSpecies.load` has the numbers of a species, and `taming.speed` in the [settings](#settings) counts here as well.
 
 ## Food
 
@@ -171,7 +197,7 @@ Watch one in-game with `/dinomod animate @e[type=dinomod:tyrannosaurus,limit=1,s
   - **From the ground.** Throw a steak and it comes from up to 16 blocks away. One that was told to stay only takes what it can reach.
   - **Whatever it kills**, for meat eaters. A cow is 2.5 meals. Monsters and golems give nothing. A pack shares it.
   - **Grass**, for the Triceratops, the Parasaurolophus, the Ankylosaurus and the Stegosaurus. They graze for about 5 minutes until they are full, and then rest for about 12. Each mouthful is only 1% and turns the grass block to dirt, so a herd needs space. Tall grass and ferns go first. They also graze when told to stay, as far as the head reaches. With the game rule `mobGriefing` off the grass stays, but still feeds them.
-- A full stomach holds this many whole meals: Megalodon 25, Tyrannosaurus 20, Spinosaurus 18, Triceratops and Ankylosaurus 16, Stegosaurus 15, Allosaurus 12, Parasaurolophus 10, Argentavis 8, Utahraptor 6, Pteranodon and Chimerarachne 5.
+- A full stomach holds this many whole meals: Megalodon 25, Tyrannosaurus 20, Spinosaurus 18, Triceratops and Ankylosaurus 16, Stegosaurus 15, Allosaurus 12, Parasaurolophus 10, Argentavis and Smilodon 8, Utahraptor 6, Pteranodon, Chimerarachne and Pulmonoscorpius 5, Compsognathus 1.
 - Below 25% it gets slower and weaker bit by bit, down to 70% of its speed and half its damage. Its owner gets a message, and another one when the stomach is empty.
 - A tame one with an empty stomach loses a sixtieth of its health every minute, so it dies after an hour. Not on peaceful. While its stomach is empty it also [grows](#growing) at half the speed. Wild ones get hungry as well, but always find enough to not get weak.
 - `/dinomod food set <targets> <percent>` makes dinosaurs hungry or full. 0 is starving, 100 is full.
@@ -190,11 +216,13 @@ What each species drops is in [docs/LOOT.md](docs/LOOT.md): meat, prime meat fro
 
 ## Work antennas
 
-A Parasaurolophus can gather berries and seeds for you. The plan behind it is in [PROGRESSION.md](docs/PROGRESSION.md#work-antenna).
+A Parasaurolophus can gather berries and seeds for you, and a [Compsognathus](#little-thieves) picks up everything that lies around. The plan behind it is in [PROGRESSION.md](docs/PROGRESSION.md#work-antenna).
 
 - Craft the antenna from 3 copper ingots and a smooth stone slab. Sneak and right-click a chest or anything else that holds items to stick it on, also from other mods.
 - Right-click the antenna and click a dinosaur in the list. Click it again at the top to send it away.
 - It works up to 24 blocks around, brings everything to the container, and eats some of it. While it works it does not follow you.
+- The Compsognathus carries 16 things at once, or 64 with a basket. He leaves alone what a player threw away in the last 10 seconds, and two of them never run for the same thing.
+- `WorkGoal` decides when somebody works and brings everything home. What he does out there is a `Chore`: `DigChore` and `CollectChore`. Each `Job` names one.
 - The light is green when somebody works, yellow when nobody does, and red when the container is full.
 - Players in the same `/team` can move each other's dinosaurs there.
 
@@ -203,7 +231,7 @@ A Parasaurolophus can gather berries and seeds for you. The plan behind it is in
 A herd travels close around you and fights when you say so.
 
 - Craft a Herd Station from 4 sticks, a bone, leather or thick hide, and 2 planks. Right-click it and choose your dinosaurs, like at the work antenna.
-- There is room for **12 points**: small ones cost 1, medium ones 2 and giants 3. That is the size of their eggs, and a Megalodon is a giant. Babies cannot join.
+- There is room for **12 points**: small ones cost 1, medium ones 2 and giants 3. That is the size of their eggs. A Megalodon is a giant, and a Smilodon costs 2. Babies cannot join.
 - **Tap H** while you look at an animal to send the herd at it. Tap it while you look at nothing, and they come back. Villagers, golems and pets take the wheel, so that you never hit them by accident.
 - **Hold H** for the wheel, point at an order and let go. You keep walking meanwhile. They hear you from up to 64 blocks away.
 
@@ -236,7 +264,7 @@ Babies hatch from [eggs](docs/EGGS.md): place one 2 blocks from a campfire, cove
 
 - `/dinomod growth set <targets> <percent>` makes dinosaurs younger or older. 0 is a newborn, 100 an adult.
 - A spawn egg used on an adult gives a newborn.
-- They grow up by themselves while they are loaded: the Tyrannosaurus, the Spinosaurus, the Triceratops, the Ankylosaurus, the Stegosaurus and the Megalodon in 2 hours, the Allosaurus in 1 and a half, the Argentavis in 1 and a quarter, the Utahraptor, the Pteranodon, the Parasaurolophus and the Chimerarachne in 45 minutes. The steps are too small to see.
+- They grow up by themselves while they are loaded: the Tyrannosaurus, the Spinosaurus, the Triceratops, the Ankylosaurus, the Stegosaurus and the Megalodon in 2 hours, the Allosaurus in 1 and a half, the Argentavis in 1 and a quarter, the Smilodon in 1, the Utahraptor, the Pteranodon, the Parasaurolophus, the Chimerarachne and the Pulmonoscorpius in 45 minutes, the Compsognathus in 30. The steps are too small to see.
 - `/gamerule dinomodGrowthSpeed <percent>` changes how fast. 100 is normal, 200 is twice as fast, and 0 stops growing.
 - The inventory says how far it has grown. Point at it to see the stage and how long it still takes. The owner also gets a message for every new stage.
 - It needs room for its body: it steps away from walls, and stops growing where it does not fit. Then the number in the inventory is red. Head and tail do not count.
@@ -257,21 +285,22 @@ Babies hatch from [eggs](docs/EGGS.md): place one 2 blocks from a campfire, cove
 
 ## Riding
 
-- Every saddle takes leather or thick hide. Craft the Tyrannosaurus saddle from 5 leather, 2 iron ingots, wool and string, the Spinosaurus saddle from the same with dried kelp instead of string, the Megalodon saddle from 3 leather, 2 barrels, 2 iron ingots, wool and dried kelp, the Utahraptor saddle from 3 leather, 1 iron ingot, wool and string, the Pteranodon saddle from 3 leather, 1 iron ingot, wool and 2 string, the Triceratops saddle from 3 leather, 2 iron ingots, 2 gold ingots, wool and a hay bale, the Parasaurolophus saddle from 3 leather, 2 iron ingots, wool, 2 string and a chest, the Ankylosaurus saddle from 2 leather, 2 iron ingots, wool, 2 chests, a lantern and an iron pickaxe, the Stegosaurus saddle from 3 leather, 2 iron ingots, wool, 2 arrows and a bow, the Allosaurus saddle from 3 leather, 2 iron ingots, wool, 2 bones and string, the Argentavis saddle from 3 leather, 2 iron ingots, wool, 2 string and a spyglass, and the Chimerarachne saddle from 3 leather, 2 string, a moss carpet and 2 amethyst shards. Put it on with a right-click, or in the saddle slot of his inventory. Only his owner can ride him.
+- Every saddle takes leather or thick hide. Craft the Tyrannosaurus saddle from 5 leather, 2 iron ingots, wool and string, the Spinosaurus saddle from the same with dried kelp instead of string, the Megalodon saddle from 3 leather, 2 barrels, 2 iron ingots, wool and dried kelp, the Utahraptor saddle from 3 leather, 1 iron ingot, wool and string, the Pteranodon saddle from 3 leather, 1 iron ingot, wool and 2 string, the Triceratops saddle from 3 leather, 2 iron ingots, 2 gold ingots, wool and a hay bale, the Parasaurolophus saddle from 3 leather, 2 iron ingots, wool, 2 string and a chest, the Ankylosaurus saddle from 2 leather, 2 iron ingots, wool, 2 chests, a lantern and an iron pickaxe, the Stegosaurus saddle from 3 leather, 2 iron ingots, wool, 2 arrows and a bow, the Allosaurus saddle from 3 leather, 2 iron ingots, wool, 2 bones and string, the Argentavis saddle from 3 leather, 2 iron ingots, wool, 2 string and a spyglass, the Chimerarachne saddle from 3 leather, 2 string, a moss carpet and 2 amethyst shards, the Pulmonoscorpius saddle from 3 leather, 2 glass bottles, wool and a gold ingot, and the Smilodon saddle from 3 leather, red wool, an iron ingot and 2 strings or leads. Put it on with a right-click, or in the saddle slot of his inventory. Only his owner can ride him. The basket of the Compsognathus takes 2 leather, 3 sticks or bamboo, and 2 string or wool, and nobody rides him.
 - Right-click to get on, sneak to get off. With a saddle on, the button in his inventory switches between staying and following.
 - The movement keys walk him to where you look, and sprint makes him run. He turns in curves (`RiderControl`), and only while walking, so you can look around and shoot while he stands.
-- Sprinting costs 5 stamina per second. That is the blue bar above your own food. The Tyrannosaurus has 200, so he runs for 40 seconds, the Megalodon and the Parasaurolophus 220 for 44 seconds, the Allosaurus 190 for 38 seconds, the Spinosaurus, the Triceratops and the Argentavis 180 for 36 seconds, the Ankylosaurus and the Stegosaurus 160 for 32 seconds, the Utahraptor 150 for 30 seconds, the Chimerarachne 140 for 28 seconds and the Pteranodon 100 for 20. It comes back in 10 seconds while they stand or walk. Once it is empty they need a quarter of it to sprint again.
+- Sprinting costs 5 stamina per second. That is the blue bar above your own food. The Tyrannosaurus has 200, so he runs for 40 seconds, the Megalodon and the Parasaurolophus 220 for 44 seconds, the Allosaurus 190 for 38 seconds, the Spinosaurus, the Triceratops and the Argentavis 180 for 36 seconds, the Ankylosaurus and the Stegosaurus 160 for 32 seconds, the Utahraptor and the Pulmonoscorpius 150 for 30 seconds, the Chimerarachne 140 for 28 seconds, the Pteranodon 100 for 20 and the Smilodon 80 for 16. It comes back in 10 seconds while they stand or walk. Once it is empty they need a quarter of it to sprint again.
 - `maxStamina` in `DinosaurSpecies.load` is the base of a species, and `Stamina.max()` what a single dinosaur has. Only riders use it up: hunting and fleeing are free.
-- With a saddle on, his harness jingles with every step (`stepSound`).
+- With a saddle on, his harness jingles with every step (`stepSound`). Not that of a Smilodon, who is [silent](#ambushers).
 - The rider's body leans with the saddle, while the head keeps pointing where he looks (`RiderLean`).
 - Getting on switches to third person, and getting off back to first. The camera key still works.
 - Attack bites where you look, hold it to keep biting. It hits everything in a box in front of him, which is much bigger than his jaws. Without a rider only the jaws hurt. The Triceratops does not bite: he sweeps his horns up and throws what he hits into the air. The Parasaurolophus rears up and kicks. When you look behind him or sprint, he whips his tail instead, which hits everything behind him. R roars, which can be changed in the controls. The inventory key opens his inventory. The Ankylosaurus spins around and hits with his club, so afterwards he faces the other way. Looking behind him or sprinting makes him whip his tail as well. The Stegosaurus does the same with his spikes.
-- On a Utahraptor and a Chimerarachne the jump key jumps, about 2.5 blocks high and without losing speed. Hold it to keep jumping. The others on land cannot jump.
-- On a Utahraptor G pounces at the place you look at, once every 6 seconds, which can be changed in the controls. What it hits is held down like in a hunt.
+- On a Utahraptor, a Chimerarachne and a Smilodon the jump key jumps, about 2.5 blocks high and without losing speed. Hold it to keep jumping. The others on land cannot jump.
+- On a Utahraptor and a Smilodon G pounces at the place you look at, once every 6 seconds, which can be changed in the controls. What it hits is held down like in a hunt.
 - On a Triceratops hold G to [charge](#charging).
 - On an Argentavis G reaches for whatever is in front of its feet in the air, and lets go of it again, see [Carrying](#carrying).
 - On a Chimerarachne G shoots silk where you look, once every 2 seconds, also while it runs. See [Silk](#silk).
-- Ridden at a run the Tyrannosaurus, the Spinosaurus, the Allosaurus, the Triceratops, the Ankylosaurus and the Stegosaurus break trees, at a walk they do not. Leaves of grown trees give way to all of them except those that fly, only trunks and leaves placed by players are in their way (`LeavesBlockMixin`). The Utahraptor, the Parasaurolophus and the Chimerarachne never do. While following they only do it after being stuck for 3 seconds (`FollowGoal`).
+- On a Pulmonoscorpius G stings what is in front of it, once every 2 seconds. It stops for that. Attack uses the claws. See [Scorpions](#scorpions).
+- Ridden at a run the Tyrannosaurus, the Spinosaurus, the Allosaurus, the Triceratops, the Ankylosaurus and the Stegosaurus break trees, at a walk they do not. Leaves of grown trees give way to all of them except those that fly, only trunks and leaves placed by players are in their way (`LeavesBlockMixin`). The Utahraptor, the Parasaurolophus, the Chimerarachne, the Pulmonoscorpius and the Smilodon never do. While following they only do it after being stuck for 3 seconds (`FollowGoal`).
 - He throws his rider off when he passes out.
 - The plates next to the rider of a Stegosaurus lean aside to make room for him (`adjust`).
 - The species' `Mount` says where the rider sits, how fast he walks and runs, where a rider's bite hits, where he gets off, and how far away the third person camera is.
@@ -300,7 +329,7 @@ Babies hatch from [eggs](docs/EGGS.md): place one 2 blocks from a campfire, cove
 ## Bleeding
 
 - Wild Allosaurus hunt in packs like the raptors: some bite while the others circle. They do not pounce, but every bite makes a wound that bleeds (`Bleeding`).
-- A wound takes half a heart per second for 10 seconds, and armor does not help. Each further bite adds one, up to 3, and starts the 10 seconds again. Milk stops it.
+- A wound takes half a heart per second for 10 seconds, and armor does not help. Each further bite adds one, that of a [Smilodon](#ambushers) two, up to 3, and starts the 10 seconds again. Milk stops it.
 - The young ones do not bite deep enough for that. Undead, golems, slimes and others without blood do not bleed. They are in the tag `dinomod:bloodless`.
 
 ## Carrying
@@ -320,6 +349,45 @@ Babies hatch from [eggs](docs/EGGS.md): place one 2 blocks from a campfire, cove
 - It shoots a ball of silk from up to 14 blocks away (`SilkBall`). That hardly hurts, but makes slow for 5 seconds, and big animals less. Then it leaps at its prey and bites (`SnareGoal`). A shield stops the silk.
 - It never roars before it attacks. Cobwebs do not hold it.
 - Its eyes glow in the dark, so watch out for six small lights.
+
+## Scorpions
+
+- By day a wild Pulmonoscorpius lies buried in sand or gravel, and only its tail sticks out (`BurrowGoal`, `Hiding`). It bursts out when a player comes closer than 5 blocks, or 4 if he sneaks, when somebody hurts it, digs next to it or drops sand on it, and when night falls. It needs a level place about 5 blocks wide for that, and the open sky.
+- In caves and at night it is always awake, and notices players within 16 blocks.
+- **It seizes what is not bigger than a zombie or a cow** and holds it for 3 seconds (`SeizeGoal`). The tail rises first, then it stings, and again a second later. 10 damage before that, and it lets go. Its claws take half damage, so aim between them. Whoever was held is safe from that for 10 seconds, but not from the claws.
+- **Venom** never puts a player to sleep (`Venom`). Each sting within 15 seconds makes it worse: slow and weak, then much slower, then dark as well. The effect `dinomod:venom` counts them, so potions and spider silk do not make it worse. A raised shield keeps stings and claws out, but not while you look away. Milk cures it. It does nothing to whoever is in the tag `dinomod:bloodless`, like undead and golems.
+- **Dinosaurs pass out from it.** A sting hardly hurts and adds 60 torpor, so 15 of them put a Tyrannosaurus to sleep and 5 a Utahraptor. The head takes twice as much, horns, frill and tail half, and the plates of a Stegosaurus stop the needle. A tame one leaves alone what it has put to sleep.
+- Right-click a tame, grown one with a glass bottle for a bottle of venom, once every 10 minutes.
+- Its plates glow a little in the dark, day or night (`glow`).
+
+## Ambushers
+
+A Smilodon lives in the snow and in the mountains, alone or as a pair, and sometimes with a cub.
+
+- **It sneaks up on you** (`StalkGoal`, `Hiding`), mostly from behind, like on any other prey. One quiet growl when it starts is all the warning you get.
+- **Look at it, and it freezes.** The closer it is, the easier it is to notice: up to 60 degrees off your view next to you, and 20 from far away. After you have looked at it for 5 seconds it gives up. Closer than 13 blocks it attacks openly then, from further away it loses interest for half a minute.
+- From about 8 blocks it leaps, up to 9 far. Hurt it before that, and the ambush is over. When it is not hungry it leaves you alone, like the other hunters.
+- **What it hits goes down,** up to the size of a cow. It snarls twice and then bites once, after 2.3 seconds, with its long teeth: 10 damage, and two wounds that [bleed](#bleeding). Whoever does 10 damage before that gets free. What is too big for that bleeds right after the leap. A shield stops it.
+- Otherwise it hits with its right front paw, and only on the run with its teeth (`strikesWith`). Of a giant it hits the legs. In an open fight a grown Allosaurus is stronger.
+- Whoever hurts a cub or one of a pair has the other grown ones after him, without any sneaking.
+- **Nobody hears it walk** (`Noticing`). While you ride one without sprinting, or walk next to your own, wild ones notice you and him only from half as far away: a Tyrannosaurus from 10 blocks instead of 20, a Parasaurolophus from 16 instead of 32.
+- It steps up 2 blocks without jumping, so steep slopes do not slow it down. But it is soon out of breath.
+- For another ambusher: a `Hide` with a `Stalk`, and the `StalkGoal` before the goal that attacks.
+
+## Little thieves
+
+A Compsognathus is as big as a cat, and lives in swarms of 5 to 8 in forests and jungles.
+
+- **Wild ones steal food** (`Stealing`). If there are at least three of them and they are hungry, they circle you and leap at you, one after the other. That does not hurt, but whoever hits you takes one piece of food out of your inventory. Never anything else, and nothing out of chests.
+- He runs off with it in his mouth. Hit him within 30 seconds, and he drops it. After that he eats it.
+- A raised shield keeps them off. After a theft you have 45 seconds of peace from all of them.
+- **They are cowards.** Hit one, and the whole swarm runs. Alone or as two they run from everybody bigger (`ShyGoal`), and from hunters all of them do. Only when you have less than half of your health left, four or more really attack, with one heart per bite.
+- They hunt chickens, rabbits and whatever else is not bigger than that.
+- **On your shoulder** (`Perching`): look at your own grown one from close by and press G. G again, and he hops down. He also does when you sleep, swim, die or go to another dimension. There is room for one. Nothing can hit him up there, and in first person you do not see him.
+- When you leave the game he waits where you were and climbs up again when you are back.
+- **Up there he warns you** like a [Parasaurolophus](#warning-the-others): he chirps when a hunter comes closer than 40 blocks, or when a mob within 24 blocks is after you.
+- **In your herd he collects** what lies within 10 blocks around you, and keeps it in his own inventory (`CollectGoal`). At a [work antenna](#work-antennas) it goes into the container. Both use `Collecting`.
+- He has 9 slots, and 27 with his basket. Take it off, and what does not fit falls on the ground.
 
 ## Loners
 
@@ -370,12 +438,12 @@ Babies hatch from [eggs](docs/EGGS.md): place one 2 blocks from a campfire, cove
 
 ## Hunting
 
-- The Tyrannosaurus attacks players he sees within 20 blocks of his centre, or 16 if they sneak, and anything that hits him. He gives up beyond 64 blocks, or 10 seconds after losing sight. For the Utahraptor it is 24, 19 and 48 blocks. The Spinosaurus notices players within 16 blocks, or 28 if they are in the water or right next to it.
-- That goes for hungry ones. A full Tyrannosaurus, Utahraptor or Spinosaurus leaves players alone who stay more than 8 blocks away from its body.
-- Wild ones of these three go hunting when their [food](#food) drops below 60%, and stop when they are full (`HuntPreyGoal`). After that they are peaceful for about 40 minutes. They look for animals and other dinosaurs within 32 blocks, **also for tame dinosaurs**, but not for dogs, cats and horses that belong to somebody, or for villagers.
+- The Tyrannosaurus attacks players he sees within 20 blocks of his centre, or 16 if they sneak, and anything that hits him. He gives up beyond 64 blocks, or 10 seconds after losing sight. For the Utahraptor and the Smilodon it is 24, 19 and 48 blocks. The Spinosaurus notices players within 16 blocks, or 28 if they are in the water or right next to it.
+- That goes for hungry ones. A full Tyrannosaurus, Utahraptor, Spinosaurus or Smilodon leaves players alone who stay more than 8 blocks away from its body.
+- Wild ones of these four go hunting when their [food](#food) drops below 60%, and stop when they are full (`HuntPreyGoal`). After that they are peaceful for about 40 minutes. They look for animals and other dinosaurs within 32 blocks, **also for tame dinosaurs**, but not for dogs, cats and horses that belong to somebody, or for villagers.
 - They only pick a fight they can win: the prey may have up to 80% of the hunter's health, and only a third if it is a dinosaur that fights back. That is all of them except the Parasaurolophus. Raptors add up the health of their pack. Prey that defends its herd counts its mates within 32 blocks as well, so a Tyrannosaurus only goes for a Triceratops when it is less than a quarter grown and alone.
 - A wild hunter eats animals whole, so they drop nothing. Dinosaurs that belong to somebody still drop their inventory. When it cannot reach its prey for 30 seconds it gives up.
-- `HuntGoal` charges in a straight line at where the target is heading and bites on the run. Targets that stand still get the lunging bites.
+- `HuntGoal` charges in a straight line at where the target is heading and bites on the run. Targets that stand still get the lunging bites. A species whose attack comes in lower than its head, like the paw of the Smilodon, says what it aims for in `placeToStrike`.
 - The Utahraptor jumps onto ledges up to 2 blocks high, and over fences and walls, when they are in his way (`Footing`, `DinosaurMoveControl`).
 - The Spinosaurus follows into deep water and bites there, from below if he has to (`SwimHuntGoal`). The others stay out of water more than 1 block deep, and go around or wait at the shore. If they end up in it, `LeaveWaterGoal` takes them to the nearest shore. They climb banks up to 2 blocks high.
 - While fighting or fleeing the Tyrannosaurus, the Spinosaurus and the Triceratops break trees in their way (`TreeBreaker`). Only grown trees count, not placed leaves or log buildings, and the `mobGriefing` game rule turns it off.
@@ -384,7 +452,8 @@ Babies hatch from [eggs](docs/EGGS.md): place one 2 blocks from a campfire, cove
 
 - The Utahraptor crouches for 0.4 seconds, then leaps 4 to 10 blocks, up to 3 blocks higher, to where its target will be (`Pouncing`). Step aside at the right moment or raise a shield, and it misses. It needs 6 seconds before the next leap.
 - What it hits takes 4 damage. Players and mobs up to 1.4 blocks wide and 2.2 high are pinned for up to 3 seconds and get three bites of 2 damage. From bigger ones it just drops down.
-- A pinned player lies on the ground and cannot walk or jump, but can look, hit, shoot, eat and use items. 8 damage make the raptor let go sooner. Being pinned is the effect `dinomod:pinned`, so it always ends by itself. After that, `dinomod:wary` keeps everyone from pinning the same victim for at least 10 seconds.
+- A pinned player lies on the ground and cannot walk or jump, but can look, hit, shoot, eat and use items. 8 damage make the raptor let go sooner. Being pinned is the effect `dinomod:pinned`, so it always ends by itself. After that, `dinomod:wary` keeps everyone from holding the same victim for at least 10 seconds. Nobody grabs what another one holds. Only one with a rider still bites it.
+- Leaping (`Pouncing`) and holding (`Holding`) are two systems. A species may have one, both or none: a [Pulmonoscorpius](#scorpions) holds without leaping, a Chimerarachne leaps without holding.
 - Wild raptors within 32 blocks join a hunt, and so do tame ones with the same owner. They take turns (`PackHunt`): one attacks, or two in a pack of four or more, while the others circle about 7 blocks away from all sides. During a pin the rest keep off. Wild ones also pause between attacks.
 - When calm, a wild pack roams together like a [herd](#herds).
 - A wild raptor that is alone and below a quarter of its health runs away.

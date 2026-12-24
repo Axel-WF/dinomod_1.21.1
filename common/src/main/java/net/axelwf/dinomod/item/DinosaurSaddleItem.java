@@ -5,7 +5,7 @@ import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 
-/** Fits one species, and lets its owner ride it. */
+/** Fits one species, and lets its owner ride it, or lets it carry more if it is too small for that. */
 public final class DinosaurSaddleItem extends Item {
     private final Supplier<? extends EntityType<? extends DinosaurEntity>> species;
 

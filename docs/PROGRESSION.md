@@ -1,6 +1,6 @@
 # Progression
 
-**Status:** planned with the owner. The [work antenna](#work-antenna) works, with the Parasaurolophus as the first helper, tame dinosaurs leave their [remains](#remains-and-cloning), and players lead a [herd](../README.md#your-herd). Nothing else is built yet.
+**Status:** planned with the owner. The [work antenna](#work-antenna) works, with the Parasaurolophus as the first helper, tame dinosaurs leave their [remains](#remains-and-cloning), and players lead a [herd](../README.md#your-herd). Young mammals are tamed by [hand feeding](#hand-feeding). Nothing else is built yet.
 
 From the first night to the Great Hunt: which dinosaur a player gets when, what it is good for, and what all the breeding is for. **Every dinosaur should help to get the next one.**
 
@@ -8,7 +8,7 @@ From the first night to the Great Hunt: which dinosaur a player gets when, what 
 
 - Five stages, see below. New animals are chosen to fill them.
 - Helpers do simple work from early on: gathering, farming, mining.
-- Mammals are tamed by [hand feeding](#hand-feeding). Dinosaurs come from [eggs](EGGS.md).
+- Mammals are tamed by [hand feeding](#hand-feeding), but only the young ones. Dinosaurs come from [eggs](EGGS.md).
 - Doedicurus is almost as high as a player, and the first miner. The Ankylosaurus comes later, because he even beats a Tyrannosaurus.
 - The endgame is [the Great Hunt](#the-great-hunt): waves of real animals instead of fantasy bosses. You have to breed and raise dinosaurs to survive it.
 - Hunts take place in an arena in a dimension of its own, so nobody can build, dig or cheat.
@@ -26,8 +26,8 @@ Nothing is locked. Whoever dares to rob a Tyrannosaurus on the first day may try
 | Stage | Materials | Goal | Helpers | Animals |
 |---|---|---|---|---|
 | 1. Survivor | Wood, stone, copper | Stay alive, find the first nest | Adalatherium: seeds and small fields. Castorocauda: waters crops | Remade farm animals |
-| 2. Egg thief | Iron, tranquilizer arrows | Steal a first egg and hatch it at a campfire | Doedicurus: stone. Dung beetle: fertilizer | Parasaurolophus, Utahraptor |
-| 3. Rider | First saddle, thermometer | Ride, travel, steal from guarded nests | Parasaurolophus: berries and seeds | Pteranodon, Triceratops, Stegosaurus, Chimerarachne |
+| 2. Egg thief | Iron, tranquilizer arrows | Steal a first egg and hatch it at a campfire | Doedicurus: stone. Dung beetle: fertilizer | Parasaurolophus, Utahraptor, Compsognathus: picks things up |
+| 3. Rider | First saddle, thermometer | Ride, travel, steal from guarded nests | Parasaurolophus: berries and seeds | Pteranodon, Triceratops, Stegosaurus, Chimerarachne, Pulmonoscorpius, Smilodon |
 | 4. Rancher | Diamonds, redstone incubator | Raise the giants, start breeding | Ankylosaurus: ore. Mammoth: wood | Ankylosaurus, Spinosaurus, Allosaurus, Argentavis |
 | 5. Master | Nether, smart incubator, cloning machine | Breed for stats and colors, win the Great Hunt | | Tyrannosaurus, Megalodon |
 
@@ -71,7 +71,7 @@ An antenna that a player sticks onto a container. His dinosaurs work around it a
 - **Containers of other mods:** vanilla's `Container` is not enough. Fabric has `ItemStorage.SIDED` and NeoForge `Capabilities.ItemHandler.BLOCK`. That is the first code that has to differ between the loaders, so keep it to one small method: put this in there, and return what does not fit.
 - `GrazeGoal` already knows how to reach the ground with the mouth. Share that part instead of copying it.
 - `work.speed` in the [config](../README.md) changes how often they find something.
-- **A new helper:** `job()` in its species and a `WorkGoal` in its goals, a block tag `<species>_digs` and a loot table `gameplay/digging/<species>`. Mining will need more than digging in the ground, so `Job` grows with Doedicurus.
+- **A new helper:** `job()` in its species and a `WorkGoal` in its goals, a block tag `<species>_digs` and a loot table `gameplay/digging/<species>`. Whatever is not digging or collecting is a `Chore` of its own, like mining for the Doedicurus.
 
 ## Choosing dinosaurs
 
@@ -92,17 +92,26 @@ What the block decides is in `RosterHost`: how many places there are, who fits, 
 
 ## Hand feeding
 
-For mammals and other small animals that lay no eggs.
+For mammals and other small animals that lay no eggs. **Built** (`HandFeeding`), with the Smilodon as the first one. How it works for the player is in the [README](../README.md#feeding-by-hand).
 
+Decided by the owner:
+
+- Grown mammals can never be tamed, only the wild young, and only while no awake grown one of its kind is close. Dead, asleep or lured away all count.
+- It has to be less than half grown when it starts. Once it has eaten from a hand it does not outgrow the chance, as long as it still trusts somebody.
 - Its favorite food raises its **trust**. Then it chews for about 2 minutes before it takes more.
-- Small ones need about 5 meals, Doedicurus about 10.
 - Come slowly. Running scares it away, and hitting it costs trust.
-- Trust fades slowly when nobody comes for a day.
+- Trust fades slowly when nobody comes for a day. It belongs to whoever fed it the most.
+
+For the next mammal, first values:
+
+- Small ones need about 5 meals, Doedicurus about 10. That, the pause, what one costs in a herd and how its young whimper are in its `Mammal`.
+- In its goals it needs the `LostGoal`. In its class `social` has to be true, or its parents are nobody to it.
+- Its spawn rule says how many young come with a pair, see [SPAWNING.md](SPAWNING.md#who-lives-where). Nothing but a young one ever makes a tame one, so do not make them too rare.
 - Megalodons are no mammals and lay no eggs either. How to get one is open.
 
 ## New helpers
 
-Stegosaurus, Allosaurus, Chimerarachne and Argentavis are done. The next models, in this order:
+Stegosaurus, Allosaurus, Chimerarachne, Argentavis, Pulmonoscorpius and Compsognathus are done. The next models, in this order:
 
 | Animal | Size | Job |
 |---|---|---|
@@ -176,7 +185,7 @@ The offering decides who comes. Most trophies have no other use yet, see [LOOT.m
 
 1. Work antenna with the Parasaurolophus. **Done**
 2. Nests in the world, parents and the theft, in a session of their own, see [SPAWNING.md](SPAWNING.md)
-3. Hand feeding, then Doedicurus and the other small helpers
+3. Hand feeding: **done**. Then Doedicurus and the other small helpers
 4. Remains and the herd. **Done**
 5. Better [setups for eggs](EGGS.md#setups), breeding and stats
 6. Cloning machine

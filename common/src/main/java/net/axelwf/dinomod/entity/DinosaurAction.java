@@ -21,7 +21,7 @@ public enum DinosaurAction {
     /** Crouching and leaping. Lasts until it touches down or hits something, see {@link Pouncing}. */
     POUNCE("pounce", true),
     LAND("land", true),
-    /** Holding prey down after a leap. */
+    /** Holding prey, see {@link Holding}. */
     PIN("pin", true),
     /** Vaulting into the air. */
     TAKE_OFF("take_off", true),
@@ -74,7 +74,20 @@ public enum DinosaurAction {
     /** The same as far as a rider leaves room for it. Only moves the abdomen, so it can do it while it runs. */
     SILK_RUN("silk_run", false),
     /** Holding its tail up to feel who walks nearby. */
-    SENSE("sense", false);
+    SENSE("sense", false),
+    /** Reaching out for prey, which {@link #PIN} then holds. */
+    SEIZE("seize", true),
+    /** Coming down on something with its needle, see {@link Stinging}. */
+    STING("sting", true, 10, 12),
+    /** Digging itself in, see {@link Hiding}. */
+    DIG_IN("dig_in", true),
+    BURIED("buried", true),
+    /** Bursting out of the ground. */
+    DIG_OUT("dig_out", true),
+    /** The same as {@link #WARN}, but sitting on the shoulder of its owner, see {@link Perching}. */
+    WARN_FROM_SHOULDER("shoulder_call", false),
+    /** A quiet warning before it sneaks up on somebody. Only moves the neck and the head. */
+    GROWL("growl", false);
 
     /** When the body hits the ground while passing out. */
     public static final int FALL_IMPACT_TICK = 31;
@@ -117,7 +130,12 @@ public enum DinosaurAction {
 
     /** Whether it goes on until something else happens. */
     public boolean isEndless() {
-        return this == TUMBLE;
+        return this == TUMBLE || this == BURIED;
+    }
+
+    /** Whether another one follows that starts in its last pose. */
+    public boolean leadsOn() {
+        return this == SEIZE || this == DIG_IN;
     }
 
     /** The tick of the animation it starts at. */
@@ -128,6 +146,11 @@ public enum DinosaurAction {
     /** Whether it stops doing this for anything else. */
     public boolean isIdle() {
         return this == GRAZE;
+    }
+
+    /** Whether it chirps, hoots or growls to warn somebody. */
+    boolean isWarning() {
+        return this == WARN || this == WARN_FROM_SHOULDER || this == GROWL;
     }
 
     /** Whether it hits what is behind it instead of what is in front. In a spin, that is what was in front before. */
@@ -142,13 +165,13 @@ public enum DinosaurAction {
 
     /** Whether it goes for a target with this. */
     public boolean isAttack() {
-        return lastBiteTick > 0 || this == POUNCE || this == LAND || this == PIN || this == SILK || this == SILK_RUN;
+        return lastBiteTick > 0 || this == POUNCE || this == LAND || this == PIN || this == SILK || this == SILK_RUN || this == SEIZE;
     }
 
     /** How old it has to be to do this by itself. */
     GrowthStage from() {
         return switch (this) {
-            case ROAR, CALL, POUNCE, TAKE_OFF, SCRAPE, GRAB, SILK, SILK_RUN -> GrowthStage.ADOLESCENT;
+            case ROAR, CALL, POUNCE, TAKE_OFF, SCRAPE, GRAB, SILK, SILK_RUN, SEIZE, DIG_IN -> GrowthStage.ADOLESCENT;
             default -> isAttack() ? GrowthStage.JUVENILE : GrowthStage.BABY;
         };
     }

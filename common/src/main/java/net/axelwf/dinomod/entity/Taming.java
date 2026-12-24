@@ -12,7 +12,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Feeding. A wild dinosaur that is knocked out eats what players put in its inventory, and is tamed once it had enough.
- * Waking up before that undoes everything. How a tame one eats is up to {@link Food}.
+ * Waking up before that undoes everything. Species that need no meals to be tamed do not do this at all: they only come from eggs. How a tame one eats is up to {@link Food}.
  */
 public final class Taming {
     private static final int MEAL_TICKS = 600;
@@ -33,6 +33,11 @@ public final class Taming {
         this.diet = diet;
     }
 
+    /** Whether feeding it while it is out makes it trust somebody. */
+    public boolean isPossible() {
+        return diet.mealsToTame() > 0;
+    }
+
     /** From 0 to 1. */
     public float progress() {
         return progress;
@@ -51,7 +56,7 @@ public final class Taming {
     }
 
     void tick() {
-        if (dinosaur.isAlive() && !dinosaur.isTame() && dinosaur.isLyingDown() && --nextMeal <= 0) {
+        if (isPossible() && dinosaur.isAlive() && !dinosaur.isTame() && dinosaur.isLyingDown() && --nextMeal <= 0) {
             float meal = dinosaur.food().eatFromInventory();
             nextMeal = meal > 0.0F ? MEAL_TICKS : RETRY_TICKS;
             if (meal > 0.0F) {

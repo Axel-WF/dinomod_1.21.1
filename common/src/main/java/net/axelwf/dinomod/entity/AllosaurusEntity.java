@@ -135,7 +135,7 @@ public class AllosaurusEntity extends DinosaurEntity {
     @Override
     protected void afterStrike(LivingEntity target) {
         if (growth().hasReached(GrowthStage.ADOLESCENT)) {
-            Bleeding.wound(target, this);
+            Bleeding.wound(target, this, 1);
         }
     }
 

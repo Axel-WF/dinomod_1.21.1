@@ -32,7 +32,7 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 | 8 | Utahraptor (in the mod) | Early Cretaceous | 6 m | 1.3x | **7.9 blocks** | Pounces and pins players |
 | 9 | Dilophosaurus | Early Jurassic | 7 m | 1.9x | **13.3 blocks** | Ambusher |
 | 10 | Velociraptor | Late Cretaceous | 2 m | 2.5x | **5.0 blocks** | Smart night packs, weak alone but deadly together |
-| 11 | Compsognathus | Late Jurassic | 1.25 m | 3x | **3.8 blocks** | Swarms, steals food, small pet |
+| 11 | Compsognathus (in the mod) | Late Jurassic | 1.25 m | 1.6x | **2.0 blocks** | Swarms, steals food, sits on your shoulder, collects items |
 
 ## Herbivores
 
@@ -59,7 +59,7 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 | 25 | Volaticotherium | Middle Jurassic | 14 cm | 8x | **1.1 blocks** | Glider, shoulder pet, slows your fall |
 | 26 | Adalatherium | Late Cretaceous | 52 cm | 4x | **2.1 blocks** | Digs up seeds and roots |
 | 27 | Woolly mammoth | Ice Age | 3 m shoulder height | 1.9x | **5.7 blocks** shoulder height | Snow herds, wood gathering |
-| 28 | Smilodon | Ice Age | 1.75 m | 2.5x | **4.4 blocks** | Snow and mountain ambusher |
+| 28 | Smilodon (in the mod) | Ice Age | 1.75 m | 2.6x | **4.6 blocks** | Snow and mountain ambusher, silent mount, its cubs are tamed by hand |
 | 29 | Doedicurus | Ice Age | 3.6 m | 1.1x | **4.0 blocks** | First miner, for stone. Curls up when hurt |
 | 30 | Megatherium | Ice Age | 6 m | 1.9x | **11.4 blocks** | Giant sloth, strips trees |
 | 31 | Paraceratherium | Oligocene | 7.4 m | 1.9x | **14.1 blocks** | Caravan animal with a platform |
@@ -87,7 +87,7 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 |---|---|---|---|---|---|---|
 | 43 | Meganeura | Carboniferous | 70 cm wingspan | 4x | **2.8 blocks** wingspan | Giant dragonfly, swamp swarms |
 | 44 | Arthropleura | Carboniferous to Permian | 2.5 m | 2.5x | **6.3 blocks** | Giant millipede, tunnel mount |
-| 45 | Pulmonoscorpius | Carboniferous | 70 cm | 4x | **2.8 blocks** | Sting adds torpor, drops venom |
+| 45 | Pulmonoscorpius (in the mod) | Carboniferous | 70 cm | 4x | **2.8 blocks** without claws and tail | Hides in the sand by day, holds and stings, puts big ones to sleep, gives venom |
 | 46 | Hell ant (Haidomyrmex) | Cretaceous | 8 mm | 150x | **1.2 blocks** | Nests and swarms, upward-snapping jaws |
 | 47 | Giant flea (Pseudopulex) | Jurassic to Cretaceous | 2.3 cm | 50x | **1.2 blocks** | Parasite that weakens dinosaurs |
 | 48 | Kalligramma | Jurassic to Cretaceous | 25 cm wingspan | 10x | **2.5 blocks** wingspan | Butterfly-like lacewing, pollinates |

@@ -1,0 +1,15 @@
+{
+  "species": "dinomod:compsognathus",
+  "biomes": [
+    "#minecraft:is_forest",
+    "#minecraft:is_jungle"
+  ],
+  "weight": 8,
+  "group": {
+    "min": 5,
+    "max": 8
+  },
+  "points": 0.5,
+  "realm": "land",
+  "place": "land"
+}

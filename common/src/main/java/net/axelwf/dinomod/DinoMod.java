@@ -9,6 +9,7 @@ import net.axelwf.dinomod.config.DinoModConfig;
 import net.axelwf.dinomod.herd.Herds;
 import net.axelwf.dinomod.network.HerdOrderPayload;
 import net.axelwf.dinomod.network.HerdPayload;
+import net.axelwf.dinomod.network.PerchPayload;
 import net.axelwf.dinomod.network.RiderActionPayload;
 import net.axelwf.dinomod.network.RosterMovePayload;
 import net.axelwf.dinomod.network.RosterViewPayload;
@@ -51,6 +52,7 @@ public final class DinoMod {
         RiderActionPayload.register();
         RosterMovePayload.register();
         HerdOrderPayload.register();
+        PerchPayload.register();
         EnvExecutor.runInEnv(Env.SERVER, () -> () -> {
             NetworkManager.registerS2CPayloadType(RosterViewPayload.TYPE, RosterViewPayload.CODEC);
             NetworkManager.registerS2CPayloadType(HerdPayload.TYPE, HerdPayload.CODEC);

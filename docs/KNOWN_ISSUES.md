@@ -35,7 +35,7 @@
 - With a rider his club breaks stone and ore in a small area, with the spin or the tail whip.
 - What he breaks goes straight into his inventory.
 - The lantern on his saddle really gives light. Now it is only painted.
-- The baskets on the saddle always look full, also when his inventory is empty.
+- The baskets on the saddle always look full, also when his inventory is empty. `saddleLoad()` can hide what is in them, like for the Compsognathus.
 
 ## 6. The herd gets lost in rivers and forests
 
@@ -55,3 +55,11 @@
 **What happens:** the server does not accept the way up that the rider's game took and puts the raptor back for up to a second. The log then says `moved wrongly!`. That happened 3 times in 20 minutes of riding.
 
 **Not known yet:** why. Probably the two sides disagree about whether he stands on the ground right after a jump, and only then he steps up. To find out, let a client jump against steps of different heights and compare both sides.
+
+## 8. The Smilodon eats with its paw
+
+**Status:** open, small.
+
+**What happens:** when it takes food from the ground it plays `bite_low`, and for the Smilodon that is a swipe with its paw. The food disappears without its mouth getting there.
+
+**What we want:** an animation of its own for picking something up.

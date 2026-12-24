@@ -22,6 +22,9 @@ public final class ModTags {
     /** Dark caves have these floors. What players build with is not among them. */
     public static final TagKey<Block> CAVE_DINOSAURS_APPEAR_ON = TagKey.create(Registries.BLOCK, DinoMod.id("cave_dinosaurs_appear_on"));
 
+    /** Where a scorpion buries itself. */
+    public static final TagKey<Block> SCORPIONS_DIG_INTO = TagKey.create(Registries.BLOCK, DinoMod.id("scorpions_dig_into"));
+
     private ModTags() {
     }
 }

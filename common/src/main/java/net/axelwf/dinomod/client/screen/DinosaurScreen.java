@@ -3,6 +3,7 @@ package net.axelwf.dinomod.client.screen;
 import java.util.List;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.entity.Diet;
+import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.GrowthStage;
 import net.axelwf.dinomod.inventory.DinosaurMenu;
 import net.minecraft.client.gui.GuiGraphics;
@@ -37,6 +38,7 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
     private static final int DIVIDER_U = SLOT_U + 2 * SLOT_SIZE;
     private static final int DIVIDER_WIDTH = BAR_WIDTH - 2 * HALF_WIDTH;
 
+    private static final int PANEL_COLOR = 0xFFC6C6C6;
     private static final int TEXT_COLOR = 0x404040;
     private static final int WARNING_COLOR = 0xB02020;
     private static final int FEMALE_COLOR = 0xB03A78;
@@ -81,7 +83,8 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
                 : Component.translatable("container.dinomod." + (menu.isTame() ? "food" : "taming") + ".hint", ComponentUtils.formatList(favorites(), Component.literal(", ")));
             graphics.renderTooltip(font, font.split(hint, BAR_WIDTH), mouseX, mouseY);
         } else if (menu.isTame() && !menu.hasSaddle() && menu.getCarried().isEmpty() && isHovering(DinosaurMenu.SADDLE_X, DinosaurMenu.SADDLE_Y, 16, 16, mouseX, mouseY)) {
-            graphics.renderTooltip(font, Component.translatable("container.dinomod.saddle.hint"), mouseX, mouseY);
+            graphics.renderTooltip(font, menu.isRideable() ? Component.translatable("container.dinomod.saddle.hint")
+                : Component.translatable("container.dinomod.basket.hint", DinosaurEntity.INVENTORY_SIZE - menu.openSlots()), mouseX, mouseY);
         } else if (menu.grown() < 1.0F && isHovering(growthX(), titleLabelY, font.width(growth()), font.lineHeight, mouseX, mouseY)) {
             graphics.renderTooltip(font, font.split(growthHint(), BAR_WIDTH), mouseX, mouseY);
         }
@@ -121,6 +124,7 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         graphics.blit(BACKGROUND, leftPos, topPos, 0, 0, imageWidth, imageHeight);
+        coverClosedSlots(graphics);
         if (menu.isTame()) {
             graphics.blit(BACKGROUND, leftPos + DinosaurMenu.SADDLE_X - 1, topPos + DinosaurMenu.SADDLE_Y - 1,
                 menu.hasSaddle() ? SLOT_U : SLOT_U + SLOT_SIZE, 0, SLOT_SIZE, SLOT_SIZE);
@@ -130,6 +134,14 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
         } else {
             drawBar(graphics, BAR_X, BAR_WIDTH, FOOD_BAR_V, "taming", menu.share());
         }
+    }
+
+    /** The frames of slots that need the saddle are part of the background. */
+    private void coverClosedSlots(GuiGraphics graphics) {
+        int rows = menu.openSlots() / DinosaurMenu.COLUMNS;
+        int left = leftPos + DinosaurMenu.LEFT - 1;
+        int top = topPos + DinosaurMenu.DINOSAUR_TOP - 1;
+        graphics.fill(left, top + rows * DinosaurMenu.SLOT_SIZE, left + DinosaurMenu.COLUMNS * DinosaurMenu.SLOT_SIZE, top + DinosaurMenu.ROWS * DinosaurMenu.SLOT_SIZE, PANEL_COLOR);
     }
 
     private void drawBar(GuiGraphics graphics, int x, int width, int v, String name, float share) {

@@ -1,0 +1,22 @@
+{
+  "values": [
+    "minecraft:beef",
+    "minecraft:porkchop",
+    "minecraft:mutton",
+    "minecraft:cooked_beef",
+    "minecraft:cooked_porkchop",
+    "minecraft:cooked_mutton",
+    "minecraft:cooked_chicken",
+    "minecraft:cooked_rabbit",
+    "minecraft:cod",
+    "minecraft:salmon",
+    "minecraft:cooked_cod",
+    "minecraft:cooked_salmon",
+    "minecraft:sweet_berries",
+    "minecraft:melon_slice",
+    "dinomod:raw_meat",
+    "dinomod:cooked_meat",
+    "dinomod:raw_prime_meat",
+    "dinomod:cooked_prime_meat"
+  ]
+}

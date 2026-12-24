@@ -2,6 +2,7 @@ package net.axelwf.dinomod.client.renderer;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.io.IOException;
 import java.io.Reader;
 import net.axelwf.dinomod.DinoMod;
@@ -11,11 +12,17 @@ import net.axelwf.dinomod.client.model.DinosaurModel;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.DinosaurSpecies;
 import net.axelwf.dinomod.entity.hitbox.DinosaurPart;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 
 /** Draws a species with its model, texture and animations from the resource packs, so all three reload with F3+T. */
 public class DinosaurRenderer<T extends DinosaurEntity> extends MobRenderer<T, DinosaurModel<T>> {
@@ -30,6 +37,7 @@ public class DinosaurRenderer<T extends DinosaurEntity> extends MobRenderer<T, D
         addLayer(new WoundLayer<>(this, WoundTextures.load(context.getResourceManager(), species, geometry)));
         addLayer(new SaddleLayer<>(this, BedrockGeometry.bake(read(context.getResourceManager(), DinosaurSpecies.saddleGeometryPath(species.name()))),
             DinoMod.id(DinosaurSpecies.saddleTexturePath(species.name()))));
+        addLayer(new MouthLayer<>(this, context.getItemInHandRenderer()));
     }
 
     private static <T extends DinosaurEntity> DinosaurModel<T> loadModel(ResourceManager resources, DinosaurSpecies species) {
@@ -51,6 +59,36 @@ public class DinosaurRenderer<T extends DinosaurEntity> extends MobRenderer<T, D
     @Override
     public ResourceLocation getTextureLocation(T entity) {
         return textures.base();
+    }
+
+    @Override
+    public void render(T entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
+        Player host = entity.perching().host();
+        if (host != null) {
+            entity.perching().face(host);
+        }
+        super.render(entity, yaw, partialTick, pose, buffers, light);
+    }
+
+    /** On a shoulder it is drawn where the player is drawn, no matter which of them has ticked first. */
+    @Override
+    public Vec3 getRenderOffset(T entity, float partialTick) {
+        Player host = entity.perching().host();
+        return host == null ? super.getRenderOffset(entity, partialTick) : entity.perching().place(host, partialTick)
+            .subtract(Mth.lerp(partialTick, entity.xOld, entity.getX()), Mth.lerp(partialTick, entity.yOld, entity.getY()), Mth.lerp(partialTick, entity.zOld, entity.getZ()));
+    }
+
+    /** In first person nobody sees what sits right next to his own eyes. */
+    @Override
+    public boolean shouldRender(T entity, Frustum frustum, double x, double y, double z) {
+        return !(entity.perching().isActive() && Minecraft.getInstance().options.getCameraType().isFirstPerson() && entity.perching().host() == Minecraft.getInstance().getCameraEntity())
+            && super.shouldRender(entity, frustum, x, y, z);
+    }
+
+    /** Under the ground it casts none, or that would give it away. On a shoulder the player has one already. */
+    @Override
+    protected float getShadowRadius(T entity) {
+        return entity.hiding().isCovered() || entity.perching().isActive() ? 0.0F : super.getShadowRadius(entity);
     }
 
     /** Vanilla tips mobs over when they die, but this one may already be lying down. */
