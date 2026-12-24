@@ -3,6 +3,7 @@ package net.axelwf.dinomod.registry;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.axelwf.dinomod.DinoMod;
+import net.axelwf.dinomod.entity.Bleeding;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -26,6 +27,8 @@ public final class ModEffects {
     private static final RegistrySupplier<MobEffect> WARY = EFFECTS.register("wary",
         () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0xD8CB9E) { });
 
+    private static final RegistrySupplier<MobEffect> BLEEDING = EFFECTS.register("bleeding", Bleeding::new);
+
     private ModEffects() {
     }
 
@@ -41,6 +44,11 @@ public final class ModEffects {
     /** Was held down a moment ago, and will not fall for it again yet. */
     public static Holder<MobEffect> wary() {
         return holder(WARY);
+    }
+
+    /** Loses health every second. The amplifier counts the wounds. */
+    public static Holder<MobEffect> bleeding() {
+        return holder(BLEEDING);
     }
 
     /** Entities look their effects up by the registry's own holder, which the supplier is not equal to. */

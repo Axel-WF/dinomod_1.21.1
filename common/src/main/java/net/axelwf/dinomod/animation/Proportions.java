@@ -66,7 +66,7 @@ public final class Proportions {
         // Down to where the feet of the adult were. The trunk stops at the ground, so this ends by itself when it lies down.
         float drop = Mth.clamp(lowestSole() - feet, 0.0F, clearance) * grounded;
         pose.raise(newborn.body, -drop);
-        if (skeleton.lowestPoint(newborn.head, frames).y - drop < limit) {
+        if (newborn.neck.length > 0 && skeleton.lowestPoint(newborn.head, frames).y - drop < limit) {
             skeleton.apply(pose, frames);
             // Lying on its side, bending the neck would not get the head any higher.
             float sideways = Math.abs(frames[newborn.body].m01());
@@ -83,6 +83,9 @@ public final class Proportions {
     }
 
     private float lowestSole() {
+        if (newborn.onTips) {
+            return skeleton.lowestPoint(newborn.soles, frames).y;
+        }
         float lowest = Float.POSITIVE_INFINITY;
         for (int sole : newborn.soles) {
             lowest = Math.min(lowest, joint(sole).y);

@@ -25,7 +25,7 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 | 1 | Tyrannosaurus (in the mod) | Late Cretaceous | 12 m | 1.9x | **22.6 blocks** | Apex hunter, breaks trees, knockout tame |
 | 2 | Giganotosaurus | Late Cretaceous | 12.5 m | 1.9x | **23.8 blocks** | Apex with its own challenge tame |
 | 3 | Spinosaurus (in the mod) | Late Cretaceous | 14 m | 1.9x | **26.6 blocks** | River boss, strong in water |
-| 4 | Allosaurus | Late Jurassic | 9 m | 1.9x | **17.1 blocks** | Pack hunter, bleeding bite |
+| 4 | Allosaurus (in the mod) | Late Jurassic | 9 m | 1.9x | **17.1 blocks** | Pack hunter, bleeding bite |
 | 5 | Carnotaurus | Late Cretaceous | 8 m | 1.9x | **15.2 blocks** | Fast charge, big knockback |
 | 6 | Yutyrannus | Early Cretaceous | 10 m | 1.9x | **19.0 blocks** | Feathered, snow biomes, fear roar |
 | 7 | Baryonyx | Early Cretaceous | 9 m | 1.9x | **17.1 blocks** | Fishing, swamp mount |
@@ -39,7 +39,7 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 | # | Animal | Lived in | Real size | Scale | Size in game | Role |
 |---|---|---|---|---|---|---|
 | 12 | Triceratops (in the mod) | Late Cretaceous | 8.5 m | 1.9x | **16.2 blocks** | Tank, charges, protects its herd |
-| 13 | Stegosaurus | Late Jurassic | 9 m | 1.9x | **17.1 blocks** | Tail spikes, back plates block arrows |
+| 13 | Stegosaurus (in the mod) | Late Jurassic | 9 m | 1.9x | **17.1 blocks** | Tail spikes, back plates block arrows |
 | 14 | Ankylosaurus (in the mod) | Late Cretaceous | 8 m | 1.9x | **15.2 blocks** | Mines ore with its tail |
 | 15 | Brachiosaurus | Late Jurassic | 22 m | 1.9x | **41.8 blocks** | Walking base, rare, open plains only |
 | 16 | Parasaurolophus (in the mod) | Late Cretaceous | 9 m | 1.1x | **10.0 blocks** | First mount, warns of predators |
@@ -79,6 +79,7 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 | 40 | Archelon | Late Cretaceous | 4.6 m | 1.9x | **8.7 blocks** | Giant turtle, armored sea mount |
 | 41 | Sarcosuchus | Early Cretaceous | 9.5 m | 1.9x | **18.1 blocks** | River ambush, drags prey under |
 | 42 | Beelzebufo | Late Cretaceous | 23 cm | 10x | **2.3 blocks** | Giant frog, jumping swamp mount |
+| 51 | Argentavis (in the mod) | Miocene | 8 m wingspan | 1.9x | **15.2 blocks** wingspan | Majestic bird of prey, dives and carries its prey away, long gliding mount |
 
 ## Bugs
 
@@ -91,6 +92,7 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 | 47 | Giant flea (Pseudopulex) | Jurassic to Cretaceous | 2.3 cm | 50x | **1.2 blocks** | Parasite that weakens dinosaurs |
 | 48 | Kalligramma | Jurassic to Cretaceous | 25 cm wingspan | 10x | **2.5 blocks** wingspan | Butterfly-like lacewing, pollinates |
 | 49 | Dung beetle | Cretaceous to today | 3 cm | 33x | **1.0 blocks** | Turns dung into fertilizer |
+| 50 | Chimerarachne (in the mod) | Cretaceous | 2.5 mm, without its tail | 800x | **2.0 blocks**, and 3 more of thin tail | Cave hunter that feels steps with its tail, avoids light, slows prey with silk, small mount |
 
 ## Remade vanilla animals
 

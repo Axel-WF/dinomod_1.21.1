@@ -58,14 +58,18 @@ public final class WayFinder {
      * @param maxPitch steepest way up or down it takes by choice, in degrees
      */
     public Course course(Vec3 way, float speed, float maxPitch) {
+        return courseThrough(way, speed * Math.min((float) (way.length() / SLOW_DOWN_DISTANCE) + 0.2F, 1.0F), maxPitch);
+    }
+
+    /** The same without slowing down. */
+    public Course courseThrough(Vec3 way, float speed, float maxPitch) {
         float yaw = FreeSteering.yawOf(way);
         float pitch = Mth.clamp(FreeSteering.pitchOf(way), -maxPitch, maxPitch);
         if (dinosaur.tickCount >= nextLook) {
             nextLook = dinosaur.tickCount + LOOK_INTERVAL;
             detour = findDetour(yaw, pitch, way.length());
         }
-        float slowed = speed * Math.min((float) (way.length() / SLOW_DOWN_DISTANCE) + 0.2F, 1.0F);
-        return new Course(yaw + detour[0], detour[1] == 0.0F ? pitch : Math.min(pitch, 0.0F) + detour[1], slowed, false);
+        return new Course(yaw + detour[0], detour[1] == 0.0F ? pitch : Math.min(pitch, 0.0F) + detour[1], speed, false);
     }
 
     /** The first way that nothing stands in. In the water, where it is slow to turn, it sticks to a detour until it can go straight. */

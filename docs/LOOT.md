@@ -25,10 +25,14 @@ For an adult. Trophies only drop when a player or his dinosaur made the kill.
 | Spinosaurus | 8 to 12 | 2 to 4 | 4 to 6 | 4 to 6 | | 1 spine |
 | Triceratops | 10 to 14 | 2 to 3 | 5 to 7 | 4 to 6 | | 1 to 2 horns |
 | Ankylosaurus | 10 to 14 | 2 to 3 | 4 to 6 | 5 to 7, with his armor | | His tail club |
+| Stegosaurus | 9 to 13 | 2 to 3 | 5 to 7 | 4 to 6 | | 1 to 2 tail spikes |
+| Allosaurus | 5 to 8 | 1 to 2 | 3 to 4 | 3 to 4 | | 1 to 2 claws |
+| Argentavis | 2 to 4 | | | 1 to 2 | 3 to 6 feathers | 1 to 2 plumes |
 | Megalodon | 10 to 14 | 2 to 4 | 3 to 5 | none, sharks have cartilage | | 1 to 3 teeth |
 | Parasaurolophus | 5 to 8 | | 2 to 3 | 2 to 4 | | Crest, 1 in 4 |
 | Utahraptor | 2 to 4 | | 0 to 1 | 1 to 2 | 2 to 5 feathers | Sickle claw, 1 in 3 |
 | Pteranodon | 1 to 3 | | | 1 to 2 | | 1 to 2 wing skins |
+| Chimerarachne | 1 to 3 | | | | 4 to 8 string, 1 to 2 spider eyes | 1 to 2 fangs |
 
 ## How it works
 

@@ -35,6 +35,8 @@ public final class DinosaurAnimator {
     private boolean flies;
     private float lifted;
     private float liftedO;
+    private float carrying;
+    private float carryingO;
     private final int[] neck;
     private float groggy;
     private float groggyO;
@@ -161,6 +163,12 @@ public final class DinosaurAnimator {
         }
     }
 
+    /** Whether it has something in its claws. */
+    public void tickCarrying(boolean carries) {
+        carryingO = carrying;
+        carrying = Mth.approach(carrying, carries ? 1.0F : 0.0F, 1.0F / FADE_OUT_TICKS);
+    }
+
     /** True on the tick its wings come down in the air. */
     public boolean flapped() {
         return wings != null && flies && !knockedOut && wings.hasBeaten();
@@ -236,6 +244,10 @@ public final class DinosaurAnimator {
             wings.pose(pose, set, (age + partialTick) / TICKS_PER_SECOND, partialTick);
         }
         swimming.pose(pose, set, (age + partialTick) / TICKS_PER_SECOND, partialTick);
+        if (carrying + carryingO > 0.0F) {
+            Animation carry = set.get("carry");
+            carry.replace(pose, (float) ((age + partialTick) / TICKS_PER_SECOND % carry.length()), Mth.lerp(partialTick, carryingO, carrying));
+        }
         Animation stagger = set.get("groggy");
         stagger.add(pose, (float) ((age + partialTick) / TICKS_PER_SECOND % stagger.length()), Mth.lerp(partialTick, groggyO, groggy));
         if (airtime != null) {

@@ -29,10 +29,10 @@ abstract class ProjectileMixin {
         }
     }
 
-    /** Lands the projectile on the dinosaur itself, so potion arrows, fire and knockback apply. */
+    /** Lands the projectile on the dinosaur itself, so potion arrows, fire and knockback apply. Vanilla handles what bounces off. */
     @Inject(method = "hitTargetOrDeflectSelf", at = @At("HEAD"), cancellable = true)
     private void dinomod$hitDinosaur(HitResult result, CallbackInfoReturnable<ProjectileDeflection> info) {
-        if (result instanceof EntityHitResult hit && hit.getEntity() instanceof DinosaurPart part) {
+        if (result instanceof EntityHitResult hit && hit.getEntity() instanceof DinosaurPart part && !part.deflects((Projectile) (Object) this)) {
             info.setReturnValue(part.dinosaur().strike(part,
                 () -> hitTargetOrDeflectSelf(new EntityHitResult(part.dinosaur(), hit.getLocation()))));
         }

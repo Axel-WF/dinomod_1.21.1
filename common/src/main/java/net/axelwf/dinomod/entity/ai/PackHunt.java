@@ -25,8 +25,6 @@ final class PackHunt {
     private static final int PAUSE_AFTER_PIN_TICKS = 55;
     /** Only those this close get a turn, unless all are farther away. In blocks. */
     private static final double READY_DISTANCE = 16.0;
-    /** Where they aim while circling, in blocks at scale 1. They cut the corners, so they end up at about five sixths of it. */
-    private static final double RING_DISTANCE = 12.0;
     /** How far around the ring they look ahead while circling, in radians. */
     private static final double LEAD = 0.6;
     /** The farthest they head around the ring in one go, so nobody cuts across the middle. In radians. */
@@ -109,9 +107,10 @@ final class PackHunt {
     /**
      * Where a waiting member should head for: a place further around the ring, so that all of them end up evenly spread.
      *
+     * @param distance how far from the target the ring is, in blocks
      * @param back whether to go the other way than the rest, because something is in the way
      */
-    Vec3 placeAround(DinosaurEntity dinosaur, boolean back) {
+    Vec3 placeAround(DinosaurEntity dinosaur, double distance, boolean back) {
         List<DinosaurEntity> waiting = members.stream().filter(member -> !turns.containsKey(member))
             .sorted(Comparator.comparingDouble(this::angle)).toList();
         double gap = Math.TAU / Math.max(waiting.size(), 1);
@@ -125,7 +124,6 @@ final class PackHunt {
         double own = angle(dinosaur);
         double fair = Mth.atan2(z, x) + waiting.indexOf(dinosaur) * gap;
         double angle = own + Mth.clamp(Math.IEEEremainder(fair - own, Math.TAU) + (back ? -way : way) * LEAD, -MAX_LEAD, MAX_LEAD);
-        double distance = RING_DISTANCE * dinosaur.getScale();
         return target.position().add(Math.cos(angle) * distance, 0.0, Math.sin(angle) * distance);
     }
 

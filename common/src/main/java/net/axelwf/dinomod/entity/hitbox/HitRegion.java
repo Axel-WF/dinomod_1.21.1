@@ -9,7 +9,9 @@ public enum HitRegion {
     WING(0.5F),
     HORN(0.5F),
     /** A shield of bone in front of the neck. */
-    FRILL(0.5F);
+    FRILL(0.5F),
+    /** Plates of bone on the back. Arrows bounce off, see {@link DinosaurPart#deflection}. */
+    PLATE(0.75F);
 
     private final float damageMultiplier;
 

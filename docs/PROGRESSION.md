@@ -101,7 +101,7 @@ For mammals and other small animals that lay no eggs.
 
 ## New helpers
 
-Models wait until the four that are being made are done: Stegosaurus, Allosaurus, Chimerarachne and Argentavis. Then in this order:
+Stegosaurus, Allosaurus, Chimerarachne and Argentavis are done. The next models, in this order:
 
 | Animal | Size | Job |
 |---|---|---|

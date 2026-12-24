@@ -124,10 +124,10 @@ public final class Riding {
         return new Quaternionf(leanO).slerp(lean, partialTick);
     }
 
-    /** Leaps to where the rider looks. */
+    /** Does what only its species can. */
     public void pounce() {
         if (rider() != null) {
-            dinosaur.pouncing().start();
+            dinosaur.pounce();
         }
     }
 

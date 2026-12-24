@@ -28,15 +28,7 @@
 
 **What happens:** he always lies flat, so on a slope or next to a wall parts of him sink into blocks or hang in the air. He also stays put if water flows over him, and can drown. Only the Spinosaurus and the Megalodon float and never drown. Knocked out on land, the Megalodon's fin and tail stick about 2.4 blocks into the ground, because he lies on his back.
 
-## 5. Two giants standing close back away from each other
-
-**Status:** open. Affects every hunter that uses `HuntGoal`. Fixed for the Ankylosaurus.
-
-**What happens:** `closestPoint` takes the box around the whole body, so between two giants the distance is 0 when they stand close. A Tyrannosaurus then thinks his target is right under him and walks backwards instead of biting.
-
-**How:** measure to `target.position()` for targets that are bigger than the shortest reach, like `TailFightGoal` does. `HitTest_duel.java` in the tools folder shows how long they stand around.
-
-## 6. The Ankylosaurus does not mine yet
+## 5. The Ankylosaurus does not mine yet
 
 **Status:** planned with the owner. He likes the auto pick up and the lantern best.
 

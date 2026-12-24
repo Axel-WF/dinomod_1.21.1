@@ -135,7 +135,7 @@ public class MegalodonEntity extends DinosaurEntity {
 
     /** They keep off each other, unless one of them started it. */
     @Override
-    boolean canBite(LivingEntity target) {
+    public boolean canBite(LivingEntity target) {
         return super.canBite(target) && (target.getType() != getType() || target == getTarget() || riding().rider() != null);
     }
 

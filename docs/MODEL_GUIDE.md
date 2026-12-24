@@ -71,6 +71,10 @@ For Blockbench there is an MCP server at `http://localhost:3000/bb-mcp` while th
 - **A long mouth needs a cheek membrane:** a flat red plane per side in the bone `jaw`, inside the skull while the mouth is shut, stretched across the corner when it opens. Without it you look straight through the head.
 - The seat: a flat place on the back, at least as wide as a player, in front of or away from sails and feathers. Test it with a player-sized dummy and remove the dummy before showing the model.
 - No flickering: nearly parallel faces at least 0.12 pixels apart, also with every joint turned by 10 degrees.
+- **A flat, level cube shows its first rectangle in the game** (`up` in the texture), and `up` and `down` run the same way: the first row is the rear end, the last row the front. Paint both as equal copies, not flipped, or Blockbench shows both outlines on top of each other. Ours were flipped at first, and the preview had the same mistake, so the feathers of the Utahraptor and the wing skins of the Pteranodon sat back to front in the game and nobody noticed.
+- **The root of a tail has to run into the hips in small curved steps,** seen from the side, from above and from below. A tail that starts at a hard corner is the first thing the owner sees. Extra boxes that reach back under the hips do it.
+- **Horns are blades, not stepped pyramids:** thin from the front, long from the side, a chain of boxes that bend further with every step.
+- **Big plates are built from slats in one plane,** with a leaf as their outline. Plates that touch the rider lean aside in a pose of their own, only those, and not too far.
 - No gaps at neck, hips and tail when they bend.
 - **Whatever sticks out of the head decides how far the neck can bend.** Turn the head into every pose he will need, with the back and a seated rider in place, before you paint. The Triceratops' build script does that for his frill and horns.
 - On four legs: elbows point backwards and knees forward, the hip joints sit a bit higher than the shoulders, and all four soles are at y = 0. Low, wide and with a belly made of nested boxes reads as heavy.
@@ -104,8 +108,10 @@ Side, front, top, three quarters from front and back, close-ups of head, arms an
 - Stripes are few, broad wedges with a rhythm, long and short ones taking turns, and they reach onto thighs, calves and arms.
 - One strong accent carries the animal: red feathers, orange sail.
 - **Red bands on the body look like wounds.** They did on the Ankylosaurus, so his bands are dark brown and only head and tail are red.
-- **The game lights whatever points up almost twice as much as flanks, and Blockbench does not show that.** Where a cube sticks out of the next one by less than a pixel, its edge becomes a bright line. `darken_steps` in `paint_parasaurolophus.py` gives those edges darker shades.
+- **The game lights whatever points up twice as much as flanks, and Blockbench does not show that.** Where a cube sticks out of the next one by less than about 3 pixels, its edge becomes a bright line. `draw_tex(..., light="game")` in `preview_tex.py` has exactly the light of the game, so look at every finished skin with it. `darken_steps` in `paint_parasaurolophus.py` gives those edges darker shades: half as light as the flank next to them. The Stegosaurus and the Allosaurus looked fine in our pictures and had a grid of lines all over in the game.
 - Feathers and sails need big shapes. Too many fine lines look like fur.
+- **No small rings, rosettes, thin zigzags or lone dark squares.** At this size they look like letters or like missing pixels.
+- Nostrils sit on the sides of the snout. Dark ones on top look like a second pair of eyes.
 - Face: an iris of only a few skin pixels in a dark rim, slit pupil, one glint. Dark nostril, pale lip line, dark red mouth, pink tongue. **Everything on the center line is exactly mirrored,** front teeth above all.
 
 ### Color regions
@@ -113,6 +119,7 @@ Side, front, top, three quarters from front and back, close-ups of head, arms an
 - Six regions with the same meaning wherever possible: 1 upper coat, 2 lower coat, 3 pattern, 4 what makes him special, 5 eyes, 6 claws and teeth. Colors for the map are in the [README](../README.md#colors).
 - Decide the region of a pixel in the moment you paint it. Splitting a finished texture by color went wrong on the Tyrannosaurus, because his stripes and back share dark tones.
 - **The game only keeps the lightness of a region.** So contrast has to be in lightness, not in hue. A fade from grey to orange inside one region becomes one color. The foot of the Spinosaurus' sail belongs to the coat for that reason, with tongues that rise into the sail.
+- **Only the lightest tone of a region gets the exact color.** Put the main tone at 85 to 90 percent of it, otherwise the animal looks darker than the color you chose. Judge tinted pictures (`tint` in `preview_tex.py`), not the painted file.
 - Keep the pattern's tones close together, so it stays one clear color.
 - Mouth, tongue, gums, pupil and nostril belong to no region.
 - **Hardest test:** dark brown coat (`UMBER`), white pattern, teal accent, from all sides. Every pixel in the wrong region jumps out. Also test a grey, a sand-colored and a nearly black one.
@@ -148,6 +155,7 @@ Names, lengths and key moments are fixed, because all species share the code. Th
 
 - **Plant eaters do not bite.** Attack plays a move of their own that uses what makes them special: the Triceratops an uppercut with his horns, the Parasaurolophus a kick with his front feet and a tail whip, the Brachiosaurus a whip with his neck, the Ankylosaurus a spin that ends in a tail whip. They have no `bite`, `bite_low` and `bite_run`.
 - **Weight:** something moves before every strike, overshoots and settles after it. The tail balances with a delay.
+- **Passing out is a collapse, not a trick.** The legs give way and it drops where it stands. The Chimerarachne first rolled onto her back with curled legs, as dead spiders do, and rolled over again to wake up. The owner found that unnatural.
 - Feet stay planted: less than half a pixel of sliding and floating.
 - **Joints bend like real ones.** Knees point forward and heels are off the ground. Hands on the ground point forward with the palm down, and a wrist bends 80 degrees at most.
 - Bones turn the short way. The Spinosaurus' hand once spun 245 degrees in half a second because an angle jumped from -248 to -3. Check the real rotation between keys, not only the numbers.
@@ -159,6 +167,9 @@ Names, lengths and key moments are fixed, because all species share the code. Th
 - **Give a special move its own animation.** The Triceratops does not just run with his head down, he charges in a gallop of his own (`charge`). It has a longer stride than the run and starts as the same foot lands, so the game can mix the two.
 - **To turn him around, rotate `root` around y.** The game turns the dinosaur himself, so the animation has to end at exactly 180 degrees, and settle before it is over.
 - What plays on top of walking or running (`uppercut_run`, `toss`, `groggy`, `eat`) must not touch trunk or legs.
+- **Watch every fast move frame by frame, every 0.05 seconds, from the side and from straight above,** before the owner sees it. Eight still pictures hide the worst mistakes: the Stegosaurus' first tail whip swung out, bounced back halfway, stopped and swung out again, like a rubber band.
+- **A strike has one wind-up, one blow, one overshoot and one calm way back.** List the turning points of the tail tip, the snout or the hand relative to `body`: anything more than that looks wrong. No holding still before the blow either.
+- **What is long and heavy trails behind.** In a `spin` the body turns first, the tail drags behind it, up to 60 degrees and more, and only cracks past when the body brakes. If it runs ahead, it looks unnatural. The hit counts from 0.50 to 0.65 s in a `spin`, later than in the other attacks.
 - **One big readable motion beats several small ones.** The uppercut goes down first, then all the way up with the front feet off the ground, and hits small and big targets alike. It is the owner's favorite.
 - On four legs all four feet are solved, not only the hind ones. When the front of the body goes up, the hind feet have to carry it.
 
@@ -208,10 +219,8 @@ The owner picks. These were suggested, and much of what they need is there alrea
 
 | Animal | What to build on |
 |---|---|
-| Allosaurus | The pack of the Utahraptor, without the pounce |
 | Carnotaurus | `Charge`, with a lighter body and quicker turns |
 | Baryonyx | The swimming and fishing of the Spinosaurus |
-| Stegosaurus | The tail whip and the quick turns of the Ankylosaurus (`TailFightGoal`), and how his spikes are placed |
 | Brachiosaurus | `Attacks`, with the neck whip from [Animations](#animations). It hits with something other than the head, see [CODE_GUIDE.md](CODE_GUIDE.md#attacks) |
 
 Every species also has babies. They use the same model with other proportions, which takes no modeling, only a few numbers: [BABY_GUIDE.md](BABY_GUIDE.md). It helps if eyes and eyelids are bones of their own, and if a crest or horn is one chain of bones. Later dinosaurs also grow and spawn in the world on their own. Neither does yet.

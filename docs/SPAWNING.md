@@ -49,8 +49,8 @@ Each species costs points, and each player has room for 16 on land, 6 in the sea
 | | Points each |
 |---|---|
 | Tyrannosaurus, Spinosaurus, Megalodon | 3 |
-| Triceratops, Ankylosaurus | 2 |
-| Parasaurolophus, Utahraptor, Pteranodon | 1 |
+| Triceratops, Ankylosaurus, Stegosaurus, Allosaurus, Argentavis | 2 |
+| Parasaurolophus, Utahraptor, Pteranodon, Chimerarachne | 1 |
 
 - Tame ones, families of a nest and [carcasses](../README.md#loot) do not count. Otherwise a big base would empty the land around it.
 - The remade small animals get room of their own, or a herd of cows would keep the dinosaurs away.
@@ -72,12 +72,16 @@ One file per species in `data/dinomod/spawns/`, so that data packs can change it
 | Triceratops | Plains, savannas, meadows | 3 to 7 | Common |
 | Utahraptor | Forests, savannas, badlands | 3 to 5 | Uncommon |
 | Ankylosaurus | Savannas, badlands, stony hills | 1 | Uncommon |
+| Stegosaurus | Plains, forests, savannas | 2 to 4 | Uncommon |
+| Allosaurus | Savannas, forests, badlands | 2 to 3 | Rare |
+| Argentavis | Mountains, windswept hills, meadows | 1 to 2 | Rare |
 | Pteranodon | Beaches, stony shores, windswept hills | 2 to 5 | Common |
+| Chimerarachne | Caves in every biome, only in the dark | 1 | Uncommon |
 | Tyrannosaurus | Forests, taigas, plains | 1, seldom 2 | Rare |
 | Spinosaurus | Swamps, mangroves, jungles, rivers | 1 | Rare |
 | Megalodon | Deep oceans | 1 | Rare |
 
-Deserts, snow, mushroom islands and caves have nobody yet. Without monsters nights and caves are safe, so the Velociraptor (night packs) and the Pulmonoscorpius (caves) should be among the next animals.
+Deserts, snow and mushroom islands have nobody yet. Without monsters nights are safe, so the Velociraptor (night packs) should be among the next animals. Caves need places in the dark below the surface, so the Chimerarachne cannot use the search for the others.
 
 ## Nests
 
@@ -86,7 +90,7 @@ Deserts, snow, mushroom islands and caves have nobody yet. Without monsters nigh
 | | Width | Eggs | For |
 |---|---|---|---|
 | `nest_small` | 2.7 blocks | 10 pixels high | Utahraptor, Pteranodon, later the Velociraptor |
-| `nest_medium` | 4.6 blocks | 15 pixels | Parasaurolophus, Triceratops, Ankylosaurus, later the Carnotaurus |
+| `nest_medium` | 4.6 blocks | 15 pixels | Parasaurolophus, Triceratops, Ankylosaurus, Stegosaurus, Allosaurus, later the Carnotaurus |
 | `nest_large` | 7 blocks | 22 pixels | Tyrannosaurus, Spinosaurus, later the Giganotosaurus and the Brachiosaurus |
 
 - Each is a model of its own (`geo/block`, `textures/block`), made by `build_nest.py` in the tools folder. Scaling one model would make the pixels bigger or smaller than those of the dinosaurs.

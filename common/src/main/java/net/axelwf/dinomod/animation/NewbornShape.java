@@ -11,8 +11,10 @@ import org.joml.Vector3f;
 
 /** How the body of a newborn differs from the adult model. Shared by all dinosaurs of a species. */
 public final class NewbornShape {
-    private static final List<String> TRUNK = List.of("body", "torso", "chest", "belly", "belly_hips", "keel");
+    private static final List<String> TRUNK = List.of("body", "torso", "chest", "belly", "belly_hips", "keel", "abdomen_2", "abdomen_4");
     private static final Set<String> SOLES = Set.of("toe_middle", "finger_middle");
+    /** The feet of a spider stand on their tips instead of a joint. */
+    private static final Set<String> TIPS = Set.of("leg_1_foot", "leg_2_foot", "leg_3_foot", "leg_4_foot");
     /** Fingers and toes this close to the ground stand on it, in pixels. */
     private static final float ON_THE_GROUND = 8.0F;
 
@@ -23,8 +25,11 @@ public final class NewbornShape {
     final float[] sunken;
     /** Bones whose joint touches the ground. Empty without legs. */
     final int[] soles;
+    /** Whether it is the lowest corner of those bones instead. */
+    final boolean onTips;
     final int[] trunk;
     final int[] head;
+    /** Empty if its head is part of the body. */
     final int[] neck;
     final int body;
     /** How high the chin stays above the ground, compared to the adult's. */
@@ -50,12 +55,14 @@ public final class NewbornShape {
         }
         Matrix4f[] frames = skeleton.createFrames();
         skeleton.apply(new Pose(skeleton), frames);
-        soles = find(i -> SOLES.contains(withoutSide(bones.get(i).name()))
+        int[] tips = find(i -> TIPS.contains(withoutSide(bones.get(i).name())));
+        onTips = tips.length > 0;
+        soles = onTips ? tips : find(i -> SOLES.contains(withoutSide(bones.get(i).name()))
             && frames[i].transformPosition(bones.get(i).pivot(), new Vector3f()).y < ON_THE_GROUND);
         trunk = find(i -> TRUNK.contains(bones.get(i).name()));
         int skull = skeleton.index("head");
         head = find(i -> isPartOf(i, skull));
-        neck = new int[] {skeleton.index("neck_lower"), skeleton.index("neck_upper")};
+        neck = find(i -> bones.get(i).name().equals("neck_lower") || bones.get(i).name().equals("neck_upper"));
         body = skeleton.index("body");
         chinHeight = parts.chinHeight();
     }

@@ -48,6 +48,22 @@ public final class ModItems {
         "ankylosaurus_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.ANKYLOSAURUS, 0xA98A56, 0x8E3420,
             new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
+    public static final RegistrySupplier<Item> STEGOSAURUS_SPAWN_EGG = ITEMS.register(
+        "stegosaurus_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.STEGOSAURUS, 0x8A7A4E, 0xD85A3E,
+            new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> ALLOSAURUS_SPAWN_EGG = ITEMS.register(
+        "allosaurus_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.ALLOSAURUS, 0xC4A588, 0x34343A,
+            new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> ARGENTAVIS_SPAWN_EGG = ITEMS.register(
+        "argentavis_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.ARGENTAVIS, 0x5E4232, 0xDEAA32,
+            new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> CHIMERARACHNE_SPAWN_EGG = ITEMS.register(
+        "chimerarachne_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.CHIMERARACHNE, 0x4A4542, 0xBFE4F5,
+            new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
     /** Who is inside is in its components, see {@link net.axelwf.dinomod.egg.DinosaurEgg}. */
     public static final RegistrySupplier<Item> EGG = ITEMS.register(
         "egg", () -> new EggItem(ModBlocks.EGG.get(), new Item.Properties().stacksTo(1)));
@@ -96,6 +112,18 @@ public final class ModItems {
     public static final RegistrySupplier<Item> ANKYLOSAURUS_SADDLE = ITEMS.register(
         "ankylosaurus_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.ANKYLOSAURUS, new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
 
+    public static final RegistrySupplier<Item> STEGOSAURUS_SADDLE = ITEMS.register(
+        "stegosaurus_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.STEGOSAURUS, new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> ALLOSAURUS_SADDLE = ITEMS.register(
+        "allosaurus_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.ALLOSAURUS, new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> ARGENTAVIS_SADDLE = ITEMS.register(
+        "argentavis_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.ARGENTAVIS, new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> CHIMERARACHNE_SADDLE = ITEMS.register(
+        "chimerarachne_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.CHIMERARACHNE, new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
+
     public static final RegistrySupplier<Item> RAW_MEAT = ITEMS.register(
         "raw_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.3F).build()).arch$tab(ModCreativeTabs.MAIN)));
 
@@ -137,6 +165,18 @@ public final class ModItems {
 
     public static final RegistrySupplier<Item> ANKYLOSAURUS_CLUB = ITEMS.register(
         "ankylosaurus_club", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> STEGOSAURUS_SPIKE = ITEMS.register(
+        "stegosaurus_spike", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> ALLOSAURUS_CLAW = ITEMS.register(
+        "allosaurus_claw", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> ARGENTAVIS_PLUME = ITEMS.register(
+        "argentavis_plume", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> CHIMERARACHNE_FANG = ITEMS.register(
+        "chimerarachne_fang", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
     private ModItems() {
     }
