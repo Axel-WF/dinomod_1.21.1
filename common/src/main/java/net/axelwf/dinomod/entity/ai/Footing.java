@@ -48,7 +48,7 @@ final class Footing {
         return Double.isNaN(walkStraight(from, to)) && walled;
     }
 
-    /** The height the walk ends at, or NaN if something is in the way. Deep water is, unless the dinosaur is already in it or likes it there. */
+    /** The height the walk ends at, or NaN if something is in the way. Deep water is, unless it swims, see {@link DinosaurNavigation#swims}. */
     double walkStraight(Vec3 from, Vec3 to) {
         columns.clear();
         surfaces.clear();
@@ -58,7 +58,7 @@ final class Footing {
         double climb = dinosaur.climbFromHere();
         jumping = false;
         walled = false;
-        swimming = dinosaur.isInDeepWater() || dinosaur.diving().canDive();
+        swimming = ((DinosaurNavigation) dinosaur.getNavigation()).swims();
         int steps = Mth.ceil(to.subtract(from).horizontalDistance() / STRIDE);
         for (int i = 1; i <= steps; i++) {
             double x = Mth.lerp((double) i / steps, from.x, to.x);
@@ -75,7 +75,8 @@ final class Footing {
                     surface = Math.max(surface, surfaces.get(key));
                 }
             }
-            if (ground > y + climb || ground < y - MAX_DROP) {
+            // Where it swims its feet hang down deep, but that is no cliff.
+            if (ground > y + climb || Math.max(ground, surface) < y - MAX_DROP) {
                 walled |= ground > y + climb && ground != BLOCKED;
                 return Double.NaN;
             }

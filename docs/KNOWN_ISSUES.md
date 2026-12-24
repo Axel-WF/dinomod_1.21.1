@@ -20,7 +20,7 @@
 
 ## 3. Deep water is safe from most dinosaurs
 
-**Status:** by design. Only the Spinosaurus follows a player into a lake, and dives after them, and only the Megalodon lives there. The others do not enter water more than 1 block deep by choice.
+**Status:** by design. Only the Spinosaurus follows a player into a lake, and dives after them, and only the Megalodon lives there. The others do not enter water more than 1 block deep by choice. Tame ones do when they follow their owner or go home (`DinosaurNavigation.setMaySwim`), but not to fight, so a herd does not attack anything on the other side of a river.
 
 ## 4. A sleeping dinosaur ignores the shape of the ground
 
@@ -37,21 +37,12 @@
 - The lantern on his saddle really gives light. Now it is only painted.
 - The baskets on the saddle always look full, also when his inventory is empty.
 
-## 6. The herd gets lost in rivers and forests
-
-**Status:** open, found by the owner while riding with Triceratops. For later: larger and flatter biomes come first, and then this.
-
-- **Rivers:** they stop at the bank, because only the Spinosaurus enters water more than 1 block deep, see issue 3. They only turn up after about 10 seconds, once their owner stands on land.
-- **Forests:** they get stuck between the trees, turn up near their owner, and get stuck again. A calm one only breaks trees after being stuck for 3 seconds (`FollowGoal`), while the one that is ridden runs right through them.
-
-**What we want:** they swim after their owner, at least across a river, and keep up in a forest.
-
-**How:** probably let whoever follows into deep water (`Footing`, `DinosaurNodeEvaluator`, `LeaveWaterGoal`), because floating and climbing out over a bank already work. In a forest, let big ones that fell behind break trees right away, like with a sprinting rider (`TreeBreaker.isActive`).
-
-## 7. A ridden raptor hangs on a step for half a second
+## 6. A ridden raptor hangs on a step for half a second
 
 **Status:** open, small. Seen by the owner once after a jump, and it went on by itself.
 
 **What happens:** the server does not accept the way up that the rider's game took and puts the raptor back for up to a second. The log then says `moved wrongly!`. That happened 3 times in 20 minutes of riding.
 
-**Not known yet:** why. Probably the two sides disagree about whether he stands on the ground right after a jump, and only then he steps up. To find out, let a client jump against steps of different heights and compare both sides.
+**One cause is fixed:** a raptor could not jump out of water it can stand in, so it hung at every bank higher than one block (`DinosaurEntity.isJumpingOut`).
+
+**Not known yet:** whether that was all. Probably the two sides disagree about whether he stands on the ground right after a jump, and only then he steps up. To find out, let a client jump against steps of different heights and compare both sides.

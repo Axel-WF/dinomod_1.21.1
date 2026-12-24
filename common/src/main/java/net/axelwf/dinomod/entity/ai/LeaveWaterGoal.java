@@ -9,7 +9,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/** Gets back to the nearest shore after falling or being pushed into deep water. Comes before any hunting. */
+/** Gets back to the nearest shore after falling or being pushed into deep water. Comes before any hunting. One that follows its owner gets out where they do. */
 public final class LeaveWaterGoal extends Goal {
     private static final int SEARCH_DISTANCE = 32;
     private static final int SEARCH_STEP = 2;
@@ -19,25 +19,27 @@ public final class LeaveWaterGoal extends Goal {
     private static final double INLAND = 3.0;
 
     private final DinosaurEntity dinosaur;
+    private final Company company;
     private final double speed;
     private @Nullable Vec3 shore;
     private int nextSearch;
 
     public LeaveWaterGoal(DinosaurEntity dinosaur, double speed) {
         this.dinosaur = dinosaur;
+        this.company = new Company(dinosaur);
         this.speed = speed;
         setFlags(EnumSet.of(Flag.MOVE));
     }
 
     @Override
     public boolean canUse() {
-        return dinosaur.isInDeepWater();
+        return dinosaur.isInDeepWater() && !company.isLed();
     }
 
     /** Keeps going until it stands on the shore, not just until its feet touch the bottom. */
     @Override
     public boolean canContinueToUse() {
-        return dinosaur.isInWater() || shore != null && shore.subtract(dinosaur.position()).horizontalDistance() > 1.0;
+        return !company.isLed() && (dinosaur.isInWater() || shore != null && shore.subtract(dinosaur.position()).horizontalDistance() > 1.0);
     }
 
     @Override

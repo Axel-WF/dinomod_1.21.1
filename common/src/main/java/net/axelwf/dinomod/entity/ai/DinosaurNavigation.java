@@ -20,6 +20,7 @@ public final class DinosaurNavigation extends GroundPathNavigation {
 
     private final Footing footing;
     private boolean searching;
+    private boolean maySwim;
 
     public DinosaurNavigation(DinosaurEntity dinosaur, Level level) {
         super(dinosaur, level);
@@ -45,6 +46,17 @@ public final class DinosaurNavigation extends GroundPathNavigation {
     /** Whether it is looking for a path right now, instead of walking. */
     public boolean isSearching() {
         return searching;
+    }
+
+    /** Allows ways through deep water for now, to those that do not live there. They still go around it if that is not much longer. */
+    void setMaySwim(boolean maySwim) {
+        this.maySwim = maySwim;
+    }
+
+    /** Whether deep water is in its way, or just a part of it. */
+    boolean swims() {
+        DinosaurEntity dinosaur = (DinosaurEntity) mob;
+        return maySwim || dinosaur.isInDeepWater() || dinosaur.diving().canDive();
     }
 
     /** Whether the straight way there soon leads up something too high to step on. */

@@ -223,6 +223,7 @@ A herd travels close around you and fights when you say so.
 | Aggressive | Also attack monsters and wild hunters that come close, but never villagers, pets or players |
 
 - They only hurt villagers, golems, pets and other players when those are their target, not when they stand next to it. A dinosaur you ride bites whatever is in front of it.
+- They swim after you through rivers and lakes, and the big ones break trees when they fall behind. The others go around the trunks.
 - Whoever is stuck or far behind for about 10 seconds turns up near you. Never in a fight, and not in another dimension, in the air or in the water.
 - A dinosaur is either in the herd or at a work antenna.
 
@@ -275,7 +276,7 @@ Babies hatch from [eggs](docs/EGGS.md): place one 2 blocks from a campfire, cove
 - On a Triceratops hold G to [charge](#charging).
 - On an Argentavis G reaches for whatever is in front of its feet in the air, and lets go of it again, see [Carrying](#carrying).
 - On a Chimerarachne G shoots silk where you look, once every 2 seconds, also while it runs. See [Silk](#silk).
-- Ridden at a run the Tyrannosaurus, the Spinosaurus, the Allosaurus, the Triceratops, the Ankylosaurus and the Stegosaurus break trees, at a walk they do not. Leaves of grown trees give way to all of them except those that fly, only trunks and leaves placed by players are in their way (`LeavesBlockMixin`). The Utahraptor, the Parasaurolophus and the Chimerarachne never do. While following they only do it after being stuck for 3 seconds (`FollowGoal`).
+- Ridden at a run the Tyrannosaurus, the Spinosaurus, the Allosaurus, the Triceratops, the Ankylosaurus and the Stegosaurus break trees, at a walk they do not. Leaves of grown trees give way to all of them except those that fly, only trunks and leaves placed by players are in their way (`LeavesBlockMixin`). The Utahraptor, the Parasaurolophus and the Chimerarachne never do. While following they do it as soon as they are 4 blocks too far behind (`FollowGoal`).
 - He throws his rider off when he passes out.
 - The plates next to the rider of a Stegosaurus lean aside to make room for him (`adjust`).
 - The species' `Mount` says where the rider sits, how fast he walks and runs, where a rider's bite hits, where he gets off, and how far away the third person camera is.
@@ -381,7 +382,7 @@ Babies hatch from [eggs](docs/EGGS.md): place one 2 blocks from a campfire, cove
 - A wild hunter eats animals whole, so they drop nothing. Dinosaurs that belong to somebody still drop their inventory. When it cannot reach its prey for 30 seconds it gives up.
 - `HuntGoal` charges in a straight line at where the target is heading and bites on the run. Targets that stand still get the lunging bites.
 - The Utahraptor jumps onto ledges up to 2 blocks high, and over fences and walls, when they are in his way (`Footing`, `DinosaurMoveControl`).
-- The Spinosaurus follows into deep water and bites there, from below if he has to (`SwimHuntGoal`). The others stay out of water more than 1 block deep, and go around or wait at the shore. If they end up in it, `LeaveWaterGoal` takes them to the nearest shore. They climb banks up to 2 blocks high.
+- The Spinosaurus follows into deep water and bites there, from below if he has to (`SwimHuntGoal`). The others stay out of water more than 1 block deep, and go around or wait at the shore. Only tame ones swim, to follow their owner or to go home. If they end up in it, `LeaveWaterGoal` takes them to the nearest shore. They climb banks up to 2 blocks high.
 - While fighting or fleeing the Tyrannosaurus, the Spinosaurus and the Triceratops break trees in their way (`TreeBreaker`). Only grown trees count, not placed leaves or log buildings, and the `mobGriefing` game rule turns it off.
 
 ## Pouncing and packs

@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Keeps up with its owner in a place of its own near them, see {@link Company}: matches their pace, runs when it falls behind, and heads for where
  * they are going instead of where they are. Those in a herd stay closer and all around. Steps aside when it stands in the way.
- * Goes around trees if it can and through them once it is stuck.
+ * Goes around trees and water if it can, and through them when it falls behind.
  */
 public final class FollowGoal extends Goal {
     private static final int PLACE_INTERVAL = 4;
@@ -33,6 +33,9 @@ public final class FollowGoal extends Goal {
     /** Blocks per tick it speeds up for every block it is behind. */
     private static final double PACING = 0.04;
     private static final double ARRIVAL_DISTANCE = 1.5;
+    /** From this many blocks too far away on it has no time to go around trees. */
+    private static final double RUSH = 4.0;
+    private static final int RUSH_TICKS = 20;
     /** It is stuck when it does not get this many blocks further in that many ticks. */
     private static final double PROGRESS = 2.0;
     private static final int STUCK_TICKS = 60;
@@ -69,7 +72,7 @@ public final class FollowGoal extends Goal {
             return false;
         }
         company.watch(owner);
-        steppingAside = !company.isLeftBehind(owner);
+        steppingAside = !company.isLeftBehind(owner) && !company.isLeftInWater(owner);
         return !steppingAside || hasLostPatience(owner);
     }
 
@@ -108,6 +111,7 @@ public final class FollowGoal extends Goal {
     @Override
     public void stop() {
         dinosaur.getNavigation().stop();
+        ((DinosaurNavigation) dinosaur.getNavigation()).setMaySwim(false);
     }
 
     @Override
@@ -144,8 +148,16 @@ public final class FollowGoal extends Goal {
         DinosaurNavigation navigation = (DinosaurNavigation) dinosaur.getNavigation();
         if (dinosaur.tickCount >= nextPlace) {
             nextPlace = dinosaur.tickCount + PLACE_INTERVAL;
-            place = dinosaur.herding().isMember() ? company.placeInHerd(owner) : company.placeOnGround(owner);
+            if (company.missing(owner) > RUSH) {
+                dinosaur.trees().pushThrough(RUSH_TICKS);
+            }
+            place = company.placeToFollow(owner);
+            navigation.setMaySwim(false);
             clear = place != null && navigation.canWalkStraightTo(place);
+            if (!clear && company.isLeftBehind(owner)) {
+                navigation.setMaySwim(true);
+                clear = place != null && navigation.canWalkStraightTo(place);
+            }
         }
         boolean moving = company.isOwnerMoving();
         if (moving) {
@@ -163,7 +175,7 @@ public final class FollowGoal extends Goal {
             if (!ahead && way.length() > ARRIVAL_DISTANCE) {
                 dinosaur.getMoveControl().setWantedPosition(place.x, place.y, place.z, pace);
             }
-            arrived = !moving && (way.length() <= ARRIVAL_DISTANCE || !company.isLeftBehind(owner) && dinosaur.tickCount - startedAt > STEP_ASIDE_TICKS);
+            arrived = !moving && !company.isLeftInWater(owner) && (way.length() <= ARRIVAL_DISTANCE || !company.isLeftBehind(owner) && dinosaur.tickCount - startedAt > STEP_ASIDE_TICKS);
             return;
         }
         if (dinosaur.tickCount >= nextPath) {
@@ -176,7 +188,7 @@ public final class FollowGoal extends Goal {
             }
         }
         navigation.setSpeedModifier(pace);
-        arrived = !moving && navigation.isDone() && !company.isLeftBehind(owner);
+        arrived = !moving && navigation.isDone() && !company.isLeftBehind(owner) && !company.isLeftInWater(owner);
     }
 
     private void pushThroughWhenStuck() {

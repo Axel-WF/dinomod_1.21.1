@@ -47,6 +47,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.DifficultyInstance;
@@ -81,6 +82,7 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -1359,6 +1361,14 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         hasImpulse = true;
     }
 
+    /** Vanilla also lifts it off the ground where it can stand. Then it could not step or jump up the bank. */
+    @Override
+    protected void jumpInLiquid(TagKey<Fluid> fluid) {
+        if (fluid != FluidTags.WATER || isAfloat()) {
+            super.jumpInLiquid(fluid);
+        }
+    }
+
     /** Blocks per tick. Air drag and the length of a tick cancel each other out well enough. */
     private double jumpSpeed() {
         return Math.sqrt(2.0 * getGravity() * physique().jumpHeight() * getScale());
@@ -1726,9 +1736,14 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         }
         if (horizontalCollision && climbLimit > getY() && isAtBank()) {
             setDeltaMovement(getDeltaMovement().with(Direction.Axis.Y, CLIMB_SPEED));
-        } else if (isInWater() && (!onGround() || isAfloat())) {
+        } else if (isInWater() && (isAfloat() || !onGround() && !isJumpingOut())) {
             setDeltaMovement(getDeltaMovement().with(Direction.Axis.Y, Mth.clamp((water - swimDepth()) * BUOYANCY, -0.2, 0.2)));
         }
+    }
+
+    /** Where it can stand it also jumps like on land. The water would pull it right back down. */
+    private boolean isJumpingOut() {
+        return canJump() && !isInDeepWater() && getDeltaMovement().y > 0.0;
     }
 
     /** Whether what it runs into ends low enough to climb onto it. Otherwise it would hop up and down in front of every cliff. */
