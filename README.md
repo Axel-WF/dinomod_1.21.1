@@ -63,7 +63,7 @@ They appear by themselves in the Overworld, each species in its own biomes. Who 
 - Land you enter for the first time, or after more than a day in the game, already has dinosaurs in it.
 - Later ones appear out of sight: behind you, behind a hill, or too far away to see. Never closer than 48 blocks.
 - Only on natural ground, and not where torches or other lights shine.
-- One group of a kind at a time around a player, and never more than the land has room for.
+- Small ones are everywhere, those of medium size are common, and a large one is an event: about 20 to 5 to 1, see [SPAWNING.md](docs/SPAWNING.md#how-many).
 - They leave when nobody was near for a day in the game. Tame ones, named ones, knocked out ones and those you have hurt stay.
 - `/dinomod wildlife` says who is around and how much room is left. The game rule `doMobSpawning` turns new ones off.
 
@@ -209,7 +209,7 @@ Watch one in-game with `/dinomod animate @e[type=dinomod:tyrannosaurus,limit=1,s
 - From 70% he runs from whoever drugs him, unless they are close enough to bite. He also runs when something he cannot reach keeps shooting him (`FleeGoal`).
 - Knocked out in the air, he drops with his rider, and both take fall damage. Half way there he flies slower and sways.
 - The signs: from half way he staggers, hangs his head and slows down. Asleep, he breathes faster, twitches and blinks when he is about to wake up.
-- `/dinomod torpor set <targets> <amount>` changes it, and `/dinomod torpor log <true|false>` switches the chat messages.
+- `/dinomod torpor set <targets> <amount>` changes it, and `/dinomod torpor log <true|false>` switches the chat messages. They are off at first.
 - Narcotic: poppy + rotten flesh or a brown mushroom. Tranquilizer arrow: arrow + narcotic. Strong tranquilizer arrow: tranquilizer arrow + scorpion venom.
 
 ## Taming
@@ -502,7 +502,7 @@ A Smilodon lives in the snow and in the mountains, alone or as a pair, and somet
 
 ## Mammoths
 
-They live in the snow, in herds of 2 to 5 with at least one pair, and leave everyone alone until somebody hurts one of them.
+They live in the snow, in herds of 2 to 3 with at least one pair, and leave everyone alone until somebody hurts one of them.
 
 - **The herd protects its young** (`ShieldYoungGoal`). At most two attack at a time, the others stand around the calves and face outwards. One of them always stays there, also when there are only two. Whoever comes too close to its place is attacked by it as well. Without calves they close ranks the same way.
 - He trumpets first, then swings his tusks up and throws what he hits into the air. Now and then he [grabs](#carrying) somebody instead.
@@ -564,7 +564,7 @@ Tap G and he rolls until you press it again, or hold it and he rolls until you l
 
 ## The walking base
 
-The Brachiosaurus is the biggest of all, 33 blocks long and 23 high. He lives in herds of 2 to 4 in plains and savannas, and is rare: count on walking for half an hour. Every third herd has a young one.
+The Brachiosaurus is the biggest of all, 33 blocks long and 23 high. He lives in herds of 2 to 3 in plains and savannas, and is rare: count on walking for half an hour. Every third herd has a young one.
 
 - **He minds nobody.** You can walk around under his belly, and small animals as well: whoever is not taller than 4.5 blocks is not pushed (`bellyHeight`).
 - **He eats from treetops** (`BrowseGoal`): 10 to 24 blocks up, with his neck bent for the lower ones. Each mouthful takes up to 5 leaves and fills as much as 3 of grass. Only leaves that grew, never logs, and never what somebody placed. With the game rule `mobGriefing` off the leaves stay, but still feed him.
@@ -721,7 +721,7 @@ The dodo takes the place of the chicken (`DodoEntity`). In the Overworld chicken
 
 He is small and harmless, but a dinosaur of the mod like all others: wild nests, eggs to incubate, colors from both parents, growing, hunger, torpor, wounds, your herd and its commands. Only nobody rides him.
 
-- He lives in groups of 4 to 7 in plains, savannas, forests, jungles and on beaches, and there are nearly always some around, see [SPAWNING.md](docs/SPAWNING.md#small-animals).
+- He lives in groups of 5 to 9 in plains, savannas, forests, jungles and on beaches, and there are nearly always some around, see [SPAWNING.md](docs/SPAWNING.md#small-animals).
 - **Taming:** hold out seeds. He comes and dances for you. Right-click him with them, 3 times in all, and wait 20 seconds in between while he chews. That works with grown ones too.
 - **Two kinds of eggs.** Every grown female lays a dodo egg every 5 to 10 minutes, wild or tame, without a mate. That one is for cakes and pumpkin pies, or to throw, and nothing ever hatches from it. Eggs with a chick inside come from [breeding](#breeding) and from [wild nests](#wild-nests).
 - **Nobody defends the nest.** Take an egg, and the whole family comes and stares at you.

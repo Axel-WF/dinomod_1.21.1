@@ -14,7 +14,6 @@
     "min": 1,
     "max": 2
   },
-  "points": 2.0,
-  "realm": "air",
+  "realm": "medium",
   "place": "land"
 }

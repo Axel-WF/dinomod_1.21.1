@@ -6,7 +6,7 @@
   "terrain_adaptation": "none",
   "species": "dinomod:triceratops",
   "spot": "open",
-  "fewest_others": 2,
-  "most_others": 5,
+  "fewest_others": 0,
+  "most_others": 1,
   "chance": 1.0
 }

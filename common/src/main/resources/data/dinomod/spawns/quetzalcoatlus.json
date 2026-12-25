@@ -13,7 +13,6 @@
     "min": 1,
     "max": 2
   },
-  "points": 3.0,
-  "realm": "air",
+  "realm": "large",
   "place": "open"
 }

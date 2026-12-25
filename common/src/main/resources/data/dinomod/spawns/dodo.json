@@ -11,11 +11,10 @@
   ],
   "weight": 10,
   "group": {
-    "min": 4,
-    "max": 7,
+    "min": 5,
+    "max": 9,
     "even": true
   },
-  "points": 0.5,
   "realm": "small",
   "place": "land"
 }
