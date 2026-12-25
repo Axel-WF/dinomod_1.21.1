@@ -24,6 +24,7 @@ import net.axelwf.dinomod.registry.ModFeatures;
 import net.axelwf.dinomod.registry.ModGameRules;
 import net.axelwf.dinomod.registry.ModItems;
 import net.axelwf.dinomod.registry.ModMenus;
+import net.axelwf.dinomod.registry.ModRecipes;
 import net.axelwf.dinomod.registry.ModStructures;
 import net.axelwf.dinomod.remains.Remains;
 import net.axelwf.dinomod.spawning.DinosaurSpawner;
@@ -51,6 +52,7 @@ public final class DinoMod {
         ModComponents.register();
         ModBlocks.register();
         ModItems.register();
+        ModRecipes.register();
         ModMenus.register();
         ModGameRules.register();
         ModFeatures.register();

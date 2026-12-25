@@ -1,0 +1,21 @@
+{
+  "type": "dinomod:shapeless_with_tool",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "minecraft:wool"
+    },
+    [
+      {
+        "tag": "minecraft:swords"
+      },
+      {
+        "tag": "minecraft:axes"
+      }
+    ]
+  ],
+  "result": {
+    "id": "minecraft:string",
+    "count": 4
+  }
+}
