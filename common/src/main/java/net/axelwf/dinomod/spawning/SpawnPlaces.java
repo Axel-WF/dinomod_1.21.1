@@ -91,11 +91,11 @@ public final class SpawnPlaces {
         return highest < lowest || !level.getFluidState(new BlockPos(x, surface - 1, z)).is(FluidTags.WATER) ? Integer.MIN_VALUE : Mth.nextInt(level.random, lowest, highest);
     }
 
-    /** On the bottom, or floating at the surface where the water is deeper than that. */
+    /** On the bottom, or floating at the surface where the water is deeper than that. Always in the water: whoever is put on top of it is a fish on land until it falls in. */
     private static int wadingHeight(ServerLevel level, DinosaurEntity dinosaur, int x, int z) {
         int surface = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
         int bottom = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
-        return surface - bottom < LEAST_WATER || !level.getFluidState(new BlockPos(x, surface - 1, z)).is(FluidTags.WATER) ? Integer.MIN_VALUE : dinosaur.crawls() ? bottom : Math.max(bottom, surface - Mth.floor(dinosaur.swimDepth()));
+        return surface - bottom < LEAST_WATER || !level.getFluidState(new BlockPos(x, surface - 1, z)).is(FluidTags.WATER) ? Integer.MIN_VALUE : dinosaur.crawls() ? bottom : Math.max(bottom, surface - Math.max(Mth.floor(dinosaur.swimDepth()), 1));
     }
 
     /** Any of the floors in this column that are completely dark, or the lowest number there is if there are none. */

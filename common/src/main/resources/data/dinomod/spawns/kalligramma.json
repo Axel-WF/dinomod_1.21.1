@@ -8,7 +8,7 @@
     "minecraft:flower_forest",
     "dinomod:flower_forest"
   ],
-  "weight": 10,
+  "weight": 18,
   "group": {
     "min": 3,
     "max": 6,
