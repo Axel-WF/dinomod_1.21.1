@@ -56,7 +56,8 @@ public final class ShoalGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        return !dinosaur.isTame() && dinosaur.isDiving();
+        // One that can also walk goes down again from the surface.
+        return !dinosaur.isTame() && (dinosaur.isDiving() || !dinosaur.diving().isAquatic() && dinosaur.diving().isSwimming());
     }
 
     @Override
