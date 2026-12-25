@@ -21,16 +21,31 @@ final class GiantShapes {
     }
 
     static void redwood(GiantTree tree, RandomSource random, int height) {
+        conifer(tree, random, height, 3.3, 7.0, 9.0);
+    }
+
+    /** A redwood of the north: as high, but slender, and narrow so that snow slides off. */
+    static void spruce(GiantTree tree, RandomSource random, int height) {
+        conifer(tree, random, height, 1.4, 4.5, 5.6);
+    }
+
+    /**
+     * @param girth radius of the trunk above its foot
+     * @param roots how far they reach
+     * @param reach how long the lowest branches are
+     */
+    private static void conifer(GiantTree tree, RandomSource random, int height, double girth, double roots, double reach) {
         double size = height / 56.0;
-        for (int y = 0; y < height; y++) {
-            tree.disc(y, (3.3 * Math.pow(1.0 - (double) y / height, 0.8) + 2.0 * foot(y, 7.0)) * size + 0.55);
-        }
-        roots(tree, random, 7, 7.0 * size, 4.0);
         double lowest = height * 0.4;
+        for (int y = 0; y < height; y++) {
+            double radius = (girth * Math.pow(1.0 - (double) y / height, 0.8) + 2.0 * foot(y, 7.0)) * size + 0.55;
+            tree.disc(y, y < lowest ? Math.max(radius, THINNEST) : radius);
+        }
+        roots(tree, random, 7, roots * size, 4.0);
         double angle = random.nextDouble() * CIRCLE;
         for (double y = lowest; y < height - 3; angle += GOLDEN_ANGLE) {
             double share = (y - lowest) / (height - lowest);
-            double length = (9.0 * Math.pow(1.0 - share, 0.75) + 1.4) * (0.6 + 0.4 * Math.min(share * 5.0, 1.0)) * between(random, 0.75, 1.15) * size;
+            double length = (reach * Math.pow(1.0 - share, 0.75) + 1.4) * (0.6 + 0.4 * Math.min(share * 5.0, 1.0)) * between(random, 0.75, 1.15) * size;
             Vec3 way = around(angle, length);
             tree.branch(new Vec3(0.0, y, 0.0), new Vec3(way.x * 0.8, y - 0.8, way.z * 0.8), 0.7);
             tree.cloud(new Vec3(way.x * 0.88, y - 0.6, way.z * 0.88), 1.7 + length * 0.17, 1.15, 0.35F);

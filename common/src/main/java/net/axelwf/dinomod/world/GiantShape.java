@@ -8,6 +8,7 @@ import net.minecraft.util.StringRepresentable;
 /** What kind of giant it is. All of them get thinner and narrower when they are not as high, so each has a medium version as well. */
 public enum GiantShape implements StringRepresentable {
     REDWOOD(GiantShapes::redwood),
+    SPRUCE(GiantShapes::spruce),
     ANCIENT_OAK(GiantShapes::ancientOak),
     BIRCH(GiantShapes::birch),
     DARK_OAK(GiantShapes::darkOak),
