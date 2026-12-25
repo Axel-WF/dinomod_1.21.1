@@ -51,8 +51,8 @@ public final class FlitGoal extends Goal {
     /** Swarms and flocks stay about this close together, in blocks. */
     private static final double SIGHT = 24.0;
     private static final double TOGETHER = 6.0;
-    /** Seconds between two flights of a flock without a reason, on average. */
-    private static final int WALK = 90;
+    /** Seconds until one of them takes off without a reason, on average. The rest of the flock comes along. */
+    private static final int WALK = 600;
 
     private final DinosaurEntity dinosaur;
     private @Nullable Vec3 place;
