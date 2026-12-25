@@ -2,6 +2,7 @@ package net.axelwf.dinomod.world;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
 import net.axelwf.dinomod.nest.NestStructure;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -17,6 +18,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 
 /** A giant or medium tree. Which one, and out of what, is in {@code data/dinomod/worldgen/configured_feature}. */
 public final class GiantTreeFeature extends Feature<GiantTreeFeature.Config> {
@@ -45,6 +47,9 @@ public final class GiantTreeFeature extends Feature<GiantTreeFeature.Config> {
             return false;
         }
         tree.place(level, foot, config.log, config.leaves, !planted);
+        if (!planted) {
+            config.litter.ifPresent(litter -> tree.scatter(level, foot, litter));
+        }
         return true;
     }
 
@@ -53,8 +58,10 @@ public final class GiantTreeFeature extends Feature<GiantTreeFeature.Config> {
      * @param apart how much room it needs to other giants, in blocks
      * @param water how deep the water may be that it stands in
      * @param ground what it grows on
+     * @param litter what lies below it in new land
      */
-    public record Config(GiantShape shape, BlockState log, BlockState leaves, int lowest, int highest, int apart, int water, TagKey<Block> ground) implements FeatureConfiguration {
+    public record Config(GiantShape shape, BlockState log, BlockState leaves, int lowest, int highest, int apart, int water, TagKey<Block> ground,
+                         Optional<BlockStateProvider> litter) implements FeatureConfiguration {
         private static final Codec<Config> CODEC = RecordCodecBuilder.create(config -> config.group(
             GiantShape.CODEC.fieldOf("shape").forGetter(Config::shape),
             BlockState.CODEC.fieldOf("log").forGetter(Config::log),
@@ -63,7 +70,8 @@ public final class GiantTreeFeature extends Feature<GiantTreeFeature.Config> {
             ExtraCodecs.POSITIVE_INT.fieldOf("highest").forGetter(Config::highest),
             ExtraCodecs.NON_NEGATIVE_INT.fieldOf("apart").forGetter(Config::apart),
             ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("water", 0).forGetter(Config::water),
-            TagKey.codec(Registries.BLOCK).optionalFieldOf("ground", BlockTags.DIRT).forGetter(Config::ground)
+            TagKey.codec(Registries.BLOCK).optionalFieldOf("ground", BlockTags.DIRT).forGetter(Config::ground),
+            BlockStateProvider.CODEC.optionalFieldOf("litter").forGetter(Config::litter)
         ).apply(config, Config::new));
     }
 }

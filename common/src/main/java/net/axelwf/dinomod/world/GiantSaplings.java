@@ -25,7 +25,8 @@ public final class GiantSaplings {
         Blocks.DARK_OAK_SAPLING, "dark_oak",
         Blocks.ACACIA_SAPLING, "araucaria",
         Blocks.JUNGLE_SAPLING, "jungle",
-        Blocks.MANGROVE_PROPAGULE, "cypress");
+        Blocks.MANGROVE_PROPAGULE, "cypress",
+        Blocks.CHERRY_SAPLING, "cherry");
     /** Oak leaves are only golden there, so elsewhere it would be no ginkgo. */
     private static final ResourceKey<Biome> GINKGO_GROVE = ResourceKey.create(Registries.BIOME, DinoMod.id("ginkgo_grove"));
 

@@ -16,6 +16,7 @@ public enum GiantShape implements StringRepresentable {
     JUNGLE(GiantShapes::jungle),
     CYPRESS(GiantShapes::cypress),
     GINKGO(GiantShapes::ginkgo),
+    CHERRY(GiantShapes::cherry),
     /** Small ones, for between the giants. */
     TREE_FERN(GiantShapes::treeFern),
     CYCAD(GiantShapes::cycad),

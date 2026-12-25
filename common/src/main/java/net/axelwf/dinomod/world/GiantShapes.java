@@ -253,6 +253,63 @@ final class GiantShapes {
         tree.cloud(new Vec3(0.0, height, 0.0), 1.0 + 1.6 * size, 1.4 + 1.2 * size, 0.2F);
     }
 
+    /** A cloud of blossoms to ride below. Its short trunk forks into a few limbs that carry everything, and none goes up to the top. */
+    static void cherry(GiantTree tree, RandomSource random, int height) {
+        double size = height / 25.0;
+        int limbs = 3 + random.nextInt(3);
+        int fork = (int) Math.round(4.5 + height * 0.26 + random.nextDouble() * 0.5);
+        double turn = random.nextDouble() * CIRCLE;
+        Vec3 lean = around(turn, between(random, 1.0, 3.0) * size);
+        Vec3 middle = lean.scale(0.4);
+        // Half of its width. Low ones have a wide roof as well.
+        double wide = Math.min(16.0 * (0.3 + 0.7 * size) * between(random, 0.96, 1.08), 16.0 - middle.length());
+        // Few limbs carry more each, or there would be a hole between them.
+        double full = wide * (1.0 + 0.1 * (5 - limbs));
+        for (int y = 0; y < fork + 1; y++) {
+            double share = (double) y / fork;
+            // Whole blocks only, like the ancient oak.
+            tree.disc(y, Mth.clamp(2.02 * size, THINNEST, 2.0) + 2.0 * foot(y, 5.0) * size, Math.round(lean.x * share * share), Math.round(lean.z * share * share));
+        }
+        roots(tree, random, 5, 5.8 * size, 2.5);
+        Vec3 start = lean.add(0.0, fork, 0.0);
+        double lowest = fork - 3.2;
+        Vec3 inner = start;
+        for (int i = 0; i < limbs; i++) {
+            double angle = turn + (i + 0.5) * CIRCLE / limbs + between(random, -0.2, 0.2);
+            Vec3 knee = start.add(around(angle, 0.27 * wide)).add(0.0, between(random, 3.6, 4.6) * size, 0.0);
+            tree.limb(start, knee, 1.45 * size, -0.4 * size);
+            Vec3 shoulder = middle.add(around(angle, 0.6 * wide)).add(0.0, fork + between(random, 5.6, 7.4) * size, 0.0);
+            tree.limb(knee, shoulder, size, 0.7 * size);
+            blossoms(tree, random, shoulder.add(0.0, 0.8, 0.0), 0.33 * full, lowest);
+            double half = CIRCLE / limbs / 4.0;
+            Vec3 low = middle.add(around(angle - half, wide - 0.24 * full)).add(0.0, fork + between(random, 1.0, 2.8) * size, 0.0);
+            tree.branch(knee, low, 2.2 * size);
+            blossoms(tree, random, low.add(0.0, 0.4, 0.0), 0.24 * full, lowest);
+            Vec3 outer = middle.add(around(angle + half, wide - 0.25 * full)).add(0.0, fork + between(random, 3.6, 5.2) * size, 0.0);
+            tree.branch(shoulder, outer, 0.8 * size);
+            blossoms(tree, random, outer.add(0.0, 0.4, 0.0), 0.25 * full, lowest);
+            inner = middle.add(around(angle + 0.5, 0.3 * wide)).add(0.0, height - between(random, 2.6, 3.8) * size, 0.0);
+            tree.branch(knee, inner, 0.0);
+            blossoms(tree, random, inner.add(0.0, 0.6, 0.0), 0.33 * full, lowest);
+        }
+        Vec3 top = middle.add(0.0, height - 1.5 * size, 0.0);
+        tree.branch(inner, top, 0.0);
+        blossoms(tree, random, top, 0.38 * wide, lowest);
+    }
+
+    /** One flat layer on spokes of wood, with short strands that hang down from its edge, but no lower than that. */
+    private static void blossoms(GiantTree tree, RandomSource random, Vec3 middle, double wide, double lowest) {
+        double angle = random.nextDouble() * CIRCLE;
+        for (int i = 0; i < 4; i++) {
+            tree.branch(middle, middle.add(around(angle + i * CIRCLE / 4.0, wide * 0.5)), 0.0);
+        }
+        tree.cloud(middle, wide, 0.8 + 0.14 * wide, 0.3F);
+        for (int i = 0; i < 4; i++) {
+            Vec3 tip = middle.add(around(random.nextDouble() * CIRCLE, wide * between(random, 0.6, 0.85)));
+            tree.hang(tip, Math.min(2 + random.nextInt(3), (int) (tip.y - lowest)));
+        }
+    }
+
     static void treeFern(GiantTree tree, RandomSource random, int height) {
         Vec3 lean = around(random.nextDouble() * CIRCLE, 1.6);
         BlockPos top = BlockPos.ZERO;
