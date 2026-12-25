@@ -63,7 +63,7 @@ Each species costs points, and around each player is room for 48 on land, 18 in 
 
 | | Points each |
 |---|---|
-| Tyrannosaurus, Spinosaurus, Megalodon, Mammoth | 3 |
+| Tyrannosaurus, Spinosaurus, Megalodon, Mammoth, Deinosuchus | 3 |
 | Triceratops, Ankylosaurus, Stegosaurus, Allosaurus, Argentavis, Smilodon | 2 |
 | Megaloceros | 1.5 |
 | Parasaurolophus, Utahraptor, Pteranodon, Chimerarachne, Pulmonoscorpius | 1 |
@@ -106,6 +106,7 @@ One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs
 | Argentavis | Mountains, meadows, windswept hills | 1 to 2 | 3 |
 | Spinosaurus | Swamps, mangroves, jungles, rivers | 1 | 3 |
 | Megalodon | Deep oceans | 1 | 3 |
+| Deinosuchus | Swamps, mangroves, rivers, next to water | 1 | 2 |
 | Tyrannosaurus | Forests, taigas, plains | 1, seldom 2 | 2 |
 | Pulmonoscorpius | Caves in every biome, only in the dark | 1 | 1 |
 
@@ -125,7 +126,7 @@ Mushroom islands have nobody yet, and in the snow there are only the Smilodon, t
 |---|---|---|---|
 | `nest_small` | 2.7 blocks | 10 pixels high | Utahraptor, Pteranodon, Chimerarachne, Pulmonoscorpius, Compsognathus, later the Velociraptor |
 | `nest_medium` | 4.6 blocks | 15 pixels | Parasaurolophus, Triceratops, Ankylosaurus, Stegosaurus, Allosaurus, later the Carnotaurus |
-| `nest_large` | 7 blocks | 22 pixels | Tyrannosaurus, Spinosaurus, later the Giganotosaurus and the Brachiosaurus |
+| `nest_large` | 7 blocks | 22 pixels | Tyrannosaurus, Spinosaurus, Deinosuchus, later the Giganotosaurus and the Brachiosaurus |
 
 - Each is a model of its own (`geo/block`, `textures/block`), made by `build_nest.py` in the tools folder. Scaling one model would make the pixels bigger or smaller than those of the dinosaurs.
 - **The four modes** are the bones `egg_1`, `egg_2` and `egg_3`, shown or hidden.
@@ -155,7 +156,7 @@ Mushroom islands have nobody yet, and in the snow there are only the Smilodon, t
 
 - It appears the first time a player comes within 128 blocks: the two parents, and for herds 2 to 5 more of different ages.
 - **A list in the world's save data knows every nest and its family** (`SavedData`), not the nest itself. A nest cannot tell whether a missing parent is dead or just not loaded. If it guessed, it would either make a second family or none at all. Whoever dies crosses itself off that list.
-- They stay around the nest: `HerdGoal` and `StrollGoal` get a home that they do not leave by more than about 32 blocks. One parent guards while the other hunts.
+- They stay around the nest: `HerdGoal` and `StrollGoal` get a home that they do not leave by more than about 32 blocks. One parent guards while the other hunts. **`GuardNestGoal` exists already:** whoever comes close to a nest of its species is warned with a hiss or a roar, and attacked if he stays. Sneaking does not help there. The Deinosuchus uses it, and any other species can: add the goal to its target goals. It finds the nest by itself, also one a player has built.
 
 ### New eggs
 

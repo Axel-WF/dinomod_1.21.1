@@ -366,7 +366,7 @@ public final class Diving {
         }
         Vec3 from = dinosaur.position();
         dinosaur.setDeltaMovement(velocity);
-        dinosaur.move(MoverType.SELF, dinosaur.isRooted() ? velocity.add(Vec3.directionFromRotation(steering.pitch(), dinosaur.getYRot()).scale(dinosaur.lunge())) : velocity);
+        dinosaur.move(MoverType.SELF, dinosaur.lunging().isActive() ? velocity.add(dinosaur.lunging().step()) : dinosaur.isRooted() ? velocity.add(Vec3.directionFromRotation(steering.pitch(), dinosaur.getYRot()).scale(dinosaur.lunge())) : velocity);
         dinosaur.setDeltaMovement(velocity);
         if (leaping) {
             return;

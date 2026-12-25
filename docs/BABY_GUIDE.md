@@ -170,6 +170,7 @@ They are in `tools\baby_<species>`.
 | Smilodon | 1.6 | 2.1 | 0.85 | 0.72, `foot` 1.1 | 0.675, `hand` 1.1 | 0.65 | Sabers 0.8 |
 | Mammoth | 1.55 | 2.9 | 0.85 | 0.74 | 0.763 | 0.65 | Ears 2.1, trunk 0.85, tusks 0.3, `hair_belly` 0.75. The long trunk makes it hold its head up |
 | Megaloceros | 1.5 | 2.7 | 0.84 | 1 | 1 | 0.8 | Ears 2.4. Long legs on purpose |
+| Deinosuchus | 1.3 | 1.8 | 1 | 0.85 | 0.845 | 0.75 | Head raised by 8, eye ridges 1.25. Plates 0.5. With `chinHeight` the heavy head pointed at the sky |
 | Megalodon | 1.25 | 1.7 | 1, `neck_upper` 1.12 | | | 0.85 | Back fin 0.8, side fins 0.85 |
 
 The Ankylosaurus follows what fossils show: young ones of his relative Pinacosaurus had a nearly smooth back and no club yet. So you can see how old he is by his spikes, and he grows into his weapon.

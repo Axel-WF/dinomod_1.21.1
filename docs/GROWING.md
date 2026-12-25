@@ -29,6 +29,7 @@ All of them are first values, to tune by eye and by playing.
 |---|---|---|---|---|
 | Tyrannosaurus | 2 hours | 5.2 blocks | 13.6 | 22.6 |
 | Spinosaurus | 2 hours | 6.4 | 16.4 | 27.0 |
+| Deinosuchus | 2 hours | 5.9 | 14.7 | 24.2 |
 | Triceratops | 2 hours | 3.8 | 10.2 | 17.8 |
 | Ankylosaurus | 2 hours | 3.5 | 9.0 | 15.1 |
 | Stegosaurus | 2 hours | 3.8 | 10.0 | 16.9 |
@@ -147,7 +148,7 @@ Those bites are for juveniles and older, whose heads are smaller already. Asleep
 | Saddle and riding | `Riding.canCarry` | Adolescent |
 | Breaking trees | `TreeBreaker.isActive` | Adult |
 
-- The Megalodon and the Spinosaurus swim from birth.
+- The Megalodon, the Spinosaurus and the Deinosuchus swim from birth.
 - Sounds: all go through `play`, `playLocally`, `slap` and the breath in `tick`. They have one factor each for pitch (up to 1.6) and volume (down to 0.4).
 - Loot: vanilla gives none for babies because of `isBaby`. That would also be true at 99%, so `shouldDropLoot` and `shouldDropExperience` start at adolescent.
 - Damage that does not come from the attribute, like for charging and pouncing, is multiplied with `Growth.strength`.

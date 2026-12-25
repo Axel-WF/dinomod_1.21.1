@@ -108,7 +108,23 @@ public enum DinosaurAction {
     /** Two of them measure their strength, see {@link net.axelwf.dinomod.entity.ai.SparGoal}: they run into each other, push, and let go. */
     SPAR_START("spar_start", true),
     SPAR("spar", true),
-    SPAR_END("spar_end", true);
+    SPAR_END("spar_end", true),
+    /** Throwing itself at prey with open jaws, and out of the water if it has to, see {@link Lunging}. */
+    LUNGE("lunge", true),
+    /** The end of that when there was nothing to hold. */
+    LUNGE_MISS("lunge_miss", true),
+    /** Rolling over with prey in its jaws, once each, and the one in the middle as often as it takes. See {@link Drowning}. */
+    DEATH_ROLL_START("death_roll_start", true),
+    DEATH_ROLL("death_roll", true),
+    DEATH_ROLL_END("death_roll_end", true),
+    /** Snapping at whoever is beside it. */
+    SNAP_LEFT("snap_left", true, 7, 10),
+    SNAP_RIGHT("snap_right", true, 7, 10),
+    /** Sweeping its tail over whoever is behind it, to one side only. */
+    TAIL_WHIP_LEFT("tail_whip_left", true, 8, 11),
+    TAIL_WHIP_RIGHT("tail_whip_right", true, 8, 11),
+    /** Lying on its belly, in the sun or in shallow water. */
+    SUNBATHE("sunbathe", true);
 
     /** When the body hits the ground while passing out. */
     public static final int FALL_IMPACT_TICK = 31;
@@ -151,22 +167,37 @@ public enum DinosaurAction {
 
     /** Whether it goes on until something else happens. */
     public boolean isEndless() {
-        return this == TUMBLE || this == BURIED || this == SPAR;
+        return this == TUMBLE || this == BURIED || this == SPAR || this == DEATH_ROLL || this == SUNBATHE;
     }
 
     /** Whether another one follows that starts in its last pose. */
     public boolean leadsOn() {
-        return this == SEIZE || this == DIG_IN || this == SPAR_START;
+        return this == SEIZE || this == DIG_IN || this == SPAR_START || this == LUNGE || this == DEATH_ROLL_START;
     }
 
     /** The tick of the animation it starts at. */
     public int firstTick() {
-        return this == CRASH ? FALL_IMPACT_TICK : 0;
+        return this == CRASH ? FALL_IMPACT_TICK : this == LUNGE_MISS ? Lunging.CLOSING_TICK : 0;
     }
 
     /** Whether it stops doing this for anything else. */
     public boolean isIdle() {
-        return this == GRAZE || this == SHED || this == LEAP || this == SPAR_START || this == SPAR || this == SPAR_END;
+        return this == GRAZE || this == SHED || this == LEAP || this == SPAR_START || this == SPAR || this == SPAR_END || this == SUNBATHE;
+    }
+
+    /** Whether it turns its body around its own length. */
+    public boolean isRoll() {
+        return this == DEATH_ROLL_START || this == DEATH_ROLL || this == DEATH_ROLL_END;
+    }
+
+    /** Whether it can do this under water, although it moves its whole body. */
+    boolean worksUnderWater() {
+        return isRoll() || this == LUNGE || this == LUNGE_MISS;
+    }
+
+    /** Whether it goes for whoever is on one side of it, see {@link Attacks.Around}. */
+    public boolean isSided() {
+        return this == SNAP_LEFT || this == SNAP_RIGHT || this == TAIL_WHIP_LEFT || this == TAIL_WHIP_RIGHT;
     }
 
     /** Whether it chirps, hoots or growls to warn somebody. */
@@ -176,7 +207,7 @@ public enum DinosaurAction {
 
     /** Whether it hits what is behind it instead of what is in front. In a spin, that is what was in front before. */
     public boolean isWhip() {
-        return this == TAIL_WHIP || this == TAIL_WHIP_RUN || this == SPIN;
+        return this == TAIL_WHIP || this == TAIL_WHIP_RUN || this == SPIN || this == TAIL_WHIP_LEFT || this == TAIL_WHIP_RIGHT;
     }
 
     /** Whether this part of its body hurts what it touches. */
@@ -186,13 +217,13 @@ public enum DinosaurAction {
 
     /** Whether it goes for a target with this. */
     public boolean isAttack() {
-        return lastBiteTick > 0 || this == POUNCE || this == LAND || this == PIN || this == SILK || this == SILK_RUN || this == SEIZE;
+        return lastBiteTick > 0 || this == POUNCE || this == LAND || this == PIN || this == SILK || this == SILK_RUN || this == SEIZE || this == LUNGE || this == LUNGE_MISS;
     }
 
     /** How old it has to be to do this by itself. */
     GrowthStage from() {
         return switch (this) {
-            case ROAR, CALL, POUNCE, TAKE_OFF, SCRAPE, GRAB, SILK, SILK_RUN, SEIZE, DIG_IN -> GrowthStage.ADOLESCENT;
+            case ROAR, CALL, POUNCE, TAKE_OFF, SCRAPE, GRAB, SILK, SILK_RUN, SEIZE, DIG_IN, LUNGE, DEATH_ROLL_START -> GrowthStage.ADOLESCENT;
             default -> isAttack() ? GrowthStage.JUVENILE : GrowthStage.BABY;
         };
     }

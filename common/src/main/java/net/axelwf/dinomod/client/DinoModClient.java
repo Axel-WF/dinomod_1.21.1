@@ -20,6 +20,7 @@ import net.axelwf.dinomod.entity.AnkylosaurusEntity;
 import net.axelwf.dinomod.entity.ArgentavisEntity;
 import net.axelwf.dinomod.entity.ChimerarachneEntity;
 import net.axelwf.dinomod.entity.CompsognathusEntity;
+import net.axelwf.dinomod.entity.DeinosuchusEntity;
 import net.axelwf.dinomod.entity.DinosaurColor;
 import net.axelwf.dinomod.entity.MammothEntity;
 import net.axelwf.dinomod.entity.MegalocerosEntity;
@@ -72,6 +73,7 @@ public final class DinoModClient {
         EntityRendererRegistry.register(ModEntityTypes.MEGALOCEROS, context -> new DinosaurRenderer<>(context, MegalocerosEntity.SPECIES, 1.5F,
             new Overlay("calf_spots", "", dinosaur -> dinosaur instanceof MegalocerosEntity calf && calf.hasSpots()),
             new Overlay("velvet", "antler_", dinosaur -> dinosaur.shedding().isGrowing())));
+        EntityRendererRegistry.register(ModEntityTypes.DEINOSUCHUS, context -> new DinosaurRenderer<>(context, DeinosuchusEntity.SPECIES, 3.0F));
         EntityRendererRegistry.register(ModEntityTypes.TRANQUILIZER_ARROW, TranquilizerArrowRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.SILK_BALL, ThrownItemRenderer::new);
         ModBlocks.EGG_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, EggRenderer::new));

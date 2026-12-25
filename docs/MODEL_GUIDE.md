@@ -111,6 +111,7 @@ For Blockbench there is an MCP server at `http://localhost:3000/bb-mcp` while th
 | Compsognathus | 65 (shown at scale 0.5) | 56 | 91 | 128 x 128 | 256 x 256 |
 | Smilodon | 106 (shown at scale 0.7) | 91 | 160 | 256 x 512 | 512 x 1024 |
 | Woolly mammoth | 176 with the tusks, shoulder 91 | 126 | 233 | 512 x 1024 | 1024 x 2048 |
+| Deinosuchus | 323 (shown at scale 1.2) | 117 | 304 | 512 x 1024 | 1024 x 2048 |
 
 More cubes are fine where they carry shape: body, limbs, head. Save them on large flat parts.
 
@@ -210,7 +211,7 @@ Names, lengths and key moments are fixed, because all species share the code. Th
 
 - A model of its own with bones named like the dinosaur's. Straps go around the body, follow its steps and never float.
 - Its own character: the Spinosaurus has rope, shells, a bone handle and a river-blue blanket.
-- **Never repeat a theme.** Taken so far: war (Triceratops), mining (Ankylosaurus), travel (Parasaurolophus, Argentavis), cave riding (Chimerarachne), hunting (Allosaurus), archery (Stegosaurus), poison brewing (Pulmonoscorpius), a thief's basket (Compsognathus), mountain climbing (Smilodon, `examples/smilo_saddle_close.png`) and a lumberjack's bench for two (mammoth).
+- **Never repeat a theme.** Taken so far: war (Triceratops), mining (Ankylosaurus), travel (Parasaurolophus, Argentavis), cave riding (Chimerarachne), hunting (Allosaurus), archery (Stegosaurus), poison brewing (Pulmonoscorpius), a thief's basket (Compsognathus), mountain climbing (Smilodon, `examples/smilo_saddle_close.png`), a lumberjack's bench for two (mammoth) and a swamp fisher's seat with a lantern (Deinosuchus).
 - A sloping back needs a wedge under a level seat. If there is hair that can be shorn, test the saddle with and without it.
 - It must stand out on light and dark coats. Its item icon shows the same colors.
 - **Let the shape come from what he does.** The Triceratops charges, so he has a war saddle: a high backrest, horns to hold on to, footrests, shields and a roll of hay.

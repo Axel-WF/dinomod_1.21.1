@@ -30,6 +30,7 @@ public final class DinosaurAnimator {
     /** Null for species without a jump animation. */
     private final @Nullable Airtime airtime;
     private final Swimming swimming;
+    private final DragCycle drag = new DragCycle();
     /** Null for species that do not fly. */
     private final @Nullable WingBeats wings;
     private boolean flies;
@@ -64,13 +65,14 @@ public final class DinosaurAnimator {
      *  @param swimStride blocks one swimming cycle covers
      *  @param diveStride the same under water, or 0 if it does not dive
      *  @param flightSpeed blocks per tick it normally flies, or 0 if it does not
-     *  @param stalkStride blocks one cycle of sneaking covers, or 0 if it never does that */
-    public DinosaurAnimator(AnimationSet animations, int[] neck, float walkStride, float runStride, float chargeStride, float swimStride, float diveStride, float flightSpeed, float stalkStride) {
+     *  @param stalkStride blocks one cycle of sneaking covers, or 0 if it never does that
+     *  @param lurkStride the same in the water with nothing but its eyes out, or 0 */
+    public DinosaurAnimator(AnimationSet animations, int[] neck, float walkStride, float runStride, float chargeStride, float swimStride, float diveStride, float flightSpeed, float stalkStride, float lurkStride) {
         this.animations = animations;
         this.gait = walkStride > 0.0F ? new Gait(animations, walkStride, runStride, chargeStride, stalkStride) : null;
         this.flopping = gait == null ? new Flopping() : null;
         this.airtime = animations.has("jump") ? new Airtime() : null;
-        this.swimming = new Swimming(swimStride, diveStride, animations.get("swim").length() * TICKS_PER_SECOND);
+        this.swimming = new Swimming(swimStride, diveStride, lurkStride, animations.get("swim").length() * TICKS_PER_SECOND);
         this.wings = flightSpeed > 0.0F ? new WingBeats(animations, flightSpeed) : null;
         this.neck = neck;
     }
@@ -147,9 +149,20 @@ public final class DinosaurAnimator {
      * @param afloat whether the water carries it
      * @param pushing whether something is in its way
      * @param submersion from 0 at the surface to 1 under water
+     * @param lurking whether only its eyes are out
      */
-    public void tickWater(float distance, boolean afloat, boolean pushing, float submersion) {
-        swimming.tick(distance, afloat, pushing, submersion);
+    public void tickWater(float distance, boolean afloat, boolean pushing, float submersion, boolean lurking) {
+        swimming.tick(distance, afloat, pushing, submersion, lurking);
+    }
+
+    /**
+     * Has to run after {@link #tick}.
+     *
+     * @param cycle share of one cycle it went backwards in this tick
+     * @param dragging whether it pulls something with it
+     */
+    public void tickDragging(float cycle, boolean dragging) {
+        drag.tick(cycle, dragging, acting && action.isRooted() && actionWeight == 1.0F);
     }
 
     /**
@@ -265,6 +278,7 @@ public final class DinosaurAnimator {
             wings.pose(pose, set, (age + partialTick) / TICKS_PER_SECOND, partialTick);
         }
         swimming.pose(pose, set, (age + partialTick) / TICKS_PER_SECOND, partialTick);
+        drag.pose(pose, set, partialTick, swimming.weight(partialTick));
         if (perched + perchedO > 0.0F) {
             Animation shoulder = set.get("shoulder");
             shoulder.replace(pose, (float) ((age + partialTick) / TICKS_PER_SECOND % shoulder.length()), Mth.lerp(partialTick, perchedO, perched));

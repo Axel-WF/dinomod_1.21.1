@@ -16,19 +16,19 @@
 
 **What happens:** bites land about 5 to 13 blocks from the centre of the Tyrannosaurus, and 7 to 16 from that of the Spinosaurus. When a target stands closer than 7 blocks, 9 for the Spinosaurus or 6 for the Triceratops, he backs up first, so someone who stays between his legs is hard to hit. For the Utahraptor and the Pteranodon it is 2 to 4 blocks, but the Utahraptor can also circle away and come back. The Megalodon swims on and turns around instead.
 
-Two giants do not stop each other, so they end up with their heads next to each other's bodies. The jaws of the Tyrannosaurus then come down behind a Mammoth, which is shorter than he is: in tests he lost without hitting it once.
+Two giants do not stop each other, so they end up with their heads next to each other's bodies. The jaws of the Tyrannosaurus then come down behind a Mammoth, which is shorter than he is: in tests he lost without hitting it once. A Deinosuchus and a Spinosaurus overlap as well when they fight, and the front of a Deinosuchus sinks into the bank when it lies right at it.
 
 **What we want:** a stomp or tail attack for targets that are too close. The Parasaurolophus has both: `DinosaurAction.STOMP` and `Attacks.Whip`. The Ankylosaurus hits in front and behind, but steps aside first when somebody stands closer than 3 blocks to his middle.
 
 ## 3. Deep water is safe from most dinosaurs
 
-**Status:** by design. Only the Spinosaurus follows a player into a lake, and dives after them, and only the Megalodon lives there. The others do not enter water more than 1 block deep by choice.
+**Status:** by design. Only the Spinosaurus and the Deinosuchus follow a player into a lake, and dive after them, and only the Megalodon lives there. The others do not enter water more than 1 block deep by choice.
 
 ## 4. A sleeping dinosaur ignores the shape of the ground
 
 **Status:** open. Affects every dinosaur.
 
-**What happens:** he always lies flat, so on a slope or next to a wall parts of him sink into blocks or hang in the air. He also stays put if water flows over him, and can drown. Only the Spinosaurus and the Megalodon float and never drown. Knocked out on land, the Megalodon's fin and tail stick about 2.4 blocks into the ground, because he lies on his back.
+**What happens:** he always lies flat, so on a slope or next to a wall parts of him sink into blocks or hang in the air. He also stays put if water flows over him, and can drown. Only the Spinosaurus, the Deinosuchus and the Megalodon float and never drown. Knocked out on land, the Megalodon's fin and tail stick about 2.4 blocks into the ground, because he lies on his back.
 
 ## 5. The Ankylosaurus does not mine yet
 

@@ -18,6 +18,7 @@ import net.axelwf.dinomod.entity.ai.Haunt;
 import net.axelwf.dinomod.entity.ai.HauntWaterGoal;
 import net.axelwf.dinomod.entity.ai.HuntGoal;
 import net.axelwf.dinomod.entity.ai.HuntPreyGoal;
+import net.axelwf.dinomod.entity.ai.RivalGoal;
 import net.axelwf.dinomod.entity.ai.ScavengeGoal;
 import net.axelwf.dinomod.entity.ai.ShoreStrollGoal;
 import net.axelwf.dinomod.entity.ai.SwimAfterOwnerGoal;
@@ -37,10 +38,8 @@ import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
-import net.minecraft.world.entity.animal.AbstractFish;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import org.joml.Vector3f;
 
@@ -52,7 +51,8 @@ public class SpinosaurusEntity extends DinosaurEntity {
     /** How far it notices players, in blocks. The second one is for those in the water or right next to it. */
     private static final double SIGHT = 16.0;
     private static final double WATER_SIGHT = 28.0;
-    private static final float HEALTH_PER_FISH = 5.0F;
+    /** How close a Deinosuchus gets. */
+    private static final double RIVAL_DISTANCE = 26.0;
     public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("spinosaurus", 6.25F, 10.2F, 18.0F, 850.0F, 180.0F, 18.0F, 120, new EggTraits(EggTraits.Size.LARGE, 60, 60.0F), 25, naturalColors(),
         new Physique(1.2F, 1.25F, 3.0F, 0.5F, 0.5F, 14.0F, 1.0F, 117.0F / 16.0F, 0.25F, 0.0F, 200, true, new Physique.Agility(5.0F, 1.3F, 0.025F, 0.05F)), sounds(),
         new Mount("chest", new Vector3f(0.0F, 131.5F, -71.0F), 1.2F, RUN_SPEED,
@@ -137,6 +137,7 @@ public class SpinosaurusEntity extends DinosaurEntity {
         goalSelector.addGoal(10, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new OwnerHurtByTargetGoal(this));
         targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));
+        targetSelector.addGoal(2, new RivalGoal(this, RIVAL_DISTANCE));
         targetSelector.addGoal(3, new HurtByTargetGoal(this));
         targetSelector.addGoal(4, new AttackOnSightGoal(this, SIGHT, WATER_SIGHT));
         targetSelector.addGoal(5, new FishGoal(this));
@@ -152,13 +153,7 @@ public class SpinosaurusEntity extends DinosaurEntity {
     /** A wild one swallows its fish whole. */
     @Override
     public boolean killedEntity(ServerLevel level, LivingEntity victim) {
-        boolean drops = super.killedEntity(level, victim);
-        if (isTame() || !(victim instanceof AbstractFish)) {
-            return drops;
-        }
-        chew(new ItemStack(Items.COD));
-        heal(HEALTH_PER_FISH);
-        return false;
+        return super.killedEntity(level, victim) && !food().swallows(victim);
     }
 
     @Override

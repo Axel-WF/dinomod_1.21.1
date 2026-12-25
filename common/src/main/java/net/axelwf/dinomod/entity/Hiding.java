@@ -16,8 +16,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Staying hidden until prey is close: in the ground until somebody comes by, or above it while it sneaks up on its target. When and where it
- * does that, and how it moves, is up to a goal, which calls {@link #start} and {@link #end}. This knows whether it is possible and ends it by
+ * Staying hidden until prey is close: in the ground until somebody comes by, above it while it sneaks up on its target, or in the water with
+ * nothing but its eyes out, with and without a target. When and where it does that, and how it moves, is up to a goal, which calls {@link #start} and {@link #end}. This knows whether it is possible and ends it by
  * itself, see {@link #isOver}. {@link Hide} has the numbers of a species.
  */
 public final class Hiding {
@@ -90,11 +90,22 @@ public final class Hiding {
         return dinosaur.hide() != null && dinosaur.hide().burrow() != null;
     }
 
+    /** Whether it lies in the water with its eyes out instead. */
+    private boolean isLurker() {
+        return dinosaur.hide() != null && dinosaur.hide().lurk() != null;
+    }
+
     /** Whether it has a reason to hide, wherever that would be. One that sneaks needs a target for it, one in the ground must not have any. */
     public boolean isPossible() {
         return dinosaur.hide() != null && !isActive() && dinosaur.tickCount >= readyAt && dinosaur.threat() == null
-            && (isBurrower() ? !dinosaur.isTame() && dinosaur.getTarget() == null : isStillFar(dinosaur.getTarget()))
+            && (isBurrower() ? !dinosaur.isTame() && dinosaur.getTarget() == null : isLurker() ? canLurk() : isStillFar(dinosaur.getTarget()))
             && !dinosaur.isLeashed() && !dinosaur.isVehicle() && !dinosaur.isPassenger();
+    }
+
+    /** At the surface, with nobody close that it wants to eat. */
+    private boolean canLurk() {
+        return dinosaur.diving().isSwimming() && !dinosaur.isDiving() && !dinosaur.lunging().isActive() && !dinosaur.isAggressive()
+            && (dinosaur.getTarget() == null || isStillFar(dinosaur.getTarget()));
     }
 
     private boolean isStillFar(@Nullable LivingEntity target) {
@@ -134,7 +145,7 @@ public final class Hiding {
 
     /** Hides right here, if that works. */
     public boolean start() {
-        if (!isPossible() || !dinosaur.onGround() || !fits(dinosaur.position())) {
+        if (!isPossible() || !isLurker() && !dinosaur.onGround() || !fits(dinosaur.position())) {
             return false;
         }
         if (!isBurrower()) {
@@ -145,6 +156,29 @@ public final class Hiding {
         }
         digging = dinosaur.perform(DinosaurAction.DIG_IN);
         return digging;
+    }
+
+    /** Lies still in the water while it waits for something to come by: out of sight where it is deep, and on its belly where it is not. Has to be called every tick. */
+    public void rest() {
+        if (!isLurker() || dinosaur.getTarget() != null) {
+            return;
+        }
+        if (dinosaur.diving().isSwimming()) {
+            start();
+        } else if (dinosaur.isInWater()) {
+            dinosaur.perform(DinosaurAction.SUNBATHE);
+        }
+    }
+
+    /** Goes on with something else. If that is prey, it stays hidden for it. */
+    public void stopResting() {
+        if (isLurker()) {
+            dinosaur.stopIdling();
+            if (dinosaur.getTarget() == null) {
+                end();
+                readyAt = dinosaur.tickCount;
+            }
+        }
     }
 
     /** Whether it cares about this one right now. In the ground, and after losing interest, only when it comes close. */
@@ -166,7 +200,7 @@ public final class Hiding {
         if (isStalking()) {
             watched = isSeenBy(dinosaur.getTarget());
             watchedTicks = Math.max(watchedTicks + (watched ? 1 : -1), 0);
-            if (watchedTicks >= dinosaur.hide().stalk().patience()) {
+            if (watchedTicks >= dinosaur.hide().patience()) {
                 giveUp();
             }
         }
@@ -180,6 +214,9 @@ public final class Hiding {
             return false;
         }
         Vec3 way = dinosaur.getEyePosition().subtract(target.getEyePosition());
+        if (isLurker() && way.length() > dinosaur.hide().lurk().visible()) {
+            return false;
+        }
         double view = Mth.clamp(VIEW / way.length(), NARROWEST_VIEW, WIDEST_VIEW);
         return way.normalize().dot(target.getViewVector(1.0F)) > Math.cos(view * Mth.DEG_TO_RAD) && target.hasLineOfSight(dinosaur);
     }
@@ -203,7 +240,8 @@ public final class Hiding {
 
     /** Everything that ends it, besides being hurt or passing out and what its goal decides. */
     private boolean isOver() {
-        return dinosaur.threat() != null || dinosaur.isLeashed() || dinosaur.isInWater() || (isBurrower() ? isDisturbed() : !isStillFar(dinosaur.getTarget()));
+        return dinosaur.threat() != null || dinosaur.isLeashed()
+            || (isLurker() ? !canLurk() || dinosaur.isVehicle() : dinosaur.isInWater() || (isBurrower() ? isDisturbed() : !isStillFar(dinosaur.getTarget())));
     }
 
     /** Whether somebody comes close, or changes something about the ground. */

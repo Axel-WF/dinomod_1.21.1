@@ -2,7 +2,12 @@ package net.axelwf.dinomod.entity;
 
 import java.util.Comparator;
 import java.util.List;
+import net.axelwf.dinomod.animation.Pose;
+import net.axelwf.dinomod.registry.ModEffects;
+import net.minecraft.util.Mth;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -10,11 +15,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Quaternionf;
 
 /**
- * Taking something into the claws in the air and flying off with it, or lifting it up from the ground and hurling it away. {@link Grasp} says
- * how. Whatever it carries rides along like a passenger, so every side knows about it. With claws a rider carries animals home unharmed, but
- * without one it kills what it caught.
+ * Taking something into the claws in the air and flying off with it, lifting it up from the ground and hurling it away, or keeping hold of it
+ * with the jaws. {@link Grasp} says how. Whatever it carries rides along like a passenger, so every side knows about it. With claws a rider
+ * carries animals home unharmed, but without one it kills what it caught. What jaws do with their prey is up to {@link Drowning}.
  */
 public final class Grasping {
     static final int NOBODY = -1;
@@ -43,21 +49,58 @@ public final class Grasping {
     private static final int PATIENCE = 40;
     /** Steps on the way back to its own body in which it looks for room for what it holds. */
     private static final int ROOM_STEPS = 5;
+    /** How long nobody holds the same prey again after it came out of a mouth. */
+    private static final int RESPITE_TICKS = 200;
+    /** How far beside the jaws the eyes of a player are, or he would see nothing but teeth, and how high above his feet while he lies. In blocks. */
+    private static final double EYES_ASIDE = 1.5;
+    /** That much further aside while it rolls, or the head would turn through his eyes. */
+    private static final double ROLL_ASIDE = 0.8;
+    /** To the side with which it lets go of prey, in blocks per tick. */
+    private static final double SPIT_SPEED = 0.5;
+    /** Out of the ground a player in the jaws is lifted up to this far, in blocks. */
+    private static final double MOST_LIFT = 3.0;
+    private static final double LYING_EYES = 0.4;
+    /** Where the jaws have prey: this much of the height above its feet, for those who stand upright like a player, and for all others. */
+    private static final double UPRIGHT_GRIP = 0.44;
+    private static final double GRIP = 0.72;
+    /** Whoever is this many times as high as wide stands upright, unless it is a dinosaur. */
+    private static final float UPRIGHT = 1.6F;
+    /** How somebody lies across the mouth, with his head on its left. In radians. */
+    private static final Quaternionf ACROSS_UPRIGHT = new Quaternionf().rotationZYX(-84.0F * Mth.DEG_TO_RAD, -86.0F * Mth.DEG_TO_RAD, 0.0F);
+    /** The same for an animal, with its legs in front of the snout. */
+    private static final Quaternionf ACROSS = new Quaternionf().rotationX(Mth.HALF_PI).rotateY(Mth.HALF_PI);
+    /** How far the jaws are apart around something thin, how much further for every pixel, and what counts as thin. In degrees and pixels. */
+    private static final float GAPE = 5.0F;
+    private static final float GAPE_PER_PIXEL = 0.9F;
+    private static final float THIN = 4.0F;
+    private static final float GAPE_SPEED = 0.25F;
 
     private final DinosaurEntity dinosaur;
     /** Null for species that cannot do this. */
     private final @Nullable Grasp grasp;
     /** The feet with the claws, or the piece of the trunk. */
     private final int[] bones;
+    /** The lower one, or -1. */
+    private final int jaw;
     private int heldTicks;
     private int readyAt;
     private float pain;
+    /** How much its jaws are around something, from 0 to 1, and how far apart they are for it, in radians. */
+    private float bite;
+    private float biteO;
+    private float gape;
 
     Grasping(DinosaurEntity dinosaur, @Nullable Grasp grasp) {
         this.dinosaur = dinosaur;
         this.grasp = grasp;
-        this.bones = (grasp == null ? List.<String>of() : grasp.trunk() != null ? List.of(grasp.trunk().bone()) : List.of("left_foot", "right_foot"))
+        this.bones = (grasp == null ? List.<String>of() : grasp.trunk() != null ? List.of(grasp.trunk().bone()) : grasp.jaws() != null ? List.of(grasp.jaws().bone()) : List.of("left_foot", "right_foot"))
             .stream().mapToInt(dinosaur.species().skeleton()::index).toArray();
+        this.jaw = jaws() == null ? -1 : dinosaur.species().skeleton().index(jaws().jaw());
+    }
+
+    /** What it holds things with if that is its mouth, or null. */
+    @Nullable Grasp.Jaws jaws() {
+        return grasp == null ? null : grasp.jaws();
     }
 
     /** What it has in its claws or its trunk. */
@@ -80,14 +123,24 @@ public final class Grasping {
         return grasp != null && grasp.trunk() != null && holds(passenger);
     }
 
+    /** Whether it has this one between its jaws. */
+    public boolean holdsInJaws(Entity passenger) {
+        return jaws() != null && holds(passenger);
+    }
+
+    /** Whether somebody has this one between his jaws. */
+    public static boolean isInJaws(Entity entity) {
+        return entity.getVehicle() instanceof DinosaurEntity dinosaur && dinosaur.grasping().holdsInJaws(entity);
+    }
+
     /** What it holds things with. */
     public int bone() {
         return bones[0];
     }
 
-    /** The animation while it holds something. */
-    String pose() {
-        return grasp != null && grasp.trunk() != null ? "hold" : "carry";
+    /** The animation while it holds something, or null for those that drag it. */
+    @Nullable String pose() {
+        return jaws() != null ? null : grasp != null && grasp.trunk() != null ? "hold" : "carry";
     }
 
     /** Reaches for whatever is in front of it, or lets go of what it has. */
@@ -95,7 +148,9 @@ public final class Grasping {
         if (grasp == null) {
             return;
         }
-        if (grasp.trunk() != null) {
+        if (grasp.jaws() != null) {
+            dinosaur.drowning().act();
+        } else if (grasp.trunk() != null) {
             if (prey() == null) {
                 reachOut();
             } else {
@@ -122,8 +177,8 @@ public final class Grasping {
 
     /** Whether it could carry this one, wherever that is now. */
     public boolean canHold(LivingEntity target) {
-        return grasp != null && (target instanceof Mob || grasp.trunk() != null && target instanceof Player) && !(target instanceof DinosaurEntity)
-            && target.isAlive() && !target.isPassenger() && !target.isVehicle()
+        return grasp != null && (target instanceof Mob || (grasp.trunk() != null || grasp.jaws() != null) && target instanceof Player)
+            && (grasp.jaws() != null ? !Holding.isWary(target) && !ModEffects.isHeld(target) : !(target instanceof DinosaurEntity)) && target.isAlive() && !target.isPassenger() && !target.isVehicle()
             && target.getBbWidth() <= grasp.preyWidth() * dinosaur.getScale() && target.getBbHeight() <= grasp.preyHeight() * dinosaur.getScale();
     }
 
@@ -146,6 +201,8 @@ public final class Grasping {
         LivingEntity prey = prey();
         if (grasp.trunk() != null) {
             tickTrunk(grasp.trunk(), prey);
+        } else if (grasp.jaws() != null) {
+            tickJaws(grasp.jaws(), prey);
         } else {
             tickClaws(prey);
         }
@@ -215,12 +272,78 @@ public final class Grasping {
         }
     }
 
-    private void take(LivingEntity prey, boolean hurts) {
+    private void tickJaws(Grasp.Jaws jaws, @Nullable LivingEntity prey) {
+        if (prey == null) {
+            dinosaur.setCarried(NOBODY);
+            return;
+        }
+        prey.resetFallDistance();
+        // What died in its mouth stays there until it is gone.
+        boolean lost = prey.isAlive() ? !prey.canBeSeenAsEnemy() || prey instanceof Player && dinosaur.level().getDifficulty() == Difficulty.PEACEFUL : prey instanceof Player;
+        if (lost || pain >= jaws.grip() * dinosaur.growth().strength() || !dinosaur.isAlive() || dinosaur.threat() != null || ++heldTicks > jaws.ticks()) {
+            letGo(prey);
+            dinosaur.perform(DinosaurAction.DROP);
+        } else if (dinosaur.action() == DinosaurAction.DROP && dinosaur.actionTicks() >= RELEASE_TICK) {
+            letGo(prey);
+        }
+    }
+
+    /** Opens its mouth and pushes it aside, or its head would come down on it. Nobody holds this one again for a while. */
+    private void letGo(LivingEntity prey) {
+        release(prey, Vec3.directionFromRotation(0.0F, dinosaur.yBodyRot - 90.0F).scale(SPIT_SPEED));
+        if (prey.isAlive()) {
+            prey.addEffect(new MobEffectInstance(ModEffects.wary(), RESPITE_TICKS), dinosaur);
+        }
+    }
+
+    /** Runs on both sides: its jaws close as far as its prey lets them. */
+    void tickBite() {
+        LivingEntity prey = jaws() == null ? null : prey();
+        biteO = bite;
+        bite = Mth.approach(bite, prey == null ? 0.0F : 1.0F, GAPE_SPEED);
+        if (prey != null) {
+            float thickness = isUpright(prey) ? THIN : prey.getBbWidth() * 16.0F / dinosaur.getScale();
+            gape = (GAPE + Math.max(thickness - THIN, 0.0F) * GAPE_PER_PIXEL) * Mth.DEG_TO_RAD;
+        }
+    }
+
+    void openJaws(Pose pose, float partialTick) {
+        float weight = Mth.lerp(partialTick, biteO, bite);
+        if (weight > 0.0F) {
+            float now = pose.xRot(jaw);
+            // It opens them on its own when it lets go.
+            float wanted = dinosaur.action() == DinosaurAction.DROP ? Math.max(now, gape) : gape;
+            pose.rotate(jaw, (wanted - now) * weight, 0.0F, 0.0F);
+        }
+    }
+
+    private static boolean isUpright(LivingEntity prey) {
+        return !(prey instanceof DinosaurEntity) && prey.getBbHeight() >= prey.getBbWidth() * UPRIGHT || prey instanceof Player;
+    }
+
+    /** How prey lies in its mouth, seen from its skull, and which part of it is there: blocks above its feet. For drawing it. */
+    public static Quaternionf turn(LivingEntity prey) {
+        return isUpright(prey) ? ACROSS_UPRIGHT : ACROSS;
+    }
+
+    public static float grip(LivingEntity prey) {
+        // A player lies, so his box is lower than he is tall.
+        float height = prey instanceof Player ? Player.STANDING_DIMENSIONS.height() * prey.getScale() : prey.getBbHeight();
+        return (float) (height * (isUpright(prey) ? UPRIGHT_GRIP : GRIP));
+    }
+
+    /** Where its jaws are: the middle of whatever is between them. */
+    Vec3 mouth() {
+        return dinosaur.point(bones[0], jaws().place());
+    }
+
+    /** Returns whether it got hold of it. */
+    boolean take(LivingEntity prey, boolean hurts) {
         // Whoever gets on after this would sit down on its back otherwise.
         dinosaur.setCarried(prey instanceof Player ? prey.getId() : NOBODY);
         if (!prey.startRiding(dinosaur, true)) {
             dinosaur.setCarried(NOBODY);
-            return;
+            return false;
         }
         heldTicks = 0;
         pain = 0.0F;
@@ -228,6 +351,7 @@ public final class Grasping {
         if (hurts) {
             prey.hurt(dinosaur.damageSources().mobAttack(dinosaur), grasp.squeeze() * dinosaur.might().damage());
         }
+        return true;
     }
 
     private void release(LivingEntity prey, Vec3 speed) {
@@ -247,7 +371,8 @@ public final class Grasping {
 
     /** Where something it holds has its feet. */
     Vec3 hangingPlace(Entity prey) {
-        return grasp.trunk() != null ? placeInTrunk(grasp.trunk(), prey) : placeInClaws(prey);
+        return grasp.trunk() != null ? findRoom(prey, dinosaur.point(bones[0], grasp.trunk().place()).subtract(0.0, prey.getBbHeight() / 2.0, 0.0))
+            : grasp.jaws() != null ? findRoom(prey, placeInJaws(prey)) : placeInClaws(prey);
     }
 
     /** Close to the ground it is pulled up instead of being dragged through. */
@@ -262,9 +387,24 @@ public final class Grasping {
         return place.add(0.0, prey.getBbHeight(), 0.0);
     }
 
+    /** A player looks out beside the jaws. That place never turns with them, or he would get sick when they roll. */
+    private Vec3 placeInJaws(Entity prey) {
+        if (!(prey instanceof Player)) {
+            return mouth().subtract(0.0, prey.getBbHeight() / 2.0, 0.0);
+        }
+        double aside = EYES_ASIDE + ROLL_ASIDE * dinosaur.drowning().rolled();
+        Vec3 place = mouth().add(Vec3.directionFromRotation(0.0F, dinosaur.yBodyRot - 90.0F).scale(aside)).subtract(0.0, LYING_EYES, 0.0);
+        AABB box = prey.getDimensions(prey.getPose()).makeBoundingBox(place);
+        for (double lift = 0.0; lift < MOST_LIFT; lift += LIFT_STEP) {
+            if (dinosaur.level().noBlockCollision(prey, box.move(0.0, lift, 0.0))) {
+                return place.add(0.0, lift, 0.0);
+            }
+        }
+        return place;
+    }
+
     /** Never inside of a block: what is in the way pushes it back towards the place where it stands itself, where there is always room. */
-    private Vec3 placeInTrunk(Grasp.Trunk trunk, Entity prey) {
-        Vec3 place = dinosaur.point(bones[0], trunk.place()).subtract(0.0, prey.getBbHeight() / 2.0, 0.0);
+    private Vec3 findRoom(Entity prey, Vec3 place) {
         for (int step = 0; step < ROOM_STEPS; step++) {
             Vec3 closer = place.lerp(dinosaur.position(), (double) step / ROOM_STEPS);
             if (dinosaur.level().noBlockCollision(prey, prey.getDimensions(prey.getPose()).makeBoundingBox(closer))) {

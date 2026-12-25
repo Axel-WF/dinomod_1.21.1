@@ -61,7 +61,7 @@ final class Gait {
         run += (Mth.clamp((running - RUN_FROM) / (RUN_TO - RUN_FROM), 0.0F, 1.0F) - run) * RUN_BLEND_SPEED;
         // Gets its head down long before it is as fast as in the run.
         charge += ((charging ? Mth.clamp(running, 0.0F, 1.0F) : 0.0F) - charge) * RUN_BLEND_SPEED;
-        stalk += ((stalking ? 1.0F : 0.0F) - stalk) * STALK_BLEND_SPEED;
+        stalk += ((stalking && stalkStride > 0.0F ? 1.0F : 0.0F) - stalk) * STALK_BLEND_SPEED;
         steps += distance / Mth.lerp(stalk, Mth.lerp(charge, Mth.lerp(run, walkStride, runStride), chargeStride), stalkStride);
         walk += (Math.min(Math.abs(distance) / WALKING_SPEED, 1.0F) - walk) * WALK_BLEND_SPEED;
     }
