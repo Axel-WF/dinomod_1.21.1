@@ -391,7 +391,7 @@ They live in the snow, in herds of 2 to 5 with at least one pair, and leave ever
 - He trumpets first, then swings his tusks up and throws what he hits into the air. Now and then he [grabs](#carrying) somebody instead.
 - He is slow, but steps up 3 blocks, and walks through snow as if it were not there.
 - **Wood:** at a [work antenna](#work-antennas) he fells small trees with his tusks, carries the logs home, and plants a sapling where the tree stood (`FellChore`). Only natural trees with a thin trunk and 3 to 40 logs: never giant trees, fallen trunks, bushes or houses. He carries 32 logs, 64 with a saddle, and finishes the tree he has begun. With the game rule `mobGriefing` off he fells nothing.
-- **Wool:** right-click a tame, grown one with shears for 8 to 12 brown wool. He shakes himself and has no long hair until it is back after 20 minutes. It grows half again as fast while he is more than 60% full.
+- **Wool:** right-click a tame, grown one with shears for 8 to 12 brown wool, which goes into your inventory if there is room. He shakes himself and has no long hair until it is back after 20 minutes. It grows half again as fast while he is more than 60% full.
 
 ## Giant deer
 

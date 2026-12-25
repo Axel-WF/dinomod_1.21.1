@@ -55,7 +55,7 @@ public final class DefendYoungGoal extends TargetGoal {
 
     @Override
     public boolean canContinueToUse() {
-        return young != null && targetMob != null && targetMob.isAlive() && dinosaur.getTarget() == targetMob && targetMob.closerThan(young, SAFE);
+        return young != null && targetMob != null && targetMob.canBeSeenAsEnemy() && dinosaur.getTarget() == targetMob && targetMob.closerThan(young, SAFE);
     }
 
     @Override

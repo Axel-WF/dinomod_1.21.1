@@ -51,7 +51,7 @@ public final class Harvesting {
         ItemStack yield = harvest.yield().get();
         if (stack.isDamageableItem()) {
             stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
-            dinosaur.spawnAtLocation(yield);
+            player.getInventory().placeItemBackInInventory(yield);
         } else {
             player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, yield));
         }

@@ -69,7 +69,7 @@ public final class RearguardGoal extends Goal {
         if (fighting) {
             // The goal for attacking is at work.
             LivingEntity target = dinosaur.getTarget();
-            if (target != null && target.isAlive() && dinosaur.position().closerThan(post, LEASH)) {
+            if (target != null && target.canBeSeenAsEnemy() && dinosaur.position().closerThan(post, LEASH)) {
                 return false;
             }
             dinosaur.setTarget(null);
@@ -140,7 +140,7 @@ public final class RearguardGoal extends Goal {
             return;
         }
         double distance = dinosaur.distanceTo(danger);
-        if (!danger.isAlive() || ticks > MOST_TICKS || ticks > LEAST_TICKS && distance > GONE) {
+        if (!danger.canBeSeenAsEnemy() || ticks > MOST_TICKS || ticks > LEAST_TICKS && distance > GONE) {
             danger = null;
             ticks = 0;
             return;

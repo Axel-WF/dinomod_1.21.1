@@ -192,9 +192,9 @@ public final class FellChore implements Chore {
         }
     }
 
-    /** Takes the whole tree and plants a new one, unless somebody was faster. */
+    /** Takes the whole tree and plants a new one, unless somebody was faster or it is no longer allowed to. */
     private void fell() {
-        List<BlockPos> logs = smallTree(tree);
+        List<BlockPos> logs = dinosaur.mayBreakTrees() ? smallTree(tree) : List.of();
         if (logs.isEmpty()) {
             done = false;
             return;
