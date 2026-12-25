@@ -194,6 +194,13 @@ public final class DinosaurAnimator {
         perched = Mth.approach(perched, perches ? 1.0F : 0.0F, 1.0F / FADE_OUT_TICKS);
     }
 
+    /** @param loaded whether a net hangs under it, so that it flies like somebody who carries a lot */
+    public void tickLoad(boolean loaded) {
+        if (wings != null) {
+            wings.load(loaded);
+        }
+    }
+
     /** @param pose the animation for what it has in its claws, its trunk or its mouth, or null if that is nothing */
     public void tickCarrying(@Nullable String pose) {
         if (pose != null) {

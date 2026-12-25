@@ -28,17 +28,16 @@ final class JawsLayer<T extends DinosaurEntity> extends RenderLayer<T, DinosaurM
     @Override
     public void render(PoseStack pose, MultiBufferSource buffers, int light, T entity, float limbSwing, float limbSwingAmount,
                        float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
-        Grasp grasp = entity.grasp();
-        LivingEntity prey = grasp == null || grasp.jaws() == null ? null : entity.grasping().prey();
+        Grasp.Mouth mouth = entity.grasping().inMouth();
+        LivingEntity prey = mouth == null ? null : entity.grasping().prey();
         if (prey == null || isLookingOut(prey)) {
             return;
         }
-        Grasp.Jaws jaws = grasp.jaws();
         pose.pushPose();
-        getParentModel().translateTo(jaws.bone(), pose);
+        getParentModel().translateTo(mouth.bone(), pose);
         // Models hang upside down, and what is drawn here does not.
         pose.scale(-1.0F, -1.0F, 1.0F);
-        pose.translate(jaws.place().x / 16.0F, jaws.place().y / 16.0F, jaws.place().z / 16.0F);
+        pose.translate(mouth.place().x / 16.0F, mouth.place().y / 16.0F, mouth.place().z / 16.0F);
         pose.mulPose(Grasping.turn(prey));
         // It keeps its own size.
         float size = 1.0F / (entity.getScale() * entity.boneSize(entity.grasping().bone()));

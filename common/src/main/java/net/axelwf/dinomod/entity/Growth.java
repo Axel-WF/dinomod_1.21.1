@@ -187,7 +187,7 @@ public final class Growth {
         return Mth.lerp(share(), newborn, 1.0F);
     }
 
-    private float size() {
+    float size() {
         return part(dinosaur.newbornSize());
     }
 

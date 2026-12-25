@@ -67,6 +67,10 @@
       "weight": 3
     },
     {
+      "structure": "dinomod:nest_quetzalcoatlus",
+      "weight": 2
+    },
+    {
       "structure": "dinomod:nest_compsognathus",
       "weight": 7
     },

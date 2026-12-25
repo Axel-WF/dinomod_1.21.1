@@ -135,7 +135,7 @@ public final class Riding {
 
     /** Whether there is a free seat for this one. The first one waits for its owner. */
     boolean hasSeatFor(Entity passenger) {
-        return takesGuests() ? passenger instanceof Player && freeSeat(passenger) >= 0 : dinosaur.getPassengers().isEmpty();
+        return !dinosaur.isBundled() && (takesGuests() ? passenger instanceof Player && freeSeat(passenger) >= 0 : dinosaur.getPassengers().stream().allMatch(dinosaur.slinging()::holds));
     }
 
     private boolean isOwner(Entity passenger) {
@@ -153,7 +153,7 @@ public final class Riding {
 
     /** Whether this player would find something to do up there, and gets on with a click. */
     public boolean welcomes(Player player) {
-        return isRideable() && dinosaur.isSaddled() && canCarry() && !dinosaur.isKnockedOut() && (dinosaur.isOwnedBy(player) || invites(player));
+        return isRideable() && dinosaur.isSaddled() && canCarry() && !dinosaur.isKnockedOut() && !dinosaur.isBundled() && (dinosaur.isOwnedBy(player) || invites(player));
     }
 
     /** Whether it waits, because its owner is on it but does not steer, or because somebody sleeps up there. */

@@ -1,0 +1,19 @@
+{
+  "species": "dinomod:quetzalcoatlus",
+  "biomes": [
+    "#c:is_plains",
+    "#minecraft:is_savanna",
+    "#c:is_swamp",
+    "#minecraft:is_beach",
+    "#minecraft:is_river",
+    "dinomod:floodplain"
+  ],
+  "weight": 2,
+  "group": {
+    "min": 1,
+    "max": 2
+  },
+  "points": 3.0,
+  "realm": "air",
+  "place": "open"
+}

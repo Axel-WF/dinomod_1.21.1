@@ -63,7 +63,9 @@ public final class Stamina {
         boolean hurrying = airborne ? dinosaur.flying().isHurrying(moved) : dinosaur.isDiving() ? dinosaur.diving().isHurrying(moved) : moved.horizontalDistance() > MIN_RUN;
         boolean charging = dinosaur.charging().isActive() && dinosaur.riding().rider() != null;
         if (charging || dinosaur.riding().isSprinting() && hurrying) {
-            set(amount - SPRINT_COST * config.sprintCost() * (charging ? CHARGE_EFFORT : 1.0F) / TICKS_PER_SECOND);
+            set(amount - SPRINT_COST * config.sprintCost() * (charging ? CHARGE_EFFORT : 1.0F) * dinosaur.slinging().effort() / TICKS_PER_SECOND);
+        } else if (airborne && dinosaur.flying().isHovering(moved) && dinosaur.flying().hoverCost() > 0.0F) {
+            set(amount - dinosaur.flying().hoverCost() * config.sprintCost() / TICKS_PER_SECOND);
         } else if (!airborne || dinosaur.flying().isHovering(moved)) {
             set(amount + max() * config.recovery() / (airborne ? HOVER_REST_TIME : REST_TIME) / TICKS_PER_SECOND);
         }

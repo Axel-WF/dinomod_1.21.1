@@ -23,7 +23,7 @@ public record RiderActionPayload(Order order) implements CustomPacketPayload {
                     case BITE -> dinosaur.riding().bite();
                     case ROAR -> dinosaur.riding().roar();
                     case POUNCE -> dinosaur.riding().pounce();
-                    case TAKE_OFF -> dinosaur.flying().takeOff();
+                    case TAKE_OFF -> dinosaur.flying().takeOff(context.getPlayer());
                     case TOUCH_DOWN -> dinosaur.flying().touchDown(false);
                     case SLAM -> dinosaur.flying().touchDown(true);
                     case SINK -> dinosaur.diving().setSinking(true);

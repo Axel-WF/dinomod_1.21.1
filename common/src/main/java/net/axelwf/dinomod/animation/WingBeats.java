@@ -39,6 +39,9 @@ final class WingBeats {
     private float beats;
     private float beatsO;
     private int rhythm;
+    private boolean loaded;
+    private float load;
+    private float loadO;
 
     /** @param normalSpeed blocks per tick */
     WingBeats(AnimationSet animations, float normalSpeed) {
@@ -56,12 +59,19 @@ final class WingBeats {
         rhythm = 0;
     }
 
+    /** @param loaded whether it carries something heavy. Only species with {@code fly_carry} and {@code hover_carry} fly differently then */
+    void load(boolean loaded) {
+        this.loaded = loaded;
+    }
+
     /** @param speed blocks per tick along its way
      *  @param rise blocks per tick upwards */
     void tick(float speed, float rise) {
         hoverO = hover;
         workO = work;
         diveO = dive;
+        loadO = load;
+        load = Mth.approach(load, loaded ? 1.0F : 0.0F, WORK_BLEND);
         beatsO = beats;
         float pace = speed / normalSpeed;
         float steepness = speed < 1.0E-3F ? 0.0F : rise / speed;
@@ -91,11 +101,20 @@ final class WingBeats {
         float beat = Mth.frac(Mth.lerp(partialTick, beatsO, beats));
         Animation fly = set.get("fly");
         fly.replace(pose, beat * fly.length(), 1.0F);
+        float strain = smooth(Mth.lerp(partialTick, loadO, load));
+        if (strain > 0.0F && set.has("fly_carry")) {
+            Animation effort = set.get("fly_carry");
+            effort.replace(pose, beat * effort.length(), strain);
+        }
         Animation glide = set.get("glide");
         glide.replace(pose, (float) (time % glide.length()), smooth(1.0F - Mth.lerp(partialTick, workO, work)));
         // Both cycles start with the wings in the same place, so they can be mixed at any point.
         Animation hovering = set.get("hover");
         hovering.replace(pose, beat * hovering.length(), smooth(Mth.lerp(partialTick, hoverO, hover)));
+        if (strain > 0.0F && set.has("hover_carry")) {
+            Animation effort = set.get("hover_carry");
+            effort.replace(pose, beat * effort.length(), smooth(Mth.lerp(partialTick, hoverO, hover)) * strain);
+        }
         Animation diving = set.get("dive");
         diving.replace(pose, (float) (time % diving.length()), smooth(Mth.lerp(partialTick, diveO, dive)));
     }

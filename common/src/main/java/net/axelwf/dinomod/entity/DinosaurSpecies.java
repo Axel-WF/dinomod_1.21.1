@@ -68,6 +68,14 @@ public record DinosaurSpecies(String name, float walkStride, float runStride, fl
         return load(name, walkStride, runStride, swimStride, maxTorpor, maxStamina, maxFood, growthMinutes, eggs, null, mealsToTame, palette, physique, sounds, mount, attacks, pounce, flight, dive, charge, social, regions, newborn, null);
     }
 
+    /** The same for one whose males and females look different. */
+    public static DinosaurSpecies load(String name, float walkStride, float runStride, float swimStride, float maxTorpor, float maxStamina, float maxFood, int growthMinutes, @Nullable EggTraits eggs, int mealsToTame, ColorPalette palette,
+                                       Physique physique, DinosaurSounds sounds, Mount mount, Attacks attacks,
+                                       @Nullable Pounce pounce, @Nullable Flight flight, @Nullable Dive dive, @Nullable Charge charge,
+                                       boolean social, Map<String, HitRegion> regions, NewbornShape.Parts newborn, @Nullable Sexes sexes) {
+        return load(name, walkStride, runStride, swimStride, maxTorpor, maxStamina, maxFood, growthMinutes, eggs, null, mealsToTame, palette, physique, sounds, mount, attacks, pounce, flight, dive, charge, social, regions, newborn, sexes);
+    }
+
     /** The same for a mammal, which has neither eggs nor meals that tame it while it is knocked out. */
     public static DinosaurSpecies load(String name, float walkStride, float runStride, float swimStride, float maxTorpor, float maxStamina, float maxFood, int growthMinutes, Mammal mammal, ColorPalette palette,
                                        Physique physique, DinosaurSounds sounds, Mount mount, Attacks attacks,
@@ -151,6 +159,15 @@ public record DinosaurSpecies(String name, float walkStride, float runStride, fl
 
     public static String saddleTexturePath(String name) {
         return texturePath(name + "_saddle");
+    }
+
+    /** The net it carries others in, open at the top. Only for those who have one. */
+    public static String netGeometryPath(String name) {
+        return geometryPath(name + "_net");
+    }
+
+    public static String netTexturePath(String name) {
+        return texturePath(name + "_net");
     }
 
     /** What shines in the dark on it, painted at the same places. Not every saddle has that. */

@@ -78,6 +78,8 @@ public final class Grasping {
     private final DinosaurEntity dinosaur;
     /** Null for species that cannot do this. */
     private final @Nullable Grasp grasp;
+    /** Where it holds things if that is a mouth. */
+    private final @Nullable Grasp.Mouth mouth;
     /** The feet with the claws, or the piece of the trunk. */
     private final int[] bones;
     /** The lower one, or -1. */
@@ -95,12 +97,18 @@ public final class Grasping {
         this.grasp = grasp;
         this.bones = (grasp == null ? List.<String>of() : grasp.trunk() != null ? List.of(grasp.trunk().bone()) : grasp.jaws() != null ? List.of(grasp.jaws().bone()) : List.of("left_foot", "right_foot"))
             .stream().mapToInt(dinosaur.species().skeleton()::index).toArray();
-        this.jaw = jaws() == null ? -1 : dinosaur.species().skeleton().index(jaws().jaw());
+        this.mouth = grasp == null ? null : grasp.mouth();
+        this.jaw = mouth == null ? -1 : dinosaur.species().skeleton().index(mouth.jaw());
     }
 
     /** What it holds things with if that is its mouth, or null. */
     @Nullable Grasp.Jaws jaws() {
         return grasp == null ? null : grasp.jaws();
+    }
+
+    /** Where prey is in its mouth, or null. For drawing it. */
+    public @Nullable Grasp.Mouth inMouth() {
+        return mouth;
     }
 
     /** What it has in its claws or its trunk. */
@@ -115,17 +123,17 @@ public final class Grasping {
 
     /** Whether this passenger hangs in its claws or its trunk, instead of sitting on its back. */
     public boolean holds(Entity passenger) {
-        return grasp != null && passenger instanceof LivingEntity && (!(passenger instanceof Player) || passenger.getId() == dinosaur.carried());
+        return grasp != null && passenger instanceof LivingEntity && !dinosaur.slinging().holds(passenger) && (!(passenger instanceof Player) || passenger.getId() == dinosaur.carried());
     }
 
     /** Whether it holds this one upright around the middle. Then his legs dangle, and he cannot just get off. */
     public boolean holdsUpright(Entity passenger) {
-        return grasp != null && grasp.trunk() != null && holds(passenger);
+        return grasp != null && grasp.trunk() != null && mouth == null && holds(passenger);
     }
 
-    /** Whether it has this one between its jaws. */
+    /** Whether it has this one between its jaws, or in its beak. */
     public boolean holdsInJaws(Entity passenger) {
-        return jaws() != null && holds(passenger);
+        return mouth != null && holds(passenger);
     }
 
     /** Whether somebody has this one between his jaws. */
@@ -235,6 +243,9 @@ public final class Grasping {
     }
 
     private void tickTrunk(Grasp.Trunk trunk, @Nullable LivingEntity prey) {
+        if (dinosaur.swallowing().isActive()) {
+            return;
+        }
         int tick = dinosaur.actionTicks();
         if (prey == null) {
             // Not any earlier, because whoever gets off is asked where he hung.
@@ -298,7 +309,7 @@ public final class Grasping {
 
     /** Runs on both sides: its jaws close as far as its prey lets them. */
     void tickBite() {
-        LivingEntity prey = jaws() == null ? null : prey();
+        LivingEntity prey = mouth == null ? null : prey();
         biteO = bite;
         bite = Mth.approach(bite, prey == null ? 0.0F : 1.0F, GAPE_SPEED);
         if (prey != null) {
@@ -312,7 +323,7 @@ public final class Grasping {
         if (weight > 0.0F) {
             float now = pose.xRot(jaw);
             // It opens them on its own when it lets go.
-            float wanted = dinosaur.action() == DinosaurAction.DROP ? Math.max(now, gape) : gape;
+            float wanted = dinosaur.action() == DinosaurAction.DROP || dinosaur.action() == DinosaurAction.THROW || dinosaur.swallowing().isActive() ? Math.max(now, gape) : gape;
             pose.rotate(jaw, (wanted - now) * weight, 0.0F, 0.0F);
         }
     }
@@ -334,7 +345,7 @@ public final class Grasping {
 
     /** Where its jaws are: the middle of whatever is between them. */
     Vec3 mouth() {
-        return dinosaur.point(bones[0], jaws().place());
+        return dinosaur.point(bones[0], mouth.place());
     }
 
     /** Returns whether it got hold of it. */
@@ -371,8 +382,8 @@ public final class Grasping {
 
     /** Where something it holds has its feet. */
     Vec3 hangingPlace(Entity prey) {
-        return grasp.trunk() != null ? findRoom(prey, dinosaur.point(bones[0], grasp.trunk().place()).subtract(0.0, prey.getBbHeight() / 2.0, 0.0))
-            : grasp.jaws() != null ? findRoom(prey, placeInJaws(prey)) : placeInClaws(prey);
+        return mouth != null ? findRoom(prey, placeInJaws(prey))
+            : grasp.trunk() != null ? findRoom(prey, dinosaur.point(bones[0], grasp.trunk().place()).subtract(0.0, prey.getBbHeight() / 2.0, 0.0)) : placeInClaws(prey);
     }
 
     /** Close to the ground it is pulled up instead of being dragged through. */

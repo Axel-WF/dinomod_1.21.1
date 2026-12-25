@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LCL",
+    "PLP",
+    "SRS"
+  ],
+  "key": {
+    "L": {
+      "tag": "dinomod:saddle_leather"
+    },
+    "C": {
+      "item": "minecraft:chest"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "S": {
+      "item": "minecraft:string"
+    },
+    "R": {
+      "item": "minecraft:lead"
+    }
+  },
+  "result": {
+    "id": "dinomod:quetzalcoatlus_saddle",
+    "count": 1
+  }
+}

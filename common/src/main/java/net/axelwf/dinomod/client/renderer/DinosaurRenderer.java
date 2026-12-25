@@ -29,6 +29,8 @@ import org.jetbrains.annotations.Nullable;
 /** Draws a species with its model, texture and animations from the resource packs, so all three reload with F3+T. */
 public class DinosaurRenderer<T extends DinosaurEntity> extends MobRenderer<T, DinosaurModel<T>> {
     private final RegionTextures textures;
+    /** For species with a net. */
+    private final @Nullable SlingLayer<T> sling;
 
     /** @param overlays pictures over its skin that only show now and then, the lowest one first */
     public DinosaurRenderer(EntityRendererProvider.Context context, DinosaurSpecies species, float shadowRadius, Overlay... overlays) {
@@ -46,6 +48,11 @@ public class DinosaurRenderer<T extends DinosaurEntity> extends MobRenderer<T, D
         addLayer(new MouthLayer<>(this, context.getItemInHandRenderer()));
         addLayer(new HaulLayer<>(this, context.getBlockRenderDispatcher()));
         addLayer(new JawsLayer<>(this, context.getEntityRenderDispatcher()));
+        this.sling = findIfThere(context.getResourceManager(), DinosaurSpecies.netGeometryPath(species.name())) == null ? null
+            : new SlingLayer<>(this, read(context.getResourceManager(), DinosaurSpecies.netGeometryPath(species.name())), DinoMod.id(DinosaurSpecies.netTexturePath(species.name())));
+        if (sling != null) {
+            addLayer(sling);
+        }
     }
 
     private static <T extends DinosaurEntity> DinosaurModel<T> loadModel(ResourceManager resources, DinosaurSpecies species) {
@@ -79,6 +86,9 @@ public class DinosaurRenderer<T extends DinosaurEntity> extends MobRenderer<T, D
         Player host = entity.perching().host();
         if (host != null) {
             entity.perching().face(host);
+        }
+        if (sling != null) {
+            sling.begin(pose);
         }
         super.render(entity, yaw, partialTick, pose, buffers, light);
     }

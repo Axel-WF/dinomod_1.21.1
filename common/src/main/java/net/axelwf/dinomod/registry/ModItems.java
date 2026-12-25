@@ -95,6 +95,10 @@ public final class ModItems {
         "brachiosaurus_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.BRACHIOSAURUS, 0x8E9FB0, 0x2C9A94,
             new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
+    public static final RegistrySupplier<Item> QUETZALCOATLUS_SPAWN_EGG = ITEMS.register(
+        "quetzalcoatlus_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.QUETZALCOATLUS, 0xCC9C60, 0xEC3C28,
+            new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
     /** Who is inside is in its components, see {@link net.axelwf.dinomod.egg.DinosaurEgg}. */
     public static final RegistrySupplier<Item> EGG = ITEMS.register(
         "egg", () -> new EggItem(ModBlocks.EGG.get(), new Item.Properties().stacksTo(1)));
@@ -196,6 +200,9 @@ public final class ModItems {
     public static final RegistrySupplier<Item> BRACHIOSAURUS_SADDLE = ITEMS.register(
         "brachiosaurus_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.BRACHIOSAURUS, new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
 
+    public static final RegistrySupplier<Item> QUETZALCOATLUS_SADDLE = ITEMS.register(
+        "quetzalcoatlus_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.QUETZALCOATLUS, new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
+
     public static final RegistrySupplier<Item> RAW_MEAT = ITEMS.register(
         "raw_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.3F).build()).arch$tab(ModCreativeTabs.MAIN)));
 
@@ -269,6 +276,9 @@ public final class ModItems {
 
     public static final RegistrySupplier<Item> BRACHIOSAURUS_CREST = ITEMS.register(
         "brachiosaurus_crest", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> QUETZALCOATLUS_CREST = ITEMS.register(
+        "quetzalcoatlus_crest", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
     private ModItems() {
     }

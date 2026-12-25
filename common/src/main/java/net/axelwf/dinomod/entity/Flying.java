@@ -8,6 +8,7 @@ import net.axelwf.dinomod.entity.ai.WayFinder;
 import net.axelwf.dinomod.entity.hitbox.DinosaurPart;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -32,6 +33,11 @@ public final class Flying {
     /** Blocks per tick upwards right after leaving the ground. */
     private static final double LIFT = 0.42;
     private static final double HEADROOM = 2.5;
+    private static final int PARACHUTE_TICKS = 1200;
+    /** Bushes and fences do not bother its wings. In blocks at scale 1. */
+    private static final float LEAST_WING_HEIGHT = 3.0F;
+    /** Blocks per tick by which it sinks when it is too tired to hover. */
+    private static final double TIRED_SINK = 0.15;
     /** Looking further down than this while sprinting is a dive, in degrees. */
     private static final float DIVE_PITCH = 50.0F;
     /** Its way has to be this steep, and this many times faster than normal, to count as a dive. */
@@ -97,7 +103,23 @@ public final class Flying {
     public boolean canTakeOff() {
         return flight != null && dinosaur.growth().hasReached(DinosaurAction.TAKE_OFF.from()) && !dinosaur.isAirborne() && !dinosaur.isActing() && !dinosaur.isKnockedOut() && dinosaur.isAlive()
             && (dinosaur.onGround() || dinosaur.isAfloat())
-            && dinosaur.level().noBlockCollision(dinosaur, dinosaur.getBoundingBox().expandTowards(0.0, HEADROOM, 0.0));
+            && dinosaur.level().noBlockCollision(dinosaur, dinosaur.getBoundingBox().expandTowards(0.0, HEADROOM, 0.0)) && hasRoomForWings();
+    }
+
+    private boolean hasRoomForWings() {
+        if (flight.glider() == null) {
+            return true;
+        }
+        float scale = dinosaur.getScale();
+        AABB wings = dinosaur.getBoundingBox().inflate(flight.glider().around() * scale, 0.0, flight.glider().around() * scale);
+        return dinosaur.level().noBlockCollision(dinosaur, wings.setMinY(dinosaur.getY() + LEAST_WING_HEIGHT * scale).setMaxY(dinosaur.getY() + flight.glider().above() * scale));
+    }
+
+    /** The same for its rider, who hears about it when there is no room. */
+    public void takeOff(Player rider) {
+        if (!takeOff() && flight != null && !dinosaur.isAirborne() && !dinosaur.isActing() && (dinosaur.onGround() || dinosaur.isAfloat())) {
+            rider.displayClientMessage(Component.translatable("flying.dinomod.no_room", dinosaur.getName()), true);
+        }
     }
 
     /** Vaults into the air, on the server. */
@@ -188,6 +210,8 @@ public final class Flying {
             velocity = velocity.add(0.0, LIFT * Math.max(1.0 - (double) (dinosaur.actionTicks() - LIFT_OFF_TICK) / LIFT_TICKS, 0.0), 0.0);
         } else if (landing) {
             velocity = new Vec3(velocity.x, Math.min(velocity.y, -Math.min(MIN_SINK + height() * SINK_PER_BLOCK, MAX_SINK)), velocity.z);
+        } else if (hoverCost() > 0.0F && dinosaur.stamina().isExhausted() && isHovering(velocity)) {
+            velocity = velocity.subtract(0.0, TIRED_SINK, 0.0);
         }
     }
 
@@ -196,6 +220,11 @@ public final class Flying {
         Vec3 feet = dinosaur.position();
         HitResult hit = dinosaur.level().clip(new ClipContext(feet, feet.subtract(0.0, SINK_LOOK, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, dinosaur));
         return hit.getType() == HitResult.Type.MISS ? SINK_LOOK : feet.y - hit.getLocation().y;
+    }
+
+    /** Stamina a second of hovering costs, or 0 for those who rest meanwhile. */
+    float hoverCost() {
+        return flight == null || flight.glider() == null ? 0.0F : flight.glider().hoverCost();
     }
 
     /** Moves it in the air, on the side that is in charge of that. */
@@ -268,11 +297,15 @@ public final class Flying {
     void fall(Vec3 moved) {
         dinosaur.setAirborne(false);
         dinosaur.setDeltaMovement(moved);
+        if (flight.glider() != null) {
+            // Its wings are too big to let it drop like a stone.
+            dinosaur.floatDown(PARACHUTE_TICKS);
+        }
     }
 
     /** Whether it flies faster than normal by its own strength, and not because it dives. */
     boolean isHurrying(Vec3 moved) {
-        return moved.length() * TICKS_PER_SECOND > motion.speed() * SPRINT_PACE && !isDive(moved);
+        return moved.length() * TICKS_PER_SECOND > motion.speed() * SPRINT_PACE && !isDive(moved) && !(flight.glider() != null && FreeSteering.pitchOf(moved) >= flight.glider().pitch());
     }
 
     boolean isHovering(Vec3 moved) {

@@ -21,6 +21,7 @@ import net.axelwf.dinomod.entity.MegalodonEntity;
 import net.axelwf.dinomod.entity.ParasaurolophusEntity;
 import net.axelwf.dinomod.entity.PteranodonEntity;
 import net.axelwf.dinomod.entity.PulmonoscorpiusEntity;
+import net.axelwf.dinomod.entity.QuetzalcoatlusEntity;
 import net.axelwf.dinomod.entity.SmilodonEntity;
 import net.axelwf.dinomod.entity.SpinosaurusEntity;
 import net.axelwf.dinomod.entity.StegosaurusEntity;
@@ -228,8 +229,17 @@ public final class ModEntityTypes {
             .updateInterval(Integer.MAX_VALUE)
             .build("falling_tree"));
 
+    /** Its neck and its head reach high above that, so that it still gets under a branch. */
+    public static final RegistrySupplier<EntityType<QuetzalcoatlusEntity>> QUETZALCOATLUS = ENTITY_TYPES.register(
+        "quetzalcoatlus", () -> EntityType.Builder.of(QuetzalcoatlusEntity::new, MobCategory.CREATURE)
+            .sized(2.8F, 6.5F)
+            .eyeHeight(8.0F)
+            .nameTagOffset(10.0F)
+            .clientTrackingRange(14)
+            .build("quetzalcoatlus"));
+
     public static List<Supplier<? extends EntityType<? extends DinosaurEntity>>> dinosaurs() {
-        return List.of(TYRANNOSAURUS, UTAHRAPTOR, PTERANODON, SPINOSAURUS, MEGALODON, TRICERATOPS, PARASAUROLOPHUS, ANKYLOSAURUS, STEGOSAURUS, ALLOSAURUS, ARGENTAVIS, CHIMERARACHNE, PULMONOSCORPIUS, COMPSOGNATHUS, SMILODON, MAMMOTH, MEGALOCEROS, DEINOSUCHUS, BRACHIOSAURUS);
+        return List.of(TYRANNOSAURUS, UTAHRAPTOR, PTERANODON, SPINOSAURUS, MEGALODON, TRICERATOPS, PARASAUROLOPHUS, ANKYLOSAURUS, STEGOSAURUS, ALLOSAURUS, ARGENTAVIS, CHIMERARACHNE, PULMONOSCORPIUS, COMPSOGNATHUS, SMILODON, MAMMOTH, MEGALOCEROS, DEINOSUCHUS, BRACHIOSAURUS, QUETZALCOATLUS);
     }
 
     private ModEntityTypes() {
@@ -256,5 +266,6 @@ public final class ModEntityTypes {
         EntityAttributeRegistry.register(MEGALOCEROS, MegalocerosEntity::createAttributes);
         EntityAttributeRegistry.register(DEINOSUCHUS, DeinosuchusEntity::createAttributes);
         EntityAttributeRegistry.register(BRACHIOSAURUS, BrachiosaurusEntity::createAttributes);
+        EntityAttributeRegistry.register(QUETZALCOATLUS, QuetzalcoatlusEntity::createAttributes);
     }
 }

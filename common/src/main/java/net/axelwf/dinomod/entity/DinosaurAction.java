@@ -136,7 +136,15 @@ public enum DinosaurAction {
     /** Like {@link #GRAZE}, for those whose animation of that name is for treetops. */
     GRAZE_LOW("graze_low", true),
     /** Tearing leaves out of a treetop, see {@link Browsing}. */
-    BROWSE("graze", true);
+    BROWSE("graze", true),
+    /** Taking something small into its mouth, and letting it slide down its throat. See {@link Swallowing}. */
+    PECK_UP("peck_up", true),
+    SWALLOW("swallow", true),
+    /** Reaching for the ropes of its net in the air, and letting go of them. Only moves the legs. See {@link Slinging}. */
+    NET_GRAB("net_grab", false),
+    NET_DROP("net_drop", false),
+    /** Knocking away whoever stands at its feet with a folded wing, see {@link Blow}. */
+    WING_BLOW("wing_blow", true, 8, 11);
 
     /** When the body hits the ground while passing out. */
     public static final int FALL_IMPACT_TICK = 31;

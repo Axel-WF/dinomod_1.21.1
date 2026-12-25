@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "dinomod:plains",
+    "dinomod:sunflower_plains",
+    "minecraft:plains",
+    "minecraft:sunflower_plains",
+    "dinomod:fern_prairie",
+    "dinomod:savanna",
+    "dinomod:savanna_plateau",
+    "dinomod:windswept_savanna",
+    "minecraft:savanna",
+    "minecraft:savanna_plateau",
+    "minecraft:windswept_savanna",
+    "dinomod:swamp",
+    "dinomod:mangrove_swamp",
+    "minecraft:swamp",
+    "minecraft:mangrove_swamp",
+    "dinomod:floodplain"
+  ]
+}
