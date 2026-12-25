@@ -72,6 +72,9 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
     /** Length of each part of those that wind, in blocks at scale 1. */
     private static final float SEGMENT = 0.375F;
     private static final float TINY_VOLUME = 0.15F;
+    /** From how many blocks away players see a tiny one, and one that glows. */
+    private static final double TINY_SEEN = 40.0;
+    private static final double GLOW_SEEN = 64.0;
 
     /** Asked for long before the constructor of this class runs, so it must have no value here. */
     private @Nullable SimpleAnimal kind;
@@ -196,8 +199,20 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
 
     @Override
     public float glow(int region, float partialTick) {
-        SimpleAnimal.Lantern lantern = habits().lantern();
+        SimpleAnimal.Lantern lantern = lantern();
         return lantern != null && lantern.region() == region ? lantern.brightness(this, partialTick) : 0.0F;
+    }
+
+    @Override
+    public @Nullable SimpleAnimal.Lantern lantern() {
+        return habits().lantern();
+    }
+
+    /** By its size alone nobody would see a tiny one from more than a few blocks away. */
+    @Override
+    public boolean shouldRenderAtSqrDistance(double distance) {
+        double seen = (lantern() != null && Flit.isNight(level()) ? GLOW_SEEN : TINY_SEEN) * getViewScale();
+        return kind().species().isTiny() && distance < seen * seen || super.shouldRenderAtSqrDistance(distance);
     }
 
     /** Whoever has a shell stays where it is. */

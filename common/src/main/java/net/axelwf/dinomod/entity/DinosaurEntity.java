@@ -2456,6 +2456,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     protected void afterStrike(LivingEntity target) {
     }
 
+    /** What on it has a halo by night, or null. */
+    public @Nullable SimpleAnimal.Lantern lantern() {
+        return null;
+    }
+
     /** How much one of its color regions glows right now, from 0 to 1. */
     public float glow(int region, float partialTick) {
         return 0.0F;

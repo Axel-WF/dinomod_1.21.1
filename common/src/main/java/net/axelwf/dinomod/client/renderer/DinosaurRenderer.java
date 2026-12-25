@@ -39,6 +39,7 @@ public class DinosaurRenderer<T extends DinosaurEntity> extends MobRenderer<T, D
         this.textures = RegionTextures.load(context.getResourceManager(), species.name(), DinosaurSpecies.texturePath(species.name()), DinosaurSpecies.regionMapPath(species.name()),
             species.palette()::uses, geometry);
         textures.regions().forEach(region -> addLayer(new RegionLayer<>(this, region)));
+        addLayer(new HaloLayer<>(this, context.getEntityRenderDispatcher()));
         for (Overlay overlay : overlays) {
             addLayer(new OverlayLayer<>(this, species, overlay));
         }

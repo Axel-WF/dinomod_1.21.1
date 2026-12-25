@@ -113,7 +113,7 @@ The [critters](../README.md#critters) are all in these lists as well:
 
 | Biomes | On land and in the air | In the water |
 |---|---|---|
-| Plains, meadow, flower forest | Kalligramma, Titanomyrma | |
+| Plains, meadow, flower forest | Kalligramma, Titanomyrma. In the meadow Protoluciola | |
 | Forests, ginkgo grove | Confuciusornis, Protoluciola, Anurognathus, Titanomyrma. In the dark forest Deinogalerix and Arthropleura | |
 | Cherry grove | Confuciusornis, Kalligramma, Protoluciola | |
 | Redwood forest | Confuciusornis, Arthropleura, Protoluciola, Deinogalerix | |
@@ -121,7 +121,7 @@ The [critters](../README.md#critters) are all in these lists as well:
 | Hot springs | Confuciusornis, Deinogalerix, Protoluciola, Anurognathus | Keichousaurus |
 | Jungles, misty valley | Beelzebufo, Arthropleura, Meganeura, Titanomyrma | |
 | Swamps, floodplain | Beelzebufo, Arthropleura, Meganeura, Protoluciola, Anurognathus. In the floodplain Proganochelys | Cephalaspis, Eurypterus. In the floodplain Keichousaurus |
-| Rivers | Meganeura, Anurognathus | Cephalaspis, Eurypterus |
+| Rivers | Meganeura, Anurognathus, Protoluciola | Cephalaspis, Eurypterus |
 | Savannas, araucaria highlands | Proganochelys, Titanomyrma. In the highlands Confuciusornis | |
 | Deserts, bone desert, tar pits | Proganochelys | |
 | Badlands | Titanomyrma | |

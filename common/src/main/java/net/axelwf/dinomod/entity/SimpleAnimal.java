@@ -109,26 +109,32 @@ public record SimpleAnimal(DinosaurSpecies species, Box box, Life life, HandTami
     }
 
     /**
-     * It glows by night, brightly for a moment and then hardly.
+     * It pulses softly by night, each one at its own time, and has a halo around it.
      *
-     * @param region the color region that does
-     * @param period ticks from one time to the next
+     * @param region the color region that glows
+     * @param bone the middle of the halo
+     * @param halo how wide that is, in blocks
+     * @param period ticks from one pulse to the next. For each one it is a little different
      */
-    public record Lantern(int region, int period) {
-        /** Shares of the time between two flashes: when it is brightest, when it is over, and how far apart those of a swarm are. */
-        private static final float BRIGHTEST = 0.05F;
-        private static final float OUT = 0.25F;
-        private static final float SPREAD = 0.15F;
-        private static final float LEAST = 0.12F;
+    public record Lantern(int region, String bone, float halo, int period) {
+        /** Shares of the time of a pulse: it is bright from the first to the second, and dark from the third on. */
+        private static final float BRIGHT = 0.18F;
+        private static final float FADES = 0.66F;
+        private static final float DARK = 0.88F;
+        private static final float LEAST = 0.1F;
+        /** Spreads numbers that follow each other evenly between 0 and 1. */
+        private static final double GOLDEN = 0.618034;
+        private static final double VARIATION = 0.3;
 
         /** From 0 to 1. */
         float brightness(DinosaurEntity dinosaur, float partialTick) {
             if (!Flit.isNight(dinosaur.level())) {
                 return 0.0F;
             }
-            // Each a little later than the others, so that a swarm blinks like a wave.
-            float cycle = Mth.frac((dinosaur.level().getGameTime() % (period * 1000L) + partialTick) / period + dinosaur.getId() * 37 % 100 * SPREAD / 100.0F);
-            return Math.max(cycle < BRIGHTEST ? cycle / BRIGHTEST : 1.0F - (cycle - BRIGHTEST) / (OUT - BRIGHTEST), LEAST);
+            double own = Mth.frac(dinosaur.getId() * GOLDEN);
+            float part = (float) Mth.frac((dinosaur.level().getGameTime() + partialTick) / (period * (1.0 + VARIATION * own)) + own);
+            float light = part < BRIGHT ? part / BRIGHT : 1.0F - Mth.clamp((part - FADES) / (DARK - FADES), 0.0F, 1.0F);
+            return Mth.lerp(light * light * (3.0F - 2.0F * light), LEAST, 1.0F);
         }
     }
 

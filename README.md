@@ -766,7 +766,7 @@ Ten more on land and in the air, and ten in the water. They have all systems of 
 |---|---|---|---|---|---|
 | Meganeura | A giant dragonfly | Swamps, rivers, jungles, close to water | 2 times spider eyes | Seldom a phantom membrane | Flies off |
 | Kalligramma | A butterfly with eyes on its wings | Meadows, plains, cherry groves, flower forests | 2 times any small flower | | Flies off |
-| Protoluciola | A firefly | Swamps, forests, cherry groves, taigas | Sugar or glow berries, once | Seldom glowstone dust | Flies off |
+| Protoluciola | A firefly, in swarms of 8 to 14 | Swamps, rivers, meadows, forests, cherry groves, taigas | Sugar or glow berries, once | Seldom glowstone dust | Flies off |
 | Anurognathus | A fluffy pterosaur, small as a bat | Forests, swamps, rivers, hot springs | 2 times spider eyes | | Flies off |
 | Titanomyrma | A giant ant, in lines. Few are queens with wings | Forests, plains, savannas, jungles, badlands | 2 times sugar or honey | | All of them bite |
 | Confuciusornis | A bird. Males have two long ribbons | Forests, cherry groves, taigas, araucaria highlands | 2 times seeds. Sneak up to it | 1 to 2 feathers, 0 to 1 raw meat | The flock flies off |
@@ -787,7 +787,7 @@ Ten more on land and in the air, and ten in the water. They have all systems of 
 
 - **The first five are tiny** (`isTiny`). There are many of them, so they have none of what nobody would notice: no torpor, so tranquilizers do nothing, no hunger, no orders, no place in your herd and no nests.
 - **A tame tiny one lives where you won it over,** up to 8 blocks around that place, and so do its young. It never disappears, so you can keep butterflies and fireflies in a garden or behind glass. Right-click it to turn on the breed mode. They come when you hold their food.
-- **By night** the Protoluciola blinks and the Anurognathus hunts. By day they sit in the grass and hang on trunks. The other two in the air sleep by night.
+- **By night** the Protoluciola glows, a warm spark that pulses softly and is seen from more than 40 blocks away, and the Anurognathus hunts. By day they sit in the grass and hang on trunks. The other two in the air sleep by night.
 - They grow up in 8 to 30 minutes. The Confuciusornis, the Beelzebufo and the Proganochelys lay eggs and have [wild nests](docs/SPAWNING.md#in-the-world), all others bear their young.
 - The Keichousaurus comes ashore on sunny days. When one lies in the sun, the others follow.
 - Those that roll up take a quarter of the damage while they are closed.
