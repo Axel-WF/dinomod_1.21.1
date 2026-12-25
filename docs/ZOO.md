@@ -118,10 +118,11 @@ One per species, made by the session for the dinosaurs. The steps are those in [
 
 - **Files:** `geo/entity/<species>_skeleton.geo.json` and `textures/entity/<species>_skeleton.png`. The stand looks for these files, and there is no list of species in the code. Both have to be there.
 - **The same bone names, parents, pivots and size** as in the living model. Bones may be missing or empty.
-- Until a species has its skeleton, the stand only offers it embalmed.
+- **Done for all 34 species**, see the section "Skeleton" in [MODEL_GUIDE.md](MODEL_GUIDE.md). A new one is only offered embalmed until it has its own.
+- What only one sex has, has the same bone names as in the living model.
 - **Pteranodon and Argentavis** can also hang from the ceiling, in flight.
-- **Chimerarachne and Pulmonoscorpius** have no bones. Suggestion: an empty, pale shell, like one they have shed.
-- **Megalodon:** sharks have cartilage instead of bones, and only teeth and jaws last. Suggestion: his giant jaws, open, big enough to stand in.
+- **Chimerarachne and Pulmonoscorpius** have no bones, so theirs is an empty, pale shell. It is open, so both sides of its faces have to be drawn.
+- **Megalodon:** only his giant jaws, because sharks have cartilage instead of bones.
 
 ## Fossils
 
@@ -145,13 +146,13 @@ From its wiki, [fossils](https://wiki.cobblemon.com/index.php/Fossil) and [dig s
 
 | Land | Looks like | Blocks | Fossils |
 |---|---|---|---|
-| Deserts, badlands, beaches | Ribs in the sand | Sand | Allosaurus, Ankylosaurus, Pulmonoscorpius |
-| Plains, savannas | A hollow in the grass | Gravel | Triceratops, Stegosaurus, Parasaurolophus, Brachiosaurus, Tyrannosaurus |
-| Forests, taigas | Under the roots of a fallen tree | Gravel | Utahraptor, Compsognathus, Stegosaurus, Allosaurus, Tyrannosaurus |
-| Swamps, jungles, rivers | A washed out bank | Gravel | Spinosaurus, Deinosuchus, Parasaurolophus |
+| Deserts, badlands, beaches | Ribs in the sand | Sand | Allosaurus, Ankylosaurus, Pulmonoscorpius, Priosphenodon, Lystrosaurus |
+| Plains, savannas | A hollow in the grass | Gravel | Triceratops, Stegosaurus, Parasaurolophus, Brachiosaurus, Tyrannosaurus, Doedicurus, Aurochs, Dodo, Ceratogaulus |
+| Forests, taigas | Under the roots of a fallen tree | Gravel | Utahraptor, Compsognathus, Stegosaurus, Allosaurus, Tyrannosaurus, Pachycephalosaurus, Leptictidium, Ailuravus |
+| Swamps, jungles, rivers | A washed out bank | Gravel | Spinosaurus, Deinosuchus, Parasaurolophus, Quetzalcoatlus, Geiseltaliellus, Diplocaulus |
 | Snow lands | Bones in the ice | Gravel | Mammoth, Smilodon, Megaloceros |
-| Mountains, stony shores | A crack in the rock | Gravel | Pteranodon, Argentavis, Ankylosaurus |
-| Oceans | A giant jaw on the sea floor | Gravel, sand in warm seas | Megalodon |
+| Mountains, stony shores | A crack in the rock | Gravel | Pteranodon, Argentavis, Ankylosaurus, Myotragus, Nuralagus |
+| Oceans | A giant jaw on the sea floor | Gravel, sand in warm seas | Megalodon, Leptolepis |
 | Caves | A dry corner | Gravel | Chimerarachne, Pulmonoscorpius |
 | Bone desert | The giant skeletons that are there already | Sand | **All of them** |
 
@@ -168,7 +169,7 @@ From its wiki, [fossils](https://wiki.cobblemon.com/index.php/Fossil) and [dig s
 - The blocks are vanilla's, as in `SkeletonFeature`.
 - Suspicious sand and gravel fall and break when nothing is below them, and what is inside is lost. So the site always puts something solid under them.
 - One loot table for each land, plus one for the block with the fossil that is always there. Data packs can change them.
-- **The game rolls the loot when somebody starts brushing.** So a species only joins the tables when its skeleton is finished, and sites that exist already have it from then on.
+- **The game rolls the loot when somebody starts brushing.** So a new species only joins the tables when its skeleton is finished, and sites that exist already have it from then on.
 
 ## Later
 
@@ -182,7 +183,7 @@ From its wiki, [fossils](https://wiki.cobblemon.com/index.php/Fossil) and [dig s
 1. Fence, gate, lamps, warning signs and clear glass. **Done**
 2. Paddock station with the four problems above, and the trough
 3. Skeleton stand with the embalmed look, for all species at once
-4. Skeletons, in groups from the session for the dinosaurs. They do not have to wait for the stand
-5. Fossils and dig sites, as soon as the first group is in
+4. Skeletons. **Done**
+5. Fossils and dig sites
 6. Aquarium glass and a tank for the Megalodon
 7. Aviary and visitors
