@@ -17,6 +17,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
@@ -28,12 +29,16 @@ import net.minecraft.world.phys.Vec3;
 public class DinosaurRenderer<T extends DinosaurEntity> extends MobRenderer<T, DinosaurModel<T>> {
     private final RegionTextures textures;
 
-    public DinosaurRenderer(EntityRendererProvider.Context context, DinosaurSpecies species, float shadowRadius) {
+    /** @param overlays pictures over its skin that only show now and then, the lowest one first */
+    public DinosaurRenderer(EntityRendererProvider.Context context, DinosaurSpecies species, float shadowRadius, Overlay... overlays) {
         super(context, loadModel(context.getResourceManager(), species), shadowRadius);
         JsonObject geometry = read(context.getResourceManager(), DinosaurSpecies.geometryPath(species.name()));
         this.textures = RegionTextures.load(context.getResourceManager(), species.name(), DinosaurSpecies.texturePath(species.name()), DinosaurSpecies.regionMapPath(species.name()),
             species.palette()::uses, geometry);
         textures.regions().forEach(region -> addLayer(new RegionLayer<>(this, region)));
+        for (Overlay overlay : overlays) {
+            addLayer(new OverlayLayer<>(this, species, overlay));
+        }
         addLayer(new WoundLayer<>(this, WoundTextures.load(context.getResourceManager(), species, geometry)));
         addLayer(new SaddleLayer<>(this, BedrockGeometry.bake(read(context.getResourceManager(), DinosaurSpecies.saddleGeometryPath(species.name()))),
             DinoMod.id(DinosaurSpecies.saddleTexturePath(species.name()))));
@@ -96,6 +101,12 @@ public class DinosaurRenderer<T extends DinosaurEntity> extends MobRenderer<T, D
     @Override
     protected float getFlipDegrees(T entity) {
         return entity.isKnockedOut() ? 0.0F : super.getFlipDegrees(entity);
+    }
+
+    /** Where males and females look different, their names say what they are as well. */
+    @Override
+    protected void renderNameTag(T entity, Component name, PoseStack pose, MultiBufferSource buffers, int light, float partialTick) {
+        super.renderNameTag(entity, entity.dimorphism().isVisible() ? Component.empty().append(name).append(entity.isFemale() ? " \u2640" : " \u2642") : name, pose, buffers, light, partialTick);
     }
 
     /** The crosshair rests on a part, never on the dinosaur itself. */

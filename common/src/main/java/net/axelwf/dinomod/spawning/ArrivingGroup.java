@@ -25,6 +25,8 @@ final class ArrivingGroup {
     /** How many there are without the young ones of its rule, and with them. */
     private final int grown;
     private final int size;
+    /** How many of the grown ones are male, or -1 if that is up to chance. They come first. */
+    private final int males;
     private final boolean settled;
     private int placed;
 
@@ -38,6 +40,7 @@ final class ArrivingGroup {
         this.first = first;
         this.grown = size;
         this.size = size + rule.young().map(young -> young.number(level.random, size)).orElse(0);
+        this.males = rule.males().map(males -> males.number(level.random, size)).orElse(-1);
         this.settled = settled;
     }
 
@@ -45,13 +48,15 @@ final class ArrivingGroup {
     boolean placeNext() {
         if (placed == 0) {
             add(first);
+            chooseSex(first);
         } else if (rule.species().create(level) instanceof DinosaurEntity next && settle(next)) {
             add(next);
+            chooseSex(next);
             if (rule.young().isPresent()) {
                 SpawnRule.Young young = rule.young().get();
                 if (placed >= grown) {
                     grow(next, young.youngest(), young.oldest());
-                } else if (placed == 1) {
+                } else if (placed == 1 && males < 0) {
                     next.setFemale(!first.isFemale());
                 }
             } else if (placed >= FAMILY - 1 && level.random.nextFloat() < YOUNG_CHANCE) {
@@ -60,6 +65,12 @@ final class ArrivingGroup {
             }
         }
         return ++placed < size;
+    }
+
+    private void chooseSex(DinosaurEntity dinosaur) {
+        if (males >= 0 && placed < grown) {
+            dinosaur.setFemale(placed >= males);
+        }
     }
 
     private void grow(DinosaurEntity young, float youngest, float oldest) {

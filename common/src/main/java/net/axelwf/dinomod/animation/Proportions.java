@@ -5,7 +5,7 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-/** Gives one growing dinosaur its big head and short legs, and keeps both where they belong: on the ground, and out of it. */
+/** Gives one growing dinosaur its big head and short legs, and keeps both where they belong: on the ground, and out of it. Also gives each sex its own shape. */
 public final class Proportions {
     /** How often the neck may bend to get the head out of the ground. Each time gets much closer. */
     private static final int LIFTS = 3;
@@ -17,15 +17,21 @@ public final class Proportions {
     private float grown = 1.0F;
     /** Only while it grows. */
     private Matrix4f @Nullable [] frames;
+    /** Size of each bone compared to the model, apart from its age. Null if it looks like that. */
+    private float @Nullable [] own;
 
     public Proportions(NewbornShape newborn) {
         this.newborn = newborn;
         this.skeleton = newborn.skeleton;
     }
 
-    /** @param grown from 0 for a newborn to 1 for an adult */
-    public void setGrown(float grown) {
+    /**
+     * @param grown from 0 for a newborn to 1 for an adult
+     * @param own what its sex changes, see {@link SexShape}, or null
+     */
+    public void set(float grown, float @Nullable [] own) {
         this.grown = grown;
+        this.own = own;
         if (grown == 1.0F) {
             frames = null;
         } else if (frames == null) {
@@ -33,9 +39,10 @@ public final class Proportions {
         }
     }
 
-    /** Size of a bone compared to the same one of an adult, apart from the scale of the whole dinosaur. */
+    /** Size of a bone compared to the model, apart from the scale of the whole dinosaur. 0 for what it does not have. */
     public float size(int bone) {
-        return Mth.lerp(grown, newborn.sizes[bone], 1.0F);
+        float size = Mth.lerp(grown, newborn.sizes[bone], 1.0F);
+        return own == null ? size : size * own[bone];
     }
 
     /** The same for the legs, or 1 without any. */
@@ -50,6 +57,9 @@ public final class Proportions {
      */
     public void apply(Pose pose, float grounded) {
         if (frames == null) {
+            if (own != null) {
+                resize(pose);
+            }
             return;
         }
         if (newborn.soles.length == 0 || grounded <= 0.0F) {
@@ -77,7 +87,8 @@ public final class Proportions {
     private void resize(Pose pose) {
         for (int i = 0; i < newborn.sizes.length; i++) {
             int parent = skeleton.bones().get(i).parent();
-            pose.resize(i, parent < 0 ? size(i) : size(i) / size(parent));
+            float whole = parent < 0 ? 1.0F : size(parent);
+            pose.resize(i, whole == 0.0F ? 0.0F : size(i) / whole);
             pose.raise(i, -newborn.sunken[i] * (1.0F - grown));
         }
     }

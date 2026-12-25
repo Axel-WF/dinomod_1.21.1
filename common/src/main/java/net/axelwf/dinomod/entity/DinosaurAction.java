@@ -98,7 +98,17 @@ public enum DinosaurAction {
     FELL("fell", true),
     /** Picking a log up to carry it, and laying it down again. */
     LOAD("load", true),
-    UNLOAD("unload", true);
+    UNLOAD("unload", true),
+    /** Hitting the ground with a hoof, as the last warning. */
+    STAMP("stamp", true),
+    /** Shaking off what falls off now and then, see {@link Shedding}. */
+    SHED("shed", true),
+    /** A young one jumps for joy. */
+    LEAP("leap", true),
+    /** Two of them measure their strength, see {@link net.axelwf.dinomod.entity.ai.SparGoal}: they run into each other, push, and let go. */
+    SPAR_START("spar_start", true),
+    SPAR("spar", true),
+    SPAR_END("spar_end", true);
 
     /** When the body hits the ground while passing out. */
     public static final int FALL_IMPACT_TICK = 31;
@@ -141,12 +151,12 @@ public enum DinosaurAction {
 
     /** Whether it goes on until something else happens. */
     public boolean isEndless() {
-        return this == TUMBLE || this == BURIED;
+        return this == TUMBLE || this == BURIED || this == SPAR;
     }
 
     /** Whether another one follows that starts in its last pose. */
     public boolean leadsOn() {
-        return this == SEIZE || this == DIG_IN;
+        return this == SEIZE || this == DIG_IN || this == SPAR_START;
     }
 
     /** The tick of the animation it starts at. */
@@ -156,12 +166,12 @@ public enum DinosaurAction {
 
     /** Whether it stops doing this for anything else. */
     public boolean isIdle() {
-        return this == GRAZE;
+        return this == GRAZE || this == SHED || this == LEAP || this == SPAR_START || this == SPAR || this == SPAR_END;
     }
 
     /** Whether it chirps, hoots or growls to warn somebody. */
     boolean isWarning() {
-        return this == WARN || this == WARN_FROM_SHOULDER || this == GROWL;
+        return this == WARN || this == WARN_FROM_SHOULDER || this == GROWL || this == STAMP;
     }
 
     /** Whether it hits what is behind it instead of what is in front. In a spin, that is what was in front before. */

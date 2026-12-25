@@ -93,7 +93,7 @@ What the block decides is in `RosterHost`: how many places there are, who fits, 
 
 ## Hand feeding
 
-For mammals and other small animals that lay no eggs. **Built** (`HandFeeding`), for the Smilodon and the Mammoth. How it works for the player is in the [README](../README.md#feeding-by-hand).
+For mammals and other small animals that lay no eggs. **Built** (`HandFeeding`), for the Smilodon, the Mammoth and the Megaloceros. How it works for the player is in the [README](../README.md#feeding-by-hand).
 
 Decided by the owner:
 
@@ -105,7 +105,7 @@ Decided by the owner:
 
 For the next mammal, first values:
 
-- The Smilodon needs 5 meals and the Mammoth 8, Doedicurus about 10. That, the pause, what one costs in a herd and how its young whimper are in its `Mammal`.
+- The Smilodon needs 5 meals, the Megaloceros 6 and the Mammoth 8, Doedicurus about 10. That, the pause, what one costs in a herd and how its young whimper are in its `Mammal`.
 - In its goals it needs the `LostGoal`. In its class `social` has to be true, or its parents are nobody to it.
 - Its spawn rule says how many young come with a pair, see [SPAWNING.md](SPAWNING.md#who-lives-where). Nothing but a young one ever makes a tame one, so do not make them too rare.
 - Megalodons are no mammals and lay no eggs either. How to get one is open.
@@ -169,7 +169,7 @@ The offering decides who comes. Most trophies have no other use yet, see [LOOT.m
 |---|---|---|---|
 | Predators | Teeth, sickle claw | Utahraptors, then Tyrannosaurus | Now |
 | Herbivores | Horns, tail club | A stampede that does not run away this time | Now |
-| Mammals | Saber teeth, tusks | Mammoths, Smilodons and others | Now, better with more mammals |
+| Mammals | Saber teeth, tusks, antlers | Mammoths, Smilodons, Megaloceros and others | Now |
 | Insects | Stinger, silk | Swarms, out of the ground | Needs more than the Chimerarachne |
 | Mixed | One of each | Everybody. The finale | Last |
 

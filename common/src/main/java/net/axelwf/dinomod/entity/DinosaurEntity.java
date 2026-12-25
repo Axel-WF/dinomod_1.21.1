@@ -135,6 +135,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private static final EntityDataAccessor<Integer> CARRIED = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.INT);
     /** The log it carries home, see {@link Haul}. */
     private static final EntityDataAccessor<ItemStack> HAUL = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.ITEM_STACK);
+    /** How far what it has shed is grown back, in percent, see {@link Shedding}. */
+    private static final EntityDataAccessor<Byte> SHED = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BYTE);
     private static final String FEMALE_TAG = "Female";
     private static final DinosaurColor[] ALL_COLORS = DinosaurColor.values();
     private static final String COLORS_TAG = "Colors";
@@ -208,12 +210,16 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private final Matrix4f[] frames;
     private final int seatBone;
     private final List<DinosaurPart> parts;
+    /** Those of them it really has, see {@link Dimorphism}. */
+    private List<DinosaurPart> ownParts;
     /** Only on clients, and only with legs. */
     private final @Nullable FootPlanter footPlanter;
     private final Set<Entity> bitten = new HashSet<>();
     /** Whether it bends down for food. On the server only. */
     private boolean pickingUp;
     private final TreeBreaker trees = new TreeBreaker(this);
+    private final Dimorphism dimorphism;
+    private final Shedding shedding = new Shedding(this);
     private final Growth growth;
     private final Torpor torpor;
     private final Stamina stamina;
@@ -267,6 +273,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         this.animator = new DinosaurAnimator(species.animations(), NECK_BONES.stream().filter(species.skeleton()::has).mapToInt(species.skeleton()::index).toArray(),
             species.walkStride(), species.runStride(), species.charge() == null ? 0.0F : species.charge().stride(), species.swimStride(), species.dive() == null ? 0.0F : species.dive().stride(),
             species.flight() == null ? 0.0F : species.flight().motion().speed() / TICKS_PER_SECOND, hide() == null || hide().stalk() == null ? 0.0F : hide().stalk().stride());
+        this.dimorphism = new Dimorphism(this, species);
         this.growth = new Growth(this, species.growthMinutes());
         this.torpor = new Torpor(this, species.maxTorpor());
         this.stamina = new Stamina(this, species.maxStamina());
@@ -293,6 +300,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         this.parts = species.hitboxes().boxes().stream()
             .map(box -> new DinosaurPart(this, box.region(), box.bone(), dimensions(box.standing()), dimensions(box.lying()), dimensions(box.free().size())))
             .toList();
+        this.ownParts = parts;
+        reshape();
         // Reserves consecutive ids, so client and server agree on the parts' ids without sending them.
         setId(EntityAccessor.dinomod$entityCounter().getAndAdd(parts.size() + 1) + 1);
         inventory.addListener(container -> entityData.set(PACKED, !container.isEmpty()));
@@ -333,6 +342,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         builder.define(DRIVER, Riding.NOBODY);
         builder.define(CARRIED, Grasping.NOBODY);
         builder.define(HAUL, ItemStack.EMPTY);
+        builder.define(SHED, (byte) 100);
     }
 
     @Override
@@ -357,8 +367,10 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             }
         } else if (CHARGING.equals(key) && isCharging()) {
             charging.begin();
+        } else if (FEMALE.equals(key) || SHED.equals(key)) {
+            reshape();
         } else if (GROWN.equals(key)) {
-            proportions.setGrown(grownShare());
+            reshape();
             flying.setPace(growth.pace());
             diving.setPace(growth.pace());
         } else if (HOST.equals(key)) {
@@ -366,10 +378,21 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         }
     }
 
+    /** Something about the size of its bones has changed. */
+    private void reshape() {
+        proportions.set(grownShare(), dimorphism.shape());
+        if (dimorphism.isVisible()) {
+            ownParts = parts.stream().filter(part -> boneSize(part.bone()) > 0.0F).toList();
+            // The boxes follow in the next tick.
+            partScale = 0.0F;
+        }
+    }
+
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         growth.save(tag);
+        shedding.save(tag);
         torpor.save(tag);
         stamina.save(tag);
         food.save(tag);
@@ -394,7 +417,10 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        // Those from before there were females get one or the other for good.
+        entityData.set(FEMALE, tag.contains(FEMALE_TAG) ? tag.getBoolean(FEMALE_TAG) : (getUUID().getLeastSignificantBits() & 1L) == 0L);
         growth.load(tag);
+        shedding.load(tag);
         torpor.load(tag);
         stamina.load(tag);
         food.load(tag);
@@ -412,8 +438,6 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         stealing.load(tag);
         perching.load(tag);
         loadColors(tag);
-        // Those from before there were females get one or the other for good.
-        setFemale(tag.contains(FEMALE_TAG) ? tag.getBoolean(FEMALE_TAG) : (getUUID().getLeastSignificantBits() & 1L) == 0L);
         ContainerHelper.loadAllItems(tag, inventory.getItems(), registryAccess());
         inventory.setChanged();
     }
@@ -427,7 +451,13 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     }
 
     public List<DinosaurPart> parts() {
-        return parts;
+        return ownParts;
+    }
+
+    /** The part with this id, or null. */
+    public @Nullable DinosaurPart part(int id) {
+        int index = id - getId() - 1;
+        return index >= 0 && index < parts.size() ? parts.get(index) : null;
     }
 
     /** Box around all parts. */
@@ -438,7 +468,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** Whether any part of the body reaches into the area. */
     public boolean touches(AABB area) {
         if (partBounds().intersects(area)) {
-            for (DinosaurPart part : parts) {
+            for (DinosaurPart part : ownParts) {
                 if (part.getBoundingBox().intersects(area)) {
                     return true;
                 }
@@ -480,9 +510,9 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     }
 
     private DinosaurPart closestPart(Vec3 from, Predicate<DinosaurPart> wanted) {
-        DinosaurPart closest = parts.getFirst();
+        DinosaurPart closest = ownParts.getFirst();
         double distance = Double.POSITIVE_INFINITY;
-        for (DinosaurPart part : parts) {
+        for (DinosaurPart part : ownParts) {
             double partDistance = part.getBoundingBox().distanceToSqr(from);
             if (partDistance < distance && wanted.test(part)) {
                 distance = partDistance;
@@ -598,7 +628,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         entityData.set(GROWN, share);
     }
 
-    /** Size of a bone compared to the same one of an adult at the same scale. */
+    /** Size of a bone compared to the one of the model at the same scale. 0 for what this one does not have. */
     public float boneSize(int bone) {
         return proportions.size(bone);
     }
@@ -636,6 +666,22 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return child;
     }
 
+    public Dimorphism dimorphism() {
+        return dimorphism;
+    }
+
+    public Shedding shedding() {
+        return shedding;
+    }
+
+    float shedShare() {
+        return entityData.get(SHED) / 100.0F;
+    }
+
+    void syncShed(float share) {
+        entityData.set(SHED, (byte) Mth.floor(share * 100.0F));
+    }
+
     public Torpor torpor() {
         return torpor;
     }
@@ -671,7 +717,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     }
 
     public Attacks attacks() {
-        return species.attacks();
+        return dimorphism.attacks(species.attacks());
     }
 
     /** Whether plant eaters run from it: it eats meat, is awake and old enough, too big to fly, and too big for a shoulder. */
@@ -918,8 +964,14 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return entityData.get(FEMALE);
     }
 
+    /** It stays as hurt as it was. */
     public void setFemale(boolean female) {
+        float health = getHealth() / getMaxHealth();
         entityData.set(FEMALE, female);
+        if (dimorphism.isVisible()) {
+            dimorphism.apply();
+            setHealth(health * getMaxHealth());
+        }
     }
 
     /** Gives it a coat like one from the wild. */
@@ -1723,6 +1775,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             }
         } else {
             growth.tick();
+            shedding.tick();
             might.tick();
             visit.tick();
             torpor.tick();
@@ -1880,7 +1933,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             return;
         }
         (action.isWhip() ? riding.whipTargets(attacks().whip().area()) : riding.biteTargets()).forEach(this::biteOnce);
-        for (DinosaurPart part : parts) {
+        for (DinosaurPart part : ownParts) {
             if (!strikesWith(action, part)) {
                 continue;
             }
@@ -2041,8 +2094,13 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     }
 
     /** Ticks its action takes. */
-    int actionLength() {
+    public int actionLength() {
         return Mth.ceil(currentAnimation().length() * TICKS_PER_SECOND);
+    }
+
+    /** How far its action has carried it forward so far, in blocks. */
+    public double actionMotion() {
+        return currentAnimation().forwardMotion(animator.actionTicks() / TICKS_PER_SECOND) * BLOCKS_PER_PIXEL * getScale();
     }
 
     /** How far its action carries it forward in this tick, in blocks. */

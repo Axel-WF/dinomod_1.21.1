@@ -34,17 +34,28 @@ public final class FleeGoal extends Goal {
     private static final double KICK_DISTANCE = 4.5;
     private static final double AIMED = 0.7;
     private static final int DEFEND_INTERVAL = 60;
+    /** How far away others that run from the same threat may be to go the same way. */
+    private static final double TOGETHER = 32.0;
 
     private final DinosaurEntity dinosaur;
     private final double speed;
+    private final boolean together;
+    /** Whether it runs with others, and has to go as far as they do even if it is young. */
+    private boolean accompanied;
     private @Nullable Vec3 way;
     private int endAt;
     private int nextLook;
     private int nextDefense;
 
     public FleeGoal(DinosaurEntity dinosaur, double speed) {
+        this(dinosaur, speed, false);
+    }
+
+    /** @param together whether a herd stays together on the way. Otherwise each of them looks for itself */
+    public FleeGoal(DinosaurEntity dinosaur, double speed, boolean together) {
         this.dinosaur = dinosaur;
         this.speed = speed;
+        this.together = together;
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
@@ -56,7 +67,7 @@ public final class FleeGoal extends Goal {
     @Override
     public boolean canContinueToUse() {
         LivingEntity threat = dinosaur.threat();
-        return threat != null && threat.isAlive() && dinosaur.tickCount < endAt && !isSafe(dinosaur, threat);
+        return threat != null && threat.isAlive() && dinosaur.tickCount < endAt && !(accompanied ? isFar(dinosaur, threat) : isSafe(dinosaur, threat));
     }
 
     /** Whether it is far away, and a wild one also has to have calmed down. */
@@ -64,6 +75,10 @@ public final class FleeGoal extends Goal {
         if (dinosaur.isTame() || dinosaur.handFeeding().isPossible()) {
             return !dinosaur.closerThan(threat, SHORT_SAFE_DISTANCE);
         }
+        return isFar(dinosaur, threat);
+    }
+
+    private static boolean isFar(DinosaurEntity dinosaur, LivingEntity threat) {
         return dinosaur.tickCount - dinosaur.getLastHurtByMobTimestamp() > CALM_TICKS && !dinosaur.closerThan(threat, SAFE_DISTANCE);
     }
 
@@ -71,6 +86,8 @@ public final class FleeGoal extends Goal {
     public void start() {
         endAt = dinosaur.tickCount + MAX_TICKS;
         nextLook = 0;
+        accompanied = together && !dinosaur.isTame() && dinosaur.pack().mates(TOGETHER).stream().anyMatch(mate -> mate.threat() == dinosaur.threat());
+        dinosaur.stopIdling();
         dinosaur.getNavigation().stop();
     }
 
@@ -136,10 +153,23 @@ public final class FleeGoal extends Goal {
         }
     }
 
+    /** Of all that run from the same threat nearby. */
+    private Vec3 middle() {
+        Vec3 sum = dinosaur.position();
+        int count = 1;
+        for (DinosaurEntity mate : dinosaur.pack().mates(TOGETHER)) {
+            if (mate.threat() == dinosaur.threat()) {
+                sum = sum.add(mate.position());
+                count++;
+            }
+        }
+        return sum.scale(1.0 / count);
+    }
+
     /** The clear straight line that leads away from the threat the most, or null when it is boxed in. */
     private @Nullable Vec3 findWay(Vec3 threat) {
         DinosaurNavigation navigation = (DinosaurNavigation) dinosaur.getNavigation();
-        Vec3 away = dinosaur.position().subtract(threat).multiply(1.0, 0.0, 1.0).normalize();
+        Vec3 away = (together ? middle() : dinosaur.position()).subtract(threat).multiply(1.0, 0.0, 1.0).normalize();
         Vec3 best = null;
         double bestScore = 0.0;
         for (int i = 0; i < DIRECTIONS; i++) {

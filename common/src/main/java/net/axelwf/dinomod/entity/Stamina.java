@@ -39,7 +39,7 @@ public final class Stamina {
 
     /** The most this one can have. */
     public float max() {
-        return base * dinosaur.growth().endurance();
+        return base * dinosaur.growth().endurance() * dinosaur.dimorphism().endurance();
     }
 
     /** From 0 to 1. */

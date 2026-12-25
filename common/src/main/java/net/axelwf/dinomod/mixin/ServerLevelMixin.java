@@ -21,9 +21,8 @@ abstract class ServerLevelMixin {
             return;
         }
         for (DinosaurEntity dinosaur : ((DinosaurTracker) this).dinomod$dinosaurs()) {
-            int index = id - dinosaur.getId() - 1;
-            if (index >= 0 && index < dinosaur.parts().size()) {
-                DinosaurPart part = dinosaur.parts().get(index);
+            DinosaurPart part = dinosaur.part(id);
+            if (part != null) {
                 info.setReturnValue(part);
                 return;
             }

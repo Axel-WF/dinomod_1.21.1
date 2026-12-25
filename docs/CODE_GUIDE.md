@@ -4,7 +4,7 @@ The step after [MODEL_GUIDE.md](MODEL_GUIDE.md): model, skin, animations and sad
 
 ## Checklist
 
-Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own, `UtahraptorEntity` for a pack, `TriceratopsEntity` for a plant eater that fights, `AllosaurusEntity` for a pack without the pounce, `AnkylosaurusEntity` for a loner that warns first and fights with its tail, `ParasaurolophusEntity` for one that runs away, `SpinosaurusEntity` for a swimmer, `PteranodonEntity` for a flyer, `ArgentavisEntity` for a flyer that hunts from above, `MegalodonEntity` for the sea, `ChimerarachneEntity` for many legs, no neck, and shooting, `PulmonoscorpiusEntity` for one that hides, holds its prey or stings, `CompsognathusEntity` for a tiny one that nobody rides, `SmilodonEntity` for an ambusher, `MammothEntity` for a mammal that grazes, a herd that shields its young, a trunk, two riders, wool or wood.
+Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own, `UtahraptorEntity` for a pack, `TriceratopsEntity` for a plant eater that fights, `AllosaurusEntity` for a pack without the pounce, `AnkylosaurusEntity` for a loner that warns first and fights with its tail, `ParasaurolophusEntity` for one that runs away, `SpinosaurusEntity` for a swimmer, `PteranodonEntity` for a flyer, `ArgentavisEntity` for a flyer that hunts from above, `MegalodonEntity` for the sea, `ChimerarachneEntity` for many legs, no neck, and shooting, `PulmonoscorpiusEntity` for one that hides, holds its prey or stings, `CompsognathusEntity` for a tiny one that nobody rides, `SmilodonEntity` for an ambusher, `MammothEntity` for a mammal that grazes, a herd that shields its young, a trunk, two riders, wool or wood, `MegalocerosEntity` for a shy herd, and for males and females that look different.
 
 - `entity/<Species>Entity.java`: `SPECIES`, attributes, goals, colors, sounds, hit regions
 - `ModEntityTypes` (type **and** attributes, and `dinosaurs()`), `ModItems` (spawn egg and saddle), `DinoModClient` (renderer)
@@ -36,7 +36,12 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `Stinging`, `Venom` | A needle: torpor for dinosaurs, effects for everybody else | `sting()` | Pulmonoscorpius |
 | `Hiding` | Staying hidden until prey is close: in the ground with the `BurrowGoal`, or sneaking up on it with the `StalkGoal` | `hide()`, with a `Burrow` or a `Stalk` | Pulmonoscorpius; Smilodon |
 | `Noticing` | How close somebody who treads softly has to come until a wild one notices him. All goals that look for players, prey or danger ask it | `quietness()` | Smilodon |
-| `HandFeeding`, `LostGoal` | Winning over the wild young of mammals, and how those behave without their parents | `Mammal` in `load` | Smilodon, Mammoth |
+| `HandFeeding`, `LostGoal` | Winning over the wild young of mammals, and how those behave without their parents | `Mammal` in `load` | Smilodon, Mammoth, Megaloceros |
+| `Sexes`, `Dimorphism` | How males and females look, how strong they are and how they attack. `Dimorphism` is asked by growing, stamina, attacks, charging and hit boxes, so nobody else has to know about it | last argument of `load` | Megaloceros |
+| `Shedding` | Losing something and growing it back | `Shed` in a `Look` of `Sexes` | Megaloceros stag |
+| `Overlay` | A picture over the skin under a condition | in `DinoModClient` | Megaloceros: spots, velvet |
+| `RearguardGoal`, `DefendYoungGoal` | For a herd that runs: one covers it, and some fight for the young | when he is brave, how close is too close | Megaloceros |
+| `SparGoal`, `PlayGoal` | Two measure their strength; the young jump | who is ready | Megaloceros |
 | `PackHunt`, `ShieldYoungGoal` | Who of a herd attacks, and who stands around the young. The goal comes right before the one that attacks | how many attack, how far apart they stand | Mammoth. `PackHunt` also for all packs |
 | `Victims` | Who a leap, a grab or a sting gets, and who is never one | none | everybody with one of those |
 | `Harvesting` | Something from a tame one, for a tool, with a pause, shorter for those that are well fed if it `needsFood` | `harvest()` | Pulmonoscorpius, Mammoth |
@@ -46,10 +51,10 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `Collecting` | Finding things that lie around, claiming and picking them up. For the antenna and for the herd (`CollectGoal`) | reach of its mouth | Compsognathus |
 | `Stealing` | Food out of a player's inventory with a leap, and what is in its mouth | `steal()` | Compsognathus |
 | `Perching` | Sitting on the shoulder of its owner | `perch()` | Compsognathus |
-| `AlarmGoal` | Noticing danger: a wild one calls its herd, a tame one warns its owner, from the ground, with a rider or from a shoulder | when it is awake | Parasaurolophus, Compsognathus |
+| `AlarmGoal` | Noticing danger: a wild one calls its herd, a tame one warns its owner, from the ground, with a rider or from a shoulder | when it is awake, and a `Shyness` if it also runs from players | Parasaurolophus, Compsognathus, Megaloceros |
 | `Pockets` | The inventory, with fewer slots without a saddle | `slotsWithoutSaddle()` | Compsognathus |
 | `Grasping`, `GrabGoal` | Carrying prey: through the air in claws, or in a trunk that throws it | `grasp()`, with `Claws` or a `Trunk` | Argentavis; Mammoth |
-| `Charging` | Running things over | `Charge` in `load` | Triceratops |
+| `Charging` | Running things over | `Charge` in `load` | Triceratops, Megaloceros stag |
 | `Bleeding` | Wounds that go on bleeding | called in `afterStrike` | Allosaurus, Smilodon |
 | `Flying`, `Diving`, `Stranding` | Air, water, and out of it | `Flight`, `Dive` in `load` | Pteranodon, Argentavis; Spinosaurus, Megalodon; Megalodon |
 
@@ -68,6 +73,8 @@ One system, one file, one test. The class of an animal only says what it uses, w
 - Baskets that always look full, like those of the Ankylosaurus: list their bones in `saddleLoad()`.
 - The next ambusher, like a Dilophosaurus: a `Hide` with a `Stalk`, the animations `stalk`, `stalk_idle` and `growl`, and a `StalkGoal` right before the goal that attacks openly. `Hiding` knows when it is over: the target is closer than `ambush`, gone, hurts it, or has looked at it for too long. With a `Pounce` the `StalkGoal` also leaps, without one it only gets close.
 - To hide a part of the model until it is back, like wool, set the size of its bones to 0 in `adjust` while `harvesting().isEmpty()`, which clients know as well.
+- **The next species with two looks:** a `Sexes` with two `Look`s. The attributes of the species are those of the bigger one, and factors for its health are at most 1. `parts()` only has the boxes that are really there, so never keep a list of them. Ask `attacks()` and `charging().canCharge()`, which depend on the sex, and never the `species()`.
+- **Fall damage goes on to the rider,** who only stands 3 blocks. Whoever should land softly overrides `causeFallDamage`.
 - Horns or tusks far apart miss whoever stands between them. Give them a bigger `biteMargin` in the `Physique`.
 
 | Test | For |
@@ -80,6 +87,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `HitTest_smilodon.java` | `StalkGoal`, `Hiding` without a burrow, a hold with one bite, `Noticing`, `HandFeeding`, young ones from the spawn rule, herd points |
 | `HitTest_mammoth.java` | `Grasping` with a trunk and everything that ends it, seats, `FellChore`, `TreeBreaker` with logs, wool, `ShieldYoungGoal`. `ONLY` picks single cases |
 | `HitTest_argentavis.java` | `Grasping` with claws |
+| `HitTest_megaloceros.java` | `Sexes`, `Shedding`, `males` in a spawn rule, `RearguardGoal`, `DefendYoungGoal`, `SparGoal`, charge, kick, jump and fall with a rider |
 | `HitTest_reach_food.java` | `ScavengeGoal`: how long every species needs to reach food, as an adult and as a newborn. Run it before and after a change and compare |
 | `HitTest_scorpion_desert.java` | Whether wild scorpions find places to appear and to hide. Needs `DINO_LEVEL=normal` |
 | `AdultBoxes.java` | The hitboxes of all adults, see [BABY_GUIDE.md](BABY_GUIDE.md#checking) |

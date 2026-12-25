@@ -13,6 +13,7 @@ import net.axelwf.dinomod.entity.ChimerarachneEntity;
 import net.axelwf.dinomod.entity.CompsognathusEntity;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.MammothEntity;
+import net.axelwf.dinomod.entity.MegalocerosEntity;
 import net.axelwf.dinomod.entity.MegalodonEntity;
 import net.axelwf.dinomod.entity.ParasaurolophusEntity;
 import net.axelwf.dinomod.entity.PteranodonEntity;
@@ -171,6 +172,15 @@ public final class ModEntityTypes {
             .clientTrackingRange(10)
             .build("mammoth"));
 
+    /** Only its trunk. The head is above the box, and so is the name, which has to be above the antlers. */
+    public static final RegistrySupplier<EntityType<MegalocerosEntity>> MEGALOCEROS = ENTITY_TYPES.register(
+        "megaloceros", () -> EntityType.Builder.of(MegalocerosEntity::new, MobCategory.CREATURE)
+            .sized(2.0F, 4.4F)
+            .eyeHeight(4.3F)
+            .nameTagOffset(9.0F)
+            .clientTrackingRange(10)
+            .build("megaloceros"));
+
     public static final RegistrySupplier<EntityType<TranquilizerArrow>> TRANQUILIZER_ARROW = ENTITY_TYPES.register(
         "tranquilizer_arrow", () -> EntityType.Builder.<TranquilizerArrow>of(TranquilizerArrow::new, MobCategory.MISC)
             .sized(0.5F, 0.5F)
@@ -187,7 +197,7 @@ public final class ModEntityTypes {
             .build("silk_ball"));
 
     public static List<Supplier<? extends EntityType<? extends DinosaurEntity>>> dinosaurs() {
-        return List.of(TYRANNOSAURUS, UTAHRAPTOR, PTERANODON, SPINOSAURUS, MEGALODON, TRICERATOPS, PARASAUROLOPHUS, ANKYLOSAURUS, STEGOSAURUS, ALLOSAURUS, ARGENTAVIS, CHIMERARACHNE, PULMONOSCORPIUS, COMPSOGNATHUS, SMILODON, MAMMOTH);
+        return List.of(TYRANNOSAURUS, UTAHRAPTOR, PTERANODON, SPINOSAURUS, MEGALODON, TRICERATOPS, PARASAUROLOPHUS, ANKYLOSAURUS, STEGOSAURUS, ALLOSAURUS, ARGENTAVIS, CHIMERARACHNE, PULMONOSCORPIUS, COMPSOGNATHUS, SMILODON, MAMMOTH, MEGALOCEROS);
     }
 
     private ModEntityTypes() {
@@ -211,5 +221,6 @@ public final class ModEntityTypes {
         EntityAttributeRegistry.register(COMPSOGNATHUS, CompsognathusEntity::createAttributes);
         EntityAttributeRegistry.register(SMILODON, SmilodonEntity::createAttributes);
         EntityAttributeRegistry.register(MAMMOTH, MammothEntity::createAttributes);
+        EntityAttributeRegistry.register(MEGALOCEROS, MegalocerosEntity::createAttributes);
     }
 }

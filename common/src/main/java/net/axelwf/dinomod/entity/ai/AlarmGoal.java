@@ -14,6 +14,8 @@ import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.player.Player;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Notices danger early. A wild one calls, and its whole herd runs away. A tame one stays and warns its owner, also while it is ridden,
@@ -39,9 +41,10 @@ public final class AlarmGoal extends Goal {
 
     private final DinosaurEntity dinosaur;
     private final BooleanSupplier awake;
+    private final @Nullable Shyness shyness;
     private final Set<LivingEntity> warnedOf = Collections.newSetFromMap(new WeakHashMap<>());
     /** What it has just noticed, closest first. */
-    private List<? extends Mob> dangers = List.of();
+    private List<? extends LivingEntity> dangers = List.of();
     private int nextLook;
     private int nextWarning;
     private int nextRepeat;
@@ -52,8 +55,14 @@ public final class AlarmGoal extends Goal {
 
     /** @param awake when it pays attention at all */
     public AlarmGoal(DinosaurEntity dinosaur, BooleanSupplier awake) {
+        this(dinosaur, awake, null);
+    }
+
+    /** @param shyness how close players may come to a wild one, or null if it does not mind them */
+    public AlarmGoal(DinosaurEntity dinosaur, BooleanSupplier awake, @Nullable Shyness shyness) {
         this.dinosaur = dinosaur;
         this.awake = awake;
+        this.shyness = shyness;
     }
 
     @Override
@@ -62,9 +71,13 @@ public final class AlarmGoal extends Goal {
             return false;
         }
         nextLook = dinosaur.tickCount + LOOK_INTERVAL + dinosaur.getRandom().nextInt(LOOK_INTERVAL);
-        Stream<? extends Mob> found;
-        if (!dinosaur.isTame()) {
-            found = hunters(SIGHT).filter(this::notices);
+        Stream<? extends LivingEntity> found;
+        if (!dinosaur.isTame() && (dinosaur.getTarget() != null || dinosaur.isAggressive())) {
+            // It has made up its mind to fight.
+            return false;
+        } else if (!dinosaur.isTame()) {
+            found = shyness == null ? hunters(SIGHT) : Stream.concat(hunters(SIGHT), players(shyness));
+            found = found.filter(this::notices);
         } else if (dinosaur.tickCount < nextWarning) {
             return false;
         } else if (dinosaur.tickCount >= nextRepeat) {
@@ -85,8 +98,8 @@ public final class AlarmGoal extends Goal {
     @Override
     public void start() {
         if (!dinosaur.isTame()) {
-            Mob closest = dangers.getFirst();
-            boolean calm = dinosaur.distanceTo(closest) > NO_TIME && !closest.isAggressive();
+            LivingEntity closest = dangers.getFirst();
+            boolean calm = dinosaur.distanceTo(closest) > NO_TIME && closest instanceof Mob hunter && !hunter.isAggressive();
             raise(dinosaur, closest, calm ? DinosaurAction.ROAR : DinosaurAction.WARN);
         } else if (dinosaur.perform(dinosaur.perching().isActive() ? DinosaurAction.WARN_FROM_SHOULDER : DinosaurAction.WARN)) {
             if (warnedOf.isEmpty()) {
@@ -97,14 +110,19 @@ public final class AlarmGoal extends Goal {
         }
     }
 
-    /** Calls, and runs with every wild mate that hears it. */
+    /** Calls, and runs with every wild mate that hears it and is not fighting. */
     public static void raise(DinosaurEntity caller, LivingEntity danger, DinosaurAction call) {
         if (caller.threat() == null && !caller.perform(call)) {
             // A baby cannot call yet.
             caller.perform(DinosaurAction.WARN);
         }
         caller.fleeFrom(danger);
-        caller.pack().mates(CALL_DISTANCE).stream().filter(mate -> mate.threat() == null).forEach(mate -> mate.fleeFrom(danger));
+        caller.pack().mates(CALL_DISTANCE).stream().filter(mate -> mate.threat() == null && mate.getTarget() == null).forEach(mate -> mate.fleeFrom(danger));
+    }
+
+    private Stream<Player> players(Shyness shyness) {
+        return dinosaur.level().players().stream().<Player>map(player -> player)
+            .filter(player -> player.isAlive() && player.canBeSeenAsEnemy() && isNear(player, shyness.distance(player)));
     }
 
     private Stream<DinosaurEntity> hunters(double distance) {
@@ -114,6 +132,17 @@ public final class AlarmGoal extends Goal {
 
     private boolean notices(LivingEntity hunter) {
         return isNear(hunter, HEARING) || dinosaur.getSensing().hasLineOfSight(hunter);
+    }
+
+    /**
+     * How close a player may come, in blocks.
+     *
+     * @param running while he sprints, on foot or on something
+     */
+    public record Shyness(double running, double walking, double sneaking) {
+        private double distance(Player player) {
+            return player.isSprinting() ? running : player.isShiftKeyDown() ? sneaking : walking;
+        }
     }
 
     private boolean isNear(LivingEntity hunter, double distance) {

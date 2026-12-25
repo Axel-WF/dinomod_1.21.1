@@ -65,6 +65,7 @@ Each species costs points, and around each player is room for 48 on land, 18 in 
 |---|---|
 | Tyrannosaurus, Spinosaurus, Megalodon, Mammoth | 3 |
 | Triceratops, Ankylosaurus, Stegosaurus, Allosaurus, Argentavis, Smilodon | 2 |
+| Megaloceros | 1.5 |
 | Parasaurolophus, Utahraptor, Pteranodon, Chimerarachne, Pulmonoscorpius | 1 |
 | Compsognathus | 0.5 |
 
@@ -96,6 +97,7 @@ One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs
 | Compsognathus | Forests, jungles | 5 to 8 | 8 |
 | Smilodon | Snowy plains and taigas, groves, slopes, peaks, windswept hills | 1 or 2, and a cub with every third pair | 6 |
 | Mammoth | Snowy plains and taigas, ice spikes, groves | 2 to 5, and 1 or 2 calves with every third herd | 6 |
+| Megaloceros | Snowy plains, all taigas and forests (as tags, so those of other mods as well) | 3 to 6 with one stag, from 5 on sometimes two, and 1 or 2 calves with every second herd | 6 |
 | Stegosaurus | Plains, forests, savannas | 2 to 4 | 5 |
 | Ankylosaurus | Savannas, badlands, stony hills | 1 | 5 |
 | Pulmonoscorpius | Deserts, badlands | 1 | 8 |
@@ -109,10 +111,11 @@ One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs
 
 - Small groups are more likely than big ones. With `"even": true` in the group every size is as likely as the others.
 - **Pairs with young ones:** `young` in a rule says with which `chance` a group of at least two has some, how many (`count`), and between which shares they are grown (`youngest`, `oldest`). They come on top of the group. Then nobody else in it is young, and the first two are male and female. For mammals, `oldest` has to stay under 0.5, or nobody can feed them.
+- **Herds with one male:** `males` says how many of the grown ones are male (`count`), and with which `chance` groups of at least `crowd` have one more. All others are female.
 - **Jungles are nearly empty.** They are too dense for the Spinosaurus, who only finds room at rivers in there. The Compsognathus is the first small one there. They need more.
 - To try it: `/dinomod wildlife` counts them. `HitTest_forest.java` measures how far they walk in forests. `HitTest_spawner.java` visits 13 biomes, `HitTest_caves.java` three caves, `HitTest_visit.java` tests the limits and the leaving, and `HitTest_trip.java` the trip and the cost. All but the one for the limits need `DINO_LEVEL=normal`.
 
-Mushroom islands have nobody yet, and in the snow there are only the Smilodon and the Mammoth. Deserts look empty by day, because the only ones who live there are [buried](../README.md#scorpions). Without monsters nights are safe, so the Velociraptor (night packs) should be among the next animals.
+Mushroom islands have nobody yet, and in the snow there are only the Smilodon, the Mammoth and the Megaloceros. Deserts look empty by day, because the only ones who live there are [buried](../README.md#scorpions). Without monsters nights are safe, so the Velociraptor (night packs) should be among the next animals.
 
 ## Nests
 

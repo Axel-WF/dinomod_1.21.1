@@ -146,7 +146,7 @@ Side, front, top, three quarters from front and back, close-ups of head, arms an
 - Decide the region of a pixel in the moment you paint it. Splitting a finished texture by color went wrong on the Tyrannosaurus, because his stripes and back share dark tones.
 - **The game only keeps the lightness of a region.** So contrast has to be in lightness, not in hue. A fade from grey to orange inside one region becomes one color. The foot of the Spinosaurus' sail belongs to the coat for that reason, with tongues that rise into the sail.
 - **Only the lightest tone of a region gets the exact color.** Put the main tone at 85 to 90 percent of it, otherwise the animal looks darker than the color you chose. Judge tinted pictures (`tint` in `preview_tex.py`), not the painted file.
-- **In the shade of the game `SAND` turns olive and `IVORY` grey.** `FAWN` stays warm. The tusks of the mammoth belong to no region, so they keep their painted ivory.
+- **In the shade of the game `SAND` turns olive and `IVORY` grey.** `FAWN` and `CHESTNUT` stay warm. The tusks of the mammoth belong to no region, so they keep their painted ivory.
 - Keep the pattern's tones close together, so it stays one clear color.
 - Mouth, tongue, gums, pupil and nostril belong to no region.
 - **Hardest test:** dark brown coat (`UMBER`), white pattern, teal accent, from all sides. Every pixel in the wrong region jumps out. Also test a grey, a sand-colored and a nearly black one.

@@ -167,6 +167,7 @@ public final class Growth {
         // Animals of the same shape run as fast as the square root of their leg length, and vanilla squares this value again.
         multiply(Attributes.MOVEMENT_SPEED, Math.sqrt(Math.sqrt(size * dinosaur.legSize())));
         multiply(Attributes.STEP_HEIGHT, Math.max(size, Math.min(MIN_STEP / dinosaur.getAttributeBaseValue(Attributes.STEP_HEIGHT), 1.0)));
+        dinosaur.dimorphism().apply();
         // Vanilla only does this at the end of the next tick. Until then a newborn could suffocate under a low roof.
         dinosaur.refreshDimensions();
     }

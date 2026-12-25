@@ -19,6 +19,7 @@ public final class DinosaurNavigation extends GroundPathNavigation {
     private static final double LAST_BIT = 3.0;
     /** How far the ground may be off a path point for a straight walk to count as reaching it. */
     private static final double SAME_HEIGHT = 1.5;
+    private static final int LEVEL_LOOKS = 6;
 
     private final Footing footing;
     private boolean searching;
@@ -57,6 +58,17 @@ public final class DinosaurNavigation extends GroundPathNavigation {
     /** Whether nothing stands between the dinosaur and this place, whatever height it is at. */
     public boolean canWalkStraightTo(Vec3 place) {
         return !Double.isNaN(footing.walkStraight(mob.position(), place));
+    }
+
+    /** Whether it can walk there straight, and the ground nowhere is more than {@code slope} blocks higher or lower than here. */
+    boolean staysLevel(Vec3 place, double slope) {
+        for (int i = 1; i <= LEVEL_LOOKS; i++) {
+            double height = footing.walkStraight(mob.position(), mob.position().lerp(place, (double) i / LEVEL_LOOKS));
+            if (Double.isNaN(height) || Math.abs(height - mob.getY()) > slope) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Whether something too high to climb stands on the straight way there, before any cliff or deep water. */

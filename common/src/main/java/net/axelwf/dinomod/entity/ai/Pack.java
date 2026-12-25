@@ -16,6 +16,7 @@ public final class Pack {
     private final DinosaurEntity dinosaur;
     private final boolean social;
     private @Nullable PackHunt hunt;
+    private SparGoal.@Nullable Bout bout;
     /** Where it walks with the others while they are calm, and until when. */
     private @Nullable Vec3 way;
     private int walkUntil;
@@ -60,6 +61,15 @@ public final class Pack {
 
     void rest() {
         way = null;
+    }
+
+    /** The friendly fight it takes part in, or null. */
+    SparGoal.@Nullable Bout bout() {
+        return bout;
+    }
+
+    void setBout(SparGoal.@Nullable Bout bout) {
+        this.bout = bout;
     }
 
     /** The hunt for this target. Joins the one its mates have started, or starts one. */

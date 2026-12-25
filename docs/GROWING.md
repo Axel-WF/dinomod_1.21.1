@@ -33,6 +33,7 @@ All of them are first values, to tune by eye and by playing.
 | Ankylosaurus | 2 hours | 3.5 | 9.0 | 15.1 |
 | Stegosaurus | 2 hours | 3.8 | 10.0 | 16.9 |
 | Mammoth | 2 hours | 2.4 | 6.2 | 10.9 |
+| Megaloceros, a stag | 1 and a quarter hours | 1.1 | 2.6 | 4.7 |
 | Allosaurus | 1 and a half hours | 3.9 | 10.1 | 16.7 |
 | Utahraptor | 45 minutes | 1.9 | 5.1 | 8.5 |
 | Parasaurolophus | 45 minutes | 2.3 | 5.9 | 10.0 |
@@ -99,7 +100,8 @@ Big head and eyes, short neck, legs and tail, and hardly any crest, horns or sai
 
 - `Pose` gets a size per bone, which `clear` sets to 1. `Skeleton.apply` and `DinosaurModel.setupAnim` use it. Vanilla resets the size of model parts by itself, and the saddle copies it from the bone.
 - The sizes of a species are **absolute**, compared to the trunk. `Proportions` divides each by the size of the bone it hangs on. So nobody has to calculate how to stop a small neck from shrinking the head.
-- Several effects can change the same bone, like growing and later the bigger crest of a male. Multiply their absolute sizes before dividing.
+- Several effects can change the same bone, like growing and the smaller head of a hind. `Proportions` multiplies their absolute sizes before dividing. Size 0 means that the bone is not there, and nobody can hit it.
+- Young ones of both sexes look alike. From `matures` in `Sexes` on they slowly turn into what they are, and what only one of them has starts at 30% of its size (`SexShape`).
 - **One number per bone, not three.** A size that differs per axis skews everything that hangs on the bone and turns sideways. A trunk at 80% width skews a neck that looks aside by up to 7°, and arms by up to 15°, even when they cancel the width.
 - Thinner bodies, which are only an idea so far, need a second number: a width that is **not** passed on to other bones. It narrows the bone's own cubes and moves the joints on it closer to the middle. Nothing gets skewed, and nobody has to cancel it. For drawing, the cubes need a model part of their own inside the bone. Not part of growing.
 - With all sizes at 1 nothing is calculated. Adults run the same code as today.

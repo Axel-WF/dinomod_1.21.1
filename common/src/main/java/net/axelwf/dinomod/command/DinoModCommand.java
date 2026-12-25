@@ -52,6 +52,7 @@ import net.minecraft.world.item.ItemStack;
  * <li>{@code /dinomod growth set <targets> <percent>} makes dinosaurs younger or older. 0 is a newborn, 100 an adult.
  * <li>{@code /dinomod egg <species>} gives you an egg with colors from the wild.
  * <li>{@code /dinomod food set <targets> <percent>} makes dinosaurs hungry or full. 0 is starving, 100 is full.
+ * <li>{@code /dinomod sex <targets> male|female} makes dinosaurs male or female.
  * <li>{@code /dinomod color <targets> random} gives dinosaurs a new coat like one from the wild.
  * <li>{@code /dinomod color <targets> <region> <color>} changes one color region.
  * <li>{@code /dinomod nest <place> <species> <eggs>} builds a nest.
@@ -110,6 +111,9 @@ public final class DinoModCommand {
                 .then(Commands.argument(PERCENT, FloatArgumentType.floatArg(0.0F, 100.0F)).executes(DinoModCommand::setGrowth)))))
             .then(Commands.literal("food").then(Commands.literal("set").then(Commands.argument(TARGETS, EntityArgument.entities())
                 .then(Commands.argument(PERCENT, FloatArgumentType.floatArg(0.0F, 100.0F)).executes(DinoModCommand::setFood)))))
+            .then(Commands.literal("sex").then(Commands.argument(TARGETS, EntityArgument.entities())
+                .then(Commands.literal("male").executes(context -> change(context, "sex", dinosaur -> dinosaur.setFemale(false))))
+                .then(Commands.literal("female").executes(context -> change(context, "sex", dinosaur -> dinosaur.setFemale(true))))))
             .then(Commands.literal("color").then(Commands.argument(TARGETS, EntityArgument.entities())
                 .then(Commands.literal("random").executes(context -> change(context, "color", DinosaurEntity::randomizeColors)))
                 .then(region)))

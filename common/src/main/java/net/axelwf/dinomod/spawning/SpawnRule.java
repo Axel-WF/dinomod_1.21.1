@@ -24,18 +24,20 @@ import net.minecraft.world.level.biome.Biome;
  * @param biomes names, or tags with a # in front
  * @param weight how common it is. Out of {@link DinosaurSpawner#RARITY} when there is not much else in a biome. 0 turns it off
  * @param group how many appear together
+ * @param males how many of the grown ones are male, or nothing if that is up to chance
  * @param young who comes with a pair, or nothing for herds in which now and then one is young
  * @param points how much of the room around a player each of them takes
  * @param realm which room that is
  * @param place what it needs around it
  */
-public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLocation> biomes, int weight, Group group, Optional<Young> young, float points, Realm realm, Place place) {
+public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLocation> biomes, int weight, Group group, Optional<Males> males, Optional<Young> young, float points, Realm realm, Place place) {
     public static final Codec<SpawnRule> CODEC = RecordCodecBuilder.create(rule -> rule.group(
         BuiltInRegistries.ENTITY_TYPE.byNameCodec().validate(type -> DinosaurSpecies.of(type) == null ? DataResult.error(() -> type + " is no dinosaur") : DataResult.success(type))
             .fieldOf("species").forGetter(SpawnRule::species),
         ExtraCodecs.TAG_OR_ELEMENT_ID.listOf().fieldOf("biomes").forGetter(SpawnRule::biomes),
         ExtraCodecs.NON_NEGATIVE_INT.fieldOf("weight").forGetter(SpawnRule::weight),
         Group.CODEC.fieldOf("group").forGetter(SpawnRule::group),
+        Males.CODEC.optionalFieldOf("males").forGetter(SpawnRule::males),
         Young.CODEC.optionalFieldOf("young").forGetter(SpawnRule::young),
         ExtraCodecs.POSITIVE_FLOAT.fieldOf("points").forGetter(SpawnRule::points),
         StringRepresentable.fromEnum(Realm::values).fieldOf("realm").forGetter(SpawnRule::realm),
@@ -57,6 +59,26 @@ public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLoca
         int size(RandomSource random) {
             int sizes = max - min + 1;
             return min + (even ? random.nextInt(sizes) : Math.min(random.nextInt(sizes), random.nextInt(sizes)));
+        }
+    }
+
+    /**
+     * For herds that follow one or two males. All others are female.
+     *
+     * @param count how many there always are
+     * @param crowd in groups of at least this many there may be one more
+     * @param chance for that, from 0 to 1
+     */
+    public record Males(int count, int crowd, float chance) {
+        private static final Codec<Males> CODEC = RecordCodecBuilder.create(males -> males.group(
+            ExtraCodecs.NON_NEGATIVE_INT.fieldOf("count").forGetter(Males::count),
+            ExtraCodecs.POSITIVE_INT.fieldOf("crowd").forGetter(Males::crowd),
+            Codec.floatRange(0.0F, 1.0F).fieldOf("chance").forGetter(Males::chance)
+        ).apply(males, Males::new));
+
+        /** How many of this many grown ones are male. */
+        int number(RandomSource random, int grown) {
+            return grown >= crowd && random.nextFloat() < chance ? count + 1 : count;
         }
     }
 

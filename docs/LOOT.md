@@ -36,7 +36,8 @@ For an adult. Trophies only drop when a player or his dinosaur made the kill.
 | Pulmonoscorpius | 1 to 3 | | | | 1 to 2 spider eyes, 1 venom | 1 stinger |
 | Compsognathus | 0 to 1 | | | | 0 to 2 feathers | quill, 33% |
 | Smilodon | 3 to 5 | | | 1 to 3 | 1 to 3 leather | 1 to 2 saber teeth |
-| Mammoth | 10 to 14 | 2 to 3 | 3 to 5 | 4 to 6 | 3 to 5 leather, 3 to 6 brown wool | 1 to 2 tusks |
+| Mammoth | 12 to 16 | 2 to 3 | 3 to 5 | 4 to 6 | 4 to 6 leather, 3 to 6 brown wool | 1 to 2 tusks |
+| Megaloceros | 5 to 8 | | | 2 to 4 | 2 to 4 leather | 2 antlers, only from a stag that has them. He also [sheds](../README.md#giant-deer) them |
 
 ## How it works
 
@@ -63,7 +64,7 @@ With [vanilla mobs off](SPAWNING.md#vanilla-mobs) these have no good source in t
 |---|---|---|
 | String | Bows, wool, most saddles | Insects or spiders |
 | Wool | Every saddle, beds | **Done:** Mammoth, 8 to 12 from a tame one with shears |
-| Leather | Books, armor, item frames | **Done:** Smilodon and Mammoth. Saddles already take thick hide |
+| Leather | Books, armor, item frames | **Done:** Smilodon, Mammoth and Megaloceros. Saddles already take thick hide |
 | Eggs, milk | Cake | Remade chickens and cows |
 | Fish | Pteranodon, Spinosaurus and Megalodon | Remade fish. Fishing still works |
 | Ink | Books | Belemnites |

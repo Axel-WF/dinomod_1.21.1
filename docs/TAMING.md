@@ -66,7 +66,9 @@ Still to come:
 
 ## Male and female
 
-- Visible from outside: brighter display colors and a bigger crest, frill or sail for males. The sizes per bone from [growing](GROWING.md#shape) can do this.
+- Every dinosaur is one or the other from the start. Its inventory, the lists and eggs show it.
+- **Visible from outside: built** (`Sexes`), so far only for the Megaloceros. A species says for each sex which bones it does not have, how big others are, how big, strong and fast it is, and how it attacks. Next could be a bigger crest, frill or sail and brighter colors for males.
+- For breeding, ask `isFemale()`.
 - Known at hatching, or before that in the incubator.
 
 ## Stats

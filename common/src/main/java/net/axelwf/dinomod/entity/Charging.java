@@ -84,9 +84,9 @@ public final class Charging {
         this.charge = charge;
     }
 
-    /** Whether its species does this at all, and it is old enough. */
+    /** Whether its species does this at all, it is old enough, and it has what it takes. */
     public boolean canCharge() {
-        return charge != null && dinosaur.growth().hasReached(DinosaurAction.SCRAPE.from());
+        return charge != null && dinosaur.growth().hasReached(DinosaurAction.SCRAPE.from()) && dinosaur.dimorphism().charges();
     }
 
     public boolean isWanted() {
