@@ -609,7 +609,7 @@ public final class SimpleAnimals {
             .sexes(Sexes.of(Look.SAME.without("hen_fin"), Look.SAME.without("anvil", "brow")))
             .hits(HitRegion.BODY, "anvil")
             .dives(new Dive(new FreeMotion(1.6F, 4.5F, 0.4F, 5.0F, 5.0F, 2.0F, 140.0F, 100.0F), 2.2F, 0.13F, 0.32F, 0.84F, 0.9F, 0.0F, 1.0F, true))
-            .fights(Attacks.NIPS, new SimpleAnimal.Fight(3.0, new HuntGoal.Reach(0.5F, 1.6F), 0.4F))
+            .fights(Attacks.NIPS, new SimpleAnimal.Fight(3.0, new HuntGoal.Reach(0.4F, 1.2F), 0.4F))
             .sounds(SoundEvents.COD_FLOP, new SimpleAnimal.Voice(SoundEvents.SALMON_AMBIENT, SoundEvents.SALMON_HURT, SoundEvents.SALMON_DEATH, 0.6F))
             .spawnEgg(0x8E9FB0, 0xF26C4E)
             .build();
