@@ -14,6 +14,7 @@ import net.axelwf.dinomod.entity.ChimerarachneEntity;
 import net.axelwf.dinomod.entity.CompsognathusEntity;
 import net.axelwf.dinomod.entity.DeinosuchusEntity;
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.DoedicurusEntity;
 import net.axelwf.dinomod.entity.FallingTreeEntity;
 import net.axelwf.dinomod.entity.MammothEntity;
 import net.axelwf.dinomod.entity.MegalocerosEntity;
@@ -248,8 +249,17 @@ public final class ModEntityTypes {
             .clientTrackingRange(14)
             .build("quetzalcoatlus"));
 
+    /** Its shell. */
+    public static final RegistrySupplier<EntityType<DoedicurusEntity>> DOEDICURUS = ENTITY_TYPES.register(
+        "doedicurus", () -> EntityType.Builder.of(DoedicurusEntity::new, MobCategory.CREATURE)
+            .sized(2.4F, 2.5F)
+            .eyeHeight(1.3F)
+            .nameTagOffset(3.4F)
+            .clientTrackingRange(10)
+            .build("doedicurus"));
+
     public static List<Supplier<? extends EntityType<? extends DinosaurEntity>>> dinosaurs() {
-        return List.of(TYRANNOSAURUS, UTAHRAPTOR, PTERANODON, SPINOSAURUS, MEGALODON, TRICERATOPS, PARASAUROLOPHUS, ANKYLOSAURUS, STEGOSAURUS, ALLOSAURUS, ARGENTAVIS, CHIMERARACHNE, PULMONOSCORPIUS, COMPSOGNATHUS, SMILODON, MAMMOTH, MEGALOCEROS, DEINOSUCHUS, BRACHIOSAURUS, QUETZALCOATLUS, PACHYCEPHALOSAURUS);
+        return List.of(TYRANNOSAURUS, UTAHRAPTOR, PTERANODON, SPINOSAURUS, MEGALODON, TRICERATOPS, PARASAUROLOPHUS, ANKYLOSAURUS, STEGOSAURUS, ALLOSAURUS, ARGENTAVIS, CHIMERARACHNE, PULMONOSCORPIUS, COMPSOGNATHUS, SMILODON, MAMMOTH, MEGALOCEROS, DEINOSUCHUS, BRACHIOSAURUS, QUETZALCOATLUS, PACHYCEPHALOSAURUS, DOEDICURUS);
     }
 
     private ModEntityTypes() {
@@ -278,5 +288,6 @@ public final class ModEntityTypes {
         EntityAttributeRegistry.register(BRACHIOSAURUS, BrachiosaurusEntity::createAttributes);
         EntityAttributeRegistry.register(QUETZALCOATLUS, QuetzalcoatlusEntity::createAttributes);
         EntityAttributeRegistry.register(PACHYCEPHALOSAURUS, PachycephalosaurusEntity::createAttributes);
+        EntityAttributeRegistry.register(DOEDICURUS, DoedicurusEntity::createAttributes);
     }
 }

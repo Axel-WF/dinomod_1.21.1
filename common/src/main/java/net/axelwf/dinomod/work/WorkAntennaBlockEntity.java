@@ -45,6 +45,7 @@ public final class WorkAntennaBlockEntity extends BlockEntity implements RosterH
     private final List<Member> members = new ArrayList<>();
     /** When each patch has something in it again. Not saved, that is not worth it. */
     private final Long2LongOpenHashMap dugUp = new Long2LongOpenHashMap();
+    private final Pits pits = new Pits(this);
     private boolean full;
 
     public WorkAntennaBlockEntity(BlockPos pos, BlockState state) {
@@ -69,6 +70,11 @@ public final class WorkAntennaBlockEntity extends BlockEntity implements RosterH
 
     public void digUp(BlockPos ground) {
         dugUp.put(patch(ground), level.getGameTime() + PATCH_REST);
+    }
+
+    /** Where those who bring stone dig for it. */
+    public Pits pits() {
+        return pits;
     }
 
     private static long patch(BlockPos pos) {
@@ -204,12 +210,14 @@ public final class WorkAntennaBlockEntity extends BlockEntity implements RosterH
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        pits.save(tag);
         tag.put(MEMBERS_TAG, Member.CODEC.listOf().encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), members).getOrThrow());
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        pits.load(tag);
         members.clear();
         Member.CODEC.listOf().parse(registries.createSerializationContext(NbtOps.INSTANCE), tag.get(MEMBERS_TAG)).result().ifPresent(members::addAll);
     }

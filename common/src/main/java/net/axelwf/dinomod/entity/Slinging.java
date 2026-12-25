@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 import net.axelwf.dinomod.entity.hitbox.DinosaurPart;
 import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
-import net.axelwf.dinomod.entity.hitbox.HitRegion;
 import net.axelwf.dinomod.entity.hitbox.HitboxRig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -116,7 +115,7 @@ public final class Slinging {
         float scale = dinosaur.getScale() / 16.0F;
         float bulk = 0.0F;
         for (HitboxRig.Box box : dinosaur.species().hitboxes().boxes()) {
-            if (box.region() == HitRegion.BODY) {
+            if (box.region().isTrunk()) {
                 bulk += box.standing().width() * box.standing().width() * box.standing().height();
             }
         }

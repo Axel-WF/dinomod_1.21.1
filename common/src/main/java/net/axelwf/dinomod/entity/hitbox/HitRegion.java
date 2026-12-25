@@ -11,7 +11,9 @@ public enum HitRegion {
     /** A shield of bone in front of the neck. */
     FRILL(0.5F),
     /** Plates of bone on the back. Arrows bounce off, see {@link DinosaurPart#deflection}. */
-    PLATE(0.75F);
+    PLATE(0.75F),
+    /** A closed shell. The same, and hardly anything else gets through either. Whoever hides under one has nothing else, see {@link net.axelwf.dinomod.entity.Sheltering}. */
+    SHELL(0.25F);
 
     private final float damageMultiplier;
 
@@ -30,7 +32,12 @@ public enum HitRegion {
 
     /** Whether no needle and no arrow gets through. */
     public boolean isShield() {
-        return this == PLATE;
+        return this == PLATE || this == SHELL;
+    }
+
+    /** Whether this is the middle of its body, without head, legs and tail. */
+    public boolean isTrunk() {
+        return this == BODY || this == SHELL;
     }
 
     /** Whether it attacks with this. */

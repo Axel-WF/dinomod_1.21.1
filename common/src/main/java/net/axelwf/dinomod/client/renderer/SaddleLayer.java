@@ -44,6 +44,9 @@ final class SaddleLayer<T extends DinosaurEntity> extends RenderLayer<T, Dinosau
             for (String bone : entity.saddleLoad()) {
                 find(bone).ifPresent(part -> part.visible = entity.isPacked());
             }
+            for (String bone : entity.saddleStowed()) {
+                find(bone).ifPresent(part -> part.visible = !entity.rolling().isBall());
+            }
             saddle.render(pose, buffers.getBuffer(texture), light, LivingEntityRenderer.getOverlayCoords(entity, 0.0F));
             if (glow != null) {
                 boolean burning = entity.stations().isBurning();

@@ -41,6 +41,7 @@ For an adult. Trophies only drop when a player or his dinosaur made the kill.
 | Quetzalcoatlus | 5 to 8 | 1 to 2 | | 3 to 5 | 4 to 7 leather | 1 crest |
 | Mammoth | 12 to 16 | 2 to 3 | 3 to 5 | 4 to 6 | 4 to 6 leather, 3 to 6 brown wool | 1 to 2 tusks |
 | Megaloceros | 5 to 8 | | | 2 to 4 | 2 to 4 leather | 2 antlers, only from a stag that has them. He also [sheds](../README.md#giant-deer) them |
+| Doedicurus | 3 to 5 | | 1 to 3 | 2 to 3 | | 1 to 2 spikes from his club |
 | Deinosuchus | 11 to 15 | 2 to 4 | 5 to 7 | 4 to 6 | 3 to 5 leather | 1 to 2 scutes |
 
 ## How it works

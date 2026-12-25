@@ -3,6 +3,9 @@ package net.axelwf.dinomod.entity;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Predicate;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -11,6 +14,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -24,6 +28,10 @@ final class Ramming {
     /** How long the ones that are too big to push stagger. */
     private static final int STAGGER_TICKS = 40;
     private static final float TICKS_PER_SECOND = 20.0F;
+    /** For the game of its rider, which moves it: it has lost a share of its speed, or all of it. */
+    static final byte SLOWED_EVENT = 100;
+    static final byte STOPPED_EVENT = 101;
+    private static final float MEDIUM_SLOWDOWN = 0.35F;
 
     private final DinosaurEntity dinosaur;
     private final float topSpeed;
@@ -58,6 +66,34 @@ final class Ramming {
     /** Too big to be pushed around. */
     static boolean isHuge(LivingEntity target) {
         return bulk(target) >= HUGE_BULK;
+    }
+
+    static boolean isLoss(byte event) {
+        return event == SLOWED_EVENT || event == STOPPED_EVENT;
+    }
+
+    /** The share of its speed this costs. */
+    static float lossOf(byte event) {
+        return event == STOPPED_EVENT ? 1.0F : MEDIUM_SLOWDOWN;
+    }
+
+    /**
+     * It ran into a wall so hard that it is dazed. A tree feels that as well.
+     *
+     * @param loudness 1 for somebody with horns
+     */
+    static void crash(DinosaurEntity dinosaur, float loudness) {
+        dinosaur.start(DinosaurAction.DAZED);
+        dinosaur.shaking().strike();
+        dinosaur.playSound(SoundEvents.GOAT_RAM_IMPACT, 4.0F * loudness, 0.4F);
+        dinosaur.playSound(SoundEvents.HOSTILE_BIG_FALL, 3.0F * loudness, 0.6F);
+    }
+
+    /** Bits of the ground or a wall fly around. */
+    static void throwBits(DinosaurEntity dinosaur, BlockState state, Vec3 place, int amount, double spread) {
+        if (!state.isAir() && dinosaur.level() instanceof ServerLevel level) {
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), place.x, place.y, place.z, amount, spread, spread / 4.0, spread, 0.2);
+        }
     }
 
     void start() {

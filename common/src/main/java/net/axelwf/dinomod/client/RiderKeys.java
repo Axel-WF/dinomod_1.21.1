@@ -7,6 +7,7 @@ import dev.architectury.registry.client.keymappings.KeyMappingRegistry;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.Flying;
 import net.axelwf.dinomod.entity.Perching;
+import net.axelwf.dinomod.entity.Rolling;
 import net.axelwf.dinomod.entity.hitbox.DinosaurPart;
 import net.axelwf.dinomod.network.PerchPayload;
 import net.axelwf.dinomod.network.RiderActionPayload;
@@ -28,11 +29,15 @@ public final class RiderKeys {
 
     /** In somebody's jaws the hint how to get out stays there. In ticks. */
     private static final int HINT_INTERVAL = 40;
+    /** Pressing the key to roll for longer than this means holding it, in ticks. */
+    private static final int TAP_TICKS = 12;
 
     private static boolean wasRiding;
     private static boolean wasHeld;
     private static boolean switchedCamera;
     private static boolean wasJumping;
+    /** How long that key has been down. */
+    private static int rollTicks;
 
     private RiderKeys() {
     }
@@ -64,6 +69,9 @@ public final class RiderKeys {
                     dinosaur.charging().setWanted(POUNCE.isDown());
                     NetworkManager.sendToServer(new RiderActionPayload(POUNCE.isDown() ? RiderActionPayload.Order.CHARGE : RiderActionPayload.Order.STOP_CHARGING));
                 }
+                if (dinosaur.rolling().canRoll()) {
+                    roll(dinosaur.rolling());
+                }
             }
             updateCamera(minecraft);
             DinosaurEntity holder = heldBy(minecraft.player);
@@ -86,6 +94,21 @@ public final class RiderKeys {
         DinosaurEntity pet = lookedAt instanceof DinosaurPart part ? part.dinosaur() : null;
         if (Perching.on(player) != null || pet != null && pet.perch() != null) {
             NetworkManager.sendToServer(new PerchPayload(pet == null ? PerchPayload.NOTHING : pet.getId()));
+        }
+    }
+
+    /** A tap starts to roll, and the next one stops it. Whoever holds the key stops when he lets go. */
+    private static void roll(Rolling rolling) {
+        boolean wanted = rolling.isWanted();
+        if (!POUNCE.isDown()) {
+            wanted &= rollTicks <= TAP_TICKS;
+            rollTicks = 0;
+        } else if (rollTicks++ == 0) {
+            wanted = !wanted;
+        }
+        if (wanted != rolling.isWanted()) {
+            rolling.setWanted(wanted);
+            NetworkManager.sendToServer(new RiderActionPayload(wanted ? RiderActionPayload.Order.ROLL : RiderActionPayload.Order.STOP_ROLLING));
         }
     }
 

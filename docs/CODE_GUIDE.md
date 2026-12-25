@@ -36,16 +36,16 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `Stinging`, `Venom` | A needle: torpor for dinosaurs, effects for everybody else | `sting()` | Pulmonoscorpius |
 | `Hiding` | Staying hidden until prey is close: in the ground with the `BurrowGoal`, sneaking up on it with the `StalkGoal`, or in the water with the `AmbushGoal` | `hide()`, with a `Burrow`, a `Stalk` or a `Lurk` | Pulmonoscorpius; Smilodon; Deinosuchus |
 | `Noticing` | How close somebody who treads softly has to come until a wild one notices him. All goals that look for players, prey or danger ask it | `quietness()` | Smilodon, Deinosuchus |
-| `HandFeeding`, `LostGoal` | Winning over the wild young of mammals, and how those behave without their parents | `Mammal` in `load` | Smilodon, Mammoth, Megaloceros |
+| `HandFeeding`, `LostGoal` | Winning over the wild young of mammals, and how those behave without their parents | `Mammal` in `load` | Smilodon, Mammoth, Megaloceros, Doedicurus |
 | `Sexes`, `Dimorphism` | How males and females look, how strong they are and how they attack. `Dimorphism` is asked by growing, stamina, attacks, charging and hit boxes, so nobody else has to know about it | last argument of `load` | Megaloceros, Pachycephalosaurus |
 | `Shedding` | Losing something and growing it back | `Shed` in a `Look` of `Sexes` | Megaloceros stag |
 | `Overlay` | A picture over the skin under a condition | in `DinoModClient` | Megaloceros: spots, velvet |
 | `RearguardGoal`, `DefendYoungGoal` | For a herd that runs: one covers it, and some fight for the young | when he is brave, how close is too close | Megaloceros |
-| `SparGoal`, `PlayGoal` | Two measure their strength; the young jump | who is ready, and how far beside their line they stand: 0 when their heads meet, more for antlers | Megaloceros, Pachycephalosaurus |
+| `SparGoal`, `PlayGoal` | Two measure their strength; the young jump or roll over | `SparGoal`: who is ready, and how far beside their line they stand, 0 when their heads meet, more for antlers. `PlayGoal`: which action | Megaloceros, Pachycephalosaurus; only the young: Doedicurus |
 | `PackHunt`, `ShieldYoungGoal` | Who of a herd attacks, and who stands around the young. The goal comes right before the one that attacks | how many attack, how far apart they stand | Mammoth, Brachiosaurus. `PackHunt` also for all packs |
 | `Victims` | Who a leap, a grab or a sting gets, and who is never one | none | everybody with one of those |
 | `Harvesting` | Something from a tame one, for a tool, with a pause, shorter for those that are well fed if it `needsFood` | `harvest()` | Pulmonoscorpius, Mammoth |
-| `Work`, `WorkGoal` | A job at the work antenna. What it does there is one `Chore` each: `DigChore`, `CollectChore`, `FellChore` | `job()`, and a `Haul` for what it carries in sight | Parasaurolophus; Compsognathus; Mammoth |
+| `Work`, `WorkGoal` | A job at the work antenna. What it does there is one `Chore` each: `DigChore`, `CollectChore`, `FellChore`, `MineChore` | `job()`, and a `Haul` for what it carries in sight | Parasaurolophus; Compsognathus; Mammoth; Doedicurus |
 | `TreeBreaker` | What belongs to a tree, and breaking it, with the logs for the inventory if it `gathersWood` | `breaksTrees`, `gathersWood()`, `tramples()` for those that walk small ones down all the time | everybody big; Mammoth; Brachiosaurus |
 | `Riding` | Who sits where, who may get on, and who steers | list of seats in `Mount` | everybody; two on the Mammoth, three on the Quetzalcoatlus, each on a bone of its own (`seatBones`), four on the Brachiosaurus |
 | `Collecting` | Finding things that lie around, claiming and picking them up. For the antenna and for the herd (`CollectGoal`) | reach of its mouth | Compsognathus |
@@ -69,6 +69,11 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `Ramming` | Who gets hurt by somebody who runs into him, how much, and where he flies | in `Charging` | everybody who charges |
 | `Concussion`, `Dizziness` | What a hard head does besides hurting: dizziness for everybody but giants, torpor for dinosaurs, by the damage of the blow. Counts for every attack, also a charge. Whoever runs into a wall himself plays `DAZED` instead | `concussion()` | Pachycephalosaurus |
 | `Shaking`, `ShakeTreeGoal` | Ramming a tree until its leaves drop what they always drop, with a pause for each tree. The animation and its tick are numbers, so a Mammoth could do it with `fell` | `shake()` | Pachycephalosaurus |
+| `Rolling`, `Roll` | A ball: speed, slopes, walls, pins, and a rider on top (`BallRunner`). The rider's game moves it, the server measures and decides about walls. `RollCycle` turns the model with the distance | `roll()`, with circumference, height and top speed | Doedicurus |
+| `Sheltering`, `TakeCoverGoal` | Ducking under a shell, and running or rolling from whoever is too big | `isTooBig()`, hit region `SHELL` | Doedicurus |
+| `Mining`, `MineChore`, `Pits` | Breaking blocks with swings at fixed ticks, for a rider or at the antenna in pits. `OutOfReach` remembers what nobody gets to | `mine()`, two block tags | Doedicurus |
+| `Ramming` | Hitting and pushing aside what stands in the way | speed and force | everybody with `Charging` or `Rolling` |
+| `SaddleLight` | A lamp that gives light, only in the game of whoever sees it | `saddleLight()` | Doedicurus |
 | `Bleeding` | Wounds that go on bleeding | called in `afterStrike` | Allosaurus, Smilodon |
 | `Flying`, `Diving`, `Stranding` | Air, water, and out of it | `Flight`, `Dive` in `load` | Pteranodon, Argentavis, Quetzalcoatlus; Spinosaurus, Megalodon, Deinosuchus; Megalodon |
 
@@ -114,6 +119,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `HitTest_quetzalcoatlus.java` | `Slinging` and every way out of it, three seats, `Swallowing`, a beak as a `Trunk`, room to take off, gliding. `ONLY` picks cases |
 | `HitTest_megaloceros.java` | `Sexes`, `Shedding`, `males` in a spawn rule, `RearguardGoal`, `DefendYoungGoal`, `SparGoal`, charge, kick, jump and fall with a rider |
 | `HitTest_pachycephalosaurus.java` | `Concussion`, `Dizziness`, `Shaking`, `ShakeTreeGoal`, `WarnOffGoal`, `SparGoal` without antlers, charge and `ram`, how many blows knock whom out. `ONLY` picks cases |
+| `HitTest_doedicurus.java` | `Rolling` on flat ground, slopes, walls, edges and in water, pins, every way out with a rider, `Sheltering`, the shell, `Mining`, `MineChore` with hills, water, houses and two workers, `HandFeeding`. `ONLY` picks cases |
 | `HitTest_reach_food.java` | `ScavengeGoal`: how long every species needs to reach food, as an adult and as a newborn. Run it before and after a change and compare |
 | `HitTest_giant_trip.java` | Walks through plains and savannas until a whole herd of the rare giants has come by itself, and counts everybody. Needs `DINO_LEVEL=normal` |
 | `HitTest_scorpion_desert.java` | Whether wild scorpions find places to appear and to hide. Needs `DINO_LEVEL=normal` |
@@ -194,6 +200,8 @@ One system, one file, one test. The class of an animal only says what it uses, w
 - **Goals are made before the fields of `DinosaurEntity`,** because vanilla's constructor calls `registerGoals`. A goal must not ask for `inventory()` or any other system in its constructor.
 - **Paths end up to 2 blocks short,** which is fine for a giant. Whoever is small has to go on with `DinosaurNavigation.closeIn`, or it never reaches what lies there.
 - **Two entities that move together do not tick in a fixed order.** Whatever sits on a player is drawn where the player is drawn (`getRenderOffset`), or it trembles.
+- **The next animal that breaks blocks:** a `Mine` with its two tags and its swings. Only `Mining.breakBlock` breaks anything, so `mobGriefing` and block entities are checked in one place. A block that shall count as nature, not as a building, goes into the tag `natural`, or nobody ever digs next to it.
+- **What the rider's game moves can only be checked by what arrives.** `Rolling` on the server works out the speed from positions and looks for the wall itself. The client never says that it hit one.
 
 ## Testing
 

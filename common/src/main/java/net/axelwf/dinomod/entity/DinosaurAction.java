@@ -155,7 +155,22 @@ public enum DinosaurAction {
     /** The end of a charge at something that is too big to move. */
     RAM("ram", true),
     /** Ramming a tree so that something falls out of it, see {@link Shaking}. */
-    RAM_TREE("ram_tree", true);
+    RAM_TREE("ram_tree", true),
+    /** Rolling itself up, being a ball, and opening up again, see {@link Rolling}. */
+    CURL("curl", true),
+    ROLL("roll", true),
+    UNCURL("uncurl", true),
+    /** Pulling everything under its shell, staying there, and looking out again, see {@link Sheltering}. */
+    HIDE_START("hide_start", true),
+    HIDE("hide", true),
+    HIDE_END("hide_end", true),
+    /** Breaking stone, see {@link Mining}: at its feet, in front of its head, above it, and with its tail. */
+    MINE_LOW("mine_low", true),
+    MINE_MID("mine_mid", true),
+    MINE_HIGH("mine_high", true),
+    MINE_CLUB("mine_club", true),
+    /** A young one rolls over its head for fun. */
+    SOMERSAULT("somersault", true);
 
     /** When the body hits the ground while passing out. */
     public static final int FALL_IMPACT_TICK = 31;
@@ -198,12 +213,22 @@ public enum DinosaurAction {
 
     /** Whether it goes on until something else happens. */
     public boolean isEndless() {
-        return this == TUMBLE || this == BURIED || this == SPAR || this == DEATH_ROLL || this == SUNBATHE;
+        return this == TUMBLE || this == BURIED || this == SPAR || this == DEATH_ROLL || this == SUNBATHE || this == ROLL || this == HIDE;
     }
 
     /** Whether another one follows that starts in its last pose. */
     public boolean leadsOn() {
-        return this == SEIZE || this == DIG_IN || this == SPAR_START || this == LUNGE || this == DEATH_ROLL_START;
+        return this == SEIZE || this == DIG_IN || this == SPAR_START || this == LUNGE || this == DEATH_ROLL_START || next() != NONE;
+    }
+
+    /** What always follows once it is over. */
+    DinosaurAction next() {
+        return this == CURL ? ROLL : this == HIDE_START ? HIDE : NONE;
+    }
+
+    /** Whether its animation is only the first pose, and what moves in it goes by the distance. */
+    public boolean isPose() {
+        return this == ROLL;
     }
 
     /** The tick of the animation it starts at. */
@@ -213,7 +238,7 @@ public enum DinosaurAction {
 
     /** Whether it stops doing this for anything else. */
     public boolean isIdle() {
-        return this == GRAZE || this == SHED || this == LEAP || this == SPAR_START || this == SPAR || this == SPAR_END || this == SUNBATHE || this == GRAZE_LOW || this == BROWSE;
+        return this == GRAZE || this == SHED || this == LEAP || this == SPAR_START || this == SPAR || this == SPAR_END || this == SUNBATHE || this == GRAZE_LOW || this == BROWSE || this == SOMERSAULT;
     }
 
     /** Whether it turns its body around its own length. */

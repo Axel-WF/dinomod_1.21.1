@@ -4,13 +4,8 @@ import net.axelwf.dinomod.entity.ai.DinosaurMoveControl;
 import net.axelwf.dinomod.entity.ai.DinosaurNavigation;
 import net.axelwf.dinomod.entity.hitbox.DinosaurPart;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -40,13 +35,10 @@ public final class Charging {
     private static final double WALL_WARNING_TICKS = 2.0;
     /** How far around the body it hits, in blocks. */
     private static final double BODY_MARGIN = 0.5;
-    private static final float MEDIUM_SLOWDOWN = 0.35F;
     private static final int DUST_INTERVAL = 2;
     /** Ticks into scraping at which the ground flies. */
     private static final int SCRAPE_FROM = 4;
     private static final int SCRAPE_TO = 7;
-    static final byte SLOWED_EVENT = 100;
-    static final byte STOPPED_EVENT = 101;
 
     private final DinosaurEntity dinosaur;
     private final @Nullable Charge charge;
@@ -230,13 +222,9 @@ public final class Charging {
         ((DinosaurMoveControl) dinosaur.getMoveControl()).resume(input());
     }
 
-    static float lossOf(byte event) {
-        return event == STOPPED_EVENT ? 1.0F : MEDIUM_SLOWDOWN;
-    }
-
     private void slowDown(byte event) {
-        speed *= 1.0F - lossOf(event);
-        lose(lossOf(event));
+        speed *= 1.0F - Ramming.lossOf(event);
+        lose(Ramming.lossOf(event));
         dinosaur.level().broadcastEntityEvent(dinosaur, event);
     }
 
@@ -250,17 +238,14 @@ public final class Charging {
     private void hitWall() {
         boolean hard = speed >= DAZING_SPEED;
         stop();
-        slowDown(STOPPED_EVENT);
+        slowDown(Ramming.STOPPED_EVENT);
         if (!hard) {
             return;
         }
-        dinosaur.start(DinosaurAction.DAZED);
-        dinosaur.shaking().strike();
-        dinosaur.playSound(SoundEvents.GOAT_RAM_IMPACT, 4.0F, 0.4F);
-        dinosaur.playSound(SoundEvents.HOSTILE_BIG_FALL, 3.0F, 0.6F);
+        Ramming.crash(dinosaur, 1.0F);
         Vec3 horns = dinosaur.position().add(dinosaur.forward().scale((charge.reach() + 1.0) * dinosaur.getScale())).add(0.0, dinosaur.getEyeHeight() / 2.0, 0.0);
         BlockState wall = dinosaur.level().getBlockState(BlockPos.containing(horns));
-        throwBits(wall.isAir() ? dinosaur.getBlockStateOn() : wall, horns, 60, 1.0);
+        Ramming.throwBits(dinosaur, wall.isAir() ? dinosaur.getBlockStateOn() : wall, horns, 60, 1.0);
     }
 
     private void hitEveryone() {
@@ -275,24 +260,18 @@ public final class Charging {
     private boolean reactTo(Ramming.Weight weight) {
         if (weight == Ramming.Weight.HUGE) {
             stop();
-            slowDown(STOPPED_EVENT);
+            slowDown(Ramming.STOPPED_EVENT);
             dinosaur.perform(DinosaurAction.RAM);
             return false;
         }
         dinosaur.perform(DinosaurAction.TOSS);
         if (weight == Ramming.Weight.MEDIUM) {
-            slowDown(SLOWED_EVENT);
+            slowDown(Ramming.SLOWED_EVENT);
         }
         return true;
     }
 
     private void throwDust(int amount) {
-        throwBits(dinosaur.getBlockStateOn(), dinosaur.position().add(dinosaur.forward().scale(2.0 * dinosaur.getScale())).add(0.0, 0.2, 0.0), amount, 0.8);
-    }
-
-    private void throwBits(BlockState state, Vec3 place, int amount, double spread) {
-        if (!state.isAir() && dinosaur.level() instanceof ServerLevel level) {
-            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), place.x, place.y, place.z, amount, spread, spread / 4.0, spread, 0.2);
-        }
+        Ramming.throwBits(dinosaur, dinosaur.getBlockStateOn(), dinosaur.position().add(dinosaur.forward().scale(2.0 * dinosaur.getScale())).add(0.0, 0.2, 0.0), amount, 0.8);
     }
 }

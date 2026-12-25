@@ -313,7 +313,7 @@ public final class DinosaurAnimator {
             weight = weight * weight * (3.0F - 2.0F * weight);
             Animation movement = set.get(action.animation());
             float time = Math.max(actionTicks - 1 + partialTick, 0.0F) / TICKS_PER_SECOND;
-            movement.replace(pose, action.isEndless() ? time % movement.length() : time, weight);
+            movement.replace(pose, action.isPose() ? 0.0F : action.isEndless() ? time % movement.length() : time, weight);
         }
         if (lying) {
             return;

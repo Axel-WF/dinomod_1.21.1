@@ -36,6 +36,7 @@ public final class FellChore implements Chore {
     private static final int LOOKS = 12;
     /** Ticks to stand right in front of the trunk. After that it leaves the tree alone for a while. */
     private static final int LINE_UP_TICKS = 160;
+    private static final int OUT_OF_REACH_TICKS = 5 * 60 * 20;
     /** When the tree breaks, when its leaves notice, and when it has the log. */
     private static final int BREAK_TICK = 36;
     private static final int WITHER_TICKS = 8;
@@ -65,7 +66,7 @@ public final class FellChore implements Chore {
     public FellChore(DinosaurEntity dinosaur, double distance) {
         this.dinosaur = dinosaur;
         this.reach = new Mouth(dinosaur, distance);
-        this.outOfReach = new OutOfReach(dinosaur);
+        this.outOfReach = new OutOfReach(dinosaur, OUT_OF_REACH_TICKS);
     }
 
     /** The closest one. */

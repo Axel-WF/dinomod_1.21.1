@@ -24,6 +24,7 @@ import net.axelwf.dinomod.entity.ChimerarachneEntity;
 import net.axelwf.dinomod.entity.CompsognathusEntity;
 import net.axelwf.dinomod.entity.DeinosuchusEntity;
 import net.axelwf.dinomod.entity.DinosaurColor;
+import net.axelwf.dinomod.entity.DoedicurusEntity;
 import net.axelwf.dinomod.entity.MammothEntity;
 import net.axelwf.dinomod.entity.MegalocerosEntity;
 import net.axelwf.dinomod.entity.MegalodonEntity;
@@ -81,6 +82,7 @@ public final class DinoModClient {
         EntityRendererRegistry.register(ModEntityTypes.BRACHIOSAURUS, context -> new DinosaurRenderer<>(context, BrachiosaurusEntity.SPECIES, 5.0F));
         EntityRendererRegistry.register(ModEntityTypes.QUETZALCOATLUS, context -> new DinosaurRenderer<>(context, QuetzalcoatlusEntity.SPECIES, 3.0F));
         EntityRendererRegistry.register(ModEntityTypes.PACHYCEPHALOSAURUS, context -> new DinosaurRenderer<>(context, PachycephalosaurusEntity.SPECIES, 1.4F));
+        EntityRendererRegistry.register(ModEntityTypes.DOEDICURUS, context -> new DinosaurRenderer<>(context, DoedicurusEntity.SPECIES, 1.4F));
         EntityRendererRegistry.register(ModEntityTypes.TRANQUILIZER_ARROW, TranquilizerArrowRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.SILK_BALL, ThrownItemRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.FALLING_TREE, FallingTreeRenderer::new);
@@ -99,6 +101,7 @@ public final class DinoModClient {
         MountBars.register();
         StationAim.register();
         CameraShake.register();
+        SaddleLight.register();
         NetworkManager.registerReceiver(NetworkManager.s2c(), RosterViewPayload.TYPE, RosterViewPayload.CODEC, (payload, context) -> context.queue(() -> {
             if (context.getPlayer().containerMenu instanceof RosterMenu menu && menu.containerId == payload.menu()) {
                 menu.show(payload.view());

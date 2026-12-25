@@ -101,6 +101,10 @@ public final class ModItems {
         "pachycephalosaurus_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.PACHYCEPHALOSAURUS, 0x91B749, 0x945A3C,
             new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
+    public static final RegistrySupplier<Item> DOEDICURUS_SPAWN_EGG = ITEMS.register(
+        "doedicurus_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.DOEDICURUS, 0xD09860, 0x4A3224,
+            new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
     /** Who is inside is in its components, see {@link net.axelwf.dinomod.egg.DinosaurEgg}. */
     public static final RegistrySupplier<Item> EGG = ITEMS.register(
         "egg", () -> new EggItem(ModBlocks.EGG.get(), new Item.Properties().stacksTo(1)));
@@ -207,6 +211,9 @@ public final class ModItems {
     public static final RegistrySupplier<Item> PACHYCEPHALOSAURUS_SADDLE = ITEMS.register(
         "pachycephalosaurus_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.PACHYCEPHALOSAURUS, new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
 
+    public static final RegistrySupplier<Item> DOEDICURUS_SADDLE = ITEMS.register(
+        "doedicurus_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.DOEDICURUS, new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
+
     public static final RegistrySupplier<Item> RAW_MEAT = ITEMS.register(
         "raw_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.3F).build()).arch$tab(ModCreativeTabs.MAIN)));
 
@@ -287,6 +294,9 @@ public final class ModItems {
     /** Only males have one. */
     public static final RegistrySupplier<Item> PACHYCEPHALOSAURUS_DOME = ITEMS.register(
         "pachycephalosaurus_dome", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> DOEDICURUS_SPIKE = ITEMS.register(
+        "doedicurus_spike", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
     private ModItems() {
     }

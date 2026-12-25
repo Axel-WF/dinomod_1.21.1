@@ -255,7 +255,7 @@ public final class Riding {
     /** Attacks where the rider looks. */
     public void bite() {
         Player rider = rider();
-        if (rider == null || shakesTree(rider) || dinosaur.striking().swing(rider)) {
+        if (rider == null || shakesTree(rider) || dinosaur.mining().swing(rider) || dinosaur.striking().swing(rider)) {
             return;
         }
         if (dinosaur.attacks().whip() != null && (isSprinting() || isLookingBack(rider))) {
@@ -283,6 +283,9 @@ public final class Riding {
     void lean(int seat, Matrix4f bone) {
         leanO.get(seat).set(lean.get(seat));
         bone.getNormalizedRotation(lean.get(seat)).mul(upright.get(seat));
+        if (dinosaur.rolling().upright(1.0F) > 0.0F) {
+            lean.get(seat).slerp(new Quaternionf(), dinosaur.rolling().upright(1.0F));
+        }
     }
 
     /** How far the seat of this rider is tilted from where it rests, seen from the dinosaur, whose model faces -z. */

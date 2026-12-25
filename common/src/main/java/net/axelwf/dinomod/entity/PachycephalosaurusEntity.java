@@ -165,7 +165,7 @@ public class PachycephalosaurusEntity extends DinosaurEntity {
         goalSelector.addGoal(2, new FleeGoal(this, RUN_SPEED));
         goalSelector.addGoal(3, new ChargeGoal(this, RUN_SPEED, new HuntGoal.Reach(3.4F, 6.2F), new HuntGoal.Reach(2.6F, 5.4F), LOW_ATTACK_HEIGHT, 3.6F, RUN_UP));
         goalSelector.addGoal(4, new SitWhenOrderedToGoal(this));
-        goalSelector.addGoal(4, new PlayGoal(this));
+        goalSelector.addGoal(4, new PlayGoal(this, DinosaurAction.LEAP));
         goalSelector.addGoal(4, new GrazeGoal(this, MOUTH_DISTANCE, true));
         goalSelector.addGoal(4, new ScavengeGoal(this, 1.5, MOUTH, true));
         goalSelector.addGoal(4, new ScavengeGoal(this, 1.5, MOUTH, false));
