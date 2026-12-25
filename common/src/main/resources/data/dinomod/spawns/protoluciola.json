@@ -1,0 +1,18 @@
+{
+  "species": "dinomod:protoluciola",
+  "biomes": [
+    "#c:is_swamp",
+    "#minecraft:is_forest",
+    "minecraft:cherry_grove",
+    "dinomod:cherry_grove",
+    "#minecraft:is_taiga"
+  ],
+  "weight": 10,
+  "group": {
+    "min": 6,
+    "max": 12,
+    "even": true
+  },
+  "realm": "tiny",
+  "place": "land"
+}

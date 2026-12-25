@@ -59,7 +59,7 @@ public final class Stamina {
             return;
         }
         DinoModConfig.Stamina config = DinoModConfig.get().stamina();
-        boolean airborne = dinosaur.isAirborne();
+        boolean airborne = dinosaur.isAirborne() && dinosaur.flying().canFly();
         boolean hurrying = airborne ? dinosaur.flying().isHurrying(moved) : dinosaur.isDiving() ? dinosaur.diving().isHurrying(moved) : moved.horizontalDistance() > MIN_RUN;
         boolean charging = dinosaur.charging().isActive() && dinosaur.riding().rider() != null;
         boolean rolling = dinosaur.rolling().isActive() && dinosaur.riding().rider() != null;

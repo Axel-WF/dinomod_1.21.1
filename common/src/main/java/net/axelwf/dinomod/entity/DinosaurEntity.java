@@ -1900,6 +1900,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     }
 
     void passOut() {
+        flitting.stop();
         boolean falling = isAirborne();
         hiding.end();
         perching.end();

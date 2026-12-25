@@ -13,6 +13,8 @@ import org.jetbrains.annotations.Nullable;
  */
 public record Attacks(DinosaurAction high, DinosaurAction low, DinosaurAction running, float lift, @Nullable Whip whip) {
     public static final Attacks BITES = new Attacks(DinosaurAction.BITE, DinosaurAction.BITE_LOW, DinosaurAction.BITE_RUN, 0.0F, null);
+    /** The same for small ones, who scare nobody, see {@link DinosaurEntity#isScary}. */
+    public static final Attacks NIPS = new Attacks(DinosaurAction.BITE, DinosaurAction.BITE_LOW, DinosaurAction.BITE_RUN, 0.0F, null);
     /** One sweep from the ground to above the head, so it hits big and small targets alike. */
     public static final Attacks UPPERCUTS = uppercuts(0.6F);
 

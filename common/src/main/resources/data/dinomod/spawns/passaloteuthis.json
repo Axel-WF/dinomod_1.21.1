@@ -1,0 +1,14 @@
+{
+  "species": "dinomod:passaloteuthis",
+  "biomes": [
+    "#minecraft:is_ocean"
+  ],
+  "weight": 6,
+  "group": {
+    "min": 5,
+    "max": 10,
+    "even": true
+  },
+  "realm": "small",
+  "place": "shallows"
+}

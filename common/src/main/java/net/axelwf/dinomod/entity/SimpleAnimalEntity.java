@@ -56,7 +56,11 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
     private static final int BASKING_PAUSE = 2400;
     /** How far from the water one that lives there goes, in blocks. */
     private static final double INLAND = 6.0;
+    /** The same for one that would rather stay on the ground of the water. */
+    private static final double ASHORE = 1.0;
     private static final int POCKETS = 9;
+    /** Of birds. */
+    private static final AlarmGoal.Shyness SHYNESS = new AlarmGoal.Shyness(9.0, 4.5, 1.5);
     /** Particles in a cloud of ink. */
     private static final int INK = 30;
     private static final float TINY_VOLUME = 0.15F;
@@ -89,6 +93,7 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
             if (!flit.walks()) {
                 return;
             }
+            targetSelector.addGoal(0, new AlarmGoal(this, () -> true, SHYNESS));
         }
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new LeaveWaterGoal(this, run));
@@ -140,8 +145,8 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
         goalSelector.addGoal(6, new ComeForFoodGoal(this, HURRY));
         goalSelector.addGoal(7, new FollowGoal(this));
         goalSelector.addGoal(8, new RiverbedGoal(this));
-        goalSelector.addGoal(9, new ReturnToWaterGoal(this, new Haunt(this), run, INLAND));
-        goalSelector.addGoal(10, new StrollGoal(this, 1.0));
+        goalSelector.addGoal(9, new ReturnToWaterGoal(this, new Haunt(this), run, crawls() ? ASHORE : INLAND));
+        goalSelector.addGoal(10, crawls() ? new CrawlGoal(this) : new StrollGoal(this, 1.0));
         goalSelector.addGoal(11, new LookAtPlayerGoal(this, Player.class, 8.0F));
     }
 
@@ -184,7 +189,7 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
     }
 
     private void leaveInk(ServerLevel level) {
-        Vec3 behind = diving().center();
+        Vec3 behind = diving().center().subtract(forward().scale(bodyRadius()));
         level.sendParticles(ParticleTypes.SQUID_INK, behind.x, behind.y, behind.z, INK, 0.3, 0.3, 0.3, 0.05);
         playSound(SoundEvents.SQUID_SQUIRT, 0.6F, getVoicePitch());
     }

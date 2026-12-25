@@ -2,6 +2,7 @@ package net.axelwf.dinomod.entity;
 
 import net.axelwf.dinomod.entity.ai.Course;
 import net.axelwf.dinomod.entity.ai.FreeSteering;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.phys.Vec3;
@@ -21,6 +22,8 @@ public final class Flitting {
     private static final float BOB = 0.47F;
     /** Blocks per tick it sinks when nothing leads it any more. */
     private static final double SINK = 0.08;
+    /** Of birds. */
+    private static final DinosaurSounds.Sound TAKE_OFF = new DinosaurSounds.Sound(SoundEvents.PARROT_FLY, 0.4F, 1.4F);
 
     private final DinosaurEntity dinosaur;
     private final @Nullable Flit flit;
@@ -71,6 +74,16 @@ public final class Flitting {
             dinosaur.stopIdling();
             dinosaur.setAirborne(true);
             steering.start(Vec3.ZERO);
+            if (flit.walks()) {
+                dinosaur.play(TAKE_OFF);
+            }
+        }
+    }
+
+    /** It drops, wherever it is. */
+    void stop() {
+        if (flit != null) {
+            dinosaur.setAirborne(false);
         }
     }
 

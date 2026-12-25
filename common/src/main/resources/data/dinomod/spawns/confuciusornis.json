@@ -1,0 +1,18 @@
+{
+  "species": "dinomod:confuciusornis",
+  "biomes": [
+    "#minecraft:is_forest",
+    "minecraft:cherry_grove",
+    "dinomod:cherry_grove",
+    "#minecraft:is_taiga",
+    "dinomod:araucaria_highlands"
+  ],
+  "weight": 8,
+  "group": {
+    "min": 5,
+    "max": 9,
+    "even": true
+  },
+  "realm": "small",
+  "place": "land"
+}

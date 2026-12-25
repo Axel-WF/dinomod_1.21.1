@@ -414,7 +414,12 @@ public final class Diving {
         if (dinosaur.level().isClientSide) {
             return;
         }
-        if (dive.aquatic()) {
+        if (dinosaur.crawls()) {
+            // It only swims while something leads it.
+            if (dinosaur.isDiving() && !isLedDown()) {
+                dinosaur.setDiving(false);
+            }
+        } else if (dive.aquatic()) {
             tickAquatic();
         } else if (dinosaur.isDiving()) {
             if (isAtSurface() && canStand()) {
@@ -427,13 +432,6 @@ public final class Diving {
     }
 
     private void tickAquatic() {
-        if (dinosaur.crawls()) {
-            // It only swims while something leads it.
-            if (dinosaur.isDiving() && !isLedDown()) {
-                dinosaur.setDiving(false);
-            }
-            return;
-        }
         double water = dinosaur.waterDepth() / dinosaur.getScale();
         if (!dinosaur.isDiving()) {
             if (dinosaur.isAlive() && !dinosaur.isKnockedOut() && water >= SWIMMING_DEPTH) {

@@ -1,0 +1,12 @@
+{
+  "type": "dinomod:nest",
+  "biomes": "#dinomod:has_structure/nest_confuciusornis",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "species": "dinomod:confuciusornis",
+  "spot": "hidden",
+  "fewest_others": 2,
+  "most_others": 4,
+  "chance": 1.0
+}

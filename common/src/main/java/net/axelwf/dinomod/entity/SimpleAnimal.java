@@ -94,20 +94,26 @@ public record SimpleAnimal(DinosaurSpecies species, Box box, Life life, HandTami
     }
 
     /**
-     * It glows by night, and goes out in between.
+     * It glows by night, brightly for a moment and then hardly.
      *
      * @param region the color region that does
      * @param period ticks from one time to the next
      */
     public record Lantern(int region, int period) {
+        /** Shares of the time between two flashes: when it is brightest, when it is over, and how far apart those of a swarm are. */
+        private static final float BRIGHTEST = 0.05F;
+        private static final float OUT = 0.25F;
+        private static final float SPREAD = 0.15F;
+        private static final float LEAST = 0.12F;
+
         /** From 0 to 1. */
         float brightness(DinosaurEntity dinosaur, float partialTick) {
             if (!Flit.isNight(dinosaur.level())) {
                 return 0.0F;
             }
-            // None of them blinks at the same time as the others.
-            float wave = Mth.sin((dinosaur.level().getGameTime() % 24000L + dinosaur.getId() * 37 % period + partialTick) / period * Mth.TWO_PI);
-            return Math.max(wave, 0.0F);
+            // Each a little later than the others, so that a swarm blinks like a wave.
+            float cycle = Mth.frac((dinosaur.level().getGameTime() % (period * 1000L) + partialTick) / period + dinosaur.getId() * 37 % 100 * SPREAD / 100.0F);
+            return Math.max(cycle < BRIGHTEST ? cycle / BRIGHTEST : 1.0F - (cycle - BRIGHTEST) / (OUT - BRIGHTEST), LEAST);
         }
     }
 

@@ -97,6 +97,10 @@
     {
       "structure": "dinomod:nest_pulmonoscorpius",
       "weight": 6
+    },
+    {
+      "structure": "dinomod:nest_confuciusornis",
+      "weight": 6
     }
   ]
 }

@@ -59,8 +59,16 @@ public final class SimpleAnimals {
     private static final SimpleAnimal KALLIGRAMMA = kalligramma();
     /** An ammonite. It swims backwards, with its shell first. */
     private static final SimpleAnimal DACTYLIOCERAS = dactylioceras();
+    /** A belemnite, a squid with a pointed shell inside. It leaves ink behind when it gets away. */
+    private static final SimpleAnimal PASSALOTEUTHIS = passaloteuthis();
+    /** A sea scorpion. It walks on the ground of rivers, rows with two paddles, and pinches back. */
+    private static final SimpleAnimal EURYPTERUS = eurypterus();
+    /** A firefly. Its tail blinks by night, and by day it sits in the grass. */
+    private static final SimpleAnimal PROTOLUCIOLA = protoluciola();
+    /** The first bird with a beak. A flock flies up into the trees when somebody comes too close. */
+    private static final SimpleAnimal CONFUCIUSORNIS = confuciusornis();
 
-    public static final List<SimpleAnimal> ALL = List.of(AUROCHS, LEPTICTIDIUM, AILURAVUS, GEISELTALIELLUS, LYSTROSAURUS, CERATOGAULUS, MYOTRAGUS, NURALAGUS, PRIOSPHENODON, DIPLOCAULUS, LEPTOLEPIS, CEPHALASPIS, WALLISEROPS, MEGANEURA, KALLIGRAMMA, DACTYLIOCERAS);
+    public static final List<SimpleAnimal> ALL = List.of(AUROCHS, LEPTICTIDIUM, AILURAVUS, GEISELTALIELLUS, LYSTROSAURUS, CERATOGAULUS, MYOTRAGUS, NURALAGUS, PRIOSPHENODON, DIPLOCAULUS, LEPTOLEPIS, CEPHALASPIS, WALLISEROPS, MEGANEURA, KALLIGRAMMA, DACTYLIOCERAS, PASSALOTEUTHIS, EURYPTERUS, PROTOLUCIOLA, CONFUCIUSORNIS);
     private static final Map<String, SimpleAnimal> BY_NAME = ALL.stream().collect(Collectors.toMap(SimpleAnimal::name, Function.identity()));
 
     private SimpleAnimals() {
@@ -456,6 +464,108 @@ public final class SimpleAnimals {
             .dives(new Dive(new FreeMotion(0.5F, 1.8F, 0.3F, 5.0F, 4.0F, 1.5F, 120.0F, 90.0F), 0.9F, 0.02F, 0.6F, 0.8F, 1.02F, 0.0F, 1.0F, true))
             .sounds(SoundEvents.COD_FLOP, new SimpleAnimal.Voice(SoundEvents.GENERIC_SWIM, SoundEvents.SQUID_HURT, SoundEvents.SQUID_DEATH, 1.6F))
             .spawnEgg(0xCC9C60, 0xD8583E)
+            .build();
+    }
+
+    private static SimpleAnimal passaloteuthis() {
+        return new SimpleAnimal.Builder("passaloteuthis", 0.4F)
+            .box(1.0F, 0.55F, 0.25F, 1.0F)
+            .strides(0.0F, 0.0F, 1.5F)
+            .moves(0.15, 1.0F, 18.0F)
+            .body(0.0F, 0.43F, 6.0F)
+            .life(4.0, 9.0F, 0.5F)
+            .young(new Gestation(10, 0.5F), 15, 0.45F,
+                new NewbornShape.Parts(Map.of("head", 1.2F, "eye", 1.3F)))
+            .trusts(2, 15)
+            // Mantle and fins, belly and tips, blotches, head and arms, eyes
+            .colors(ColorPalette.oneOf(List.of(
+                natural(look(ROSE, IVORY, RUST, CORAL, YELLOW), 40),
+                natural(look(ORANGE, WHEAT, CRIMSON, OCHRE, ICE), 28),
+                natural(look(STEEL, WHITE, NAVY, VIOLET, GOLD), 27),
+                natural(look(ICE, WHITE, TEAL, PINK, GOLD), 5))))
+            .hits(HitRegion.HEAD, "eye", "tentacle_*")
+            .hits(HitRegion.BODY, "tip_1", "tip_2")
+            .dives(new Dive(new FreeMotion(1.2F, 4.0F, 0.4F, 9.0F, 6.0F, 1.5F, 200.0F, 140.0F), 1.5F, 0.09F, 0.23F, 0.83F, 0.36F, 0.0F, 1.0F, true))
+            .inks()
+            .sounds(SoundEvents.COD_FLOP, new SimpleAnimal.Voice(SoundEvents.SQUID_AMBIENT, SoundEvents.SQUID_HURT, SoundEvents.SQUID_DEATH, 1.7F))
+            .spawnEgg(0xE8A89C, 0x96482A)
+            .build();
+    }
+
+    private static SimpleAnimal eurypterus() {
+        return new SimpleAnimal.Builder("eurypterus", 0.4F)
+            .box(1.1F, 0.5F, 0.25F, 1.0F)
+            .strides(0.45F, 0.75F, 1.4F)
+            .moves(0.11, 1.6F, 14.0F)
+            .body(0.0F, 0.34F, 4.4F)
+            .life(7.0, 18.0F, 1.0F)
+            .young(new Gestation(12, 0.4F), 20, 0.45F,
+                new NewbornShape.Parts(Map.of("head", 1.2F, "eye", 1.3F, "paddle_1", 0.8F, "tail_5", 0.8F)))
+            .trusts(3, 20)
+            // Shell, legs and belly, seams, paddles and sting, eyes
+            .colors(ColorPalette.oneOf(List.of(
+                natural(look(SWAMP, SAND, SOOT, OCHRE, AMBER), 40),
+                natural(look(BROWN, WHEAT, UMBER, ORANGE, YELLOW), 30),
+                natural(look(SLATE, ASH, CHARCOAL, TEAL, ICE), 25),
+                natural(look(CRIMSON, DUNE, UMBER, GOLD, YELLOW), 5))))
+            .hits(HitRegion.HEAD, "claw", "eye")
+            .hits(HitRegion.LEG, "leg_*", "low_*", "paddle_*")
+            // It does not dry out, because it can go on land for a while
+            .dives(new Dive(new FreeMotion(0.6F, 2.0F, 0.3F, 5.0F, 4.0F, 2.0F, 160.0F, 100.0F), 1.4F, 0.03F, 0.2F, 0.71F, 0.29F, 0.5F, 1.0F, false))
+            .crawls()
+            .fights(Attacks.NIPS, new SimpleAnimal.Fight(2.0, new HuntGoal.Reach(0.2F, 1.2F), 1.0F))
+            .sounds(SoundEvents.SILVERFISH_STEP, new SimpleAnimal.Voice(SoundEvents.SILVERFISH_STEP, SoundEvents.SPIDER_HURT, SoundEvents.SPIDER_DEATH, 1.7F))
+            .spawnEgg(0x6E6A4E, 0xECB66C)
+            .build();
+    }
+
+    private static SimpleAnimal protoluciola() {
+        return new SimpleAnimal.Builder("protoluciola", 0.4F)
+            .box(0.5F, 0.3F, 0.15F, 0.87F)
+            .strides(0.16F, 0.20F, 0.3F)
+            .moves(0.05, 1.5F, 20.0F)
+            .body(0.17F, 0.1F, 1.8F)
+            .tiny(1.0)
+            .young(new Gestation(5, 0.5F), 5, 0.5F,
+                new NewbornShape.Parts(Map.of("head", 1.2F, "lantern", 0.8F)))
+            .trusts(1, 10)
+            // Wing cases, their rims and the wings, shield, lantern
+            .colors(ColorPalette.oneOf(List.of(
+                natural(look(CHARCOAL, SAND, RUST, FERN), 50),
+                natural(look(UMBER, TAN, ORANGE, YELLOW), 35),
+                natural(look(SLATE, ASH, CRIMSON, GREEN), 15))))
+            .hits(HitRegion.BODY, "cover", "lantern")
+            .hits(HitRegion.LEG, "leg_*")
+            // Slowly, and low above the grass
+            .flits(new Flit(new FreeMotion(0.8F, 2.0F, 0.4F, 3.0F, 3.0F, 2.0F, 160.0F, 100.0F), 0.4, 2.2, 4.0, 30, 12.0F, 90, 10, true, Set.of(Flit.Spot.PLANT, Flit.Spot.GROUND), null, false))
+            .glows(new SimpleAnimal.Lantern(4, 60))
+            .sounds(SoundEvents.SPIDER_STEP, new SimpleAnimal.Voice(SoundEvents.EMPTY, SoundEvents.SILVERFISH_HURT, SoundEvents.SILVERFISH_DEATH, 2.0F))
+            .spawnEgg(0x3A3A3E, 0xB8E04A)
+            .build();
+    }
+
+    private static SimpleAnimal confuciusornis() {
+        return new SimpleAnimal.Builder("confuciusornis", 0.4F)
+            .box(0.75F, 1.0F, 0.85F, 1.4F)
+            .strides(0.35F, 0.62F, 0.7F)
+            .moves(0.13, 1.7F, 20.0F)
+            .body(0.11F, 0.45F, 7.0F)
+            .life(4.0, 8.0F, 0.5F)
+            .young(new EggTraits(EggTraits.Size.SMALL, 15, 50.0F, 0.6F), 20, 0.45F,
+                new NewbornShape.Parts(Map.of("head", 1.45F, "eye", 1.4F, "eyelid", 1.4F, "neck_lower", 0.9F, "wing", 0.7F, "thigh", 0.85F)))
+            .trusts(2, 15)
+            // Back and front edge of the wings, breast, flight feathers and ribbons, cap and ends of the ribbons, eyes, beak and legs. Those of the males
+            .colors(ColorPalette.oneOf(List.of(
+                natural(look(STEEL, WHITE, CHARCOAL, RUST, AMBER, BASALT), 45),
+                natural(look(CHESTNUT, CREAM, UMBER, GOLD, AMBER, BASALT), 30),
+                natural(look(CHARCOAL, WHITE, BLACK, WHITE, CRIMSON, BASALT), 20),
+                natural(look(TEAL, IVORY, NAVY, ORANGE, YELLOW, BASALT), 5)))
+                .hers(4, RUST, BROWN, GOLD, TAN, WHITE, GREY, ORANGE, STEEL))
+            .sexes(Sexes.of(Look.SAME, Look.SAME.without("ribbon")))
+            .hits(HitRegion.WING, "wing")
+            .flits(new Flit(new FreeMotion(4.0F, 6.5F, 1.0F, 9.0F, 9.0F, 3.0F, 300.0F, 220.0F), 2.0, 6.0, 10.0, 0, 6.0F, 10, 25, false, Set.of(Flit.Spot.LEAVES), null, true))
+            .sounds(SoundEvents.CHICKEN_STEP, new SimpleAnimal.Voice(SoundEvents.PARROT_AMBIENT, SoundEvents.PARROT_HURT, SoundEvents.PARROT_DEATH, 1.3F))
+            .spawnEgg(0x8E9FB0, 0x96482A)
             .build();
     }
 }
