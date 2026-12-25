@@ -597,10 +597,10 @@ For another one that does this: `Grasp.Jaws` with a `DeathRoll`, the animations 
 The dodo takes the place of the chicken (`DodoEntity`). In the Overworld every chicken that vanilla would bring by itself is a dodo, also the one a small zombie rides on. Chickens that are there already, and those from spawn eggs and commands, stay chickens.
 
 - He lives in groups of 3 to 5 in plains, savannas, forests, jungles and on beaches. With [vanilla mobs](#vanilla-mobs) off he still comes, see [SPAWNING.md](docs/SPAWNING.md#remade-animals).
-- **He is afraid of nobody.** He comes up to you, follows you for a while, stands in front of you and stares. In front of a big meat eater he does the same, until it eats him. Only when he is hurt does he run, and then in circles.
-- He trips over his own feet every few minutes, and more often when he runs. That does not hurt him. He falls slowly and never gets hurt by it.
+- **He is afraid of nobody.** He comes up to you and follows you for a while. Once you stand still or walk slowly, he stands in front of you and stares. In front of a big meat eater he does the same, until it eats him. Only when he is hurt does he run, and then in circles.
+- He trips over his own feet about every two and a half minutes, and more often when he runs. That does not hurt him. He falls slowly and never gets hurt by it.
 - Hold seeds and he dances for you. Two of them that have been fed have a chick, with the coat of one of its parents: brown, grey or, seldom, white.
 - At night he sleeps with his head under his wing, and only a blow wakes him.
-- He gives feathers and dodo meat, and lays dodo eggs. They work like those of chickens: you can throw them, one in eight hatches, and cakes and pumpkin pies can be made with them. Meat eaters eat his meat like that of a chicken.
+- He gives feathers and dodo meat, and lays a dodo egg every 5 to 10 minutes. They work like those of chickens: you can throw them, one in eight hatches, and cakes and pumpkin pies can be made with them. Meat eaters eat his meat like that of a chicken.
 - All hunters take him, even the Compsognathus (entity type tag `dinomod:easy_prey`).
 - To try it: `/summon dinomod:dodo ~ ~ ~ {Variant:"white"}` (`brown`, `grey`), and `/dinomod animate @e[type=dinomod:dodo] trip` (`stare`, `peck`, `dance`, `sit`, `sleep`).

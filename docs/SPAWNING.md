@@ -87,6 +87,8 @@ They take the place of vanilla's animals, and there is always exactly one way in
 - **Vanilla mobs off:** nobody reads those lists, so the spawner brings them by their file in `data/dinomod/spawns`, with `"realm": "small"`. That is room for 24 points that they share with nobody, and a dodo costs 1. The spawner looks for them after it has looked for dinosaurs, so they never take a turn away from those. No more than three groups of a kind, like everybody else.
 - `Census` only counts those that came this way and have not got to know a player. A farm full of dodos keeps nobody away.
 - They leave like dinosaurs (`Visit`), but whoever was fed, led on a lead, lured with food, hurt by a player or got a name stays for good. Those that vanilla brings never leave.
+- **Measured** (`HitTest_dodo_land.java`): plains, a savanna and a beach on both loaders, 80 seconds each in new land. With vanilla mobs on 6 to 19 dodos were loaded around the player, with them off 0 to 11, and never a chicken. The dinosaurs still filled up to 47 of their 48 points.
+- **What they cost:** 50 dodos take about as long as 50 chickens, 0.6 to 1.0 ms per tick (`HitTest_dodo_cost.java`).
 
 ### Coming and going
 
