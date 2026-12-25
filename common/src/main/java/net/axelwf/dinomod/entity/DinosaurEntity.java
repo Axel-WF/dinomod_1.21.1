@@ -310,7 +310,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         this.rolling = new Rolling(this, roll(), species.skeleton().index("body"));
         this.mining = new Mining(this, mine());
         this.pack = new Pack(this, species.social());
-        this.breeding = new Breeding(this, species.eggs());
+        this.breeding = new Breeding(this, species.offspring());
         this.pose = new Pose(species.skeleton());
         this.proportions = new Proportions(species.newborn());
         this.frames = species.skeleton().createFrames();

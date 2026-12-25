@@ -71,7 +71,7 @@ public class MegalocerosEntity extends DinosaurEntity {
     private static final int SPAR_TICKS = 14;
     private static final Sound CLASH = new Sound(SoundEvents.SKELETON_HURT, 1.6F, 0.6F);
     private static final int GAME_DAY = 24000;
-    private static final Mammal MAMMAL = new Mammal(6, 2 * 60 * 20, 2, new Sound(SoundEvents.GOAT_AMBIENT, 1.2F, 1.3F));
+    private static final Mammal MAMMAL = new Mammal(6, 2 * 60 * 20, 2, new Sound(SoundEvents.GOAT_AMBIENT, 1.2F, 1.3F), new Gestation(45, 0.05F));
     /** The hind and a stag without antlers rear up and kick with their front hoofs. */
     private static final Attacks KICKS = new Attacks(DinosaurAction.STOMP, DinosaurAction.STOMP, DinosaurAction.STOMP, 0.3F, null);
     private static final Sexes SEXES = new Sexes(

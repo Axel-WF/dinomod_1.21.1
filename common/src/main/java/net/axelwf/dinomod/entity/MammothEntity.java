@@ -59,7 +59,7 @@ public class MammothEntity extends DinosaurEntity {
     private static final int LEAST_WOOL = 8;
     private static final int MOST_WOOL = 12;
     private static final int TRUMPET_TICK = 6;
-    private static final Mammal MAMMAL = new Mammal(8, 2 * 60 * 20, 3, new Sound(SoundEvents.DONKEY_AMBIENT, 1.5F, 0.9F));
+    private static final Mammal MAMMAL = new Mammal(8, 2 * 60 * 20, 3, new Sound(SoundEvents.DONKEY_AMBIENT, 1.5F, 0.9F), new Gestation(60, 0.02F));
 
     public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("mammoth", 3.5F, 5.0F, 2.5F, 850.0F, 200.0F, 18.0F, 120, MAMMAL, naturalColors(),
         // Between its tusks there is room for more than two people, so they reach further than they are thick.

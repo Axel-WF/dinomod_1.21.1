@@ -212,7 +212,7 @@ Watch one in-game with `/dinomod animate @e[type=dinomod:tyrannosaurus,limit=1,s
 
 ### Feeding by hand
 
-Mammals lay no eggs, and nobody ever tames a grown one. Their young learn to trust you (`HandFeeding`). So far those are the Smilodon, the Mammoth, the Megaloceros and the Doedicurus.
+Mammals lay no eggs, and nobody ever tames a grown one. Once you have a pair, they can [have young of their own](#pregnancy). Their young learn to trust you (`HandFeeding`). So far those are the Smilodon, the Mammoth, the Megaloceros and the Doedicurus.
 
 - Find one that is less than half grown. About every third pair of Smilodons has a cub, every third herd of Mammoths one or two calves, every second herd of Megaloceros as well, and more than half of the pairs of Doedicurus.
 - **It only eats while no grown one of its kind is awake within 24 blocks.** Lure them away, put them to sleep with arrows, or fight them.
@@ -297,16 +297,35 @@ When a tame dinosaur dies, it leaves a small pile of bones that remembers its sp
 
 ## Breeding
 
-A tame, grown male and female of the same species make an egg. The heart in the inventory turns on the breed mode, for each of them on its own.
+A tame, grown male and female of the same species have young. The heart in the inventory turns on the breed mode, for each of them on its own. Most lay an egg, the others [carry their young](#pregnancy).
 
-- Keep them within 8 blocks of each other. Point at the heart to see why there is no egg yet: too young, hungry, busy, nobody close by, or no room.
-- After 10 seconds of hearts she lays the egg next to her. If there is a [nest](docs/SPAWNING.md#the-block) of the right size next to her with room in it, she uses that.
+- Keep them within 8 blocks of each other. Point at the heart to see why nothing happens yet: too young, hungry, busy, nobody close by, or no room.
+- They look at each other for 10 seconds, with hearts. Then she lays the egg next to her. If there is a [nest](docs/SPAWNING.md#the-block) of the right size next to her with room in it, she uses that.
 - Craft a small nest from a hay bale and 8 sticks, a medium one from 3 hay bales and 6 sticks, and a large one from 5 hay bales and 4 logs. Breaking a nest only gives sticks.
 - **An egg on the ground gets cold**, so look after it like any other, see [EGGS.md](docs/EGGS.md). In a nest nothing happens to it, until you take it out and place it. Whoever owns the mother gets the baby.
 - Then she needs a break, as long as her egg takes to hatch: 30 to 60 minutes. He needs none. `/gamerule dinomodBreedingSpeed <percent>` changes that.
 - Each part of the baby's pattern has the color of its mother or its father.
-- **Mutations:** in 1 of 20 eggs one color is new, one that this species never has there in the wild. The chat says so.
-- The Megalodon lays no eggs and cannot breed yet.
+- **Mutations:** in 1 of 20 young ones one color is new, one that this species never has there in the wild. The chat says so.
+
+### Pregnancy
+
+The Smilodon, the Mammoth, the Megaloceros, the Doedicurus and the Megalodon lay no eggs. The mother carries her young and gives birth.
+
+| Species | Minutes | Twins |
+|---|---|---|
+| Mammoth | 60 | 1 in 50 |
+| Megalodon | 60 | 1 in 10 |
+| Megaloceros | 45 | 1 in 20 |
+| Smilodon | 40 | 3 in 20 |
+| Doedicurus | 30 | 3 in 20 |
+
+- The heart in her inventory stays full, and says how long it still takes. She does not mate again meanwhile, but you can ride her, and she can work.
+- **She gets hungry half again as fast.** With an empty stomach the young one waits, but it is not lost. The time in which she was more than 25% full gives it the same bonus as a [well kept egg](docs/EGGS.md#health-and-bonus), up to 10%.
+- **If she dies, the young one is lost.**
+- It is born beside her when she is not running and has room there, a Megalodon in the water. It belongs to her owner, stays if she was told to stay, and follows her until it is a juvenile.
+- Then she needs a break, half as long as she carried it.
+- `/gamerule dinomodHatchingSpeed <percent>` counts here as well, and `dinomodBreedingSpeed` for the break. `/dinomod pregnancy set <targets> <percent>` makes her pregnant, and 100 is birth.
+- Everything about finding a mate is in `Breeding`. What comes after that is a `Delivery`: `Laying` for eggs, `Carrying` for these. A species only gives a `Gestation(minutes, twins)`.
 
 ## Growing
 

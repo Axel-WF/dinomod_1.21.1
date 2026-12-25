@@ -35,7 +35,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Who is inside an egg. Decided when it is laid, so its shell can already show the colors of the baby.
+ * Who is inside an egg, or inside a mother that lays none. Decided when it is laid, so its shell can already show the colors of the baby.
  *
  * @param species a dinosaur
  * @param colors by color region, from 1. Only the ones its species uses
@@ -155,7 +155,7 @@ public record DinosaurEgg(EntityType<?> species, Map<Integer, DinosaurColor> col
     }
 
     /** @param care share of the time in which it had everything it needs */
-    @Nullable DinosaurEntity hatch(ServerLevel level, Vec3 place, boolean female, float care) {
+    public @Nullable DinosaurEntity hatch(ServerLevel level, Vec3 place, boolean female, float care) {
         if (!(species.create(level) instanceof DinosaurEntity baby)) {
             return null;
         }

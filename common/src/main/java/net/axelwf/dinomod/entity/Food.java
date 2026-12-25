@@ -165,7 +165,7 @@ public final class Food {
             return;
         }
         DinoModConfig.Hunger config = DinoModConfig.get().hunger();
-        float appetite = Mth.lerp(dinosaur.growth().share(), NEWBORN_APPETITE, 1.0F) * config.speed();
+        float appetite = Mth.lerp(dinosaur.growth().share(), NEWBORN_APPETITE, 1.0F) * dinosaur.breeding().appetite() * config.speed();
         float least = dinosaur.isTame() ? 0.0F : Math.min(amount, max() * WILD_LEAST);
         set(Math.max(amount - max() * appetite / ((diet.grazes() ? PLANT_TIME : MEAT_TIME) * TICKS_PER_SECOND), least));
         if (config.starving() && isStarving() && dinosaur.isTame() && dinosaur.tickCount % STARVING_INTERVAL == 0 && dinosaur.level().getDifficulty() != Difficulty.PEACEFUL) {

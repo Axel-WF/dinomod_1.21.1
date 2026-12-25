@@ -129,7 +129,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 - **Speeds follow the animation.** The natural speed of a run is its stride divided by its length. Pick the attributes so he really moves about that fast, or the legs look rushed or slow.
 - Blocks per tick are `(MOVEMENT_SPEED * modifier)² * 2.16`. Use `groundSpeed` and `speedModifierFor` instead of guessing.
 - **Seat:** the point where the rider sits, in pixels of the resting model, and which bone it moves with. The rider's position in the game ends up about 0.6 blocks lower than that. That is right.
-- **Hit regions** list bones, and every listed bone needs cubes of its own. Long ones are split into up to three boxes. The Triceratops has 57 boxes, so do not list every small part.
+- **Hit regions** list bones, and every listed bone needs cubes of its own that are not flat, or the game stops while loading. Long ones are split into up to three boxes. The Triceratops has 57 boxes, so do not list every small part.
 - `HuntGoal.Reach` is measured from the center of the body, not from the head.
 - **`closestPoint` is misleading between two giants.** It takes the nearest part of the body, which is often a tail, and that is somewhere else a moment later. The Ankylosaurus and the Tyrannosaurus backed away from it forever, and the Ankylosaurus also stood still and kept missing a Stegosaurus, whose tail was the only thing in reach. So he steps closer after a miss. `HuntGoal.placeToBite` looks for a part of the target where the jaws come down. In other goals aim at `target.position()` when it matters, like `TailFightGoal`.
 

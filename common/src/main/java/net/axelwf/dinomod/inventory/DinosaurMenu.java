@@ -40,9 +40,10 @@ public final class DinosaurMenu extends AbstractContainerMenu {
     private static final int SLOTS_DATA = 9;
     /** Position of a {@link Breeding.Status} plus one, or 0 if it cannot breed. */
     private static final int BREEDING_DATA = 10;
-    /** Minutes until she can lay the next egg. */
+    /** Minutes until she is ready again, or until her young ones are there. */
     private static final int BREAK_DATA = 11;
-    private static final int DATA_COUNT = 12;
+    private static final int CARRYING_DATA = 12;
+    private static final int DATA_COUNT = 13;
     private static final Breeding.Status[] BREEDING = Breeding.Status.values();
     private static final int NEVER = -1;
     private static final int NO_ROOM = -2;
@@ -102,6 +103,7 @@ public final class DinosaurMenu extends AbstractContainerMenu {
                     case FEMALE_DATA -> dinosaur.isFemale() ? 1 : 0;
                     case BREEDING_DATA -> dinosaur.breeding().isPossible() ? dinosaur.breeding().status().ordinal() + 1 : 0;
                     case BREAK_DATA -> Math.min(dinosaur.breeding().minutesLeft(), Short.MAX_VALUE);
+                    case CARRYING_DATA -> dinosaur.breeding().isCarrying() ? 1 : 0;
                     case SLOTS_DATA -> dinosaur.openSlots();
                     case SPECIES_DATA -> BuiltInRegistries.ENTITY_TYPE.getId(dinosaur.getType());
                     case FOOD_DATA -> Math.round(SHARE_STEPS * dinosaur.food().share());
@@ -188,6 +190,11 @@ public final class DinosaurMenu extends AbstractContainerMenu {
     public @Nullable Breeding.Status breeding() {
         int status = data.get(BREEDING_DATA);
         return status == 0 ? null : BREEDING[status - 1];
+    }
+
+    /** Whether she carries young ones. Then her breed mode does not matter. */
+    public boolean isCarrying() {
+        return data.get(CARRYING_DATA) != 0;
     }
 
     public int minutesToBreed() {

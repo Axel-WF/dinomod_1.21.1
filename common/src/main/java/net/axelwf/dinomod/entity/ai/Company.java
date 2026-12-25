@@ -67,8 +67,14 @@ final class Company {
 
     /** Whoever it follows right now, or null if it is wild, told to stay, at work, or its owner is not here. */
     @Nullable LivingEntity owner() {
-        LivingEntity owner = dinosaur.followsOwner() ? dinosaur.getOwner() : null;
+        LivingEntity owner = dinosaur.followsOwner() ? leader() : null;
         return owner != null && owner.level() == dinosaur.level() ? owner : null;
+    }
+
+    /** Its owner, or the mother of a baby, because she goes after him herself. */
+    @Nullable LivingEntity leader() {
+        LivingEntity mother = dinosaur.breeding().mother();
+        return mother != null ? mother : dinosaur.getOwner();
     }
 
     /** Notices how its owner moves. Players do not report their speed to the server, so it is measured. */

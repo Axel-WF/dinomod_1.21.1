@@ -1,6 +1,9 @@
 package net.axelwf.dinomod.egg;
 
 import java.util.Locale;
+import net.axelwf.dinomod.entity.Delivery;
+import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.Offspring;
 import net.minecraft.util.StringRepresentable;
 
 /**
@@ -10,7 +13,7 @@ import net.minecraft.util.StringRepresentable;
  * @param driest the least moisture they like, in percent
  * @param scale how big they are drawn, compared to the model of that size. For species whose babies are smaller than that
  */
-public record EggTraits(Size size, int hatchMinutes, float driest, float scale) {
+public record EggTraits(Size size, int hatchMinutes, float driest, float scale) implements Offspring {
     /** For species that have none. Only commands can make one. */
     static final EggTraits UNKNOWN = new EggTraits(Size.LARGE, 60, 40.0F);
     public EggTraits(Size size, int hatchMinutes, float driest) {
@@ -23,6 +26,17 @@ public record EggTraits(Size size, int hatchMinutes, float driest, float scale) 
     private static final float MOISTURE_RANGE = 30.0F;
     /** A large egg takes this long, and dries at normal speed. */
     private static final float SLOWEST = 60.0F;
+
+    /** She rests while it hatches. */
+    @Override
+    public float breakMinutes() {
+        return hatchMinutes;
+    }
+
+    @Override
+    public Delivery delivery(DinosaurEntity mother) {
+        return new Laying(mother);
+    }
 
     public float wettest() {
         return driest + MOISTURE_RANGE;

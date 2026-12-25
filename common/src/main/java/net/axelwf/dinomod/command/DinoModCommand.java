@@ -65,6 +65,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
  * <li>{@code /dinomod tame <targets>} makes dinosaurs yours right away.
  * <li>{@code /dinomod growth set <targets> <percent>} makes dinosaurs younger or older. 0 is a newborn, 100 an adult.
  * <li>{@code /dinomod egg <species>} gives you an egg with colors from the wild.
+ * <li>{@code /dinomod pregnancy set <targets> <percent>} makes females of species without eggs carry young ones, and sets how far they are. 100 is birth.
  * <li>{@code /dinomod food set <targets> <percent>} makes dinosaurs hungry or full. 0 is starving, 100 is full.
  * <li>{@code /dinomod sex <targets> male|female} makes dinosaurs male or female.
  * <li>{@code /dinomod color <targets> random} gives dinosaurs a new coat like one from the wild.
@@ -129,6 +130,8 @@ public final class DinoModCommand {
             .then(Commands.literal("tame").then(Commands.argument(TARGETS, EntityArgument.entities()).executes(DinoModCommand::tame)))
             .then(Commands.literal("growth").then(Commands.literal("set").then(Commands.argument(TARGETS, EntityArgument.entities())
                 .then(Commands.argument(PERCENT, FloatArgumentType.floatArg(0.0F, 100.0F)).executes(DinoModCommand::setGrowth)))))
+            .then(Commands.literal("pregnancy").then(Commands.literal("set").then(Commands.argument(TARGETS, EntityArgument.entities())
+                .then(Commands.argument(PERCENT, FloatArgumentType.floatArg(0.0F, 100.0F)).executes(DinoModCommand::setPregnancy)))))
             .then(Commands.literal("food").then(Commands.literal("set").then(Commands.argument(TARGETS, EntityArgument.entities())
                 .then(Commands.argument(PERCENT, FloatArgumentType.floatArg(0.0F, 100.0F)).executes(DinoModCommand::setFood)))))
             .then(Commands.literal("sex").then(Commands.argument(TARGETS, EntityArgument.entities())
@@ -218,6 +221,23 @@ public final class DinoModCommand {
     private static int setGrowth(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         float percent = FloatArgumentType.getFloat(context, PERCENT);
         return change(context, "growth", dinosaur -> dinosaur.growth().set(percent / 100.0F), percent);
+    }
+
+    private static int setPregnancy(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        float percent = FloatArgumentType.getFloat(context, PERCENT);
+        int pregnant = 0;
+        for (Entity entity : EntityArgument.getEntities(context, TARGETS)) {
+            if (entity instanceof DinosaurEntity dinosaur && dinosaur.breeding().expect(percent / 100.0F)) {
+                pregnant++;
+            }
+        }
+        if (pregnant == 0) {
+            context.getSource().sendFailure(Component.translatable("commands.dinomod.pregnancy.none"));
+            return 0;
+        }
+        int count = pregnant;
+        context.getSource().sendSuccess(() -> Component.translatable("commands.dinomod.pregnancy.success", percent, count), true);
+        return count;
     }
 
     private static int setFood(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
