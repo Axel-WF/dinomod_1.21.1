@@ -34,7 +34,8 @@ public final class SexShape {
         boolean[] found = new boolean[skeleton.bones().size()];
         for (int i = 0; i < found.length; i++) {
             Skeleton.Bone bone = skeleton.bones().get(i);
-            found[i] = bone.parent() >= 0 && found[bone.parent()] || starts.stream().anyMatch(bone.name()::startsWith);
+            String plain = bone.name().replaceFirst("^(left|right)_", "");
+            found[i] = bone.parent() >= 0 && found[bone.parent()] || starts.stream().anyMatch(start -> bone.name().startsWith(start) || plain.startsWith(start));
         }
         return found;
     }

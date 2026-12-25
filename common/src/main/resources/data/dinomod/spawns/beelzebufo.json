@@ -1,0 +1,15 @@
+{
+  "species": "dinomod:beelzebufo",
+  "biomes": [
+    "#c:is_swamp",
+    "#minecraft:is_jungle"
+  ],
+  "weight": 7,
+  "group": {
+    "min": 2,
+    "max": 5,
+    "even": true
+  },
+  "realm": "small",
+  "place": "land"
+}

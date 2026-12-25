@@ -101,6 +101,10 @@
     {
       "structure": "dinomod:nest_confuciusornis",
       "weight": 6
+    },
+    {
+      "structure": "dinomod:nest_beelzebufo",
+      "weight": 5
     }
   ]
 }

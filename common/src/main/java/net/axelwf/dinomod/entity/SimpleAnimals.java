@@ -77,8 +77,12 @@ public final class SimpleAnimals {
     private static final SimpleAnimal MACROPOMA = macropoma();
     /** A giant ant. The workers walk in lines, and the few queens have wings. */
     private static final SimpleAnimal TITANOMYRMA = titanomyrma();
+    /** A round toad with a mouth as wide as its body. It bites back. */
+    private static final SimpleAnimal BEELZEBUFO = beelzebufo();
+    /** A millipede as long as a wolf and a half. It rolls up when something hurts it. */
+    private static final SimpleAnimal ARTHROPLEURA = arthropleura();
 
-    public static final List<SimpleAnimal> ALL = List.of(AUROCHS, LEPTICTIDIUM, AILURAVUS, GEISELTALIELLUS, LYSTROSAURUS, CERATOGAULUS, MYOTRAGUS, NURALAGUS, PRIOSPHENODON, DIPLOCAULUS, LEPTOLEPIS, CEPHALASPIS, WALLISEROPS, MEGANEURA, KALLIGRAMMA, DACTYLIOCERAS, PASSALOTEUTHIS, EURYPTERUS, PROTOLUCIOLA, CONFUCIUSORNIS, STETHACANTHUS, ANUROGNATHUS, ANOMALOCARIS, MACROPOMA, TITANOMYRMA);
+    public static final List<SimpleAnimal> ALL = List.of(AUROCHS, LEPTICTIDIUM, AILURAVUS, GEISELTALIELLUS, LYSTROSAURUS, CERATOGAULUS, MYOTRAGUS, NURALAGUS, PRIOSPHENODON, DIPLOCAULUS, LEPTOLEPIS, CEPHALASPIS, WALLISEROPS, MEGANEURA, KALLIGRAMMA, DACTYLIOCERAS, PASSALOTEUTHIS, EURYPTERUS, PROTOLUCIOLA, CONFUCIUSORNIS, STETHACANTHUS, ANUROGNATHUS, ANOMALOCARIS, MACROPOMA, TITANOMYRMA, BEELZEBUFO, ARTHROPLEURA);
     private static final Map<String, SimpleAnimal> BY_NAME = ALL.stream().collect(Collectors.toMap(SimpleAnimal::name, Function.identity()));
 
     private SimpleAnimals() {
@@ -676,7 +680,7 @@ public final class SimpleAnimals {
 
     private static SimpleAnimal titanomyrma() {
         return new SimpleAnimal.Builder("titanomyrma", 0.4F)
-            .box(0.75F, 0.43F, 0.25F, 1.05F)
+            .box(0.75F, 0.42F, 0.25F, 1.0F)
             .strides(0.36F, 0.5F, 0.5F)
             .moves(0.12, 2.0F, 24.0F)
             .body(0.3F, 0.13F, 2.6F)
@@ -690,7 +694,7 @@ public final class SimpleAnimals {
                 natural(look(CHARCOAL, BLACK, BASALT, STEEL), 35),
                 natural(look(HONEY, CHESTNUT, BROWN, WHEAT), 20))))
             // The workers are the males here, and the queens the females
-            .sexes(Sexes.of(Look.SAME.with(Attributes.MAX_HEALTH, 0.34).without("wing_1", "wing_2", "right_wing", "left_wing").sizes(Map.of("tail_2", 0.82F)),
+            .sexes(Sexes.of(Look.SAME.with(Attributes.MAX_HEALTH, 0.34).without("wing_1", "wing_2").sizes(Map.of("tail_2", 0.82F)),
                 Look.scaled(1.4).sizes(Map.of("tail_2", 1.18F, "head", 0.9F))))
             .hits(HitRegion.HEAD, "tong")
             .hits(HitRegion.LEG, "leg_*")
@@ -698,6 +702,53 @@ public final class SimpleAnimals {
             .marches()
             .sounds(SoundEvents.SILVERFISH_STEP, new SimpleAnimal.Voice(SoundEvents.SILVERFISH_AMBIENT, SoundEvents.SILVERFISH_HURT, SoundEvents.SILVERFISH_DEATH, 1.7F))
             .spawnEgg(0x96482A, 0x3A2620)
+            .build();
+    }
+
+    private static SimpleAnimal beelzebufo() {
+        return new SimpleAnimal.Builder("beelzebufo", 0.5F)
+            .box(1.0F, 0.9F, 0.6F, 1.5F)
+            .strides(0.50F, 1.0F, 0.7F)
+            .moves(0.12, 2.0F, 14.0F)
+            .body(0.41F, 0.76F, 6.5F)
+            .life(8.0, 22.0F, 1.0F)
+            .young(new EggTraits(EggTraits.Size.SMALL, 15, 65.0F, 0.6F), 20, 0.45F,
+                new NewbornShape.Parts(Map.of("head", 1.2F, "eye", 1.3F, "eyelid", 1.3F, "horn", 0.6F, "thigh", 0.85F, "arm", 0.9F)))
+            .trusts(3, 20)
+            // Skin, belly and lips, blotches, their rims and the horns, eyes
+            .colors(ColorPalette.oneOf(List.of(
+                natural(look(MOSS, CREAM, UMBER, GOLD, AMBER), 45),
+                natural(look(BROWN, DUNE, UMBER, FAWN, AMBER), 32),
+                natural(look(GREEN, IVORY, FOREST, YELLOW, CORAL), 18),
+                natural(look(RUST, CREAM, BLACK, ORANGE, YELLOW), 5))))
+            .sexes(Sexes.of(Look.scaled(0.9), Look.SAME))
+            .hits(HitRegion.HEAD, "tongue", "throat", "horn")
+            .fights(Attacks.NIPS, new SimpleAnimal.Fight(3.0, new HuntGoal.Reach(0.3F, 1.5F), 0.7F))
+            .sounds(SoundEvents.FROG_STEP, new SimpleAnimal.Voice(SoundEvents.FROG_AMBIENT, SoundEvents.FROG_HURT, SoundEvents.FROG_DEATH, 0.55F))
+            .spawnEgg(0x6E7A3C, 0xD6B03C)
+            .build();
+    }
+
+    private static SimpleAnimal arthropleura() {
+        return new SimpleAnimal.Builder("arthropleura", 0.5F)
+            .box(1.2F, 0.44F, 0.26F, 1.2F)
+            .strides(0.34F, 0.47F, 0.9F)
+            .moves(0.09, 1.7F, 10.0F)
+            .body(0.44F, 0.36F, 3.8F)
+            .life(12.0, 25.0F, 1.0F)
+            .young(new Gestation(15, 0.4F), 20, 0.45F,
+                new NewbornShape.Parts(Map.of("head", 1.3F, "eye", 1.5F)))
+            .trusts(3, 20)
+            // Middle of the plates and head, side lobes, front edges and feet, legs and feelers, eyes
+            .colors(ColorPalette.oneOf(List.of(
+                natural(look(RUST, CARAMEL, CHARCOAL, TAN, AMBER), 45),
+                natural(look(SOOT, HONEY, BLACK, FAWN, RED), 25),
+                natural(look(MOSS, SAND, FOREST, OLIVE, GOLD), 20),
+                natural(look(CRIMSON, ROSE, UMBER, DUNE, WHITE), 10))))
+            .shelters()
+            .winds()
+            .sounds(SoundEvents.SPIDER_STEP, new SimpleAnimal.Voice(SoundEvents.SILVERFISH_AMBIENT, SoundEvents.SPIDER_HURT, SoundEvents.SPIDER_DEATH, 0.6F))
+            .spawnEgg(0x7A3A22, 0xD09860)
             .build();
     }
 }

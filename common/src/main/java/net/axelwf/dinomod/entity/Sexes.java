@@ -37,7 +37,7 @@ public record Sexes(Look male, Look female, float matures) {
      *
      * @param attributes factors for its attributes, like its size. For its health at most 1
      * @param endurance factor for its stamina
-     * @param hidden what it does not have: every bone whose name starts with one of these
+     * @param hidden what it does not have: every bone whose name starts with one of these, on both sides
      * @param sizes of its bones, by name without {@code left_} and {@code right_}, like in {@link net.axelwf.dinomod.animation.NewbornShape}
      * @param sunken pixels by which a part is lowered into the body, the same way
      * @param attacks what it does when it attacks, or null if that is as usual for its species

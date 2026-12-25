@@ -428,5 +428,9 @@
   "entity.dinomod.anurognathus": "Anurognathus",
   "item.dinomod.anurognathus_spawn_egg": "Anurognathus Spawn Egg",
   "entity.dinomod.titanomyrma": "Titanomyrma",
-  "item.dinomod.titanomyrma_spawn_egg": "Titanomyrma Spawn Egg"
+  "item.dinomod.titanomyrma_spawn_egg": "Titanomyrma Spawn Egg",
+  "entity.dinomod.arthropleura": "Arthropleura",
+  "item.dinomod.arthropleura_spawn_egg": "Arthropleura Spawn Egg",
+  "entity.dinomod.beelzebufo": "Beelzebufo",
+  "item.dinomod.beelzebufo_spawn_egg": "Beelzebufo Spawn Egg"
 }

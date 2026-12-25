@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "dinomod:swamp",
+    "dinomod:mangrove_swamp",
+    "minecraft:swamp",
+    "minecraft:mangrove_swamp",
+    "dinomod:floodplain"
+  ]
+}
