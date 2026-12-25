@@ -560,7 +560,7 @@ public final class SimpleAnimals {
             .hits(HitRegion.LEG, "leg_*")
             // Slowly, and low above the grass
             .flits(new Flit(new FreeMotion(0.5F, 2.0F, 0.4F, 3.0F, 3.0F, 2.0F, 160.0F, 100.0F), 0.4, 2.6, 4.0, 30, 12.0F, 90, 10, true, Set.of(Flit.Spot.PLANT, Flit.Spot.GROUND), null, false))
-            .glows(new SimpleAnimal.Lantern(4, "lantern", 0.55F, 70))
+            .glows(new SimpleAnimal.Lantern(4, "lantern", 0.6F, 70))
             .sounds(SoundEvents.SPIDER_STEP, new SimpleAnimal.Voice(SoundEvents.EMPTY, SoundEvents.SILVERFISH_HURT, SoundEvents.SILVERFISH_DEATH, 2.0F))
             .spawnEgg(0x3A3A3E, 0xB8E04A)
             .build();

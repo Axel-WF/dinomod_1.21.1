@@ -25,6 +25,8 @@ final class HaloLayer<T extends DinosaurEntity> extends RenderLayer<T, DinosaurM
     private static final int WARM = 0xFFFFE27A;
     /** So far in front of the lantern that the animal does not cover it, in blocks. */
     private static final float FORWARD = 0.12F;
+    /** From far away it never gets smaller than this for every block of distance, or nobody would see the spark. */
+    private static final float LEAST_WIDTH = 0.03F;
 
     private final EntityRenderDispatcher dispatcher;
 
@@ -44,8 +46,9 @@ final class HaloLayer<T extends DinosaurEntity> extends RenderLayer<T, DinosaurM
         pose.pushPose();
         getParentModel().translateTo(lantern.bone(), pose);
         Vector3f place = pose.last().pose().getTranslation(new Vector3f());
-        place.mul(1.0F - FORWARD / Math.max(place.length(), FORWARD));
-        pose.last().pose().translation(place).rotate(dispatcher.cameraOrientation()).scale(lantern.halo() * entity.getAgeScale());
+        float distance = place.length();
+        place.mul(1.0F - FORWARD / Math.max(distance, FORWARD));
+        pose.last().pose().translation(place).rotate(dispatcher.cameraOrientation()).scale(Math.max(lantern.halo(), distance * LEAST_WIDTH));
         int color = FastColor.ARGB32.lerp(0.5F, FastColor.ARGB32.opaque(entity.color(lantern.region()).rgb()), WARM);
         int shine = Mth.ceil(brightness * 255.0F);
         color = FastColor.ARGB32.multiply(color, FastColor.ARGB32.color(255, shine, shine, shine));

@@ -124,6 +124,7 @@ public record SimpleAnimal(DinosaurSpecies species, Box box, Life life, HandTami
         private static final float LEAST = 0.1F;
         /** Spreads numbers that follow each other evenly between 0 and 1. */
         private static final double GOLDEN = 0.618034;
+        private static final double SILVER = 0.414214;
         private static final double VARIATION = 0.3;
 
         /** From 0 to 1. */
@@ -131,8 +132,8 @@ public record SimpleAnimal(DinosaurSpecies species, Box box, Life life, HandTami
             if (!Flit.isNight(dinosaur.level())) {
                 return 0.0F;
             }
-            double own = Mth.frac(dinosaur.getId() * GOLDEN);
-            float part = (float) Mth.frac((dinosaur.level().getGameTime() + partialTick) / (period * (1.0 + VARIATION * own)) + own);
+            double own = period * (1.0 + VARIATION * Mth.frac(dinosaur.getId() * SILVER));
+            float part = (float) Mth.frac((dinosaur.level().getGameTime() + partialTick) / own + dinosaur.getId() * GOLDEN);
             float light = part < BRIGHT ? part / BRIGHT : 1.0F - Mth.clamp((part - FADES) / (DARK - FADES), 0.0F, 1.0F);
             return Mth.lerp(light * light * (3.0F - 2.0F * light), LEAST, 1.0F);
         }
