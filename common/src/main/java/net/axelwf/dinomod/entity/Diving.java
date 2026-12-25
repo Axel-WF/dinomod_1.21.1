@@ -63,7 +63,7 @@ public final class Diving {
     private static final double GRAVITY = 0.08;
     /** Faster than this many times its normal speed costs stamina. */
     private static final float SPRINT_PACE = 1.1F;
-    /** An aquatic one swims from this depth on, and strands on the ground when there is less than the other, in blocks at scale 1. */
+    /** An aquatic one swims from this depth on, and strands on the ground when there is less than the other, in blocks at scale 1. A small one, whose water is never measured that deep, only has to be covered by it. */
     private static final double SWIMMING_DEPTH = 2.5;
     private static final double STRANDING_DEPTH = 2.0;
     /** Coming up faster than this while it sprints, it leaps out of the water that many times as fast, in blocks per tick. */
@@ -434,10 +434,10 @@ public final class Diving {
     private void tickAquatic() {
         double water = dinosaur.waterDepth() / dinosaur.getScale();
         if (!dinosaur.isDiving()) {
-            if (dinosaur.isAlive() && !dinosaur.isKnockedOut() && water >= SWIMMING_DEPTH) {
+            if (dinosaur.isAlive() && !dinosaur.isKnockedOut() && (water >= SWIMMING_DEPTH || isDeep())) {
                 dinosaur.setDiving(true);
             }
-        } else if (dinosaur.onGround() && water < STRANDING_DEPTH) {
+        } else if (dinosaur.onGround() && water < STRANDING_DEPTH && !isDeep()) {
             dinosaur.setDiving(false);
         } else if (dinosaur.moved().y > LEAP_FROM && depth() < -LEAP_DEPTH) {
             dinosaur.perform(DinosaurAction.BREACH);

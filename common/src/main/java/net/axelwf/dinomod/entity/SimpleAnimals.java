@@ -657,7 +657,7 @@ public final class SimpleAnimals {
                 natural(look(VIOLET, ROSE, NAVY, PINK, GOLD, GOLD), 5))))
             .hits(HitRegion.HEAD, "claw_*", "stalk", "eye")
             .dives(new Dive(new FreeMotion(0.7F, 2.2F, 0.3F, 4.0F, 3.0F, 1.2F, 130.0F, 90.0F), 1.7F, 0.17F, 0.32F, 1.5F, 0.42F, 0.0F, 1.0F, true))
-            .fights(Attacks.NIPS, new SimpleAnimal.Fight(3.0, new HuntGoal.Reach(0.4F, 1.9F), 1.2F))
+            .fights(Attacks.NIPS, new SimpleAnimal.Fight(3.0, new HuntGoal.Reach(0.8F, 2.2F), 1.2F))
             .sounds(SoundEvents.COD_FLOP, new SimpleAnimal.Voice(SoundEvents.GENERIC_SWIM, SoundEvents.TURTLE_HURT, SoundEvents.TURTLE_DEATH, 1.3F))
             .spawnEgg(0x96482A, 0xF26C4E)
             .build();

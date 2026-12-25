@@ -73,7 +73,8 @@ public class SwimHuntGoal extends HuntGoal {
         float gap = (float) (distance - (jaws.min() + jaws.max()) / 2.0) * PACING;
         float speed = Mth.clamp((float) targetVelocity().length() * TICKS_PER_SECOND + gap, -dinosaur.diving().motion().backSpeed(), sprint);
         if (Mth.degreesDifferenceAbs(dinosaur.getYRot(), yaw) > SHARP_TURN) {
-            speed = Math.min(speed, TURNING_SPEED);
+            // A small one would circle around its target at that speed.
+            speed = Math.min(speed, Math.min(TURNING_SPEED, dinosaur.diving().motion().speed()));
         }
         dinosaur.diving().swim(new Course(yaw, Mth.clamp(FreeSteering.pitchOf(way), -MAX_PITCH, MAX_PITCH), speed, gap < 0.0F), way.y);
     }
