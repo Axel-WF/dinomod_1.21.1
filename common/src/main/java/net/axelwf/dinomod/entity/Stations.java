@@ -1,6 +1,7 @@
 package net.axelwf.dinomod.entity;
 
 import java.util.List;
+import net.axelwf.dinomod.mixin.PlayerAccessor;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -194,6 +195,7 @@ public final class Stations {
         CriteriaTriggers.SLEPT_IN_BED.trigger(player);
         player.setPose(Pose.SLEEPING);
         player.setSleepingPos(BlockPos.containing(bed()));
+        ((PlayerAccessor) player).dinomod$setSleepCounter(0);
         dinosaur.halt();
         ((ServerLevel) dinosaur.level()).updateSleepingPlayerList();
     }
@@ -279,7 +281,7 @@ public final class Stations {
         }
     }
 
-    /** Everything in the chest and in the furnace falls down. */
+    /** Everything in the chest and in the furnace falls down, also the experience in there. */
     void drop() {
         if (chest != null) {
             chest.removeAllItems().forEach(dinosaur::spawnAtLocation);
@@ -288,6 +290,7 @@ public final class Stations {
             for (int slot = 0; slot < furnace.getContainerSize(); slot++) {
                 dinosaur.spawnAtLocation(furnace.removeItemNoUpdate(slot));
             }
+            furnace.getRecipesToAwardAndPopExperience((ServerLevel) dinosaur.level(), dinosaur.position());
             // With the fuel that is still burning.
             furnace = newFurnace();
         }
@@ -313,10 +316,8 @@ public final class Stations {
             ContainerHelper.loadAllItems(stations.getCompound(CHEST_TAG), chest.getItems(), dinosaur.registryAccess());
         }
         if (furnace != null) {
-            furnace = newFurnace();
-            if (stations.contains(FURNACE_TAG)) {
-                furnace.loadCustomOnly(stations.getCompound(FURNACE_TAG), dinosaur.registryAccess());
-            }
+            // The same one, because somebody may have it open while a command changes its data.
+            furnace.loadCustomOnly(stations.getCompound(FURNACE_TAG), dinosaur.registryAccess());
         }
     }
 }
