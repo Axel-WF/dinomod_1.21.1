@@ -9,6 +9,8 @@ import net.axelwf.dinomod.item.DinosaurSaddleItem;
 import net.axelwf.dinomod.item.FoodEggItem;
 import net.axelwf.dinomod.item.TranquilizerArrowItem;
 import net.axelwf.dinomod.remains.RemainsItem;
+import net.axelwf.dinomod.zoo.StackingItem;
+import net.axelwf.dinomod.zoo.SteelGateBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
@@ -129,6 +131,28 @@ public final class ModItems {
 
     public static final RegistrySupplier<Item> GEYSER = ITEMS.register(
         "geyser", () -> new BlockItem(ModBlocks.GEYSER.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> CONCRETE_BASE = ITEMS.register(
+        "concrete_base", () -> new BlockItem(ModBlocks.CONCRETE_BASE.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> STEEL_POST = ITEMS.register(
+        "steel_post", () -> new StackingItem(ModBlocks.STEEL_POST.get(), (state, side) -> state.is(ModBlocks.STEEL_POST.get()), new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> STEEL_GATE = ITEMS.register(
+        "steel_gate", () -> new StackingItem(ModBlocks.STEEL_GATE.get(),
+            (state, side) -> state.is(ModBlocks.STEEL_GATE.get()) && SteelGateBlock.isFront(state, side), new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> POST_LAMP = ITEMS.register(
+        "post_lamp", () -> new StackingItem(ModBlocks.POST_LAMP.get(), (state, side) -> state.is(ModBlocks.STEEL_POST.get()), new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> WARNING_SIGN = ITEMS.register(
+        "warning_sign", () -> new BlockItem(ModBlocks.WARNING_SIGN.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> CLEAR_GLASS = ITEMS.register(
+        "clear_glass", () -> new BlockItem(ModBlocks.CLEAR_GLASS.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> CLEAR_GLASS_PANE = ITEMS.register(
+        "clear_glass_pane", () -> new BlockItem(ModBlocks.CLEAR_GLASS_PANE.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
     /** Whose they are is in its components, see {@link net.axelwf.dinomod.remains.Remains}. */
     public static final RegistrySupplier<Item> REMAINS = ITEMS.register(

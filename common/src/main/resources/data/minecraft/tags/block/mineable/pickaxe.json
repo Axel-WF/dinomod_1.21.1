@@ -1,6 +1,12 @@
 {
   "replace": false,
   "values": [
-    "dinomod:geyser"
+    "dinomod:geyser",
+    "dinomod:concrete_base",
+    "dinomod:steel_post",
+    "dinomod:steel_cable",
+    "dinomod:steel_gate",
+    "dinomod:post_lamp",
+    "dinomod:warning_sign"
   ]
 }

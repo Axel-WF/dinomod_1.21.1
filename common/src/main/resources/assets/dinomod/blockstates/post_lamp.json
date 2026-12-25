@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "dinomod:block/post_lamp"
+    },
+    "lit=true": {
+      "model": "dinomod:block/post_lamp_on"
+    }
+  }
+}

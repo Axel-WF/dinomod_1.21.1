@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CCC",
+    "CCC"
+  ],
+  "key": {
+    "C": [
+      {
+        "item": "minecraft:light_gray_concrete"
+      },
+      {
+        "item": "minecraft:gray_concrete"
+      },
+      {
+        "item": "minecraft:smooth_stone"
+      }
+    ]
+  },
+  "result": {
+    "id": "dinomod:concrete_base",
+    "count": 12
+  }
+}

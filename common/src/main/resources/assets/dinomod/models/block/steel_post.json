@@ -1,0 +1,228 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "steel": "dinomod:block/steel",
+    "cable": "dinomod:block/steel_cable",
+    "particle": "dinomod:block/steel"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        0,
+        6.757
+      ],
+      "to": [
+        11,
+        16.0,
+        9.243
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            2.485,
+            16.0
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            2.485,
+            16.0
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            6,
+            2.485
+          ],
+          "texture": "#steel"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            6,
+            2.485
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        0,
+        6.757
+      ],
+      "to": [
+        11,
+        15.99,
+        9.243
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            4,
+            0,
+            6.485,
+            15.99
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            4,
+            0,
+            6.485,
+            15.99
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            4,
+            0,
+            10,
+            2.485
+          ],
+          "texture": "#steel"
+        },
+        "down": {
+          "uv": [
+            4,
+            0,
+            10,
+            2.485
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "from": [
+        6.757,
+        0,
+        5
+      ],
+      "to": [
+        9.243,
+        15.98,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            0,
+            10.485,
+            15.98
+          ],
+          "texture": "#steel"
+        },
+        "south": {
+          "uv": [
+            8,
+            0,
+            10.485,
+            15.98
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            8,
+            0,
+            10.485,
+            6
+          ],
+          "texture": "#steel"
+        },
+        "down": {
+          "uv": [
+            8,
+            0,
+            10.485,
+            6
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "from": [
+        6.757,
+        0,
+        5
+      ],
+      "to": [
+        9.243,
+        15.97,
+        11
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            12,
+            0,
+            14.485,
+            15.97
+          ],
+          "texture": "#steel"
+        },
+        "south": {
+          "uv": [
+            12,
+            0,
+            14.485,
+            15.97
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            12,
+            0,
+            14.485,
+            6
+          ],
+          "texture": "#steel"
+        },
+        "down": {
+          "uv": [
+            12,
+            0,
+            14.485,
+            6
+          ],
+          "texture": "#steel"
+        }
+      }
+    }
+  ]
+}

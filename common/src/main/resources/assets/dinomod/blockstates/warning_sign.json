@@ -1,0 +1,184 @@
+{
+  "variants": {
+    "facing=north,hanging=false,picture=danger": {
+      "model": "dinomod:block/warning_sign_standing_danger"
+    },
+    "facing=north,hanging=false,picture=predator": {
+      "model": "dinomod:block/warning_sign_standing_predator"
+    },
+    "facing=north,hanging=false,picture=footprint": {
+      "model": "dinomod:block/warning_sign_standing_footprint"
+    },
+    "facing=north,hanging=false,picture=claws": {
+      "model": "dinomod:block/warning_sign_standing_claws"
+    },
+    "facing=north,hanging=false,picture=no_feeding": {
+      "model": "dinomod:block/warning_sign_standing_no_feeding"
+    },
+    "facing=north,hanging=false,picture=keep_out": {
+      "model": "dinomod:block/warning_sign_standing_keep_out"
+    },
+    "facing=north,hanging=true,picture=danger": {
+      "model": "dinomod:block/warning_sign_hanging_danger"
+    },
+    "facing=north,hanging=true,picture=predator": {
+      "model": "dinomod:block/warning_sign_hanging_predator"
+    },
+    "facing=north,hanging=true,picture=footprint": {
+      "model": "dinomod:block/warning_sign_hanging_footprint"
+    },
+    "facing=north,hanging=true,picture=claws": {
+      "model": "dinomod:block/warning_sign_hanging_claws"
+    },
+    "facing=north,hanging=true,picture=no_feeding": {
+      "model": "dinomod:block/warning_sign_hanging_no_feeding"
+    },
+    "facing=north,hanging=true,picture=keep_out": {
+      "model": "dinomod:block/warning_sign_hanging_keep_out"
+    },
+    "facing=east,hanging=false,picture=danger": {
+      "model": "dinomod:block/warning_sign_standing_danger",
+      "y": 90
+    },
+    "facing=east,hanging=false,picture=predator": {
+      "model": "dinomod:block/warning_sign_standing_predator",
+      "y": 90
+    },
+    "facing=east,hanging=false,picture=footprint": {
+      "model": "dinomod:block/warning_sign_standing_footprint",
+      "y": 90
+    },
+    "facing=east,hanging=false,picture=claws": {
+      "model": "dinomod:block/warning_sign_standing_claws",
+      "y": 90
+    },
+    "facing=east,hanging=false,picture=no_feeding": {
+      "model": "dinomod:block/warning_sign_standing_no_feeding",
+      "y": 90
+    },
+    "facing=east,hanging=false,picture=keep_out": {
+      "model": "dinomod:block/warning_sign_standing_keep_out",
+      "y": 90
+    },
+    "facing=east,hanging=true,picture=danger": {
+      "model": "dinomod:block/warning_sign_hanging_danger",
+      "y": 90
+    },
+    "facing=east,hanging=true,picture=predator": {
+      "model": "dinomod:block/warning_sign_hanging_predator",
+      "y": 90
+    },
+    "facing=east,hanging=true,picture=footprint": {
+      "model": "dinomod:block/warning_sign_hanging_footprint",
+      "y": 90
+    },
+    "facing=east,hanging=true,picture=claws": {
+      "model": "dinomod:block/warning_sign_hanging_claws",
+      "y": 90
+    },
+    "facing=east,hanging=true,picture=no_feeding": {
+      "model": "dinomod:block/warning_sign_hanging_no_feeding",
+      "y": 90
+    },
+    "facing=east,hanging=true,picture=keep_out": {
+      "model": "dinomod:block/warning_sign_hanging_keep_out",
+      "y": 90
+    },
+    "facing=south,hanging=false,picture=danger": {
+      "model": "dinomod:block/warning_sign_standing_danger",
+      "y": 180
+    },
+    "facing=south,hanging=false,picture=predator": {
+      "model": "dinomod:block/warning_sign_standing_predator",
+      "y": 180
+    },
+    "facing=south,hanging=false,picture=footprint": {
+      "model": "dinomod:block/warning_sign_standing_footprint",
+      "y": 180
+    },
+    "facing=south,hanging=false,picture=claws": {
+      "model": "dinomod:block/warning_sign_standing_claws",
+      "y": 180
+    },
+    "facing=south,hanging=false,picture=no_feeding": {
+      "model": "dinomod:block/warning_sign_standing_no_feeding",
+      "y": 180
+    },
+    "facing=south,hanging=false,picture=keep_out": {
+      "model": "dinomod:block/warning_sign_standing_keep_out",
+      "y": 180
+    },
+    "facing=south,hanging=true,picture=danger": {
+      "model": "dinomod:block/warning_sign_hanging_danger",
+      "y": 180
+    },
+    "facing=south,hanging=true,picture=predator": {
+      "model": "dinomod:block/warning_sign_hanging_predator",
+      "y": 180
+    },
+    "facing=south,hanging=true,picture=footprint": {
+      "model": "dinomod:block/warning_sign_hanging_footprint",
+      "y": 180
+    },
+    "facing=south,hanging=true,picture=claws": {
+      "model": "dinomod:block/warning_sign_hanging_claws",
+      "y": 180
+    },
+    "facing=south,hanging=true,picture=no_feeding": {
+      "model": "dinomod:block/warning_sign_hanging_no_feeding",
+      "y": 180
+    },
+    "facing=south,hanging=true,picture=keep_out": {
+      "model": "dinomod:block/warning_sign_hanging_keep_out",
+      "y": 180
+    },
+    "facing=west,hanging=false,picture=danger": {
+      "model": "dinomod:block/warning_sign_standing_danger",
+      "y": 270
+    },
+    "facing=west,hanging=false,picture=predator": {
+      "model": "dinomod:block/warning_sign_standing_predator",
+      "y": 270
+    },
+    "facing=west,hanging=false,picture=footprint": {
+      "model": "dinomod:block/warning_sign_standing_footprint",
+      "y": 270
+    },
+    "facing=west,hanging=false,picture=claws": {
+      "model": "dinomod:block/warning_sign_standing_claws",
+      "y": 270
+    },
+    "facing=west,hanging=false,picture=no_feeding": {
+      "model": "dinomod:block/warning_sign_standing_no_feeding",
+      "y": 270
+    },
+    "facing=west,hanging=false,picture=keep_out": {
+      "model": "dinomod:block/warning_sign_standing_keep_out",
+      "y": 270
+    },
+    "facing=west,hanging=true,picture=danger": {
+      "model": "dinomod:block/warning_sign_hanging_danger",
+      "y": 270
+    },
+    "facing=west,hanging=true,picture=predator": {
+      "model": "dinomod:block/warning_sign_hanging_predator",
+      "y": 270
+    },
+    "facing=west,hanging=true,picture=footprint": {
+      "model": "dinomod:block/warning_sign_hanging_footprint",
+      "y": 270
+    },
+    "facing=west,hanging=true,picture=claws": {
+      "model": "dinomod:block/warning_sign_hanging_claws",
+      "y": 270
+    },
+    "facing=west,hanging=true,picture=no_feeding": {
+      "model": "dinomod:block/warning_sign_hanging_no_feeding",
+      "y": 270
+    },
+    "facing=west,hanging=true,picture=keep_out": {
+      "model": "dinomod:block/warning_sign_hanging_keep_out",
+      "y": 270
+    }
+  }
+}

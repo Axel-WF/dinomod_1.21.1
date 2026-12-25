@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_glass_pane_side",
+  "textures": {
+    "pane": "dinomod:block/clear_glass",
+    "edge": "dinomod:block/clear_glass_edge"
+  }
+}

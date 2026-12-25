@@ -308,6 +308,20 @@ When a tame dinosaur dies, it leaves a small pile of bones that remembers its sp
 - Sneak and right-click with empty hands picks it up. Right-click says who it was.
 - It never disappears, and fire, lava and explosions do nothing to it. Only the void destroys it, and breaking the pile in creative mode.
 
+## Fences and gates
+
+For pens like in Jurassic Park. The rest of the zoo is planned in [docs/ZOO.md](docs/ZOO.md).
+
+- **Steel posts** string cables to each other by themselves, when they stand in a straight line with at most 5 blocks between them. 3 iron ingots make 16 posts.
+- Use a post on another one to make it higher. Sneak to place it next to it instead.
+- Break one piece of cable, and that whole row is gone. Right-click a post with an empty hand, and it strings all of its cables again.
+- Nobody gets through the cables, but arrows and thrown food do.
+- **Concrete base** is the low wall below the posts. They stand on anything else as well.
+- **Steel gate:** put panels next to each other and on top of each other, and they are one gate. Right-click it, or use redstone. It rolls up into its top row, which stays closed, so build it one block higher than you need. It waits while somebody stands below it. A Tyrannosaurus fits through 7 blocks wide and 12 high.
+- **Post lamps** go on top of a post, and shine at night or with redstone.
+- **Warning signs** go on top of a post or on its side. Right-click with an empty hand for another picture.
+- **Clear glass** shows no edges between two blocks. Melt normal glass once more in a furnace. Six blocks make 16 panes.
+
 ## Breeding
 
 A tame, grown male and female of the same species have young. The heart in the inventory turns on the breed mode, for each of them on its own. Most lay an egg, the others [carry their young](#pregnancy).
