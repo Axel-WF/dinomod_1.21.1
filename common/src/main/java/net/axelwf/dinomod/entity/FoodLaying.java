@@ -3,7 +3,7 @@ package net.axelwf.dinomod.entity;
 import net.minecraft.nbt.CompoundTag;
 
 /** Lays eggs to eat. {@link FoodEggs} says which ones and how often. Those with a baby inside come from {@link Breeding}. On the server only. */
-public final class Laying {
+public final class FoodLaying {
     /** It sits down this long before, in ticks. */
     private static final int BROODING = 80;
     private static final String TAG = "NextFoodEgg";
@@ -12,7 +12,7 @@ public final class Laying {
     /** Ticks until the next one, or 0 before the first. */
     private int left;
 
-    Laying(DinosaurEntity dinosaur) {
+    FoodLaying(DinosaurEntity dinosaur) {
         this.dinosaur = dinosaur;
     }
 

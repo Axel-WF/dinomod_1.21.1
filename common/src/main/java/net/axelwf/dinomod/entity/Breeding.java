@@ -1,73 +1,63 @@
 package net.axelwf.dinomod.entity;
 
 import java.util.Comparator;
+import java.util.UUID;
+import java.util.stream.Stream;
 import net.axelwf.dinomod.config.DinoModConfig;
 import net.axelwf.dinomod.egg.DinosaurEgg;
-import net.axelwf.dinomod.egg.EggBlock;
 import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
-import net.axelwf.dinomod.nest.NestBlockEntity;
 import net.axelwf.dinomod.registry.ModGameRules;
-import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Its breed mode, which its owner turns on and off. A tame pair that has it on and is close together makes an egg. Then she needs a break.
- * Only known on the server.
+ * Its breed mode, which its owner turns on and off. A tame pair that has it on and is close together gets a young one: out of an egg, or she
+ * carries it, see {@link Offspring}. Then she needs a break. Only known on the server.
  */
 public final class Breeding {
     private static final int INTERVAL = 10;
-    /** How long the two look at each other before there is an egg. */
+    /** How long the two look at each other. */
     private static final int COURTING_TICKS = 200;
     /** Room between the two, in blocks. */
     private static final double CLOSE = 8.0;
-    /** From her body to the middle of a nest, which has a radius of up to 3.5. */
-    private static final double NEST_DISTANCE = 6.0;
-    /** How far next to her body the egg can be without a nest, in blocks, and how much higher or lower. */
-    private static final int EGG_DISTANCE = 3;
-    private static final int EGG_HEIGHT = 2;
+    /** How far from its mother a baby still knows where she is, in blocks. */
+    private static final double MOTHER_DISTANCE = 48.0;
+    /** How much more she eats while she carries somebody. */
+    private static final float APPETITE = 1.5F;
     private static final float MUTATION_CHANCE = 0.05F;
     private static final float TICKS_PER_MINUTE = 1200.0F;
     private static final String TAG = "Breeding";
     private static final String ACTIVE_TAG = "Active";
     private static final String BREAK_TAG = "Break";
+    private static final String MOTHER_TAG = "Mother";
 
     private final DinosaurEntity dinosaur;
-    private final @Nullable EggTraits eggs;
+    private final @Nullable Offspring offspring;
+    private final @Nullable Delivery delivery;
     private boolean active;
-    /** Ticks until she can lay the next egg. */
+    /** Ticks until she is ready again. */
     private float pause;
     private int courting;
     /** Whether there was no place for the last egg. */
     private boolean cramped;
+    private @Nullable UUID mother;
 
-    /** @param eggs what its eggs are like, or null if it lays none */
-    Breeding(DinosaurEntity dinosaur, @Nullable EggTraits eggs) {
+    /** @param offspring how it gets its young, or null if it has none */
+    Breeding(DinosaurEntity dinosaur, @Nullable Offspring offspring) {
         this.dinosaur = dinosaur;
-        this.eggs = eggs;
+        this.offspring = offspring;
+        this.delivery = offspring == null ? null : offspring.delivery(dinosaur);
     }
 
     /** Whether its owner can turn on its breed mode. */
     public boolean isPossible() {
-        return eggs != null && dinosaur.isTame() && dinosaur.isAlive();
+        return offspring != null && dinosaur.isTame() && dinosaur.isAlive();
     }
 
     public boolean isActive() {
@@ -78,9 +68,19 @@ public final class Breeding {
         active = !active;
     }
 
-    /** Until she can lay the next egg, rounded up. */
+    /** Whether she waits for her young. */
+    public boolean isCarrying() {
+        return delivery != null && delivery.isUnderway();
+    }
+
+    /** How fast she gets hungry, compared to normal. */
+    float appetite() {
+        return isCarrying() ? APPETITE : 1.0F;
+    }
+
+    /** Until her young ones are there, or until she is ready again, rounded up. */
     public int minutesLeft() {
-        return Mth.ceil(pause / (TICKS_PER_MINUTE * speed()));
+        return isCarrying() ? Mth.ceil(delivery.minutesLeft()) : Mth.ceil(pause / (TICKS_PER_MINUTE * speed()));
     }
 
     private float speed() {
@@ -88,6 +88,9 @@ public final class Breeding {
     }
 
     public Status status() {
+        if (isCarrying()) {
+            return delivery.status();
+        }
         Status obstacle = obstacle();
         return obstacle != null ? obstacle : findMate() == null ? Status.ALONE : cramped ? Status.NO_ROOM : Status.COURTING;
     }
@@ -106,12 +109,12 @@ public final class Breeding {
         if (dinosaur.food().isHungry()) {
             return Status.HUNGRY;
         }
-        boolean busy = dinosaur.isKnockedOut() || dinosaur.isFree() || dinosaur.isVehicle() || dinosaur.isPassenger() || dinosaur.getTarget() != null || dinosaur.threat() != null;
+        boolean busy = dinosaur.isKnockedOut() || dinosaur.isFree() && !dinosaur.diving().isAquatic() || dinosaur.isVehicle() || dinosaur.isPassenger() || dinosaur.getTarget() != null || dinosaur.threat() != null;
         return busy ? Status.BUSY : null;
     }
 
     private boolean isReady() {
-        return isPossible() && obstacle() == null;
+        return isPossible() && !isCarrying() && obstacle() == null;
     }
 
     private @Nullable DinosaurEntity findMate() {
@@ -126,7 +129,17 @@ public final class Breeding {
         if (pause > 0.0F) {
             pause = Math.max(pause - speed(), 0.0F);
         }
-        if (!active || dinosaur.tickCount % INTERVAL != 0) {
+        if (delivery == null || dinosaur.tickCount % INTERVAL != 0 || !dinosaur.isAlive()) {
+            return;
+        }
+        ServerLevel level = (ServerLevel) dinosaur.level();
+        if (delivery.isUnderway()) {
+            if (delivery.advance(level, INTERVAL)) {
+                rest();
+            }
+            return;
+        }
+        if (!active) {
             return;
         }
         DinosaurEntity father = dinosaur.isFemale() && isReady() ? findMate() : null;
@@ -139,8 +152,15 @@ public final class Breeding {
         courting += INTERVAL;
         if (courting >= COURTING_TICKS) {
             courting = 0;
-            layEgg((ServerLevel) dinosaur.level(), father);
+            cramped = !delivery.begin(level, Stream.generate(() -> conceive(father)).limit(delivery.litter(dinosaur.getRandom())).toList());
+            if (!cramped && !delivery.isUnderway()) {
+                rest();
+            }
         }
+    }
+
+    private void rest() {
+        pause = offspring.breakMinutes() * TICKS_PER_MINUTE;
     }
 
     private void admire(DinosaurEntity mate) {
@@ -155,85 +175,53 @@ public final class Breeding {
         }
     }
 
-    private void layEgg(ServerLevel level, DinosaurEntity father) {
-        DinosaurEgg egg = DinosaurEgg.of(dinosaur, father, dinosaur.getRandom());
+    private Delivery.Child conceive(DinosaurEntity father) {
+        DinosaurEgg genes = DinosaurEgg.of(dinosaur, father, dinosaur.getRandom());
         boolean mutated = dinosaur.getRandom().nextFloat() < MUTATION_CHANCE * DinoModConfig.get().breeding().mutations();
-        if (mutated) {
-            egg = egg.mutated(dinosaur.getRandom());
-        }
-        NestBlockEntity nest = findNest(level, egg);
-        BlockPos ground = nest == null ? findGround(level, EggBlock.stateOf(egg)) : null;
-        cramped = nest == null && ground == null;
-        if (cramped) {
-            return;
-        }
-        if (nest != null) {
-            nest.lay(egg);
-        } else {
-            EggBlock.lay(level, ground, egg, dinosaur.getOwnerUUID());
-        }
-        pause = eggs.hatchMinutes() * TICKS_PER_MINUTE;
-        dinosaur.playSound(SoundEvents.TURTLE_LAY_EGG, 1.0F, 0.6F);
-        if (dinosaur.getOwner() instanceof ServerPlayer owner) {
-            MutableComponent news = Component.translatable("breeding.dinomod.laid" + (nest == null ? "" : ".nest"), dinosaur.getName());
-            if (mutated) {
-                news.append(" ").append(Component.translatable("breeding.dinomod.mutated").withStyle(ChatFormatting.LIGHT_PURPLE));
-            }
-            owner.sendSystemMessage(news);
-        }
+        return new Delivery.Child(mutated ? genes.mutated(dinosaur.getRandom()) : genes, mutated);
     }
 
-    /** The closest one next to her with room for this egg. */
-    private @Nullable NestBlockEntity findNest(ServerLevel level, DinosaurEgg egg) {
-        NestBlockEntity closest = null;
-        double distance = NEST_DISTANCE;
-        double reach = dinosaur.bodyRadius() + NEST_DISTANCE;
-        for (int x = SectionPos.blockToSectionCoord(dinosaur.getX() - reach); x <= SectionPos.blockToSectionCoord(dinosaur.getX() + reach); x++) {
-            for (int z = SectionPos.blockToSectionCoord(dinosaur.getZ() - reach); z <= SectionPos.blockToSectionCoord(dinosaur.getZ() + reach); z++) {
-                LevelChunk chunk = level.getChunkSource().getChunkNow(x, z);
-                if (chunk == null) {
-                    continue;
-                }
-                for (BlockEntity block : chunk.getBlockEntities().values()) {
-                    if (block instanceof NestBlockEntity nest && nest.hasRoomFor(egg)) {
-                        Vec3 middle = Vec3.atBottomCenterOf(nest.getBlockPos());
-                        double away = dinosaur.closestPoint(middle).distanceTo(middle);
-                        if (away <= distance) {
-                            distance = away;
-                            closest = nest;
-                        }
-                    }
-                }
-            }
+    /** For commands: makes her carry young ones like from the wild, if she does not already, and sets how far they are, from 0 to 1. Returns whether that is possible. */
+    public boolean expect(float share) {
+        if (delivery == null || offspring instanceof EggTraits || !dinosaur.isFemale() || !dinosaur.growth().isAdult() || !dinosaur.isAlive() || !(dinosaur.level() instanceof ServerLevel level)) {
+            return false;
         }
-        return closest;
+        if (!delivery.isUnderway()) {
+            delivery.begin(level, Stream.generate(() -> new Delivery.Child(DinosaurEgg.natural(dinosaur.getType(), dinosaur.getRandom()), false)).limit(delivery.litter(dinosaur.getRandom())).toList());
+        }
+        delivery.skipTo(share);
+        return true;
     }
 
-    /** Behind her if there is room, or else next to her, but not on the other side of a wall. */
-    private @Nullable BlockPos findGround(ServerLevel level, BlockState egg) {
-        float half = dinosaur.getBbWidth() / 2.0F;
-        Vec3 behind = dinosaur.position().subtract(Vec3.directionFromRotation(0.0F, dinosaur.yBodyRot).scale(half + 1.0));
-        Vec3 from = dinosaur.position().add(0.0, 1.0, 0.0);
-        int reach = Mth.ceil(half) + EGG_DISTANCE;
-        return BlockPos.betweenClosedStream(dinosaur.blockPosition().offset(-reach, -EGG_HEIGHT, -reach), dinosaur.blockPosition().offset(reach, EGG_HEIGHT, reach))
-            .map(BlockPos::immutable)
-            .sorted(Comparator.comparingDouble(pos -> Vec3.atBottomCenterOf(pos).distanceToSqr(behind)))
-            .filter(pos -> EggBlock.fits(level, pos, egg) && isFree(level, pos)
-                && level.clip(new ClipContext(from, Vec3.atCenterOf(pos), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, dinosaur)).getType() == HitResult.Type.MISS)
-            .findFirst().orElse(null);
+    // ---- as a child
+
+    void setMother(DinosaurEntity mother) {
+        this.mother = mother.getUUID();
     }
 
-    /** Vanilla only finds those whose middle is close, and misses the giants. */
-    private static boolean isFree(ServerLevel level, BlockPos pos) {
-        AABB place = new AABB(pos);
-        return ((DinosaurTracker) level).dinomod$dinosaurs().stream().noneMatch(other -> other.getBoundingBox().intersects(place));
+    /** The mother it follows as long as it is a baby. Null if it is older, has hatched from an egg, or she is not here. */
+    public @Nullable DinosaurEntity mother() {
+        if (mother == null) {
+            return null;
+        }
+        if (dinosaur.growth().hasReached(GrowthStage.JUVENILE)) {
+            mother = null;
+            return null;
+        }
+        return dinosaur.level() instanceof ServerLevel level && level.getEntity(mother) instanceof DinosaurEntity here && here.isAlive() && here.closerThan(dinosaur, MOTHER_DISTANCE) ? here : null;
     }
 
     void save(CompoundTag tag) {
-        if (active || pause > 0.0F) {
+        if (active || pause > 0.0F || mother != null || isCarrying()) {
             CompoundTag breeding = new CompoundTag();
             breeding.putBoolean(ACTIVE_TAG, active);
             breeding.putFloat(BREAK_TAG, pause);
+            if (mother != null) {
+                breeding.putUUID(MOTHER_TAG, mother);
+            }
+            if (delivery != null) {
+                delivery.save(breeding);
+            }
             tag.put(TAG, breeding);
         }
     }
@@ -242,19 +230,28 @@ public final class Breeding {
         CompoundTag breeding = tag.getCompound(TAG);
         active = breeding.getBoolean(ACTIVE_TAG);
         pause = breeding.getFloat(BREAK_TAG);
+        mother = breeding.hasUUID(MOTHER_TAG) ? breeding.getUUID(MOTHER_TAG) : null;
+        if (delivery != null) {
+            delivery.load(breeding);
+        }
     }
 
-    /** For its owner, who wants to know why there is no egg. */
+    /** For its owner, who wants to know why there is no young one. */
     public enum Status {
         OFF,
         YOUNG,
         RESTING,
         HUNGRY,
-        /** Knocked out, fighting, fleeing, flying, diving or carrying somebody. */
+        /** Knocked out, fighting, fleeing, flying, diving if it does not live in the water, or carrying somebody around. */
         BUSY,
         /** Nobody around who is ready too. */
         ALONE,
         NO_ROOM,
-        COURTING
+        COURTING,
+        CARRYING,
+        /** The same, but it does not go on while her stomach is empty. */
+        STARVING,
+        /** It is time, but there is no room, or she does not hold still. */
+        DUE
     }
 }

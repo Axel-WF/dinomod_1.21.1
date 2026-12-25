@@ -93,7 +93,7 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
         order.setWidth(!menu.isTame() ? BAR_WIDTH : breed.visible ? BUTTON_WIDTH - HEART_BUTTON_WIDTH - BUTTON_GAP : BUTTON_WIDTH);
     }
 
-    /** Turns the breed mode on and off. The heart is full while it is on, and its tooltip says why there is no egg yet. */
+    /** Turns the breed mode on and off. The heart is full while it is on or she carries young ones, and its tooltip says why there are none yet. */
     private final class HeartButton extends AbstractButton {
         private HeartButton(int x, int y) {
             super(x, y, HEART_BUTTON_WIDTH, BUTTON_HEIGHT, Component.empty());
@@ -105,8 +105,9 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
             if (!visible) {
                 return;
             }
+            active = !menu.isCarrying();
             Component hint = switch (status) {
-                case RESTING -> Component.translatable("container.dinomod.breeding.resting", menu.minutesToBreed());
+                case RESTING, CARRYING -> Component.translatable("container.dinomod.breeding." + status.name().toLowerCase(Locale.ROOT), menu.minutesToBreed());
                 case ALONE -> Component.translatable("container.dinomod.breeding.alone." + (menu.isFemale() ? "female" : "male"));
                 default -> Component.translatable("container.dinomod.breeding." + status.name().toLowerCase(Locale.ROOT));
             };

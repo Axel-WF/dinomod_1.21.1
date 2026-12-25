@@ -18,10 +18,10 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 | Hit regions | the regions in `DinosaurSpecies.load` | Triceratops |
 | Torpor | the maximum in `load`, and the animations `fall`, `sleep`, `wake`, `stir`, `groggy` | all |
 | Attacks | `Attacks`, see [below](#attacks) | Triceratops, Utahraptor |
-| Eggs and incubating | `EggTraits` in `load`, with one of three sizes, `null` if it lays none. Color region 2 is the belly and 3 the pattern, because the egg shows them | Triceratops |
+| Eggs and incubating | `EggTraits` in `load`, with one of three sizes, or a `Gestation` if it lays none. Color region 2 is the belly and 3 the pattern, because the egg shows them | Triceratops |
 | Growing | growth minutes and the shape of its babies in `load`, see [BABY_GUIDE.md](BABY_GUIDE.md) | Utahraptor |
 | Males and females | `Sexes`, if they differ in more than the symbol | Megaloceros |
-| Breeding and mutations | egg layers need nothing (`Breeding`). Mammals [cannot breed yet](TAMING.md#breeding-and-mutations) | Utahraptor |
+| Young, breeding and mutations | `EggTraits` if it lays eggs. A mammal ends its `Mammal` with `new Gestation(minutes, twins)`: 30 minutes for a small one, 45 for a medium one, 60 for a giant. Others without eggs pass the `Gestation` to `load` instead of the eggs. Breeding, birth, colors, the inventory and the command then work by themselves | Utahraptor, Mammoth, Megalodon |
 | Taming: egg layer | 0 meals in `load`, so it only comes from eggs | Compsognathus |
 | Taming: mammal | a `Mammal` instead of eggs and meals, `LostGoal`, social, `HurtByTargetGoal` and `JoinPackGoal`, so the grown ones defend their young. [Fed by hand](PROGRESSION.md#hand-feeding) | Smilodon |
 | Food: what it eats | item tags `<species>_favorites` and `<species>_foods`, `ScavengeGoal` twice (once for staying). Plant eaters `GrazeGoal` twice, hunters `HuntPreyGoal` | Triceratops, Smilodon |
@@ -106,7 +106,8 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `SaddleLight` | A lamp that gives light, only in the game of whoever sees it | `saddleLight()` | Doedicurus |
 | `Bleeding` | Wounds that go on bleeding | called in `afterStrike` | Allosaurus, Smilodon |
 | `CuriousGoal`, `GawkGoal`, `StumbleGoal`, `NightRestGoal`, `SitDownGoal`, `PeckGoal`, `DanceForFoodGoal`, `CirclingPanicGoal` | What small peaceful ones do all day, see [the next remade animal](#the-next-remade-animal) | how fast, and how often | Dodo |
-| `Laying` | Eggs to eat, without a mate | `foodEggs()` | Dodo |
+| `Breeding`, `Offspring`, `Delivery` | Finding a mate, then an egg (`Laying`) or a pregnancy (`Carrying`) | `EggTraits` or `Gestation` | everybody |
+| `FoodLaying` | Eggs to eat, without a mate | `foodEggs()` | Dodo |
 | `NestDefence` | Who goes after an egg thief: the parents, everybody, or nobody | `nestDefence()` | everybody; Compsognathus; Dodo |
 | `ReplacedAnimals` | Which animals of vanilla no longer appear in the Overworld | one entry each | Dodo for the chicken |
 | `Flying`, `Diving`, `Stranding` | Air, water, and out of it | `Flight`, `Dive` in `load` | Pteranodon, Argentavis, Quetzalcoatlus; Spinosaurus, Megalodon, Deinosuchus; Megalodon |
@@ -170,7 +171,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 - **Speeds follow the animation.** The natural speed of a run is its stride divided by its length. Pick the attributes so he really moves about that fast, or the legs look rushed or slow.
 - Blocks per tick are `(MOVEMENT_SPEED * modifier)² * 2.16`. Use `groundSpeed` and `speedModifierFor` instead of guessing.
 - **Seat:** the point where the rider sits, in pixels of the resting model, and which bone it moves with. The rider's position in the game ends up about 0.6 blocks lower than that. That is right.
-- **Hit regions** list bones, and every listed bone needs cubes of its own. Long ones are split into up to three boxes. The Triceratops has 57 boxes, so do not list every small part.
+- **Hit regions** list bones, and every listed bone needs cubes of its own that are not flat, or the game stops while loading. Long ones are split into up to three boxes. The Triceratops has 57 boxes, so do not list every small part.
 - `HuntGoal.Reach` is measured from the center of the body, not from the head.
 - **`closestPoint` is misleading between two giants.** It takes the nearest part of the body, which is often a tail, and that is somewhere else a moment later. The Ankylosaurus and the Tyrannosaurus backed away from it forever, and the Ankylosaurus also stood still and kept missing a Stegosaurus, whose tail was the only thing in reach. So he steps closer after a miss. `HuntGoal.placeToBite` looks for a part of the target where the jaws come down. In other goals aim at `target.position()` when it matters, like `TailFightGoal`.
 

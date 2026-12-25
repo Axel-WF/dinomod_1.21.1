@@ -1,6 +1,6 @@
 # Growing dinosaurs
 
-**Status:** size, strength, speed and the shapes of every species work, with `/dinomod growth set`, every stage behaves its age, and they grow up by themselves. Babies hatch from [eggs](EGGS.md), and young mammals live in the wild. Still missing are nests in the world and breeding.
+**Status:** size, strength, speed and the shapes of every species work, with `/dinomod growth set`, every stage behaves its age, and they grow up by themselves. Babies hatch from [eggs](EGGS.md) or are [born](../README.md#pregnancy), and young mammals also live in the wild.
 
 Babies like in ARK: a big head on a small body, slowly growing into the full animal. How to get one is in [TAMING.md](TAMING.md). That builds on this, so this comes first.
 

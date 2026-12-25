@@ -5,7 +5,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.Item;
 
 /**
- * Eggs that a grown female lays now and then without a mate, see {@link Laying}. Nothing hatches from them.
+ * Eggs that a grown female lays now and then without a mate, see {@link FoodLaying}. Nothing hatches from them.
  *
  * @param egg what lies there then
  * @param shortest ticks between two of them

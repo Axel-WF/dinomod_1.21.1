@@ -77,6 +77,9 @@ public final class HitboxRig {
                 max.max(new Vector3f(cube.from()).add(cube.size()));
             }
         }
+        if (min.x > max.x) {
+            throw new IllegalStateException("No box fits around " + bone.name() + ", because it only has flat cubes or none");
+        }
         Vector3f size = new Vector3f(max).sub(min);
         int count = Mth.clamp(Math.round(size.z / size.x), 1, MAX_BOXES_PER_BONE);
         float length = size.z / count;

@@ -60,7 +60,7 @@ public class SmilodonEntity extends DinosaurEntity {
     private static final int BITE = 46;
     private static final int GROWL_TICK = 4;
     private static final Sound PAW = new Sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F, 0.75F);
-    private static final Mammal MAMMAL = new Mammal(5, 2 * 60 * 20, 2, new Sound(SoundEvents.CAT_BEG_FOR_FOOD, 1.5F, 0.8F));
+    private static final Mammal MAMMAL = new Mammal(5, 2 * 60 * 20, 2, new Sound(SoundEvents.CAT_BEG_FOR_FOOD, 1.5F, 0.8F), new Gestation(40, 0.15F));
 
     public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("smilodon", 3.0F, 14.0F, 3.0F, 300.0F, 80.0F, 8.0F, 60, MAMMAL, naturalColors(),
         new Physique(1.3F, 0.9F, 1.56F, 0.25F, 0.35F, 5.0F / SCALE, 1.1F / SCALE, 46.0F / 16.0F, 0.09F, 2.5F / SCALE, 60, false, new Physique.Agility(11.0F, 3.2F, 0.065F, 0.09F)), sounds(),

@@ -273,7 +273,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private final Visit visit = new Visit(this);
     private final Nesting nesting = new Nesting(this);
     private final Breeding breeding;
-    private final Laying laying = new Laying(this);
+    private final FoodLaying foodLaying = new FoodLaying(this);
     private final Attitude attitude = new Attitude();
     private final int rootBone;
     /** Its whole body tilts around the joint of this one. */
@@ -324,7 +324,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         this.rolling = new Rolling(this, roll(), species.skeleton().index("body"));
         this.mining = new Mining(this, mine());
         this.pack = new Pack(this, species.social());
-        this.breeding = new Breeding(this, species.eggs());
+        this.breeding = new Breeding(this, species.offspring());
         this.pose = new Pose(species.skeleton());
         this.proportions = new Proportions(species.newborn());
         this.frames = species.skeleton().createFrames();
@@ -455,7 +455,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         visit.save(tag);
         nesting.save(tag);
         breeding.save(tag);
-        laying.save(tag);
+        foodLaying.save(tag);
         hiding.save(tag);
         harvesting.save(tag);
         stealing.save(tag);
@@ -487,7 +487,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         visit.load(tag);
         nesting.load(tag);
         breeding.load(tag);
-        laying.load(tag);
+        foodLaying.load(tag);
         hiding.load(tag);
         harvesting.load(tag);
         stealing.load(tag);
@@ -1725,8 +1725,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return null;
     }
 
-    public Laying laying() {
-        return laying;
+    public FoodLaying foodLaying() {
+        return foodLaying;
     }
 
     void becomeCarcass() {
@@ -2161,7 +2161,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             work.tick();
             herding.tick();
             breeding.tick();
-            laying.tick();
+            foodLaying.tick();
             entityData.set(MAY_BREAK_TREES, DinoModConfig.get().world().breakTrees() && level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING));
             trees.tick();
             if (isActing()) {

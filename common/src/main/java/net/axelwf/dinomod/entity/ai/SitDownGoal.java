@@ -22,7 +22,7 @@ public final class SitDownGoal extends PauseGoal {
 
     @Override
     public boolean canUse() {
-        return super.canUse() || dinosaur.laying().isBrooding() && isCalm(dinosaur) && !dinosaur.isActing();
+        return super.canUse() || dinosaur.foodLaying().isBrooding() && isCalm(dinosaur) && !dinosaur.isActing();
     }
 
     @Override

@@ -61,7 +61,7 @@ public class DoedicurusEntity extends DinosaurEntity {
     /** Width times width times height of whoever it hides from, in cubic blocks. An iron golem has 5. */
     private static final float TOO_BIG = 5.5F;
     private static final int LIGHT = 15;
-    private static final Mammal MAMMAL = new Mammal(10, 2 * 60 * 20, 1, new Sound(SoundEvents.SNIFFER_IDLE, 1.2F, 1.7F));
+    private static final Mammal MAMMAL = new Mammal(10, 2 * 60 * 20, 1, new Sound(SoundEvents.SNIFFER_IDLE, 1.2F, 1.7F), new Gestation(30, 0.15F));
 
     public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("doedicurus", 1.4F, 2.3F, 2.2F, 200.0F, 140.0F, 9.0F, 45, MAMMAL, naturalColors(),
         new Physique(0.75F, 0.7F, 2.1F, 0.2F, 0.3F, 4.0F / SCALE, 0.7F, 16.0F / 16.0F, 0.11F, 0.0F, 40, false, new Physique.Agility(11.0F, 3.0F, 0.04F, 0.06F)), sounds(),
@@ -125,7 +125,7 @@ public class DoedicurusEntity extends DinosaurEntity {
     private static Map<String, HitRegion> hitRegions() {
         Map<String, HitRegion> regions = new HashMap<>();
         List.of("head", "jaw").forEach(bone -> regions.put(bone, HitRegion.HEAD));
-        List.of("chest", "neck_lower", "belly").forEach(bone -> regions.put(bone, HitRegion.BODY));
+        List.of("chest", "neck_lower").forEach(bone -> regions.put(bone, HitRegion.BODY));
         List.of("shell", "shell_1", "shell_2", "shell_3", "shell_4", "shell_rear_1", "shell_rear_2", "shell_rear_3", "right_flank", "left_flank", "right_flank_mid", "left_flank_mid").forEach(bone -> regions.put(bone, HitRegion.SHELL));
         List.of("tail_1", "tail_2", "tail_3", "tail_4", "tail_5", "tail_club").forEach(bone -> regions.put(bone, HitRegion.TAIL));
         for (String side : List.of("left_", "right_")) {

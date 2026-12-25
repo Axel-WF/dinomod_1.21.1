@@ -109,7 +109,8 @@ For the next mammal, first values:
 - The Smilodon needs 5 meals, the Megaloceros 6, the Mammoth 8 and the Doedicurus 10. That, the pause, what one costs in a herd and how its young whimper are in its `Mammal`.
 - In its goals it needs the `LostGoal`. In its class `social` has to be true, or its parents are nobody to it.
 - Its spawn rule says how many young come with a pair, see [SPAWNING.md](SPAWNING.md#who-lives-where). Nothing but a young one ever makes a tame one, so do not make them too rare.
-- Megalodons are no mammals and lay no eggs either. How to get one is open.
+- Its `Mammal` ends with a `Gestation`: how many minutes a mother carries her young, and how often there are two.
+- Megalodons are no mammals and lay no eggs either. They are tamed while knocked out, and [bear their pups alive](../README.md#pregnancy).
 
 ## New helpers
 
