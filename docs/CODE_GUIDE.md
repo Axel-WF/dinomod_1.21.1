@@ -2,28 +2,47 @@
 
 The step after [MODEL_GUIDE.md](MODEL_GUIDE.md): model, skin, animations and saddle are approved. The [README](../README.md) explains what every system does. This is about how to add a species, and what goes wrong.
 
-## Checklist
+## An animal is finished when
+
+**It is plugged into every system of the mod, completely, end to end.** Go through every line. Leaving a system out, like work or a saddle, is the owner's decision, never something for later. For what it does that others can as well, look into [the shared systems](#shared-systems-who-uses-what) first.
 
 Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own, `UtahraptorEntity` for a pack, `TriceratopsEntity` for a plant eater that fights, `AllosaurusEntity` for a pack without the pounce, `AnkylosaurusEntity` for a loner that warns first and fights with its tail, `ParasaurolophusEntity` for one that runs away, `SpinosaurusEntity` for a swimmer, `PteranodonEntity` for a flyer, `ArgentavisEntity` for a flyer that hunts from above, `MegalodonEntity` for the sea, `ChimerarachneEntity` for many legs, no neck, and shooting, `PulmonoscorpiusEntity` for one that hides, holds its prey or stings, `CompsognathusEntity` for a tiny one that nobody rides, `SmilodonEntity` for an ambusher, `BrachiosaurusEntity` for a giant with blows instead of bites and stations on its saddle, `MammothEntity` for a mammal that grazes, a herd that shields its young, a trunk, two riders, wool or wood, `MegalocerosEntity` for a shy herd, and for males and females that look different, `DeinosuchusEntity` for one that lurks in the water, drags its prey in, or guards a nest.
 
-- `entity/<Species>Entity.java`: `SPECIES`, attributes, goals, colors, sounds, hit regions
-- `ModEntityTypes` (type **and** attributes, and `dinosaurs()`), `ModItems` (spawn egg and saddle), `DinoModClient` (renderer)
-- **New species only come from eggs:** give `DinosaurSpecies.load` 0 for the meals. Then knocking it out tames nobody. **Mammals** lay none: give it a `Mammal` instead of eggs and meals, and the `LostGoal`, and its young are [fed by hand](PROGRESSION.md#hand-feeding). Make it `social`, or its parents do not count as guards, and give it `HurtByTargetGoal` and `JoinPackGoal`, so the grown ones defend their young
-- `EggTraits` in the species, with one of the three egg sizes, or `null` if it lays none. Region 2 has to be the belly and region 3 the pattern, because the egg shows them
-- Has it a job for [work antennas](PROGRESSION.md#how-to-build-it)? Then `job()` and a `WorkGoal`. Work of a new kind is a new `Chore`, and `Job` gets a method for it
-- `en_us.json`: entity, spawn egg, saddle
-- Colors that only go together: `ColorPalette.oneOf` with one palette per look, or a wild one mixes them
-- `models/item/<species>_spawn_egg.json` and `<species>_saddle.json`
-- Recipe **and** its advancement in `data/dinomod/advancement/recipes`, or the recipe book never shows it
-- Item tags `<species>_favorites` and `<species>_foods`
-- Loot table and trophy, see [LOOT.md](LOOT.md#a-new-species)
-- What it does that others can as well: look into [the shared systems](#shared-systems-who-uses-what) first
-- Where it lives: `data/dinomod/spawns/<species>.json`, one more if it also lives in caves, see [SPAWNING.md](SPAWNING.md#who-lives-where). One of rivers and swamps needs `"place": "shallows"` to appear in the water. At the end, count with `HitTest_places.java` how many places fit, after adding its biome to the `SPOTS` there
-- `textures/entity/<species>_wounds.png`, or the game stops while loading
-- The shape of its babies, the last argument of `DinosaurSpecies.load`, see [BABY_GUIDE.md](BABY_GUIDE.md)
-- `blockbench/<species>.bbmodel`
-- `GrazeGoal` for plant eaters, twice: once for staying. `ScavengeGoal` for everybody on land, also twice. `HuntPreyGoal` for hunters
-- README (colors, water line, eyelids, torpor, taming, food, saddle, stamina, behavior), `ANIMALS.md` "(in the mod)", `KNOWN_ISSUES.md`
+| Done | Connected in | Example |
+|---|---|---|
+| Registered as a dinosaur | `entity/<Species>Entity.java` with `SPECIES`, `ModEntityTypes` (type, attributes, `dinosaurs()`), `DinoModClient` (renderer) | all |
+| Spawn egg in the creative tab | `ModItems` with `arch$tab`, `models/item/<species>_spawn_egg.json`. The egg of an egg layer gets into the tab by itself | all |
+| Language | `lang/en_us.json`: animal, spawn egg, saddle, trophy | all |
+| Colors | `_regions.png` and the palette in `SPECIES`. Colors that only go together: `ColorPalette.oneOf`, or a wild one mixes them | Compsognathus, Mammoth |
+| Wounds | `textures/entity/<species>_wounds.png`, or the game stops while loading | all |
+| Hit regions | the regions in `DinosaurSpecies.load` | Triceratops |
+| Torpor | the maximum in `load`, and the animations `fall`, `sleep`, `wake`, `stir`, `groggy` | all |
+| Attacks | `Attacks`, see [below](#attacks) | Triceratops, Utahraptor |
+| Eggs and incubating | `EggTraits` in `load`, with one of three sizes, `null` if it lays none. Color region 2 is the belly and 3 the pattern, because the egg shows them | Triceratops |
+| Growing | growth minutes and the shape of its babies in `load`, see [BABY_GUIDE.md](BABY_GUIDE.md) | Utahraptor |
+| Males and females | `Sexes`, if they differ in more than the symbol | Megaloceros |
+| Breeding and mutations | egg layers need nothing (`Breeding`). Mammals [cannot breed yet](TAMING.md#breeding-and-mutations) | Utahraptor |
+| Taming: egg layer | 0 meals in `load`, so it only comes from eggs | Compsognathus |
+| Taming: mammal | a `Mammal` instead of eggs and meals, `LostGoal`, social, `HurtByTargetGoal` and `JoinPackGoal`, so the grown ones defend their young. [Fed by hand](PROGRESSION.md#hand-feeding) | Smilodon |
+| Food: what it eats | item tags `<species>_favorites` and `<species>_foods`, `ScavengeGoal` twice (once for staying). Plant eaters `GrazeGoal` twice, hunters `HuntPreyGoal` | Triceratops, Smilodon |
+| Food: who eats it | its loot drops the mod's meat, which the meat eaters' tags take. `dinomod:easy_prey` if even a Compsognathus dares | all |
+| Fear and rivals | `Attacks.BITES` makes plant eaters run from it. `AlarmGoal` and `FleeGoal` for the shy, `RivalGoal` with `<species>_rivals`, `quietness()` for who treads softly | Parasaurolophus, Deinosuchus |
+| Water and terrain | `swim`, `swim_idle` and the swimming numbers, `Dive` and the tag `can_breathe_under_water` for divers, `LeaveWaterGoal`; for the big ones `TreeBreaker`, `tramples()`, `bellyHeight()` | Spinosaurus, Brachiosaurus |
+| Flying | `Flight` in `load` | Pteranodon, Argentavis |
+| Sounds | `DinosaurSounds` in `load` | Compsognathus |
+| Spawner | `data/dinomod/spawns/<species>.json`: biomes, weight, group, young, points, `realm` and `place`. One more file if it also lives in caves, see [SPAWNING.md](SPAWNING.md#who-lives-where). Rivers and swamps need `"place": "shallows"`. **No animal ever uses vanilla's spawning:** no spawn placement, no biome spawns | Tyrannosaurus, Deinosuchus |
+| Biomes of `dinomod:land` | the spawn rule and the nests name the mod's own biomes, or tags that have them | Tyrannosaurus |
+| Wild nests and families | egg layers: one line in `NESTS` of `world/nests.py` in the tools folder, which writes the structure, its biome tag and its weight. Parents, new eggs and `GuardNestGoal` come by themselves | Utahraptor |
+| Herd | social if it lives in packs. Herd points come from the egg size or the `Mammal`, and the party screen and herd station take it by themselves. Goals `FollowGoal`, `HerdGoal`, `StrollGoal`, `SitWhenOrderedToGoal` | Compsognathus, Smilodon |
+| Work | `job()` and a `WorkGoal`, see [work antennas](PROGRESSION.md#how-to-build-it). Work of a new kind is a `Chore` | Parasaurolophus, Mammoth |
+| Inventory | there by itself, `slotsWithoutSaddle()` for fewer slots without a saddle | Compsognathus |
+| Saddle and seats | `<species>_saddle` model and texture, the item in `ModItems` with its model, recipe **and** advancement (or the recipe book never shows it), seats and bite area in `Mount`, `pounce()` for the key G | Triceratops, Mammoth |
+| Stations | `saddleStations()` | Brachiosaurus |
+| Loot and trophy | `loot_table/entities/<species>.json` and the trophy, see [LOOT.md](LOOT.md#a-new-species). Carcass and remains come by themselves | Triceratops |
+| Config | the factors work by themselves. Damage of a special move is multiplied with `might().damage()`, see [Traps](#traps) | `Pouncing`, `Charging` |
+| Commands | `/dinomod egg`, `nest`, `tame`, `growth`, `animate` and `wildlife` take it from `dinosaurs()`, its actions and its spawn rule. Try each | all |
+| Tests | `HitTest_<species>.java`. The rest runs [at the end](#testing) | Compsognathus |
+| Docs | README, `ANIMALS.md` "(in the mod)", `SPAWNING.md`, `TAMING.md`, `LOOT.md`, `BABY_GUIDE.md`, `KNOWN_ISSUES.md`, and `blockbench/<species>.bbmodel` | all |
 
 ## The next remade animal
 

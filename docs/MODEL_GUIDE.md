@@ -55,7 +55,7 @@ They live in `C:\Users\Axt_e\Documents\Blockbench-models\tools`, outside the rep
 | `mega_anim_gaps.py` | Looks for holes and flicker in the middle of the animations. |
 | `saddle_canvas.py` | Paints every side of every box as a picture of its own, with materials and the shadows of the other boxes. For what players see from one block away. |
 | `debug_view.py` | Gives every cube its own color, to find the one that sticks out. Set up for the Brachiosaurus. |
-| `build_`, `paint_`, `animate_dodo.py`, `rig_dodo.py`, `images_dodo.py`, `images_anim_dodo.py`, `check_anim_dodo.py`, `icons_dodo.py` | A [small simple animal](#small-simple-animals): the start for the next one that replaces an animal of vanilla. |
+| `build_`, `paint_`, `animate_dodo.py`, `rig_dodo.py`, `images_dodo.py`, `images_anim_dodo.py`, `check_anim_dodo.py`, `icons_dodo.py` | A [small simple animal](#small-simple-animals), without color regions and wounds yet. |
 | `stage.py` | Draws several models, dummies and a floor in one scene. |
 | `quiet.py` | Imported first, it gives a script low priority and one thread, and `only_one()` stops a second run. For work while the owner plays. |
 | `baby_test.py` | Checks and photographs the babies of any species in the game, see [BABY_GUIDE.md](BABY_GUIDE.md). |
@@ -142,12 +142,7 @@ The game hides and scales bones. See `examples/mega_sexes.png`.
 
 ### Small simple animals
 
-What replaces an animal of vanilla lives in numbers, like the Dodo: 43 cubes, a 128 x 64 UV, no color regions, hit regions, wounds or saddle. It still has to look as if it belongs to the dinosaurs.
-
-- Each variant is a skin of its own, and so is the chick.
-- A big head on the young one dives into the ground: give it its own version of those animations (`peck_chick`, `sit_chick`).
-- Character comes from a few funny moves: the Dodo stares, trips over his own feet and dances.
-- What the game needs from the files is in [CODE_GUIDE.md](CODE_GUIDE.md#the-next-remade-animal).
+What replaces an animal of vanilla is small and simple, like the Dodo with 43 cubes and a 128 x 64 UV. It still has to look as if it belongs to the dinosaurs, and it has color regions, hit regions and wounds like [every animal](CODE_GUIDE.md#an-animal-is-finished-when). Character comes from a few funny moves: the Dodo stares, trips over his own feet and dances.
 
 ### How big the finished ones are
 
@@ -204,7 +199,7 @@ Side, front, top, three quarters from front and back, close-ups of head, arms an
 
 - Six regions with the same meaning wherever possible: 1 upper coat, 2 lower coat, 3 pattern, 4 what makes him special, 5 eyes, 6 claws and teeth. Colors for the map are in the [README](../README.md#colors).
 - Decide the region of a pixel in the moment you paint it. Splitting a finished texture by color went wrong on the Tyrannosaurus, because his stripes and back share dark tones.
-- **The game only keeps the lightness of a region,** so a region has one hue. Contrast has to be in lightness, and a fade from grey to orange inside one region becomes one color. The foot of the Spinosaurus' sail belongs to the coat for that reason, with tongues that rise into the sail. What needs its own hues gets no region (antlers, the dome of the Pachycephalosaurus), and the Dodo has none at all.
+- **The game only keeps the lightness of a region,** so a region has one hue. Contrast has to be in lightness, and a fade from grey to orange inside one region becomes one color. The foot of the Spinosaurus' sail belongs to the coat for that reason, with tongues that rise into the sail. What needs its own hues gets no region (antlers, the dome of the Pachycephalosaurus).
 - **Only the lightest tone of a region gets the exact color.** Put the main tone at 85 to 90 percent of it, otherwise the animal looks darker than the color you chose. Judge tinted pictures (`tint` in `preview_tex.py`), not the painted file.
 - **In the shade of the game `SAND` turns olive and `IVORY` grey.** `FAWN` and `CHESTNUT` stay warm. The tusks of the mammoth belong to no region, so they keep their painted ivory.
 - Keep the pattern's tones close together, so it stays one clear color.
