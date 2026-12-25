@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
  * symbol tells them apart. The young of both look alike as well, without anything that only one sex has. Colors of their own are in the {@link ColorPalette}.
  *
  * @param matures how far it is grown when the difference starts to show, from 0 to 1
- * @param females share of females among those that are born or spawn. The warmth of an egg does not ask for it
+ * @param females share of females among those that are born or spawn. The warmth of an egg moves it up or down
  */
 public record Sexes(Look male, Look female, float matures, float females) {
     /** The share of females of all that do not say otherwise. */

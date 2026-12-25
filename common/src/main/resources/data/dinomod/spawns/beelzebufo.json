@@ -4,7 +4,7 @@
     "#c:is_swamp",
     "#minecraft:is_jungle"
   ],
-  "weight": 7,
+  "weight": 9,
   "group": {
     "min": 2,
     "max": 5,

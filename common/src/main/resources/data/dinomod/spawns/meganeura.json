@@ -5,7 +5,7 @@
     "minecraft:river",
     "#minecraft:is_jungle"
   ],
-  "weight": 8,
+  "weight": 10,
   "group": {
     "min": 2,
     "max": 4,

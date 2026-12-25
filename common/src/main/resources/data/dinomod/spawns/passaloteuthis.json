@@ -3,10 +3,10 @@
   "biomes": [
     "#minecraft:is_ocean"
   ],
-  "weight": 6,
+  "weight": 4,
   "group": {
     "min": 5,
-    "max": 10,
+    "max": 9,
     "even": true
   },
   "realm": "small",

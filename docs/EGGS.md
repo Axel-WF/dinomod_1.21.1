@@ -84,7 +84,7 @@ So a large egg needs 3 bottles and straw on 3 evenings, a small one 3 bottles an
 
 ## Male or female
 
-By the average warmth over the whole time. The middle of the range gives as many males as females, the cool end 90% females, the warm end 90% males. The inventory of a dinosaur shows ♀ or ♂.
+By the average warmth over the whole time. The middle of the range gives as many males as females, the cool end 90% females, the warm end 90% males. A species that says otherwise in its `Sexes` has more or fewer females at every warmth. The inventory of a dinosaur shows ♀ or ♂.
 
 ## Setups
 

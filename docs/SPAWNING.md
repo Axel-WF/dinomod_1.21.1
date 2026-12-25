@@ -71,6 +71,7 @@ One look every 2 seconds per player, instead of vanilla's look into every chunk 
 - **Water has room of its own,** half as much for each size. Whoever appears in the water (`place` is `water` or `shallows`) counts there and all others on land, so at a coast nobody takes the place of the others.
 - **Tiny ones come closer,** from 24 blocks on instead of 48, because nobody sees them from far away. There are always at least 12 within 48 blocks.
 - **Everybody counts as one.** There are no numbers per species: a new one only says in its file which of these it is, and everything else follows.
+- **No kind should take more than a third of a size** where at least four live: a shoal or a herd is many at once, so it needs a smaller weight than loners. The share is about the weight times the middle of the group.
 - **At most that many groups of a kind** (counted in the smallest size of its group). Otherwise the taiga slowly fills up with whoever lives there almost alone. Caves are the exception: there is rock between them, so one of them somewhere does not mean that anybody ever meets it.
 - **Families of a nest count as well.** Those of large ones are the two parents and at most one more.
 - Where few species live, like in deserts, snow and the sea, there is less of everything.
@@ -99,7 +100,7 @@ A land in which everything that comes is a giant does not feel real, so there ar
 | Jungles, misty valley | Dodo, Leptictidium, Ailuravus, Geiseltaliellus |
 | Redwood forest | Dodo, Ailuravus, Myotragus, Nuralagus |
 | Taigas, hot springs | Ailuravus, Myotragus, Nuralagus |
-| Swamps, mangroves, rivers | Geiseltaliellus, Diplocaulus, Leptolepis. In the floodplain the Aurochs as well |
+| Swamps, mangroves, rivers | Geiseltaliellus, Diplocaulus, Leptolepis. In swamps the Leptictidium, and in the floodplain the Aurochs as well |
 | Meadow | Aurochs, Ceratogaulus, Myotragus, Nuralagus |
 | Cherry grove, slopes, peaks | Ceratogaulus, Myotragus, Nuralagus. The grove counts as a forest as well |
 | Windswept hills, stony shore | Ceratogaulus, Myotragus |
@@ -116,12 +117,12 @@ The [critters](../README.md#critters) are all in these lists as well:
 | Plains, meadow, flower forest | Kalligramma, Titanomyrma. In the meadow Protoluciola | |
 | Forests, ginkgo grove | Confuciusornis, Protoluciola, Anurognathus, Titanomyrma. In the dark forest Deinogalerix and Arthropleura | |
 | Cherry grove | Confuciusornis, Kalligramma, Protoluciola | |
-| Redwood forest | Confuciusornis, Arthropleura, Protoluciola, Deinogalerix | |
-| Taigas, grove | Confuciusornis, Deinogalerix, Protoluciola | |
+| Redwood forest | Confuciusornis, Arthropleura, Protoluciola, Anurognathus, Titanomyrma, Deinogalerix | |
+| Taigas, grove | Confuciusornis, Deinogalerix, Protoluciola, Anurognathus | |
 | Hot springs | Confuciusornis, Deinogalerix, Protoluciola, Anurognathus | Keichousaurus |
 | Jungles, misty valley | Beelzebufo, Arthropleura, Meganeura, Titanomyrma | |
-| Swamps, floodplain | Beelzebufo, Arthropleura, Meganeura, Protoluciola, Anurognathus. In the floodplain Proganochelys | Cephalaspis, Eurypterus. In the floodplain Keichousaurus |
-| Rivers | Meganeura, Anurognathus, Protoluciola | Cephalaspis, Eurypterus |
+| Swamps, floodplain | Beelzebufo, Arthropleura, Meganeura, Protoluciola, Anurognathus. In the floodplain Proganochelys | Cephalaspis, Eurypterus, Keichousaurus |
+| Rivers | Meganeura, Anurognathus, Protoluciola | Cephalaspis, Eurypterus, Keichousaurus |
 | Savannas, araucaria highlands | Proganochelys, Titanomyrma. In the highlands Confuciusornis | |
 | Deserts, bone desert, tar pits | Proganochelys | |
 | Badlands | Titanomyrma | |
@@ -147,12 +148,12 @@ One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs
 | Pteranodon | Beaches, stony shores, windswept hills | 2 to 5 | 10 |
 | Utahraptor | Forests, savannas, badlands, jungles, taigas | 3 to 5 | 5 |
 | Compsognathus | Forests, jungles, redwood forests | 6 to 10 | 8 |
-| Dodo ([small](#small-animals)) | See [the table of the small ones](#small-animals), for all of these | 5 to 9 | 10 |
-| Leptolepis | | 8 to 20 | 10 |
+| Dodo ([small](#small-animals)) | See [the table of the small ones](#small-animals), for all of these | 5 to 9 | 8 |
+| Leptolepis | | 6 to 12 | 3 |
 | Priosphenodon | | 4 to 7 | 8 |
-| Diplocaulus | In the water | 3 to 6 | 8 |
+| Diplocaulus | In the water | 3 to 6 | 6 |
 | Lystrosaurus | | 5 to 8 | 7 |
-| Myotragus | | 5 to 9 | 7 |
+| Myotragus | | 5 to 9 | 5 |
 | Leptictidium, Geiseltaliellus | | 4 to 7 | 7 |
 | Ailuravus | | 3 to 6 | 7 |
 | Aurochs | | 5 to 9 with one bull, from 6 on sometimes two | 6 |

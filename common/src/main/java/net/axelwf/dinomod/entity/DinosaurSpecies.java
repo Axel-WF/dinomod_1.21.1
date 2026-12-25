@@ -114,9 +114,14 @@ public record DinosaurSpecies(String name, float walkStride, float runStride, fl
         return Skeleton.read(readBundled(geometryPath(name)));
     }
 
+    /** Share of females among those that are born or spawn. */
+    public float females() {
+        return sexes == null ? Sexes.HALF : sexes.females();
+    }
+
     /** Rolls the sex of one that nothing else decides about. */
     public boolean isBornFemale(RandomSource random) {
-        return random.nextFloat() < (sexes == null ? Sexes.HALF : sexes.females());
+        return random.nextFloat() < females();
     }
 
     private static @Nullable SexShape shape(Skeleton skeleton, @Nullable Sexes sexes, boolean female) {

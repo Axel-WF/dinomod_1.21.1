@@ -5,7 +5,7 @@
     "minecraft:cold_ocean",
     "minecraft:frozen_ocean"
   ],
-  "weight": 5,
+  "weight": 8,
   "group": {
     "min": 2,
     "max": 4,

@@ -2,7 +2,8 @@
   "species": "dinomod:leptictidium",
   "biomes": [
     "#minecraft:is_jungle",
-    "#minecraft:is_forest"
+    "#minecraft:is_forest",
+    "#c:is_swamp"
   ],
   "weight": 7,
   "group": {

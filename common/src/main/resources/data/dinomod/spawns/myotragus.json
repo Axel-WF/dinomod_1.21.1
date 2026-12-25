@@ -20,7 +20,7 @@
     "minecraft:stony_shore",
     "dinomod:araucaria_highlands"
   ],
-  "weight": 7,
+  "weight": 5,
   "group": {
     "min": 5,
     "max": 9,

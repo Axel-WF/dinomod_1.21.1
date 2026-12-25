@@ -121,8 +121,19 @@ public record EggCare(float warmth, float moisture, float health, float age, flo
         return age == 0.0F ? 0.0F : good / age;
     }
 
-    /** From 0 to 1. The warmer it was on average, the more likely. */
-    public float maleChance() {
+    /**
+     * From 0 to 1. The cooler it was on average, the more likely.
+     *
+     * @param share of females when the warmth favors nobody
+     */
+    public float femaleChance(float share) {
+        float male = maleChance() * (1.0F - share);
+        float female = (1.0F - maleChance()) * share;
+        return female / (male + female);
+    }
+
+    /** From 0 to 1, for a species with as many females as males. The warmer it was on average, the more likely. */
+    private float maleChance() {
         float average = age == 0.0F ? warmth : heat / age;
         return Mth.clamp(Mth.map(average, EggTraits.COLDEST, EggTraits.HOTTEST, FEWEST_MALES, 1.0F - FEWEST_MALES), FEWEST_MALES, 1.0F - FEWEST_MALES);
     }

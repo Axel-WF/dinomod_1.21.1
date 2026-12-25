@@ -9,7 +9,7 @@
     "dinomod:cherry_grove",
     "#minecraft:is_taiga"
   ],
-  "weight": 10,
+  "weight": 4,
   "group": {
     "min": 8,
     "max": 14,

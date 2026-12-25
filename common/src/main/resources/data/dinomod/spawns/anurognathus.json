@@ -2,11 +2,12 @@
   "species": "dinomod:anurognathus",
   "biomes": [
     "#minecraft:is_forest",
+    "#minecraft:is_taiga",
     "#c:is_swamp",
     "minecraft:river",
     "dinomod:hot_springs"
   ],
-  "weight": 7,
+  "weight": 9,
   "group": {
     "min": 3,
     "max": 6,

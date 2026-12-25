@@ -748,7 +748,7 @@ Thirty-one animals that give every land some life, twenty of them [smaller still
 | Nuralagus | A giant rabbit | Forests, taigas, mountains, snow, mushroom islands | 2 times carrots or dandelions | 1 to 2 rabbit, 1 to 2 rabbit hide, seldom a rabbit's foot | Runs |
 | Priosphenodon | A lizard with a beak | Deserts, badlands, volcanic land, beaches | 3 times cacti, melon slices or dandelions | 1 raw meat | Runs |
 | Diplocaulus | A newt with a head like a boomerang | Swamps, rivers, in the water | 3 times cod, salmon or spider eyes | 0 to 1 raw meat, 0 to 2 slime balls | Swims away |
-| Leptolepis | A small fish, in shoals of 8 to 20 | Rivers, swamps, coasts, seas | 2 times kelp | 1 cod | Swims away |
+| Leptolepis | A small fish, in shoals of 6 to 12 | Rivers, swamps, coasts, seas | 2 times kelp | 1 cod | Swims away |
 
 - **Taming:** at any age, also with others around. Between two meals it chews for 10 to 60 seconds. Those on land come when you hold their food.
 - **Breeding:** the Geiseltaliellus, the Priosphenodon and the Diplocaulus lay [eggs](docs/EGGS.md) and have [nests](#wild-nests). All others [carry their young](#pregnancy).
@@ -767,8 +767,8 @@ Ten more on land and in the air, and ten in the water. They have all systems of 
 | Meganeura | A giant dragonfly | Swamps, rivers, jungles, close to water | 2 times spider eyes | Seldom a phantom membrane | Flies off |
 | Kalligramma | A butterfly with eyes on its wings | Meadows, plains, cherry groves, flower forests | 2 times any small flower | | Flies off |
 | Protoluciola | A firefly, in swarms of 8 to 14 | Swamps, rivers, meadows, forests, cherry groves, taigas | Sugar or glow berries, once | Seldom glowstone dust | Flies off |
-| Anurognathus | A fluffy pterosaur, small as a bat | Forests, swamps, rivers, hot springs | 2 times spider eyes | | Flies off |
-| Titanomyrma | A giant ant, in lines. Few are queens with wings | Forests, plains, savannas, jungles, badlands | 2 times sugar or honey | | All of them bite |
+| Anurognathus | A fluffy pterosaur, small as a bat | Forests, taigas, swamps, rivers, hot springs | 2 times spider eyes | | Flies off |
+| Titanomyrma | A giant ant, in lines. Few are queens with wings | Forests, redwood forests, plains, savannas, jungles, badlands | 2 times sugar or honey | | All of them bite |
 | Confuciusornis | A bird. Males have two long ribbons | Forests, cherry groves, taigas, araucaria highlands | 2 times seeds. Sneak up to it | 1 to 2 feathers, 0 to 1 raw meat | The flock flies off |
 | Arthropleura | A millipede of 2 blocks | Redwood forests, jungles, swamps, dark forests | 3 times ferns or moss carpets | | Curls up |
 | Beelzebufo | A round toad with a wide mouth | Swamps, jungles | 3 times spider eyes, rabbit or raw meat | 1 raw meat, 0 to 1 slime ball | Bites |
@@ -782,7 +782,7 @@ Ten more on land and in the air, and ten in the water. They have all systems of 
 | Opabinia | Five eyes and a trunk with a claw | Deep and cold oceans, close to the ground | 2 times seagrass or spider eyes | | Swims away |
 | Stethacanthus | A shark. Males have an anvil on their backs | Oceans, shallow seas | 4 times cod or salmon | 1 to 2 cod | Bites |
 | Macropoma | A coelacanth, hangs head down | Deep oceans | 3 times cod or salmon | 1 to 2 cod | Swims away |
-| Keichousaurus | A tiny marine reptile with a long neck | Shallow and warm seas, beaches, hot springs, floodplains | 3 times cod or tropical fish | 0 to 1 raw meat | Swims away |
+| Keichousaurus | A tiny marine reptile with a long neck | Shallow and warm seas, beaches, rivers, swamps, hot springs | 3 times cod or tropical fish | 0 to 1 raw meat | Swims away |
 | Cephalaspis | A fish with a horseshoe for a head, digs | Rivers, swamps, on the ground | 2 times seagrass or kelp | 1 cod | Swims away |
 
 - **The first five are tiny** (`isTiny`). There are many of them, so they have none of what nobody would notice: no torpor, so tranquilizers do nothing, no hunger, no orders, no place in your herd and no nests.

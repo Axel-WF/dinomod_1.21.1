@@ -4,7 +4,7 @@
     "#minecraft:is_river",
     "#c:is_swamp"
   ],
-  "weight": 7,
+  "weight": 8,
   "group": {
     "min": 3,
     "max": 5,

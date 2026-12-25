@@ -151,6 +151,12 @@ public record DinosaurEgg(EntityType<?> species, Map<Integer, DinosaurColor> col
         return colors.getOrDefault(BELLY + region - 1, DinosaurColor.CREAM);
     }
 
+    /** Share of females of its species, see {@link net.axelwf.dinomod.entity.Sexes}. */
+    public float females() {
+        DinosaurSpecies known = DinosaurSpecies.of(species);
+        return known == null ? 0.0F : known.females();
+    }
+
     public Component name() {
         return Component.translatable("item.dinomod.egg.of", species.getDescription());
     }

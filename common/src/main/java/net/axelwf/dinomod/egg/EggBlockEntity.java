@@ -184,7 +184,7 @@ public final class EggBlockEntity extends BlockEntity {
         breakShell(world);
         world.playSound(null, worldPosition, SoundEvents.TURTLE_EGG_HATCH, SoundSource.BLOCKS, 1.0F, 0.8F);
         world.removeBlock(worldPosition, false);
-        DinosaurEntity baby = egg.hatch(world, Vec3.atBottomCenterOf(worldPosition), world.random.nextFloat() >= care.maleChance(), care.quality());
+        DinosaurEntity baby = egg.hatch(world, Vec3.atBottomCenterOf(worldPosition), world.random.nextFloat() < care.femaleChance(egg.females()), care.quality());
         if (baby != null && keeper != null) {
             baby.taming().finish(keeper);
         }

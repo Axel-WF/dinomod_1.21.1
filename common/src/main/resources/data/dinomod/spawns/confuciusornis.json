@@ -7,7 +7,7 @@
     "#minecraft:is_taiga",
     "dinomod:araucaria_highlands"
   ],
-  "weight": 8,
+  "weight": 7,
   "group": {
     "min": 5,
     "max": 9,

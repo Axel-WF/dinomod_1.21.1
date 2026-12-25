@@ -5,7 +5,8 @@
     "minecraft:warm_ocean",
     "minecraft:beach",
     "dinomod:hot_springs",
-    "dinomod:floodplain"
+    "minecraft:river",
+    "#c:is_swamp"
   ],
   "weight": 6,
   "group": {

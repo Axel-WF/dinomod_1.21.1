@@ -9,7 +9,7 @@
     "minecraft:beach",
     "#c:is_mushroom"
   ],
-  "weight": 10,
+  "weight": 8,
   "group": {
     "min": 5,
     "max": 9,

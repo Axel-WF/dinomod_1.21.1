@@ -6,10 +6,10 @@
     "#minecraft:is_beach",
     "#c:is_swamp"
   ],
-  "weight": 10,
+  "weight": 3,
   "group": {
-    "min": 8,
-    "max": 20,
+    "min": 6,
+    "max": 12,
     "even": true
   },
   "realm": "small",

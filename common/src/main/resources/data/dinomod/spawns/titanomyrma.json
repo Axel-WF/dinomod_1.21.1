@@ -2,12 +2,13 @@
   "species": "dinomod:titanomyrma",
   "biomes": [
     "#minecraft:is_forest",
+    "dinomod:redwood_forest",
     "#minecraft:is_savanna",
     "#minecraft:is_jungle",
     "#c:is_plains",
     "#minecraft:is_badlands"
   ],
-  "weight": 6,
+  "weight": 4,
   "group": {
     "min": 8,
     "max": 12,
