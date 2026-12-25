@@ -3,6 +3,7 @@
   "biomes": [
     "minecraft:meadow",
     "minecraft:cherry_grove",
+    "dinomod:cherry_grove",
     "minecraft:grove",
     "dinomod:grove",
     "minecraft:snowy_slopes",
@@ -12,6 +13,7 @@
     "minecraft:windswept_hills",
     "minecraft:windswept_gravelly_hills",
     "minecraft:windswept_forest",
+    "dinomod:windswept_forest",
     "minecraft:snowy_plains",
     "minecraft:ice_spikes",
     "#minecraft:is_taiga",

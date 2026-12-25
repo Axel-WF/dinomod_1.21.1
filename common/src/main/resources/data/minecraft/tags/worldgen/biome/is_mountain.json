@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "dinomod:cherry_grove",
     "dinomod:volcanic_land"
   ]
 }

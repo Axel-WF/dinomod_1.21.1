@@ -571,7 +571,8 @@
                         "if_true": {
                           "type": "minecraft:biome",
                           "biome_is": [
-                            "minecraft:wooded_badlands"
+                            "minecraft:wooded_badlands",
+                            "dinomod:wooded_badlands"
                           ]
                         },
                         "then_run": {
@@ -781,7 +782,8 @@
                     "biome_is": [
                       "minecraft:badlands",
                       "minecraft:eroded_badlands",
-                      "minecraft:wooded_badlands"
+                      "minecraft:wooded_badlands",
+                      "dinomod:wooded_badlands"
                     ]
                   },
                   "then_run": {

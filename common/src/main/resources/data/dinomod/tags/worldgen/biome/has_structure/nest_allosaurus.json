@@ -24,8 +24,9 @@
     "dinomod:araucaria_highlands",
     "dinomod:tar_pits",
     "minecraft:badlands",
-    "minecraft:wooded_badlands",
     "minecraft:eroded_badlands",
+    "dinomod:wooded_badlands",
+    "minecraft:wooded_badlands",
     "dinomod:bone_desert"
   ]
 }

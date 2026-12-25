@@ -1,6 +1,6 @@
 # World
 
-**Status:** the land is built, as the world type "DinoMod" (`dinomod:land`), with 30 biomes of our own, giant and medium trees for all of them, and falling trees.
+**Status:** the land is built, as the world type "DinoMod" (`dinomod:land`), with 33 biomes of our own, giant and medium trees for all of them, and falling trees.
 
 Vanilla's land is too small and too crowded for giants. A normal forest tries to place 10 trees in every chunk, and a Tyrannosaurus is 22 blocks long. So the mod gets land of its own.
 
@@ -30,8 +30,11 @@ Vanilla's land is too small and too crowded for giants. A normal forest tries to
 | Araucaria | Acacia | 31 to 40 | 17 to 22 | Savannas, araucaria highlands |
 | Jungle giant | Jungle | 44 to 58 | 24 to 32 | Jungles, misty valley |
 | Swamp cypress | Mangrove | 29 to 37 | 16 to 21 | Swamps, floodplain. Stands in up to 4 blocks of water |
+| Giant cherry | Cherry | 22 to 28 | 16 to 19 | Cherry grove. The crown is up to 31 blocks wide on 3 to 5 limbs, with room to ride below |
 | Ginkgo | Birch with oak leaves | 26 to 34 | 15 to 19 | Ginkgo grove. Its color comes from the biome, so oak saplings only become one there |
 
+- **Room to others** (`apart`): above 16 blocks every thin trunk counts, for wide crowns like the cherry's. Below that the search skips every second block and overlooks some thin ones.
+- **`litter`** is what lies below a tree in new land, in drifts: petals under the cherries.
 - **Small ones between them:** tree ferns, cycads, vanilla's trees, and bushes with one log. None of them fall.
 - **One feature for all** (`GiantTreeFeature`). Its shape is in `GiantShapes`, everything else is data: wood, leaves, height, room to other giants, how deep in water.
 - `GiantTree` puts a tree together in memory first, and tells every leaf how far it is from a log. Leaves further away than 6 would decay, so they are left out. They must not be `persistent`, or dinosaurs cannot walk through them.
@@ -75,12 +78,15 @@ Vanilla's generator with other numbers, made and tested outside of the game with
 |---|---|
 | Redwood forest | In the places of the two old growth taigas. Moss, ferns, boulders, hollow fallen trunks |
 | Taiga, snowy taiga, grove | Giant spruces instead of ten small trees per chunk, with the same room between them as in the redwood forest (`redwoods` in the script holds the numbers for all). Birches, ferns and white flowers in the taiga, snow in the two cold ones |
+| Windswept forest | Giant spruces far apart, fewer where it is steep, and boulders |
+| Cherry grove | Giant cherry trees whose crowns nearly touch, petals in drifts below them, open grass between, a few small ones with bees |
+| Wooded badlands | A few medium oaks and dry cycads on open red ground |
 | Forest, flower forest | Ancient oaks with room below instead of ten trees per chunk |
 | Plains, sunflower plains | Ferns, and now and then a single ancient oak |
 | Birch forest, old growth birch forest | Giant birches like pillars |
 | Dark forest | Giant dark oaks, moss, huge mushrooms |
 | Savanna, savanna plateau, windswept savanna | Araucarias and dry cycads |
-| Jungle, sparse jungle, bamboo jungle | Jungle giants and tree ferns |
+| Jungle, sparse jungle, bamboo jungle | Jungle giants and tree ferns. Bamboo only grows in clumps, with wide paths between them |
 | Swamp, mangrove swamp | Cypresses, also in the water |
 | Mushroom fields | Prototaxites: fungus towers, which really existed before there were trees |
 

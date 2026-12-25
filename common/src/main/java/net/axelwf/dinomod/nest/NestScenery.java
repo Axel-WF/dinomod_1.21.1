@@ -19,6 +19,7 @@ enum NestScenery implements StringRepresentable {
     ACACIA(Blocks.ACACIA_LOG, Blocks.ACACIA_LEAVES),
     JUNGLE(Blocks.JUNGLE_LOG, Blocks.JUNGLE_LEAVES),
     MANGROVE(Blocks.MANGROVE_LOG, Blocks.MANGROVE_LEAVES),
+    CHERRY(Blocks.CHERRY_LOG, Blocks.CHERRY_LEAVES),
     GINKGO(Blocks.BIRCH_LOG, Blocks.OAK_LEAVES),
     /** A warm pool instead of boulders. */
     SPRING(Blocks.SPRUCE_LOG, Blocks.SPRUCE_LEAVES),
@@ -30,7 +31,7 @@ enum NestScenery implements StringRepresentable {
     TAR(Blocks.STRIPPED_DARK_OAK_LOG, Blocks.DARK_OAK_LEAVES);
 
     static final Codec<NestScenery> CODEC = StringRepresentable.fromEnum(NestScenery::values);
-    private static final Set<String> CONIFERS = Set.of("redwood_forest", "taiga", "old_growth_pine_taiga", "old_growth_spruce_taiga", "windswept_forest");
+    private static final Set<String> CONIFERS = Set.of("redwood_forest", "taiga", "snowy_taiga", "grove", "old_growth_pine_taiga", "old_growth_spruce_taiga", "windswept_forest");
 
     private final Block log;
     private final Block leaves;
@@ -49,6 +50,7 @@ enum NestScenery implements StringRepresentable {
             case "volcanic_land" -> VOLCANO;
             case "tar_pits" -> TAR;
             case "ginkgo_grove" -> GINKGO;
+            case "cherry_grove" -> CHERRY;
             case "dark_forest" -> DARK_OAK;
             case "swamp", "mangrove_swamp", "floodplain" -> MANGROVE;
             case "araucaria_highlands" -> ACACIA;

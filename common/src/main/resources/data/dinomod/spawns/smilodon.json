@@ -15,7 +15,8 @@
     "minecraft:stony_peaks",
     "minecraft:windswept_hills",
     "minecraft:windswept_gravelly_hills",
-    "minecraft:windswept_forest"
+    "minecraft:windswept_forest",
+    "dinomod:windswept_forest"
   ],
   "weight": 6,
   "group": {

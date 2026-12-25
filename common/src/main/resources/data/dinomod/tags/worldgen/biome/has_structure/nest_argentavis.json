@@ -3,8 +3,10 @@
   "values": [
     "minecraft:windswept_hills",
     "minecraft:windswept_gravelly_hills",
+    "dinomod:windswept_forest",
     "minecraft:windswept_forest",
     "minecraft:meadow",
+    "dinomod:cherry_grove",
     "minecraft:cherry_grove",
     "minecraft:snowy_slopes",
     "minecraft:jagged_peaks",
