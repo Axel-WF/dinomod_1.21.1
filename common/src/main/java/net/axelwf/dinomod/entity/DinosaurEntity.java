@@ -102,6 +102,9 @@ import org.joml.Vector3f;
  */
 public abstract class DinosaurEntity extends TamableAnimal implements HasCustomInventoryScreen {
     public static final int INVENTORY_SIZE = 27;
+    /** Ticks between two full poses of a calm one on the server, and how far it may turn until then, in degrees. */
+    private static final int CALM_POSE_INTERVAL = 4;
+    private static final float CALM_TURN = 5.0F;
     private static final List<String> NECK_BONES = List.of("neck_lower", "neck_upper", "head");
     private static final EntityDataAccessor<Byte> ACTION = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> KNOCKED_OUT = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
@@ -295,6 +298,9 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private float partsGrown = 1.0F;
     private boolean partsLying;
     private boolean partsFree;
+    /** Where it was and which way it faced when its parts got their places. */
+    private Vec3 partsPosition = Vec3.ZERO;
+    private float partsYaw;
     /** Where its body faced when it started its action, in degrees. */
     private float actionYaw;
 
@@ -2645,6 +2651,15 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return Mth.PI - yBodyRot * Mth.DEG_TO_RAD;
     }
 
+    /**
+     * Whether its hit boxes may just move along with it on the server. Working out the whole pose is most of what a calm one costs, so it only does
+     * that every few ticks. Whoever fights, runs, acts, flies or carries somebody has it right in every tick.
+     */
+    private boolean mayGuessPose() {
+        return !level().isClientSide && partBounds != null && (tickCount + getId()) % CALM_POSE_INTERVAL != 0 && !isActing() && getTarget() == null && threat() == null
+            && hurtTime == 0 && isAlive() && !isAirborne() && !isVehicle() && !isPassenger() && Mth.degreesDifferenceAbs(yBodyRot, partsYaw) < CALM_TURN;
+    }
+
     private void updateParts() {
         float scale = getScale();
         boolean free = isFree() && !isLyingDown();
@@ -2654,7 +2669,18 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             partsLying = isLyingDown();
             partsFree = free;
             parts.forEach(DinosaurPart::refreshDimensions);
+        } else if (mayGuessPose()) {
+            Vec3 way = position().subtract(partsPosition);
+            partsPosition = position();
+            for (DinosaurPart part : parts) {
+                part.setOldPosAndRot();
+                part.setPos(part.position().add(way));
+            }
+            partBounds = partBounds.move(way);
+            return;
         }
+        partsPosition = position();
+        partsYaw = yBodyRot;
         animator.pose(pose, species.animations(), idleAge(), 1.0F,
             Mth.wrapDegrees(yHeadRot - yBodyRot) * Mth.DEG_TO_RAD, nod(getXRot() * Mth.DEG_TO_RAD, 1.0F));
         browsing.bend(pose, 1.0F);
