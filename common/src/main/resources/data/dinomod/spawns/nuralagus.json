@@ -1,0 +1,27 @@
+{
+  "species": "dinomod:nuralagus",
+  "biomes": [
+    "#minecraft:is_forest",
+    "#minecraft:is_taiga",
+    "minecraft:meadow",
+    "minecraft:cherry_grove",
+    "minecraft:grove",
+    "minecraft:snowy_slopes",
+    "minecraft:jagged_peaks",
+    "minecraft:frozen_peaks",
+    "minecraft:stony_peaks",
+    "minecraft:snowy_plains",
+    "minecraft:ice_spikes",
+    "minecraft:snowy_beach",
+    "#c:is_mushroom"
+  ],
+  "weight": 6,
+  "group": {
+    "min": 2,
+    "max": 4,
+    "even": true
+  },
+  "points": 0.5,
+  "realm": "small",
+  "place": "land"
+}

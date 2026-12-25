@@ -31,8 +31,22 @@ public final class SimpleAnimals {
     private static final SimpleAnimal AILURAVUS = ailuravus();
     /** A lizard with a crest that runs away on two legs. */
     private static final SimpleAnimal GEISELTALIELLUS = geiseltaliellus();
+    /** A pig with two tusks and a beak, that digs and hits back. */
+    private static final SimpleAnimal LYSTROSAURUS = lystrosaurus();
+    /** A gopher with two horns on its nose. It hits back as well. */
+    private static final SimpleAnimal CERATOGAULUS = ceratogaulus();
+    /** A small goat with wool. */
+    private static final SimpleAnimal MYOTRAGUS = myotragus();
+    /** A giant rabbit, white where it snows. */
+    private static final SimpleAnimal NURALAGUS = nuralagus();
+    /** A lizard with a beak that loves the sun. */
+    private static final SimpleAnimal PRIOSPHENODON = priosphenodon();
+    /** Lies on the bottom of rivers with its head like a boomerang. */
+    private static final SimpleAnimal DIPLOCAULUS = diplocaulus();
+    /** The small fish that everybody eats, in shoals. */
+    private static final SimpleAnimal LEPTOLEPIS = leptolepis();
 
-    public static final List<SimpleAnimal> ALL = List.of(AUROCHS, LEPTICTIDIUM, AILURAVUS, GEISELTALIELLUS);
+    public static final List<SimpleAnimal> ALL = List.of(AUROCHS, LEPTICTIDIUM, AILURAVUS, GEISELTALIELLUS, LYSTROSAURUS, CERATOGAULUS, MYOTRAGUS, NURALAGUS, PRIOSPHENODON, DIPLOCAULUS, LEPTOLEPIS);
     private static final Map<String, SimpleAnimal> BY_NAME = ALL.stream().collect(Collectors.toMap(SimpleAnimal::name, Function.identity()));
 
     private SimpleAnimals() {
@@ -82,7 +96,7 @@ public final class SimpleAnimals {
             .spawnEgg(0x2A2A2E, 0xA8502E)
             .fights(Attacks.UPPERCUTS, new SimpleAnimal.Fight(7.0, new HuntGoal.Reach(1.8F, 3.8F), height))
             .carries(new Mount("torso", new Vector3f(0.0F, 43.2F, 3.0F), 1.3F, 2.35F, new Mount.BiteArea(0.8F / scale, 3.2F / scale, 2.8F / scale, height, 1.2F / scale), height, 1.6F, 6.0F / scale), 200.0F)
-            .gives(Harvest.ofFemales(Items.BUCKET, () -> new ItemStack(Items.MILK_BUCKET), 60 * 20, SoundEvents.COW_MILK))
+            .gives(Harvest.ofFemales(Items.BUCKET, mother -> new ItemStack(Items.MILK_BUCKET), 60 * 20, SoundEvents.COW_MILK))
             .build();
     }
 
@@ -147,6 +161,160 @@ public final class SimpleAnimals {
                 natural(look(TEAL, CREAM, NAVY, CORAL, ORANGE), 5))))
             .sounds(SoundEvents.CHICKEN_STEP, new SimpleAnimal.Voice(SoundEvents.TURTLE_AMBIENT_LAND, SoundEvents.TURTLE_HURT, SoundEvents.TURTLE_DEATH, 1.7F))
             .spawnEgg(0x3F7A2E, 0xC8602A)
+            .build();
+    }
+
+    private static SimpleAnimal lystrosaurus() {
+        return new SimpleAnimal.Builder("lystrosaurus", 0.6F)
+            .box(1.25F, 1.08F, 0.88F, 1.8F)
+            .strides(0.49F, 1.3F, 0.8F)
+            .moves(0.143, 1.97F, 12.0F)
+            .body(0.43F, 1.08F, 8.5F)
+            .life(12.0, 35.0F, 1.5F)
+            .young(new Gestation(20, 0.3F), 25, 0.45F,
+                new NewbornShape.Parts(Map.of("head", 1.3F, "eye", 1.7F, "eyelid", 1.7F, "tusk", 0.4F)))
+            .trusts(3, 30)
+            // Hide, belly and face, bristles, beak and claws, eyes
+            .colors(ColorPalette.oneOf(List.of(
+                natural(look(TAN, IVORY, UMBER, BASALT, AMBER), 45),
+                natural(look(FAWN, IVORY, WALNUT, UMBER, AMBER), 30),
+                natural(look(RUST, DUNE, UMBER, CHARCOAL, HONEY), 20),
+                natural(look(GREY, ASH, CHARCOAL, CHARCOAL, RUST), 5))))
+            .hits(HitRegion.HEAD, "snout", "beak")
+            .hits(HitRegion.HORN, "tusk")
+            .fights(Attacks.uppercuts(0.15F), new SimpleAnimal.Fight(3.0, new HuntGoal.Reach(0.4F, 1.9F), 1.2F))
+            .sounds(SoundEvents.PIG_STEP, new SimpleAnimal.Voice(SoundEvents.PIG_AMBIENT, SoundEvents.PIG_HURT, SoundEvents.PIG_DEATH, 0.8F))
+            .spawnEgg(0xA08468, 0x4A3224)
+            .build();
+    }
+
+    private static SimpleAnimal ceratogaulus() {
+        return new SimpleAnimal.Builder("ceratogaulus", 0.45F)
+            .box(0.89F, 0.89F, 0.49F, 1.4F)
+            .strides(0.32F, 0.6F, 0.7F)
+            .moves(0.13, 1.75F, 16.0F)
+            .body(0.27F, 0.66F, 5.6F)
+            .life(7.0, 20.0F, 1.0F)
+            .young(new Gestation(15, 0.3F), 20, 0.45F,
+                new NewbornShape.Parts(Map.of("head", 1.4F, "eye", 1.6F, "eyelid", 1.6F, "horn", 0.45F, "claws", 0.7F, "neck_lower", 0.9F)))
+            .trusts(3, 20)
+            // Coat, belly and muzzle, back and feet, horns and claws, eyes
+            .colors(ColorPalette.oneOf(List.of(
+                natural(look(BROWN, DUNE, UMBER, IVORY, AMBER), 45),
+                natural(look(GREY, WHITE, CHARCOAL, IVORY, AMBER), 30),
+                natural(look(FAWN, IVORY, WALNUT, IVORY, AMBER), 25))))
+            .hits(HitRegion.HORN, "horn*")
+            .fights(Attacks.uppercuts(0.25F), new SimpleAnimal.Fight(2.0, new HuntGoal.Reach(0.2F, 1.15F), 1.1F))
+            .sounds(SoundEvents.WOLF_STEP, new SimpleAnimal.Voice(SoundEvents.RABBIT_AMBIENT, SoundEvents.RABBIT_HURT, SoundEvents.RABBIT_DEATH, 0.6F))
+            .spawnEgg(0x6E4A32, 0xF4EBD2)
+            .build();
+    }
+
+    private static SimpleAnimal myotragus() {
+        return new SimpleAnimal.Builder("myotragus", 0.6F)
+            .box(1.17F, 1.67F, 1.45F, 2.4F)
+            .strides(0.56F, 1.02F, 0.8F)
+            .moves(0.15, 1.8F, 14.0F)
+            .body(0.21F, 0.84F, 12.0F)
+            .life(10.0, 30.0F, 1.5F)
+            .young(new Gestation(20, 0.2F), 25, 0.45F,
+                new NewbornShape.Parts(Map.of("head", 1.35F, "eye", 1.4F, "eyelid", 1.4F, "horn", 0.4F, "beard", 0.4F, "neck_lower", 0.9F)))
+            .trusts(3, 30)
+            // Short coat, belly and muzzle, back and forelock, wool, eyes
+            .colors(ColorPalette.oneOf(List.of(
+                natural(look(BROWN, CREAM, UMBER, TAN, AMBER), 40),
+                natural(look(SLATE, WHITE, CHARCOAL, ASH, AMBER), 25),
+                natural(look(TAN, IVORY, WALNUT, IVORY, AMBER), 20),
+                natural(look(UMBER, TAN, BLACK, WALNUT, HONEY), 15))))
+            .hits(HitRegion.HORN, "horn*")
+            .gives(Harvest.ofWool(1, 3, 10 * 60 * 20, 4))
+            .sounds(SoundEvents.GOAT_STEP, new SimpleAnimal.Voice(SoundEvents.GOAT_AMBIENT, SoundEvents.GOAT_HURT, SoundEvents.GOAT_DEATH, 1.1F))
+            .spawnEgg(0xC4A27C, 0x5A3C28)
+            .build();
+    }
+
+    private static SimpleAnimal nuralagus() {
+        return new SimpleAnimal.Builder("nuralagus", 0.5F)
+            .box(1.0F, 1.2F, 0.78F, 1.9F)
+            .strides(0.43F, 0.75F, 0.7F)
+            .moves(0.13, 1.8F, 14.0F)
+            .body(0.3F, 0.84F, 8.0F)
+            .life(7.0, 20.0F, 1.0F)
+            .young(new Gestation(15, 0.4F), 20, 0.45F,
+                new NewbornShape.Parts(Map.of("head", 1.4F, "eye", 1.6F, "eyelid", 1.6F, "ear", 1.05F, "neck_lower", 0.9F, "thigh", 0.85F, "arm", 0.9F)))
+            .trusts(2, 20)
+            // Coat, belly and feet, tips of the ears, tail, eyes
+            .colors(ColorPalette.oneOf(List.of(
+                natural(look(BROWN, DUNE, UMBER, IVORY, AMBER), 40),
+                natural(look(GREY, WHITE, CHARCOAL, WHITE, AMBER), 30),
+                natural(look(FAWN, IVORY, WALNUT, IVORY, AMBER), 30))).inSnow(look(WHITE, WHITE, CHARCOAL, WHITE, RUST)))
+            .sounds(SoundEvents.RABBIT_JUMP, new SimpleAnimal.Voice(SoundEvents.RABBIT_AMBIENT, SoundEvents.RABBIT_HURT, SoundEvents.RABBIT_DEATH, 0.55F))
+            .spawnEgg(0x8A6040, 0xF0F0EC)
+            .build();
+    }
+
+    private static SimpleAnimal priosphenodon() {
+        return new SimpleAnimal.Builder("priosphenodon", 0.5F)
+            .box(1.0F, 0.7F, 0.46F, 1.2F)
+            .strides(0.61F, 1.37F, 1.0F)
+            .moves(0.135, 2.1F, 16.0F)
+            .body(0.33F, 0.46F, 4.4F)
+            .life(7.0, 20.0F, 1.0F)
+            .young(new EggTraits(EggTraits.Size.SMALL, 15, 25.0F, 0.6F), 20, 0.45F,
+                new NewbornShape.Parts(Map.of("head", 1.35F, "eye", 1.6F, "eyelid", 1.6F, "neck_lower", 0.95F, "thigh", 0.9F, "arm", 0.92F, "tail_1", 0.8F)))
+            .trusts(3, 20)
+            // Coat, belly, bands, crest, eyes, beak and claws
+            .colors(ColorPalette.oneOf(List.of(
+                natural(look(FAWN, CREAM, BROWN, IVORY, AMBER, CREAM), 40),
+                natural(look(CHESTNUT, SAND, UMBER, CREAM, GOLD, CREAM), 25),
+                natural(look(OLIVE, CREAM, SOOT, BONE, AMBER, CREAM), 20),
+                natural(look(GREY, ASH, CHARCOAL, WHITE, ORANGE, ASH), 15))))
+            .sounds(SoundEvents.CHICKEN_STEP, new SimpleAnimal.Voice(SoundEvents.TURTLE_AMBIENT_LAND, SoundEvents.TURTLE_HURT, SoundEvents.TURTLE_DEATH, 1.2F))
+            .spawnEgg(0xB98A52, 0x5E3F2C)
+            .build();
+    }
+
+    private static SimpleAnimal diplocaulus() {
+        return new SimpleAnimal.Builder("diplocaulus", 0.53F)
+            .box(1.13F, 0.47F, 0.25F, 1.0F)
+            .strides(0.34F, 0.57F, 1.5F)
+            .moves(0.117, 1.35F, 12.0F)
+            .body(0.31F, 0.28F, 3.4F)
+            .life(6.0, 18.0F, 1.0F)
+            .young(new EggTraits(EggTraits.Size.SMALL, 15, 65.0F, 0.6F), 20, 0.45F,
+                new NewbornShape.Parts(Map.of("head", 1.3F, "eye", 1.5F, "eyelid", 1.5F, "thigh", 0.9F, "arm", 0.9F, "tail_1", 0.85F)))
+            .trusts(3, 20)
+            // Skin, belly, spots, rim of head and tail, eyes
+            .colors(ColorPalette.oneOf(List.of(
+                natural(look(BROWN, CREAM, UMBER, FAWN, AMBER), 42),
+                natural(look(SWAMP, CREAM, SOOT, OLIVE, GOLD), 34),
+                natural(look(BASALT, ASH, BLACK, GREY, ORANGE), 21),
+                natural(look(ROSE, WHITE, ROSE, IVORY, CRIMSON), 3))))
+            .hits(HitRegion.HEAD, "horn*")
+            .dives(new Dive(new FreeMotion(1.0F, 2.5F, 0.5F, 4.0F, 4.0F, 2.0F, 160.0F, 120.0F), 1.5F, 0.03F, 0.14F, 0.68F, 0.34F, 1.5F, 1.0F, false))
+            .sounds(SoundEvents.FROG_STEP, new SimpleAnimal.Voice(SoundEvents.FROG_AMBIENT, SoundEvents.FROG_HURT, SoundEvents.FROG_DEATH, 0.8F))
+            .spawnEgg(0x7A5438, 0xC8965C)
+            .build();
+    }
+
+    private static SimpleAnimal leptolepis() {
+        return new SimpleAnimal.Builder("leptolepis", 0.4F)
+            .box(0.75F, 0.5F, 0.23F, 1.0F)
+            .strides(0.0F, 0.0F, 1.25F)
+            .moves(0.15, 1.0F, 20.0F)
+            .body(0.0F, 0.3F, 5.6F)
+            .life(2.0, 5.0F, 0.5F)
+            .young(new Gestation(10, 0.5F), 10, 0.5F,
+                new NewbornShape.Parts(Map.of("head", 1.2F, "eye", 1.4F)))
+            .trusts(2, 10)
+            // Back, belly, shimmer, fins, eyes
+            .colors(ColorPalette.oneOf(List.of(
+                natural(look(TEAL, WHITE, ICE, STEEL, YELLOW), 60),
+                natural(look(MOSS, IVORY, BONE, OLIVE, GOLD), 28),
+                natural(look(NAVY, WHITE, STEEL, SLATE, WHITE), 12))))
+            .dives(new Dive(new FreeMotion(1.2F, 3.5F, 0.4F, 8.0F, 6.0F, 2.0F, 220.0F, 150.0F), 1.25F, 0.08F, 0.2F, 0.41F, 0.41F, 0.0F, 1.0F, true))
+            .sounds(SoundEvents.COD_FLOP, new SimpleAnimal.Voice(SoundEvents.COD_AMBIENT, SoundEvents.COD_HURT, SoundEvents.COD_DEATH, 1.3F))
+            .spawnEgg(0x2C807C, 0xDCE6E8)
             .build();
     }
 }

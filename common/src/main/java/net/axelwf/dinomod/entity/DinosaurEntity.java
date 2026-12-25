@@ -2398,8 +2398,13 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return 0.0F;
     }
 
-    /** For what only one species does with its body on top of the animations. */
+    /** For what only one species does with its body on top of the animations. By itself that is only to show whether it has been shorn. */
     protected void adjust(Pose pose, float partialTick) {
+        if (harvesting.isEmpty()) {
+            for (int bone : species.coat()) {
+                pose.resize(bone, 0.0F);
+            }
+        }
     }
 
     /** An arrow bounced off. */

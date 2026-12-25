@@ -65,7 +65,7 @@ public class PulmonoscorpiusEntity extends DinosaurEntity {
     /** Stands its prey in front of it and stings it twice. */
     private static final Hold HOLD = new Hold(1.0F / SCALE, 2.0F / SCALE, 3.25F, 10.0F, 60, List.of(24, 44), 7.0F, false);
     private static final Sting STING = new Sting("stinger_tip", 2.0F, 60.0F);
-    private static final Harvest HARVEST = new Harvest(Items.GLASS_BOTTLE, () -> new ItemStack(ModItems.VENOM.get()), 10 * 60 * 20, SoundEvents.BOTTLE_FILL);
+    private static final Harvest HARVEST = new Harvest(Items.GLASS_BOTTLE, dinosaur -> new ItemStack(ModItems.VENOM.get()), 10 * 60 * 20, SoundEvents.BOTTLE_FILL);
     /** Only the tail still shows. */
     private static final Hide HIDE = new Hide(5.0, new Hide.Burrow(ModTags.SCORPIONS_DIG_INTO, 43.0F / 16.0F), null);
 

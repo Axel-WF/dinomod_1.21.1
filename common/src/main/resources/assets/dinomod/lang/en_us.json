@@ -379,5 +379,19 @@
   "entity.dinomod.ailuravus": "Ailuravus",
   "item.dinomod.ailuravus_spawn_egg": "Ailuravus Spawn Egg",
   "entity.dinomod.geiseltaliellus": "Geiseltaliellus",
-  "item.dinomod.geiseltaliellus_spawn_egg": "Geiseltaliellus Spawn Egg"
+  "item.dinomod.geiseltaliellus_spawn_egg": "Geiseltaliellus Spawn Egg",
+  "entity.dinomod.lystrosaurus": "Lystrosaurus",
+  "item.dinomod.lystrosaurus_spawn_egg": "Lystrosaurus Spawn Egg",
+  "entity.dinomod.ceratogaulus": "Ceratogaulus",
+  "item.dinomod.ceratogaulus_spawn_egg": "Ceratogaulus Spawn Egg",
+  "entity.dinomod.myotragus": "Myotragus",
+  "item.dinomod.myotragus_spawn_egg": "Myotragus Spawn Egg",
+  "entity.dinomod.nuralagus": "Nuralagus",
+  "item.dinomod.nuralagus_spawn_egg": "Nuralagus Spawn Egg",
+  "entity.dinomod.priosphenodon": "Priosphenodon",
+  "item.dinomod.priosphenodon_spawn_egg": "Priosphenodon Spawn Egg",
+  "entity.dinomod.diplocaulus": "Diplocaulus",
+  "item.dinomod.diplocaulus_spawn_egg": "Diplocaulus Spawn Egg",
+  "entity.dinomod.leptolepis": "Leptolepis",
+  "item.dinomod.leptolepis_spawn_egg": "Leptolepis Spawn Egg"
 }

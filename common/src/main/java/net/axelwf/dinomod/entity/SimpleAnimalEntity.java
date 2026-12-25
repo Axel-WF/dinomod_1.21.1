@@ -1,9 +1,12 @@
 package net.axelwf.dinomod.entity;
 
 import net.axelwf.dinomod.entity.ai.AlarmGoal;
+import net.axelwf.dinomod.entity.ai.BaskGoal;
 import net.axelwf.dinomod.entity.ai.ComeForFoodGoal;
 import net.axelwf.dinomod.entity.ai.FleeGoal;
+import net.axelwf.dinomod.entity.ai.FloatInPlaceGoal;
 import net.axelwf.dinomod.entity.ai.FollowGoal;
+import net.axelwf.dinomod.entity.ai.Haunt;
 import net.axelwf.dinomod.entity.ai.HerdGoal;
 import net.axelwf.dinomod.entity.ai.HuntGoal;
 import net.axelwf.dinomod.entity.ai.JoinPackGoal;
@@ -11,7 +14,13 @@ import net.axelwf.dinomod.entity.ai.LeaveWaterGoal;
 import net.axelwf.dinomod.entity.ai.NightRestGoal;
 import net.axelwf.dinomod.entity.ai.PeckGoal;
 import net.axelwf.dinomod.entity.ai.PlayGoal;
+import net.axelwf.dinomod.entity.ai.ReturnToWaterGoal;
+import net.axelwf.dinomod.entity.ai.RiverbedGoal;
+import net.axelwf.dinomod.entity.ai.ShoalGoal;
+import net.axelwf.dinomod.entity.ai.SipGoal;
 import net.axelwf.dinomod.entity.ai.StrollGoal;
+import net.axelwf.dinomod.entity.ai.SwimAfterOwnerGoal;
+import net.axelwf.dinomod.entity.ai.SwimAwayGoal;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -35,6 +44,10 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
     private static final double HURRY = 1.25;
     /** Seconds between two times it grazes, on average. */
     private static final int GRAZING_PAUSE = 20;
+    /** Ticks until one that likes the sun lies down in it, on average. */
+    private static final int BASKING_PAUSE = 2400;
+    /** How far from the water one that lives there goes, in blocks. */
+    private static final double INLAND = 6.0;
     private static final int POCKETS = 9;
 
     /** Asked for long before the constructor of this class runs, so it must have no value here. */
@@ -54,6 +67,11 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
     @Override
     protected void registerGoals() {
         float run = kind().life().run();
+        Dive dive = kind().species().dive();
+        if (dive != null) {
+            addWaterGoals(run, dive.aquatic());
+            return;
+        }
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new LeaveWaterGoal(this, run));
         goalSelector.addGoal(2, new FleeGoal(this, run, true));
@@ -72,11 +90,35 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
         if (kind().species().animations().has(DinosaurAction.LEAP.animation())) {
             goalSelector.addGoal(8, new PlayGoal(this, DinosaurAction.LEAP));
         }
+        if (kind().species().animations().has(DinosaurAction.SUNBATHE.animation())) {
+            goalSelector.addGoal(8, new BaskGoal(this, BASKING_PAUSE, 0.0));
+        }
         goalSelector.addGoal(8, new PeckGoal(this, GRAZING_PAUSE));
         goalSelector.addGoal(9, new HerdGoal(this, 1.0));
         goalSelector.addGoal(10, new StrollGoal(this, 1.0));
         goalSelector.addGoal(11, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(12, new RandomLookAroundGoal(this));
+    }
+
+    /** @param aquatic whether it never leaves the water */
+    private void addWaterGoals(float run, boolean aquatic) {
+        goalSelector.addGoal(0, new SwimAwayGoal(this));
+        goalSelector.addGoal(3, new FloatInPlaceGoal(this));
+        goalSelector.addGoal(5, new SwimAfterOwnerGoal(this));
+        goalSelector.addGoal(8, new SipGoal(this, GRAZING_PAUSE));
+        if (aquatic) {
+            goalSelector.addGoal(9, new ShoalGoal(this));
+            return;
+        }
+        goalSelector.addGoal(1, new FloatGoal(this));
+        goalSelector.addGoal(2, new FleeGoal(this, run, true));
+        goalSelector.addGoal(4, new SitWhenOrderedToGoal(this));
+        goalSelector.addGoal(6, new ComeForFoodGoal(this, HURRY));
+        goalSelector.addGoal(7, new FollowGoal(this));
+        goalSelector.addGoal(8, new RiverbedGoal(this));
+        goalSelector.addGoal(9, new ReturnToWaterGoal(this, new Haunt(this), run, INLAND));
+        goalSelector.addGoal(10, new StrollGoal(this, 1.0));
+        goalSelector.addGoal(11, new LookAtPlayerGoal(this, Player.class, 8.0F));
     }
 
     /** Those that run all run together. */

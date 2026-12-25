@@ -4,6 +4,8 @@ import com.mojang.serialization.Codec;
 import java.util.Locale;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 
 /**
  * Every color a dinosaur can have. A region's lightest scales get exactly this color, and the rest darker shades of it.
@@ -54,7 +56,8 @@ public enum DinosaurColor implements StringRepresentable {
     FERN(0x91B749),
     OCHRE(0xECB66C),
     WHEAT(0xECCC9E),
-    CARAMEL(0xD09860);
+    CARAMEL(0xD09860),
+    ROSE(0xECB8B2);
 
     public static final Codec<DinosaurColor> CODEC = StringRepresentable.fromEnum(DinosaurColor::values);
 
@@ -69,6 +72,26 @@ public enum DinosaurColor implements StringRepresentable {
 
     public int rgb() {
         return rgb;
+    }
+
+    /** The wool of somebody with a coat like this. */
+    public Item wool() {
+        return switch (this) {
+            case WHITE, IVORY, CREAM, BONE, ICE -> Items.WHITE_WOOL;
+            case ASH, GREY, STEEL -> Items.LIGHT_GRAY_WOOL;
+            case SLATE, CHARCOAL, BASALT -> Items.GRAY_WOOL;
+            case BLACK, SOOT -> Items.BLACK_WOOL;
+            case BROWN, UMBER, WALNUT, CHESTNUT, RUST, TAN, DUNE, SAND, FAWN, CARAMEL -> Items.BROWN_WOOL;
+            case ORANGE, AMBER -> Items.ORANGE_WOOL;
+            case YELLOW, GOLD, HONEY, OCHRE, WHEAT -> Items.YELLOW_WOOL;
+            case RED, CRIMSON -> Items.RED_WOOL;
+            case PINK, CORAL, ROSE -> Items.PINK_WOOL;
+            case VIOLET -> Items.PURPLE_WOOL;
+            case BLUE, NAVY -> Items.BLUE_WOOL;
+            case TEAL, ABYSS -> Items.CYAN_WOOL;
+            case GREEN, FERN -> Items.LIME_WOOL;
+            case FOREST, MOSS, OLIVE, SWAMP -> Items.GREEN_WOOL;
+        };
     }
 
     /** Whether it is the same color or hard to tell apart from it. */

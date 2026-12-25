@@ -2,6 +2,8 @@
   "values": [
     "dinomod:spinosaurus",
     "dinomod:megalodon",
-    "dinomod:deinosuchus"
+    "dinomod:deinosuchus",
+    "dinomod:diplocaulus",
+    "dinomod:leptolepis"
   ]
 }

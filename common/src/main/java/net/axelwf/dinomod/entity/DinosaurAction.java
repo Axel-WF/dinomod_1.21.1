@@ -258,7 +258,7 @@ public enum DinosaurAction {
 
     /** Whether it can do this under water, although it moves its whole body. */
     boolean worksUnderWater() {
-        return isRoll() || this == LUNGE || this == LUNGE_MISS;
+        return isRoll() || this == LUNGE || this == LUNGE_MISS || this == SUNBATHE;
     }
 
     /** Ticks in which it pulls something off and chews it. */

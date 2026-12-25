@@ -119,6 +119,7 @@ public record SimpleAnimal(DinosaurSpecies species, Box box, Life life, HandTami
         private @Nullable Fight fight;
         private @Nullable Mount mount;
         private @Nullable Harvest harvest;
+        private @Nullable Dive dive;
 
         Builder(String name, float scale) {
             this.name = name;
@@ -250,6 +251,12 @@ public record SimpleAnimal(DinosaurSpecies species, Box box, Life life, HandTami
             return this;
         }
 
+        /** Only if it lives in the water. Then it takes the animations {@code dive} and {@code dive_idle}, and the entity type tag {@code can_breathe_under_water}. */
+        Builder dives(Dive dive) {
+            this.dive = dive;
+            return this;
+        }
+
         /** Only if a tame one gives something again and again. */
         Builder gives(Harvest harvest) {
             this.harvest = harvest;
@@ -260,7 +267,7 @@ public record SimpleAnimal(DinosaurSpecies species, Box box, Life life, HandTami
             Physique physique = new Physique(hipRadius, box.height * 0.3F, lyingHeight, box.width * 0.2F, 0.4F, 2.0F / scale, box.height * 0.4F, swimDepth, 0.11F, jumpHeight,
                 Mth.ceil(30.0F * box.width * scale), false, agility);
             DinosaurSpecies species = DinosaurSpecies.load(name, walkStride, runStride, swimStride, torpor, stamina, food, growthMinutes, offspring, 0, palette, physique, sounds,
-                mount == null ? Mount.none("body", run) : mount, attacks, null, null, null, null, true, regions(), newborn, sexes);
+                mount == null ? Mount.none("body", run) : mount, attacks, null, null, dive, null, true, regions(), newborn, sexes);
             HandTaming taming = new HandTaming(meals, pause * 20, true, new DinosaurSounds.Sound(voice.ambient, 0.8F, voice.pitch * 1.4F));
             return new SimpleAnimal(species, box, new Life(health, speed, run, newbornSize), taming, voice, spawnEgg, fight, harvest);
         }

@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
 import net.axelwf.dinomod.animation.NewbornShape;
-import net.axelwf.dinomod.animation.Pose;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
 import net.axelwf.dinomod.entity.ai.FleeGoal;
 import net.axelwf.dinomod.entity.ai.FollowGoal;
@@ -73,11 +72,8 @@ public class MammothEntity extends DinosaurEntity {
     private static final Grasp GRASP = new Grasp(1.0F, 2.0F, 2.0F, null,
         new Grasp.Trunk("trunk_6", new Vector3f(-7.1F, -6.0F, 2.5F), 5.0F, 1.0F, 20, 5 * 20, 12.0F, 1.2F, 0.7F));
     private static final Job JOB = Job.felling(6.0, new Haul("trunk_6", new Vector3f(0.0F, -4.1F, 11.7F), new Vector3f(-8.0F, 0.0F, 0.0F), 52.0F, 9.0F));
-    /** The long coat. Without it the short one below shows. */
-    private static final int[] WOOL = IntStream.range(0, SPECIES.skeleton().bones().size())
-        .filter(bone -> SPECIES.skeleton().bones().get(bone).name().startsWith("hair_")).toArray();
 
-    private final Harvest harvest = new Harvest(Items.SHEARS, () -> new ItemStack(Items.BROWN_WOOL, random.nextIntBetweenInclusive(LEAST_WOOL, MOST_WOOL)), 20 * 60 * 20, SoundEvents.SHEEP_SHEAR, true);
+    private final Harvest harvest = new Harvest(Items.SHEARS, dinosaur -> new ItemStack(Items.BROWN_WOOL, random.nextIntBetweenInclusive(LEAST_WOOL, MOST_WOOL)), 20 * 60 * 20, SoundEvents.SHEEP_SHEAR, true);
 
     public MammothEntity(EntityType<? extends MammothEntity> type, Level level) {
         super(type, level, SPECIES);
@@ -175,15 +171,6 @@ public class MammothEntity extends DinosaurEntity {
     @Override
     public Harvest harvest() {
         return harvest;
-    }
-
-    @Override
-    protected void adjust(Pose pose, float partialTick) {
-        if (harvesting().isEmpty()) {
-            for (int bone : WOOL) {
-                pose.resize(bone, 0.0F);
-            }
-        }
     }
 
     @Override

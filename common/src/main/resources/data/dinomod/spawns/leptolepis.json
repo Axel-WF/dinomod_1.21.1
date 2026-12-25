@@ -1,0 +1,18 @@
+{
+  "species": "dinomod:leptolepis",
+  "biomes": [
+    "#minecraft:is_river",
+    "#minecraft:is_ocean",
+    "#minecraft:is_beach",
+    "#c:is_swamp"
+  ],
+  "weight": 10,
+  "group": {
+    "min": 8,
+    "max": 20,
+    "even": true
+  },
+  "points": 0.15,
+  "realm": "small",
+  "place": "shallows"
+}
