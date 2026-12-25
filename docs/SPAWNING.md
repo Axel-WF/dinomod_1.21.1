@@ -35,7 +35,7 @@ Built, in `spawning/`. It has two parts: new land already has dinosaurs when a p
 ### New land
 
 - The land is split into squares of 64 blocks. `SettledLand` remembers for one day in the game when each of them was loaded last. A square it does not know is new: nobody has been there yet, or not for so long that others live there now.
-- In 8 of 10 new squares lives a group of small ones, in every third one of medium size, and in every eighth one or a few large ones, as long as there is [room](#how-many) around the player. Who it is decide the weights of the biome in its middle. Rare ones stay rare, because there is only one pick. The land next to him comes first.
+- In 8 of 10 new squares lives a group of small ones, in 4 of 10 one of tiny ones, in every third one of medium size, and in every eighth one or a few large ones, as long as there is [room](#how-many) around the player. Who it is decide the weights of the biome in its middle. Rare ones stay rare, because there is only one pick. The land next to him comes first.
 - It appears as soon as the whole square is loaded. With a view distance of 12 that is further away than dinosaurs can be seen. With less it looks for a hidden place first, and otherwise takes any that is 48 blocks away, because the land was not there a moment before either.
 - Not during world generation like cows: that only sees a few chunks at a time, which is too small for a herd of giants.
 - On a trip of 2 km nobody was within 128 blocks about 8% of the time.
@@ -44,7 +44,7 @@ Built, in `spawning/`. It has two parts: new land already has dinosaurs when a p
 
 One look every 2 seconds per player, instead of vanilla's look into every chunk in every tick (`DinosaurSpawner`). A look costs about 0.3 ms.
 
-1. **Whose turn is it?** Every second look a group of small ones may come, every fourth one of medium size, and one in 50 a large one (`SpawnRule.Realm`). So who kills a large one waits a while for the next. Once half of their room is taken, all of them come ten times less often.
+1. **Whose turn is it?** Every second look a group of small ones may come, every fifth one of tiny ones, every fourth one of medium size, and one in 50 a large one (`SpawnRule.Realm`). So who kills a large one waits a while for the next. Once half of their room is taken, all of them come ten times less often.
 2. **Is there room?** `Census` counts the wild ones around the player.
 3. **Pick a place,** 12 tries. Half of them are up to 16 blocks beyond sight, the other half closer by but hidden. For somebody who is travelling only ahead of him.
 4. **Pick a species** that lives in that biome, by weight.
@@ -62,11 +62,14 @@ One look every 2 seconds per player, instead of vanilla's look into every chunk 
 
 | `realm` | Room | Groups of a kind | Who |
 |---|---|---|---|
-| `small` | 120 | 5 | The eleven [small animals](../README.md#small-animals), Dodo, Compsognathus |
+| `tiny` | 40 | 3 | Meganeura, Kalligramma, Protoluciola, Anurognathus, Titanomyrma |
+| `small` | 120 | 5 | All other [small animals](../README.md#small-animals), Dodo, Compsognathus |
 | `medium` | 28 | 3 | Utahraptor, Pachycephalosaurus, Smilodon, Megaloceros, Doedicurus, Parasaurolophus, Ankylosaurus, Pteranodon, Argentavis, Deinosuchus, Pulmonoscorpius |
 | `large` | 6 | 1 | Triceratops, Stegosaurus, Allosaurus, Tyrannosaurus, Spinosaurus, Brachiosaurus, Mammoth, Quetzalcoatlus, Megalodon |
 | `caves` | 6 | any | Chimerarachne, Pulmonoscorpius |
 
+- **Water has room of its own,** half as much for each size. Whoever appears in the water (`place` is `water` or `shallows`) counts there and all others on land, so at a coast nobody takes the place of the others.
+- **Tiny ones come closer,** from 24 blocks on instead of 48, because nobody sees them from far away. There are always at least 12 within 48 blocks.
 - **Everybody counts as one.** There are no numbers per species: a new one only says in its file which of these it is, and everything else follows.
 - **At most that many groups of a kind** (counted in the smallest size of its group). Otherwise the taiga slowly fills up with whoever lives there almost alone. Caves are the exception: there is rock between them, so one of them somewhere does not mean that anybody ever meets it.
 - **Families of a nest count as well.** Those of large ones are the two parents and at most one more.
@@ -105,6 +108,27 @@ A land in which everything that comes is a giant does not feel real, so there ar
 | Beaches | Dodo, Priosphenodon, Leptolepis. On snowy ones Nuralagus, Leptolepis |
 | Mushroom islands | Dodo, Nuralagus |
 | Oceans, shallow sea | Leptolepis |
+
+The [critters](../README.md#critters) are all in these lists as well:
+
+| Biomes | On land and in the air | In the water |
+|---|---|---|
+| Plains, meadow, flower forest | Kalligramma, Titanomyrma | |
+| Forests, ginkgo grove | Confuciusornis, Protoluciola, Anurognathus, Titanomyrma. In the dark forest Deinogalerix and Arthropleura | |
+| Cherry grove | Confuciusornis, Kalligramma, Protoluciola | |
+| Redwood forest | Confuciusornis, Arthropleura, Protoluciola, Deinogalerix | |
+| Taigas, grove | Confuciusornis, Deinogalerix, Protoluciola | |
+| Hot springs | Confuciusornis, Deinogalerix, Protoluciola, Anurognathus | Keichousaurus |
+| Jungles, misty valley | Beelzebufo, Arthropleura, Meganeura, Titanomyrma | |
+| Swamps, floodplain | Beelzebufo, Arthropleura, Meganeura, Protoluciola, Anurognathus. In the floodplain Proganochelys | Cephalaspis, Eurypterus. In the floodplain Keichousaurus |
+| Rivers | Meganeura, Anurognathus | Cephalaspis, Eurypterus |
+| Savannas, araucaria highlands | Proganochelys, Titanomyrma. In the highlands Confuciusornis | |
+| Deserts, bone desert, tar pits | Proganochelys | |
+| Badlands | Titanomyrma | |
+| Beaches | Proganochelys | Keichousaurus |
+| Oceans, shallow sea | | Walliserops, Dactylioceras, Passaloteuthis, Anomalocaris, Stethacanthus. In deep and cold ones Opabinia, in deep ones Macropoma. In the shallow sea Eurypterus and Keichousaurus |
+
+1 in 8 Titanomyrma is a queen (`withFemales` in `Sexes`), in the wild as well as when they are born.
 
 ### Coming and going
 
@@ -169,7 +193,7 @@ On mushroom islands there are only small ones. In deserts the only big ones are 
 
 | | Width | Eggs | For |
 |---|---|---|---|
-| `nest_small` | 2.7 blocks | 10 pixels high | Utahraptor, Pachycephalosaurus, Pteranodon, Chimerarachne, Pulmonoscorpius, Compsognathus, Dodo, Geiseltaliellus, Priosphenodon, Diplocaulus, later the Velociraptor |
+| `nest_small` | 2.7 blocks | 10 pixels high | Utahraptor, Pachycephalosaurus, Pteranodon, Chimerarachne, Pulmonoscorpius, Compsognathus, Dodo, Geiseltaliellus, Priosphenodon, Diplocaulus, Confuciusornis, Beelzebufo, Proganochelys, later the Velociraptor |
 | `nest_medium` | 4.6 blocks | 15 pixels | Parasaurolophus, Triceratops, Ankylosaurus, Stegosaurus, Allosaurus, Argentavis, later the Carnotaurus |
 | `nest_large` | 7 blocks | 22 pixels | Tyrannosaurus, Spinosaurus, Deinosuchus, Brachiosaurus, Quetzalcoatlus, later the Giganotosaurus |
 
@@ -201,9 +225,9 @@ Built. Each species has a file in `data/dinomod/worldgen/structure` (`NestStruct
 | Spot | Where | Species |
 |---|---|---|
 | `open` | Flat and dry, with worn ground around it | Triceratops, Parasaurolophus, Stegosaurus, Brachiosaurus, Tyrannosaurus, Quetzalcoatlus, Dodo |
-| `hidden` | Behind a hollow trunk and bushes | Utahraptor, Compsognathus, Geiseltaliellus |
-| `rocks` | Next to boulders. In hot springs next to a warm pool, in the bone desert between the ribs of a giant | Ankylosaurus, Pachycephalosaurus, Allosaurus, Pulmonoscorpius, Priosphenodon, Stegosaurus in hot springs |
-| `waterside` | On the bank of a river or a swamp, at most 3 blocks above the water, with sugar cane and driftwood | Spinosaurus, Deinosuchus, Diplocaulus |
+| `hidden` | Behind a hollow trunk and bushes | Utahraptor, Compsognathus, Geiseltaliellus, Confuciusornis |
+| `rocks` | Next to boulders. In hot springs next to a warm pool, in the bone desert between the ribs of a giant | Ankylosaurus, Pachycephalosaurus, Allosaurus, Pulmonoscorpius, Priosphenodon, Proganochelys, Stegosaurus in hot springs |
+| `waterside` | On the bank of a river or a swamp, at most 3 blocks above the water, with sugar cane and driftwood | Spinosaurus, Deinosuchus, Diplocaulus, Beelzebufo |
 | `high` | The highest place around, at least 40 blocks above the sea, with big branches | Argentavis |
 | `cliff` | At an edge of at least 10 blocks | Pteranodon |
 | `cave` | On a dry floor in the dark, with webs | Chimerarachne, seldom the Pulmonoscorpius |
@@ -211,16 +235,16 @@ Built. Each species has a file in `data/dinomod/worldgen/structure` (`NestStruct
 | Biomes | Nests |
 |---|---|
 | Plains, fern prairie | Triceratops, Parasaurolophus, Stegosaurus, Brachiosaurus, Tyrannosaurus, Quetzalcoatlus, Dodo |
-| Forests, ginkgo grove | Parasaurolophus, Pachycephalosaurus, Stegosaurus, Utahraptor, Compsognathus, Allosaurus, Tyrannosaurus, Dodo |
+| Forests, ginkgo grove | Parasaurolophus, Pachycephalosaurus, Stegosaurus, Utahraptor, Compsognathus, Allosaurus, Tyrannosaurus, Dodo, Confuciusornis |
 | Redwood forest | The same without the Compsognathus and the Pachycephalosaurus, and the Tyrannosaurus is common |
-| Taiga | Parasaurolophus, Utahraptor, Tyrannosaurus |
+| Taiga | Parasaurolophus, Utahraptor, Tyrannosaurus, Confuciusornis |
 | Snowy taiga, grove, snowy plains, ice spikes | None. Most who live in the snow are mammals, and the Tyrannosaurus does not nest there. One from the biome next to it may stand at the edge |
-| Savannas | Triceratops, Stegosaurus, Ankylosaurus, Allosaurus, Utahraptor, Brachiosaurus, Quetzalcoatlus, Dodo |
-| Araucaria highlands | Argentavis, Pachycephalosaurus, Stegosaurus, Allosaurus |
+| Savannas | Triceratops, Stegosaurus, Ankylosaurus, Allosaurus, Utahraptor, Brachiosaurus, Quetzalcoatlus, Dodo, Proganochelys |
+| Araucaria highlands | Argentavis, Pachycephalosaurus, Stegosaurus, Allosaurus, Confuciusornis |
 | Jungles | Utahraptor, Compsognathus, Dodo, Geiseltaliellus, Spinosaurus at rivers |
-| Beaches | Dodo |
+| Beaches | Dodo, Proganochelys |
 | Misty valley | Pteranodon, Utahraptor |
-| Swamps, floodplain | Spinosaurus, Deinosuchus, Parasaurolophus, Quetzalcoatlus, Geiseltaliellus, Diplocaulus |
+| Swamps, floodplain | Spinosaurus, Deinosuchus, Parasaurolophus, Quetzalcoatlus, Geiseltaliellus, Diplocaulus, Beelzebufo |
 | Rivers | Spinosaurus, Deinosuchus and Diplocaulus, on the bank of any other biome |
 | Stony shore | Pteranodon |
 | Windswept hills, volcanic land | Argentavis, Pteranodon, Ankylosaurus, the Pachycephalosaurus in the hills and the Priosphenodon in volcanic land |

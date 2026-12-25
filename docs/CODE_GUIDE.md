@@ -56,7 +56,7 @@ For small ones that replace one of vanilla's or only give a land some life. They
 3. One line in `world/simple_animals.py` in the tools folder. It writes the loot table, the spawn rule, the food tags, the name and the model of the spawn egg, and checks that all bones and animations are there.
 4. One that lays eggs gets a line in `world/nests.py`, one with a saddle the item with its recipe.
 
-What it does depends on its data. With `fights` it hits back, otherwise it runs. With `carries` somebody can ride it. With `dives` it lives in the water, and an `aquatic` one in shoals. An animation `roost` makes it sleep at night, `sunbathe` lie in the sun, and `leap` lets the young play. `gives` takes `Harvest.ofFemales` for milk and `Harvest.ofWool` for shears.
+What it does depends on its data. With `fights` it hits back, otherwise it runs, and with `shelters` it rolls up. With `carries` somebody can ride it. With `dives` it lives in the water, and an `aquatic` one in shoals, close to the ground with `staysDeep`. With `crawls` it walks on the ground of the water. `flits` lets it fly, `marches` walk in lines, `glows` shine by night, and `inks` leave a cloud behind. **An insect says `tiny` instead of `life`,** and gets [the answers for all of them](../README.md#critters). An animation `roost` makes it sleep at night, `sunbathe` lie in the sun, and `leap` lets the young play. `gives` takes `Harvest.ofFemales` for milk and `Harvest.ofWool` for shears.
 
 **With a character of its own** it gets a class. `DodoEntity` is the example:
 
@@ -106,7 +106,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `Drowning`, `DrownGoal` | What happens to prey in the jaws: dragging it into the water, rolling with it, shaking it, letting go or eating it | `DeathRoll` in `Jaws` | Deinosuchus |
 | `RivalGoal` | Two species that fight when they meet, until one gives up | entity type tag `<species>_rivals`, and how close | Spinosaurus, Deinosuchus |
 | `GuardNestGoal` | Warning, and then attacking, whoever stays at its [wild nest](SPAWNING.md#the-family) | none | All, added by `DinosaurEntity` |
-| `BaskGoal`, `ReturnToWaterGoal`, `Shore` | Lying in the sun at the bank, going back into the water, and finding it | how far it goes, and how often | Deinosuchus; Diplocaulus; Priosphenodon anywhere |
+| `BaskGoal`, `ReturnToWaterGoal`, `Shore` | Lying in the sun at the bank, going back into the water, and finding it | how far it goes, and how often | Deinosuchus; Diplocaulus; Priosphenodon anywhere; Keichousaurus, who swims ashore for it |
 | `Striking`, `BlowGoal` | Blows that hit everything in an area once: arcs of a neck, jaws or a tail in any direction, rings around the feet. `Striking.start` takes whatever reaches a target, and a rider swings to where he looks. The goal is for those that have nothing else, all others call `start` in their own | `blows()`, with damage as a multiple of its attack damage, and `Ticks` if the same animation hits at another moment | Brachiosaurus; Deinosuchus; Pachycephalosaurus, who only has them for whoever stands beside him |
 | `Browsing`, `BrowseGoal` | Eating leaves from treetops, and bending the neck for each height. `NeckReach` measures where the mouth gets to | `browse()`, `neckBones()` | Brachiosaurus |
 | `Stations` | Chest, crafting table, furnace and bed on a saddle, and changing seats: what somebody looks at, using, saving and dropping it. `StationAim` is the player's side | `saddleStations()` | Brachiosaurus, Quetzalcoatlus (chest) |
@@ -116,14 +116,19 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `Concussion`, `Dizziness` | What a hard head does besides hurting: dizziness for everybody but giants, torpor for dinosaurs, by the damage of the blow. Counts for every attack, also a charge. Whoever runs into a wall himself plays `DAZED` instead | `concussion()` | Pachycephalosaurus |
 | `Shaking`, `ShakeTreeGoal` | Ramming a tree until its leaves drop what they always drop, with a pause for each tree. The animation and its tick are numbers, so a Mammoth could do it with `fell` | `shake()` | Pachycephalosaurus |
 | `Rolling`, `Roll` | A ball: speed, slopes, walls, pins, and a rider on top (`BallRunner`). The rider's game moves it, the server measures and decides about walls. `RollCycle` turns the model with the distance | `roll()`, with circumference, height and top speed | Doedicurus |
-| `Sheltering`, `TakeCoverGoal` | Ducking under a shell, and running or rolling from whoever is too big | `isTooBig()`, hit region `SHELL` | Doedicurus |
+| `Sheltering`, `TakeCoverGoal` | Ducking under a shell, and running or rolling from whoever is too big | `isTooBig()`, hit region `SHELL` | Doedicurus; from everybody: Walliserops, Arthropleura, Proganochelys |
 | `Mining`, `MineChore`, `Pits` | Breaking blocks with swings at fixed ticks, for a rider or at the antenna in pits. `OutOfReach` remembers what nobody gets to | `mine()`, two block tags | Doedicurus |
 | `SaddleLight` | A lamp that gives light, only in the game of whoever sees it | `saddleLight()` | Doedicurus |
 | `Bleeding` | Wounds that go on bleeding | called in `afterStrike` | Allosaurus, Smilodon |
 | `CuriousGoal`, `GawkGoal`, `StumbleGoal`, `NightRestGoal`, `SitDownGoal`, `PeckGoal`, `ComeForFoodGoal`, `CirclingPanicGoal` | What small peaceful ones do all day, see [the next remade animal](#the-next-remade-animal) | how fast, and how often | Dodo; `SimpleAnimals` the plain ones |
-| `SimpleAnimal`, `SimpleAnimalEntity` | A whole animal as data, see [the next remade animal](#the-next-remade-animal) | an entry in `SimpleAnimals` | Aurochs and ten small ones |
+| `SimpleAnimal`, `SimpleAnimalEntity` | A whole animal as data, see [the next remade animal](#the-next-remade-animal) | an entry in `SimpleAnimals` | Aurochs, ten small ones and the 20 critters |
+| `Flitting`, `FlitGoal` | Flying for small ones, without looking for ways: from place to place in sight, resting on plants, leaves and trunks, sleeping, coming for food, getting away | `Flit`: how fast, how high, by day or by night, where it rests | Meganeura, Kalligramma, Protoluciola, Anurognathus; Confuciusornis, who walks and only flies up |
+| `isTiny`, `Territory` | One answer for all insects: no torpor, hunger, orders, herd and nests, and hardly any work per tick. A tame one stays around one place | `tiny` in the builder, which is a torpor of 0 | the five of them |
+| `crawls`, `CrawlGoal` | Walking on the ground of the water like on land, and swimming only to get away | `crawls()`, and a `Dive` | Walliserops, Eurypterus, Cephalaspis |
+| `LineGoal` | Walking behind each other | none | Titanomyrma |
+| `Winding` | A long body that follows the head around every curve, one segment after the other | `winds()`, segments called `tail_1` and so on | Arthropleura |
 | `ColorPalette` | Colors in the wild: each region on its own, in sets (`oneOf`), or where it snows (`inSnow`). `ColorPairs` knows what a color is on the other sex, and is only asked when an animal is made or its sex changes | in `load` | everybody; most; Nuralagus; those with `hers` or `his` |
-| `SwimRoute`, `ShoalGoal`, `RiverbedGoal`, `SipGoal` | Where a swimmer goes without a reason, swimming as one, resting on the bottom, and what small ones eat in the water | distances, water above and below | Megalodon; Leptolepis; Diplocaulus |
+| `SwimRoute`, `ShoalGoal`, `RiverbedGoal`, `SipGoal` | Where a swimmer goes without a reason, swimming as one, resting on the bottom, and what small ones eat in the water | distances, water above and below | Megalodon; Leptolepis and most critters in the water, deep down with `staysDeep()`; Diplocaulus |
 | `ToolRecipe` | A recipe in which a tool stays in the grid and wears | `"type": "dinomod:shapeless_with_tool"` | String from wool |
 | `Breeding`, `Offspring`, `Delivery` | Finding a mate, then an egg (`Laying`) or a pregnancy (`Carrying`) | `EggTraits` or `Gestation` | everybody |
 | `FoodLaying` | Eggs to eat, without a mate | `foodEggs()` | Dodo |
@@ -131,6 +136,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `ReplacedAnimals` | Which animals of vanilla no longer appear in the Overworld | one entry each | Dodo, Aurochs, Lystrosaurus, Myotragus, Nuralagus, Leptolepis |
 | `Flying`, `Diving`, `Stranding` | Air, water, and out of it | `Flight`, `Dive` in `load` | Pteranodon, Argentavis, Quetzalcoatlus; Spinosaurus, Megalodon, Deinosuchus; Megalodon |
 
+- `Attacks.NIPS` are bites that scare nobody. With `BITES` every plant eater runs from it.
 - What the strikes of `Holding` do besides hurting goes into `afterStrike`, with `action()` as `PIN`. A snarl or a jerk in between that does not hurt goes into `onActionTick`.
 - `afterStrike` also runs for what a leap hits but cannot hold, with `action()` as `LAND`.
 - **A new goal that notices somebody from a distance** asks `Noticing.slipsPast` with its own distance. Without that, riding quietly is worth nothing there.
@@ -174,6 +180,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `HitTest_megaloceros.java` | `Sexes`, `Shedding`, `males` in a spawn rule, `RearguardGoal`, `DefendYoungGoal`, `SparGoal`, charge, kick, jump and fall with a rider |
 | `HitTest_pachycephalosaurus.java` | `Concussion`, `Dizziness`, `Shaking`, `ShakeTreeGoal`, `WarnOffGoal`, `SparGoal` without antlers, charge and `ram`, how many blows knock whom out. `ONLY` picks cases |
 | `HitTest_doedicurus.java` | `Rolling` on flat ground, slopes, walls, edges and in water, pins, every way out with a rider, `Sheltering`, the shell, `Mining`, `MineChore` with hills, water, houses and two workers, `HandFeeding`. `ONLY` picks cases |
+| `HitTest_critters.java` | Crawling, rolling up, flying by day and by night, birds in a tree, lines, a tame tiny one, biting back in the water. `ONLY` picks cases |
 | `HitTest_reach_food.java` | `ScavengeGoal`: how long every species needs to reach food, as an adult and as a newborn. Compare with a run from before the change |
 | `HitTest_giant_trip.java` | Walks through plains and savannas until a whole herd of the rare giants has come by itself, and counts everybody. Needs `DINO_LEVEL=normal` |
 | `HitTest_scorpion_desert.java` | Whether wild scorpions find places to appear and to hide. Needs `DINO_LEVEL=normal` |

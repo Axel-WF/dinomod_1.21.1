@@ -734,7 +734,7 @@ He is small and harmless, but a dinosaur of the mod like all others: wild nests,
 
 ## Small animals
 
-Eleven animals that give every land some life. They have no abilities of their own, but they are dinosaurs of the mod like all others: colors, wounds, torpor, hunger, breeding, growing, your herd and its commands.
+Thirty-one animals that give every land some life, twenty of them [smaller still](#critters). They have no abilities of their own, but they are dinosaurs of the mod like all others: colors, wounds, torpor, hunger, breeding, growing, your herd and its commands.
 
 | Animal | Like | Lives in | Eats from your hand | Gives | When you hurt it |
 |---|---|---|---|---|---|
@@ -757,3 +757,37 @@ Eleven animals that give every land some life. They have no abilities of their o
 - **String:** one wool and any sword or axe, anywhere in the crafting grid, make 4 string. The tool stays there and wears a little.
 - They have no inventory and no work, and only nests and herds are defended by those that fight.
 - They are one class (`SimpleAnimalEntity`), and each of them is only numbers in `SimpleAnimals`. How to add one is in [CODE_GUIDE.md](docs/CODE_GUIDE.md#the-next-remade-animal).
+
+### Critters
+
+Ten more on land and in the air, and ten in the water. They have all systems of the others, and are simple as well.
+
+| Animal | Like | Lives in | Eats from your hand | Gives | When you hurt it |
+|---|---|---|---|---|---|
+| Meganeura | A giant dragonfly | Swamps, rivers, jungles, close to water | 2 times spider eyes | Seldom a phantom membrane | Flies off |
+| Kalligramma | A butterfly with eyes on its wings | Meadows, plains, cherry groves, flower forests | 2 times any small flower | | Flies off |
+| Protoluciola | A firefly | Swamps, forests, cherry groves, taigas | Sugar or glow berries, once | Seldom glowstone dust | Flies off |
+| Anurognathus | A fluffy pterosaur, small as a bat | Forests, swamps, rivers, hot springs | 2 times spider eyes | | Flies off |
+| Titanomyrma | A giant ant, in lines. Few are queens with wings | Forests, plains, savannas, jungles, badlands | 2 times sugar or honey | | All of them bite |
+| Confuciusornis | A bird. Males have two long ribbons | Forests, cherry groves, taigas, araucaria highlands | 2 times seeds. Sneak up to it | 1 to 2 feathers, 0 to 1 raw meat | The flock flies off |
+| Arthropleura | A millipede of 2 blocks | Redwood forests, jungles, swamps, dark forests | 3 times ferns or moss carpets | | Curls up |
+| Beelzebufo | A round toad with a wide mouth | Swamps, jungles | 3 times spider eyes, rabbit or raw meat | 1 raw meat, 0 to 1 slime ball | Bites |
+| Proganochelys | A turtle with spikes | Savannas, deserts, floodplains, beaches | 4 times melon slices, seagrass or dandelions | 1 turtle scute | Pulls everything in |
+| Deinogalerix | A hairy hedgehog without spines | Taigas, groves, dark and windswept forests | 3 times spider eyes, rabbit or raw meat | 1 raw meat | Bites |
+| Walliserops | A trilobite with a trident | Oceans, shallow seas, on the ground | 2 times seagrass or dried kelp | | Rolls up |
+| Dactylioceras | An ammonite, swims shell first | Oceans, shallow seas | 2 times cod or tropical fish | Seldom a nautilus shell | Swims away |
+| Passaloteuthis | A small squid, in shoals | Oceans, shallow seas | 2 times cod or tropical fish | 1 to 2 ink sacs | Leaves ink behind |
+| Eurypterus | A sea scorpion with paddles | Rivers, swamps, shallow seas, on the ground | 3 times cod or spider eyes | | Pinches |
+| Anomalocaris | A hunter with two spiny arms | Oceans, shallow seas | 3 times cod or salmon | | Grabs |
+| Opabinia | Five eyes and a trunk with a claw | Deep and cold oceans, close to the ground | 2 times seagrass or spider eyes | | Swims away |
+| Stethacanthus | A shark. Males have an anvil on their backs | Oceans, shallow seas | 4 times cod or salmon | 1 to 2 cod | Bites |
+| Macropoma | A coelacanth, hangs head down | Deep oceans | 3 times cod or salmon | 1 to 2 cod | Swims away |
+| Keichousaurus | A tiny marine reptile with a long neck | Shallow and warm seas, beaches, hot springs, floodplains | 3 times cod or tropical fish | 0 to 1 raw meat | Swims away |
+| Cephalaspis | A fish with a horseshoe for a head, digs | Rivers, swamps, on the ground | 2 times seagrass or kelp | 1 cod | Swims away |
+
+- **The first five are tiny** (`isTiny`). There are many of them, so they have none of what nobody would notice: no torpor, so tranquilizers do nothing, no hunger, no orders, no place in your herd and no nests.
+- **A tame tiny one lives where you won it over,** up to 8 blocks around that place, and so do its young. It never disappears, so you can keep butterflies and fireflies in a garden or behind glass. Right-click it to turn on the breed mode. They come when you hold their food.
+- **By night** the Protoluciola blinks and the Anurognathus hunts. By day they sit in the grass and hang on trunks. The other two in the air sleep by night.
+- They grow up in 8 to 30 minutes. The Confuciusornis, the Beelzebufo and the Proganochelys lay eggs and have [wild nests](docs/SPAWNING.md#in-the-world), all others bear their young.
+- The Keichousaurus comes ashore on sunny days. When one lies in the sun, the others follow.
+- Those that roll up take a quarter of the damage while they are closed.

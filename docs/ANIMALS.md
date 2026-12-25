@@ -81,7 +81,7 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 | 40 | Archelon | Late Cretaceous | 4.6 m | 1.9x | **8.7 blocks** | Giant turtle, armored sea mount |
 | 41 | Sarcosuchus | Early Cretaceous | 9.5 m | 1.9x | **18.1 blocks** | Apex, smaller and more common than the Deinosuchus. River ambush, drags prey under |
 | 52 | Deinosuchus (in the mod) | Late Cretaceous | 11 m | 2.2x | **24.2 blocks** | Apex, rarer than the Sarcosuchus. Lurks in rivers and swamps, drags its prey in and rolls with it. Fights the Spinosaurus in the swamp, fastest swimming mount |
-| 42 | Beelzebufo | Late Cretaceous | 23 cm | 10x | **2.3 blocks** | Giant frog, jumping swamp mount |
+| 42 | Beelzebufo (in the mod) | Late Cretaceous | 23 cm | 2.6x | **0.6 blocks** | Toad of the swamps, bites back |
 | 51 | Argentavis (in the mod) | Miocene | 8 m wingspan | 1.9x | **15.2 blocks** wingspan | Majestic bird of prey, dives and carries its prey away, long gliding mount |
 | 54 | Archaeopteryx | Late Jurassic | 70 cm wingspan, 50 cm long | 4x | **2.8 blocks** wingspan, 2 long | Small feathered climber, glides from tree to tree |
 
@@ -89,12 +89,12 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 
 | # | Animal | Lived in | Real size | Scale | Size in game | Role |
 |---|---|---|---|---|---|---|
-| 43 | Meganeura | Carboniferous | 70 cm wingspan | 4x | **2.8 blocks** wingspan | Giant dragonfly, swamp swarms |
-| 44 | Arthropleura | Carboniferous to Permian | 2.5 m | 2.5x | **6.3 blocks** | Giant millipede, tunnel mount |
+| 43 | Meganeura (in the mod) | Carboniferous | 70 cm wingspan | 1.4x | **1.0 blocks** wingspan | Giant dragonfly at the water |
+| 44 | Arthropleura (in the mod) | Carboniferous to Permian | 2.5 m | 0.8x | **2.0 blocks** | Giant millipede, curls up |
 | 45 | Pulmonoscorpius (in the mod) | Carboniferous | 70 cm | 4x | **2.8 blocks** without claws and tail | Hides in the sand by day, holds and stings, puts big ones to sleep, gives venom |
 | 46 | Hell ant (Haidomyrmex) | Cretaceous | 8 mm | 150x | **1.2 blocks** | Nests and swarms, upward-snapping jaws |
 | 47 | Giant flea (Pseudopulex) | Jurassic to Cretaceous | 2.3 cm | 50x | **1.2 blocks** | Parasite that weakens dinosaurs |
-| 48 | Kalligramma | Jurassic to Cretaceous | 25 cm wingspan | 10x | **2.5 blocks** wingspan | Butterfly-like lacewing, pollinates |
+| 48 | Kalligramma (in the mod) | Jurassic to Cretaceous | 25 cm wingspan | 2.4x | **0.6 blocks** wingspan | Butterfly-like lacewing, from flower to flower |
 | 49 | Dung beetle | Cretaceous to today | 3 cm | 33x | **1.0 blocks** | Turns dung into fertilizer |
 | 50 | Chimerarachne (in the mod) | Cretaceous | 2.5 mm, without its tail | 800x | **2.0 blocks**, and 3 more of thin tail | Cave hunter that feels steps with its tail, avoids light, slows prey with silk, small mount |
 
@@ -110,9 +110,10 @@ These take the place of the farm animals and fish. Decided by the owner: they ma
 | Sheep | Myotragus (in the mod), 1.2 blocks long, a small goat-like animal, with thick wool here | Ice Age | Wool, mutton |
 | Rabbit | Nuralagus (in the mod), 0.9 blocks long, a giant rabbit without long ears | Pliocene, on Menorca | Rabbit, rabbit hide |
 | Fish | Leptolepis (in the mod), 0.4 blocks long | Jurassic | Fish, also for the wild hunters in the water |
-| Squid | Belemnite | Jurassic to Cretaceous | Ink |
+| Squid | Passaloteuthis (in the mod), a belemnite of 0.8 blocks | Jurassic | Ink |
 
 - **Six more replace nothing** and are there for the life in every land: Leptictidium and Ailuravus from the Eocene, Geiseltaliellus from the same lake, Ceratogaulus from the Miocene, Priosphenodon from the Cretaceous, and Diplocaulus from the Permian.
+- **Fifteen more critters** live on land, in the air and in the water, nearly in their real size: Protoluciola, Titanomyrma, Anurognathus, Confuciusornis, Proganochelys and Deinogalerix, and in the water Walliserops, Dactylioceras, Eurypterus, Anomalocaris, Opabinia, Stethacanthus, Macropoma, Keichousaurus and Cephalaspis. They are in the [README](../README.md#critters).
 - They extend `DinosaurEntity` like everybody else, so they get torpor, colors, wounds, eggs, breeding, the herd and the commands by themselves. The first plan was simple mobs beside all of that, but then every system would exist twice.
 - They have [room of their own](SPAWNING.md#small-animals), so that they are common and take nothing away from the big ones.
 - The old animal is gone from the Overworld since its successor is there. What the next one needs is in [CODE_GUIDE.md](CODE_GUIDE.md#the-next-remade-animal).

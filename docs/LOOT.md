@@ -65,7 +65,7 @@ The [dodo](../README.md#dodos) gives 1 to 2 raw dodo and 1 to 3 feathers, and no
 
 ## Not from dinosaurs
 
-With [vanilla mobs off](SPAWNING.md#vanilla-mobs) these have to come from somewhere else in the Overworld. Still open are ink, gunpowder, phantom membrane and honey:
+With [vanilla mobs off](SPAWNING.md#vanilla-mobs) these have to come from somewhere else in the Overworld. Still open are gunpowder and honey:
 
 | Item | Needed for | Could come from |
 |---|---|---|
@@ -75,12 +75,13 @@ With [vanilla mobs off](SPAWNING.md#vanilla-mobs) these have to come from somewh
 | Eggs | Cake, pumpkin pie | **Done:** the dodo, one every 5 to 10 minutes. It is in the tag `c:eggs`, and vanilla's recipes have a second one with it |
 | Milk | Cake | **Done:** tame cows of the Aurochs, with a bucket |
 | Fish | Pteranodon, Spinosaurus and Megalodon | **Done:** the Leptolepis gives cod. Salmon, tropical fish and pufferfish come from fishing |
-| Ink | Books | Belemnites |
-| Slime balls | Leads, sticky pistons | **Done:** Diplocaulus, 0 to 2. Later also Beelzebufo, the giant frog |
+| Ink | Books | **Done:** the Passaloteuthis, a belemnite, 1 to 2 |
+| Slime balls | Leads, sticky pistons | **Done:** Diplocaulus, 0 to 2, and Beelzebufo, 0 to 1 |
 | Rabbit hide and foot | Leather, potion of leaping | **Done:** Nuralagus |
 | Spider eyes | Potions | **Done:** Pulmonoscorpius and Chimerarachne |
 | Gunpowder | Rockets, TNT | Ghasts in the Nether for now |
-| Phantom membrane | Repairing elytra | Open |
+| Phantom membrane | Repairing elytra | **Done:** the Meganeura, 1 in 10 |
+| Glowstone dust, nautilus shells, turtle scutes | Lamps, conduits, turtle helmets | **Done:** the Protoluciola and the Dactylioceras, 1 in 10, and the Proganochelys, always |
 | Honey | | Open |
 | Totems, tridents, trial keys, maces, trading | | **Gone in the Overworld.** Open whether that matters |
 

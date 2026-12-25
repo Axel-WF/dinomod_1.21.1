@@ -438,5 +438,7 @@
   "entity.dinomod.proganochelys": "Proganochelys",
   "item.dinomod.proganochelys_spawn_egg": "Proganochelys Spawn Egg",
   "entity.dinomod.opabinia": "Opabinia",
-  "item.dinomod.opabinia_spawn_egg": "Opabinia Spawn Egg"
+  "item.dinomod.opabinia_spawn_egg": "Opabinia Spawn Egg",
+  "entity.dinomod.deinogalerix": "Deinogalerix",
+  "item.dinomod.deinogalerix_spawn_egg": "Deinogalerix Spawn Egg"
 }

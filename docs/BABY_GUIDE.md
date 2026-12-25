@@ -173,7 +173,7 @@ They are in `tools\baby_<species>`.
 | Compsognathus | 1.6 | 2.1 | 0.8 | 0.75 | 0.8 | 0.6 | |
 | Dodo | 1.5 | 1.62 | 0.8 | 0.8 | 0.75 (wings) | 0.5 | `newbornSize` 0.45, or nobody would see it in the grass. Beak and jaw 1.15. Its yellow down is an `Overlay` until it is half grown |
 | Aurochs | 1.22 | 1.75 | 0.86 | 1.06 | 1.077 | 0.78 | `newbornSize` 0.55 of a cow. Ears 1.5, horns 0.22 |
-| The ten [small animals](../README.md#small-animals) | 1.2 to 1.45 | 1.4 to 1.8 | 0.9 | 0.85 to 0.9 | 0.85 to 0.92 | 0.6 to 0.85 | `newbornSize` 0.45, the Leptolepis 0.5. All numbers are in `SimpleAnimals` |
+| The [small animals](../README.md#small-animals) and [critters](../README.md#critters) | 1.2 to 1.45 | 1.4 to 1.8 | 0.9 | 0.85 to 0.9 | 0.85 to 0.92 | 0.6 to 0.85 | `newbornSize` 0.45, the Leptolepis 0.5. All numbers are in `SimpleAnimals` |
 | Smilodon | 1.6 | 2.1 | 0.85 | 0.72, `foot` 1.1 | 0.675, `hand` 1.1 | 0.65 | Sabers 0.8 |
 | Mammoth | 1.55 | 2.9 | 0.85 | 0.74 | 0.763 | 0.65 | Ears 2.1, trunk 0.85, tusks 0.3, `hair_belly` 0.75. The long trunk makes it hold its head up |
 | Megaloceros | 1.5 | 2.7 | 0.84 | 1 | 1 | 0.8 | Ears 2.4. Long legs on purpose |

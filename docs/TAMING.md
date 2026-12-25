@@ -14,7 +14,7 @@ Find a nest, steal an egg, hatch it, raise the baby. Knocking out no longer tame
 - Parents hunt an egg thief very far, without a short leash. Stealing has to be dangerous.
 - Neglected babies can die for good. Neglected adults starve too, and can die of it.
 - Starving ones look thin and pale, with ribs and hip bones showing. The look is approved from a preview.
-- Vanilla's farm animals and fish are gone from the Overworld, and [prehistoric ones](../README.md#small-animals) have taken their place. They trust you at any age, after 2 to 5 meals from your hand.
+- Vanilla's farm animals and fish are gone from the Overworld, and [prehistoric ones](../README.md#small-animals) have taken their place. They trust you at any age, after 2 to 5 meals from your hand, a firefly after one. The [tiny ones](../README.md#critters) then stay where you won them over, instead of following you.
 
 ## Nests
 

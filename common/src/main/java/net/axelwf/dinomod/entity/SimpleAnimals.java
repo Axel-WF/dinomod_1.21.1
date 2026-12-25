@@ -87,8 +87,10 @@ public final class SimpleAnimals {
     private static final SimpleAnimal KEICHOUSAURUS = keichousaurus();
     /** Five eyes, and a trunk with a claw that feeds it. It hovers over the ground of cold seas. */
     private static final SimpleAnimal OPABINIA = opabinia();
+    /** A hairy hedgehog without spines, with a long face. It bites back. */
+    private static final SimpleAnimal DEINOGALERIX = deinogalerix();
 
-    public static final List<SimpleAnimal> ALL = List.of(AUROCHS, LEPTICTIDIUM, AILURAVUS, GEISELTALIELLUS, LYSTROSAURUS, CERATOGAULUS, MYOTRAGUS, NURALAGUS, PRIOSPHENODON, DIPLOCAULUS, LEPTOLEPIS, CEPHALASPIS, WALLISEROPS, MEGANEURA, KALLIGRAMMA, DACTYLIOCERAS, PASSALOTEUTHIS, EURYPTERUS, PROTOLUCIOLA, CONFUCIUSORNIS, STETHACANTHUS, ANUROGNATHUS, ANOMALOCARIS, MACROPOMA, TITANOMYRMA, BEELZEBUFO, ARTHROPLEURA, PROGANOCHELYS, KEICHOUSAURUS, OPABINIA);
+    public static final List<SimpleAnimal> ALL = List.of(AUROCHS, LEPTICTIDIUM, AILURAVUS, GEISELTALIELLUS, LYSTROSAURUS, CERATOGAULUS, MYOTRAGUS, NURALAGUS, PRIOSPHENODON, DIPLOCAULUS, LEPTOLEPIS, CEPHALASPIS, WALLISEROPS, MEGANEURA, KALLIGRAMMA, DACTYLIOCERAS, PASSALOTEUTHIS, EURYPTERUS, PROTOLUCIOLA, CONFUCIUSORNIS, STETHACANTHUS, ANUROGNATHUS, ANOMALOCARIS, MACROPOMA, TITANOMYRMA, BEELZEBUFO, ARTHROPLEURA, PROGANOCHELYS, KEICHOUSAURUS, OPABINIA, DEINOGALERIX);
     private static final Map<String, SimpleAnimal> BY_NAME = ALL.stream().collect(Collectors.toMap(SimpleAnimal::name, Function.identity()));
 
     private SimpleAnimals() {
@@ -824,6 +826,29 @@ public final class SimpleAnimals {
             .staysDeep()
             .sounds(SoundEvents.TROPICAL_FISH_FLOP, new SimpleAnimal.Voice(SoundEvents.SQUID_AMBIENT, SoundEvents.SQUID_HURT, SoundEvents.SQUID_DEATH, 1.7F))
             .spawnEgg(0x24707A, 0xF26C4E)
+            .build();
+    }
+
+    private static SimpleAnimal deinogalerix() {
+        return new SimpleAnimal.Builder("deinogalerix", 0.4F)
+            .box(0.85F, 0.8F, 0.5F, 2.0F)
+            .strides(0.54F, 1.19F, 0.7F)
+            .moves(0.14, 1.9F, 16.0F)
+            .body(0.2F, 0.48F, 6.6F)
+            .life(8.0, 16.0F, 1.0F)
+            .young(new Gestation(12, 0.4F), 20, 0.45F,
+                new NewbornShape.Parts(Map.of("head", 1.25F, "eye", 1.5F, "eyelid", 1.5F, "ear", 0.8F, "tail_1", 0.7F, "thigh", 0.9F, "arm", 0.9F)))
+            .trusts(3, 20)
+            // Hair, face and belly, stripe on back and head, bare skin, eyes, nose
+            .colors(ColorPalette.oneOf(List.of(
+                natural(look(BROWN, CREAM, SOOT, DUNE, BLACK, PINK), 45),
+                natural(look(GREY, WHITE, CHARCOAL, DUNE, BLACK, PINK), 28),
+                natural(look(RUST, CREAM, UMBER, TAN, BLACK, PINK), 20),
+                natural(look(CREAM, WHITE, TAN, DUNE, CRIMSON, PINK), 7))))
+            .hits(HitRegion.HEAD, "ear", "tooth", "whiskers")
+            .fights(Attacks.NIPS, new SimpleAnimal.Fight(2.5, new HuntGoal.Reach(0.35F, 1.5F), 0.6F))
+            .sounds(SoundEvents.WOLF_STEP, new SimpleAnimal.Voice(SoundEvents.FOX_SNIFF, SoundEvents.FOX_HURT, SoundEvents.FOX_DEATH, 1.3F))
+            .spawnEgg(0x8A6040, 0xE080A8)
             .build();
     }
 }
