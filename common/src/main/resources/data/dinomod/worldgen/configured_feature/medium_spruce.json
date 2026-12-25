@@ -1,0 +1,25 @@
+{
+  "type": "dinomod:giant_tree",
+  "config": {
+    "shape": "spruce",
+    "log": {
+      "Name": "minecraft:spruce_log",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "leaves": {
+      "Name": "minecraft:spruce_leaves",
+      "Properties": {
+        "distance": "7",
+        "persistent": "false",
+        "waterlogged": "false"
+      }
+    },
+    "lowest": 24,
+    "highest": 32,
+    "apart": 10,
+    "water": 0,
+    "ground": "dinomod:spruces_stand_on"
+  }
+}

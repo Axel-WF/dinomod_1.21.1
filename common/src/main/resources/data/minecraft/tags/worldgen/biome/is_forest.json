@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "dinomod:grove",
     "dinomod:forest",
     "dinomod:flower_forest",
     "dinomod:birch_forest",

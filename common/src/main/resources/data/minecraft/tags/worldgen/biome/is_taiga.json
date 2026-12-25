@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "dinomod:redwood_forest",
+    "dinomod:taiga",
+    "dinomod:snowy_taiga",
     "dinomod:hot_springs"
   ]
 }

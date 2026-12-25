@@ -5,7 +5,9 @@
     "#minecraft:is_savanna",
     "minecraft:meadow",
     "minecraft:cherry_grove",
+    "dinomod:cherry_grove",
     "minecraft:grove",
+    "dinomod:grove",
     "minecraft:snowy_slopes",
     "minecraft:jagged_peaks",
     "minecraft:frozen_peaks",
@@ -13,6 +15,7 @@
     "minecraft:windswept_hills",
     "minecraft:windswept_gravelly_hills",
     "minecraft:windswept_forest",
+    "dinomod:windswept_forest",
     "minecraft:stony_shore"
   ],
   "weight": 6,

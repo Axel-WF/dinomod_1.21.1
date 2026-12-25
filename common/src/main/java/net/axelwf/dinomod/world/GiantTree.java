@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -30,9 +31,18 @@ public final class GiantTree {
     private static final int FOOT = 5;
     /** Where other trunks are looked for: above their roots, and below all leaves. */
     private static final int TRUNK_HEIGHT = 5;
+    /** Whoever needs more room than this has a crown so wide that no trunk may be missed. For all others every second block will do, which overlooks some thin ones. */
+    private static final int LOOSE = 16;
     /** Only a limb that ends this close to the middle has upright logs. That is how a falling tree knows trunks from branches. */
     private static final int TRUNK_REACH = 3;
     private static final int UPDATE_FLAGS = 19;
+    /** What has fallen down lies in drifts: how many, how wide at least and at most, and how full in the middle. */
+    private static final int DRIFTS = 8;
+    private static final int SMALLEST_DRIFT = 3;
+    private static final int LARGEST_DRIFT = 5;
+    private static final float DRIFT_DENSITY = 0.95F;
+    /** New land only allows changes this close. */
+    private static final int REACH = 16;
 
     private final Long2ObjectMap<Direction.Axis> logs = new Long2ObjectOpenHashMap<>();
     /** How far each is from a log, or 0 as long as nobody knows. */
@@ -192,6 +202,28 @@ public final class GiantTree {
         }
     }
 
+    /** Covers the ground below it in drifts, with open ground between them. */
+    void scatter(WorldGenLevel level, BlockPos foot, BlockStateProvider litter) {
+        int crown = leaves.keySet().longStream().mapToInt(place -> Math.max(Math.abs(BlockPos.getX(place)), Math.abs(BlockPos.getZ(place)))).max().orElse(0);
+        for (int i = 0; i < DRIFTS; i++) {
+            int wide = Mth.nextInt(random, SMALLEST_DRIFT, LARGEST_DRIFT);
+            double angle = random.nextDouble() * Math.PI * 2.0;
+            double out = random.nextDouble() * Math.min(crown, REACH - wide);
+            BlockPos middle = foot.offset((int) Math.round(Math.cos(angle) * out), 0, (int) Math.round(Math.sin(angle) * out));
+            for (BlockPos column : BlockPos.betweenClosed(middle.offset(-wide, 0, -wide), middle.offset(wide, 0, wide))) {
+                double share = Mth.lengthSquared(column.getX() - middle.getX(), column.getZ() - middle.getZ()) / (wide * wide);
+                if (random.nextFloat() >= DRIFT_DENSITY * (1.0 - share)) {
+                    continue;
+                }
+                BlockPos pos = column.atY(level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, column.getX(), column.getZ()));
+                BlockState state = litter.getState(random, pos);
+                if (level.isEmptyBlock(pos) && state.canSurvive(level, pos)) {
+                    level.setBlock(pos, state, UPDATE_FLAGS);
+                }
+            }
+        }
+    }
+
     private static BlockPos.MutableBlockPos move(BlockPos.MutableBlockPos pos, BlockPos foot, long place) {
         return pos.set(foot.getX() + BlockPos.getX(place), foot.getY() + BlockPos.getY(place), foot.getZ() + BlockPos.getZ(place));
     }
@@ -223,8 +255,9 @@ public final class GiantTree {
             return null;
         }
         BlockPos foot = origin.atY(sum / 9);
-        for (int x = -apart; x <= apart; x += 2) {
-            for (int z = -apart; z <= apart; z += 2) {
+        int step = apart > LOOSE ? 1 : 2;
+        for (int x = -apart; x <= apart; x += step) {
+            for (int z = -apart; z <= apart; z += step) {
                 if (isThick(level, foot.offset(x, TRUNK_HEIGHT, z))) {
                     return null;
                 }

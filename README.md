@@ -21,7 +21,7 @@ Jars land in `fabric/build/libs` and `neoforge/build/libs`.
 
 ## Our own land
 
-Choose the world type **DinoMod** when you create a world: large continents and biomes, wide plains, large rivers, and mountains up to 312 blocks high. Minecraft warns about experimental settings, as with every world type that is not its own. It has 27 biomes of its own, from redwood forests to hot springs, tar pits and a bone desert. Every wood has a giant tree and a medium one, and 3 x 3 saplings grow into them, if there is enough room. They tip over when nothing connects them to the ground anymore. How it works is in [docs/WORLD.md](docs/WORLD.md).
+Choose the world type **DinoMod** when you create a world: large continents and biomes, wide plains, large rivers, and mountains up to 312 blocks high. Minecraft warns about experimental settings, as with every world type that is not its own. It has 33 biomes of its own, from redwood forests, taigas with giant spruces and groves of giant cherry trees to hot springs, tar pits and a bone desert. Every wood has a giant tree and a medium one, and 3 x 3 saplings grow into them, if there is enough room. They tip over when nothing connects them to the ground anymore. How it works is in [docs/WORLD.md](docs/WORLD.md).
 
 ## Vanilla mobs
 

@@ -214,6 +214,7 @@ Built. Each species has a file in `data/dinomod/worldgen/structure` (`NestStruct
 | Forests, ginkgo grove | Parasaurolophus, Pachycephalosaurus, Stegosaurus, Utahraptor, Compsognathus, Allosaurus, Tyrannosaurus, Dodo |
 | Redwood forest | The same without the Compsognathus and the Pachycephalosaurus, and the Tyrannosaurus is common |
 | Taiga | Parasaurolophus, Utahraptor, Tyrannosaurus |
+| Snowy taiga, grove, snowy plains, ice spikes | None. Most who live in the snow are mammals, and the Tyrannosaurus does not nest there. One from the biome next to it may stand at the edge |
 | Savannas | Triceratops, Stegosaurus, Ankylosaurus, Allosaurus, Utahraptor, Brachiosaurus, Quetzalcoatlus, Dodo |
 | Araucaria highlands | Argentavis, Pachycephalosaurus, Stegosaurus, Allosaurus |
 | Jungles | Utahraptor, Compsognathus, Dodo, Geiseltaliellus, Spinosaurus at rivers |

@@ -1,0 +1,11 @@
+{
+  "type": "dinomod:fallen_trunk",
+  "config": {
+    "state": {
+      "Name": "minecraft:cherry_log",
+      "Properties": {
+        "axis": "y"
+      }
+    }
+  }
+}

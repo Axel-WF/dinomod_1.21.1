@@ -18,6 +18,7 @@
     },
     "lowest": 1,
     "highest": 2,
-    "apart": 2
+    "apart": 2,
+    "ground": "dinomod:dry_trees_stand_on"
   }
 }

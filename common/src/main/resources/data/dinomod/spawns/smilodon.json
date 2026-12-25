@@ -4,15 +4,19 @@
     "minecraft:snowy_plains",
     "minecraft:ice_spikes",
     "minecraft:snowy_taiga",
+    "dinomod:snowy_taiga",
     "minecraft:taiga",
+    "dinomod:taiga",
     "minecraft:grove",
+    "dinomod:grove",
     "minecraft:snowy_slopes",
     "minecraft:jagged_peaks",
     "minecraft:frozen_peaks",
     "minecraft:stony_peaks",
     "minecraft:windswept_hills",
     "minecraft:windswept_gravelly_hills",
-    "minecraft:windswept_forest"
+    "minecraft:windswept_forest",
+    "dinomod:windswept_forest"
   ],
   "weight": 6,
   "group": {

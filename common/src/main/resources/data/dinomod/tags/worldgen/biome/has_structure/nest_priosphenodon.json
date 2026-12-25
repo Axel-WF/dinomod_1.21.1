@@ -3,8 +3,9 @@
   "values": [
     "minecraft:desert",
     "minecraft:badlands",
-    "minecraft:wooded_badlands",
     "minecraft:eroded_badlands",
+    "dinomod:wooded_badlands",
+    "minecraft:wooded_badlands",
     "dinomod:volcanic_land",
     "dinomod:bone_desert"
   ]
