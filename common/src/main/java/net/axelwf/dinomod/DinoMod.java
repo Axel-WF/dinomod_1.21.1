@@ -20,11 +20,13 @@ import net.axelwf.dinomod.registry.ModComponents;
 import net.axelwf.dinomod.registry.ModCreativeTabs;
 import net.axelwf.dinomod.registry.ModEffects;
 import net.axelwf.dinomod.registry.ModEntityTypes;
+import net.axelwf.dinomod.registry.ModFeatures;
 import net.axelwf.dinomod.registry.ModGameRules;
 import net.axelwf.dinomod.registry.ModItems;
 import net.axelwf.dinomod.registry.ModMenus;
 import net.axelwf.dinomod.remains.Remains;
 import net.axelwf.dinomod.spawning.DinosaurSpawner;
+import net.axelwf.dinomod.world.FallingTrees;
 import net.minecraft.resources.ResourceLocation;
 
 public final class DinoMod {
@@ -49,6 +51,7 @@ public final class DinoMod {
         ModItems.register();
         ModMenus.register();
         ModGameRules.register();
+        ModFeatures.register();
         Remains.register();
         Herds.register();
         Riding.register();
@@ -62,6 +65,7 @@ public final class DinoMod {
             NetworkManager.registerS2CPayloadType(HerdPayload.TYPE, HerdPayload.CODEC);
         });
         DinosaurSpawner.register();
+        FallingTrees.register();
         CommandRegistrationEvent.EVENT.register((dispatcher, registry, selection) -> DinoModCommand.register(dispatcher));
     }
 

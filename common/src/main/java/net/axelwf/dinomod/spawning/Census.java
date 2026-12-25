@@ -45,13 +45,17 @@ public final class Census {
         return census;
     }
 
-    /** The rule it takes room from, or null if its species has none. With several of them, that depends on whether it is in a cave. */
+    /** The rule it takes room from, or null if its species has none. */
     private static @Nullable SpawnRule home(ServerLevel level, DinosaurEntity dinosaur) {
         List<SpawnRule> rules = SpawnRules.of(dinosaur.getType());
         if (rules.size() < 2) {
             return rules.isEmpty() ? null : rules.getFirst();
         }
-        boolean cave = level.getBrightness(LightLayer.SKY, dinosaur.blockPosition()) == 0;
+        return home(rules, level.getBrightness(LightLayer.SKY, dinosaur.blockPosition()) == 0);
+    }
+
+    /** Some species have several rules. All of those above the ground share one count, and so do all in caves. */
+    private static SpawnRule home(List<SpawnRule> rules, boolean cave) {
         return rules.stream().filter(rule -> (rule.place() == SpawnRule.Place.CAVE) == cave).findFirst().orElse(rules.getFirst());
     }
 
@@ -72,7 +76,7 @@ public final class Census {
 
     /** Whether another group may come. In caves there is rock between them, so a few of them somewhere do not mean that anybody ever meets one. */
     boolean hasRoomFor(SpawnRule rule) {
-        boolean another = rule.realm() == SpawnRule.Realm.CAVES || residents.getInt(rule) < rule.group().min() * Math.max(GROUPS * DinoModConfig.get().world().dinosaurs(), 1.0F);
+        boolean another = rule.realm() == SpawnRule.Realm.CAVES || residents.getInt(home(SpawnRules.of(rule.species()), rule.place() == SpawnRule.Place.CAVE)) < rule.group().min() * Math.max(GROUPS * DinoModConfig.get().world().dinosaurs(), 1.0F);
         return another && roomFor(rule) >= rule.group().min();
     }
 

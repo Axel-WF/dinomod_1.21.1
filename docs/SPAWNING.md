@@ -91,24 +91,24 @@ One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs
 
 | Species | Biomes | Group | Weight |
 |---|---|---|---|
-| Parasaurolophus | Plains, forests, swamps | 4 to 8 | 10 |
+| Parasaurolophus | Plains, forests, swamps, taigas | 4 to 8 | 10 |
 | Triceratops | Plains, savannas, meadows | 3 to 7 | 10 |
 | Pteranodon | Beaches, stony shores, windswept hills | 2 to 5 | 10 |
-| Utahraptor | Forests, savannas, badlands, jungles | 3 to 5 | 5 |
-| Compsognathus | Forests, jungles | 5 to 8 | 8 |
-| Smilodon | Snowy plains and taigas, ice spikes, groves, slopes, peaks, windswept hills | 1 or 2, and a cub with every third pair | 6 |
-| Mammoth | Snowy plains and taigas, ice spikes, groves | 2 to 5, and 1 or 2 calves with every third herd | 6 |
-| Megaloceros | Snowy plains, all taigas and forests (as tags, so those of other mods as well) | 3 to 6 with one stag, from 5 on sometimes two, and 1 or 2 calves with every second herd | 6 |
-| Stegosaurus | Plains, forests, savannas | 2 to 4 | 5 |
+| Utahraptor | Forests, savannas, badlands, jungles, taigas | 3 to 5 | 5 |
+| Compsognathus | Forests, jungles, redwood forests | 5 to 8 | 8 |
+| Smilodon | Snowy plains, taigas, ice spikes, groves, slopes, peaks, windswept hills | 1 or 2, and a cub with every third pair | 6 |
+| Mammoth | Snowy plains, taigas, ice spikes, groves | 2 to 5, and 1 or 2 calves with every third herd | 6 |
+| Megaloceros | Snowy plains, all taigas and forests, redwood forests as well (as tags, so those of other mods as well) | 3 to 6 with one stag, from 5 on sometimes two, and 1 or 2 calves with every second herd | 6 |
+| Stegosaurus | Plains, forests, savannas, redwood forests | 2 to 4 | 5 |
 | Ankylosaurus | Savannas, badlands, windswept hills, stony shores | 1 | 5 |
 | Pulmonoscorpius | Deserts, badlands | 1 | 8 |
 | Chimerarachne | Caves in every biome, only in the dark | 1 | 5 |
-| Allosaurus | Savannas, forests, badlands | 2 to 3 | 3 |
+| Allosaurus | Savannas, forests, badlands, redwood forests | 2 to 3 | 3 |
 | Argentavis | Mountains, meadows, windswept hills | 1 to 2 | 3 |
 | Spinosaurus | Swamps, mangroves, jungles, rivers | 1 | 3 |
 | Megalodon | Deep oceans | 1 | 3 |
 | Deinosuchus | Swamps, mangroves, rivers, in the water | 1 | 2 |
-| Tyrannosaurus | Forests, taigas, plains | 1, seldom 2 | 2 |
+| Tyrannosaurus | Forests, taigas, plains | 1, seldom 2 | 2, and 4 in redwood forests (a second file, weights add up) |
 | Brachiosaurus | Plains, savannas | 2 to 4, and a young one with every third herd | 1 |
 | Pulmonoscorpius | Caves in every biome, only in the dark | 1 | 1 |
 
@@ -116,6 +116,7 @@ One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs
 - Small groups are more likely than big ones. With `"even": true` in the group every size is as likely as the others.
 - **Pairs with young ones:** `young` in a rule says with which `chance` a group of at least two has some, how many (`count`), and between which shares they are grown (`youngest`, `oldest`). They come on top of the group. Then nobody else in it is young, and the first two are male and female. For mammals, `oldest` has to stay under 0.5, or nobody can feed them.
 - **Herds with one male:** `males` says how many of the grown ones are male (`count`), and with which `chance` groups of at least `crowd` have one more. All others are female.
+- **The redwood forests (old growth taigas in vanilla's world types) are the most prehistoric place,** so they have as many species as a forest. The snowy taiga belongs to the animals of the ice age and the Tyrannosaurus.
 - **Jungles are nearly empty.** They are too dense for the Spinosaurus, who only finds room at rivers in there. The Compsognathus is the first small one there. They need more.
 - To try it: `/dinomod wildlife` counts them. `HitTest_forest.java` measures how far they walk in forests. `HitTest_spawner.java` visits 13 biomes, `HitTest_caves.java` three caves, `HitTest_visit.java` tests the limits and the leaving, and `HitTest_trip.java` the trip and the cost. All but the one for the limits need `DINO_LEVEL=normal`.
 

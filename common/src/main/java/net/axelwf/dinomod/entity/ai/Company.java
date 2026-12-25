@@ -4,6 +4,7 @@ import java.util.List;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -95,6 +96,20 @@ final class Company {
     /** From where its owner is to where they will be in a moment. */
     Vec3 lead() {
         return isOwnerMoving() ? pace.scale(LEAD_TICKS) : Vec3.ZERO;
+    }
+
+    /** Whether {@link FollowGoal} or {@link HerdHomeGoal} knows where to go, also in the water. */
+    boolean isLed() {
+        if (dinosaur.getTarget() != null || dinosaur.threat() != null) {
+            return false;
+        }
+        LivingEntity owner = owner();
+        return dinosaur.herding().isHomeBound() || owner != null && !owner.isSpectator() && dinosaur.closerThan(owner, SIGHT);
+    }
+
+    /** Whether it floats around while its owner is on land. */
+    boolean isLeftInWater(LivingEntity owner) {
+        return dinosaur.isInDeepWater() && !dinosaur.diving().canDive() && !owner.getRootVehicle().isInWater();
     }
 
     /** How far from its owner the middle of its body stays. */
@@ -214,6 +229,33 @@ final class Company {
         return place(owner, true);
     }
 
+    /** Where it wants to be: on dry ground, unless its owner is in the water as well. Null if there is no such place. */
+    @Nullable Vec3 placeToFollow(LivingEntity owner) {
+        if (!dinosaur.herding().isMember()) {
+            return placeOnGround(owner);
+        }
+        Vec3 place = placeInHerd(owner);
+        if (owner.getRootVehicle().isInWater() || !isDeepWater(place)) {
+            return place;
+        }
+        // Right next to its owner, or it would wait on the wrong side of a river.
+        return place(owner, true, 0, DIRECTIONS, 1);
+    }
+
+    private boolean isDeepWater(Vec3 place) {
+        Level level = dinosaur.level();
+        BlockPos.MutableBlockPos pos = BlockPos.containing(place).mutable().move(0, CLIMB, 0);
+        for (int i = 0; i <= CLIMB + DROP; i++, pos.move(0, -1, 0)) {
+            if (level.getFluidState(pos).is(FluidTags.WATER)) {
+                return level.getFluidState(pos.move(0, -Mth.ceil(dinosaur.paddleDepth()), 0)).is(FluidTags.WATER);
+            }
+            if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) {
+                return false;
+            }
+        }
+        return false;
+    }
+
     /** The same in the water, level with its owner. */
     Vec3 placeInWater(LivingEntity owner) {
         Vec3 place = place(owner, false);
@@ -222,15 +264,15 @@ final class Company {
 
     private @Nullable Vec3 place(LivingEntity owner, boolean onGround) {
         // Rather behind another one on its own side than past its owner to the other side.
-        Vec3 near = place(owner, onGround, 0, DIRECTIONS / 2);
-        return near == null ? place(owner, onGround, DIRECTIONS / 2, DIRECTIONS) : near;
+        Vec3 near = place(owner, onGround, 0, DIRECTIONS / 2, RINGS);
+        return near == null ? place(owner, onGround, DIRECTIONS / 2, DIRECTIONS, RINGS) : near;
     }
 
-    private @Nullable Vec3 place(LivingEntity owner, boolean onGround, int from, int to) {
+    private @Nullable Vec3 place(LivingEntity owner, boolean onGround, int from, int to, int rings) {
         Vec3 center = center(owner).add(lead());
         List<DinosaurEntity> others = others();
         double start = Mth.atan2(dinosaur.getZ() - center.z, dinosaur.getX() - center.x);
-        for (int ring = 0; ring < RINGS; ring++) {
+        for (int ring = 0; ring < rings; ring++) {
             double radius = distance(owner) + ring * dinosaur.bodyRadius();
             for (int i = from; i < to; i++) {
                 // Right where it is first, then further and further to both sides.

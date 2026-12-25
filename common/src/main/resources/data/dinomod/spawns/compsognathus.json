@@ -2,6 +2,7 @@
   "species": "dinomod:compsognathus",
   "biomes": [
     "#minecraft:is_forest",
+    "dinomod:redwood_forest",
     "#minecraft:is_jungle"
   ],
   "weight": 8,

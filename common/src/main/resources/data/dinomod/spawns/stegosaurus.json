@@ -3,7 +3,10 @@
   "biomes": [
     "#c:is_plains",
     "#minecraft:is_forest",
-    "#minecraft:is_savanna"
+    "#minecraft:is_savanna",
+    "minecraft:old_growth_pine_taiga",
+    "minecraft:old_growth_spruce_taiga",
+    "dinomod:redwood_forest"
   ],
   "weight": 5,
   "group": {

@@ -19,6 +19,7 @@
     "ProjectileMixin",
     "ServerLevelMixin",
     "ThrownPotionMixin",
+    "TreeGrowerMixin",
     "spawning.BaseSpawnerMixin",
     "spawning.BeehiveDecoratorMixin",
     "spawning.InfestedBlockMixin",

@@ -39,6 +39,7 @@ public final class HerdHomeGoal extends Goal {
 
     @Override
     public void start() {
+        ((DinosaurNavigation) dinosaur.getNavigation()).setMaySwim(true);
         nextPath = 0;
         near = 0;
         closest = Double.POSITIVE_INFINITY;
@@ -48,6 +49,7 @@ public final class HerdHomeGoal extends Goal {
     @Override
     public void stop() {
         dinosaur.getNavigation().stop();
+        ((DinosaurNavigation) dinosaur.getNavigation()).setMaySwim(false);
     }
 
     @Override

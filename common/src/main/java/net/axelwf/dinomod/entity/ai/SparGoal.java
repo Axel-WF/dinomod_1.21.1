@@ -5,6 +5,7 @@ import java.util.EnumSet;
 import java.util.function.Predicate;
 import net.axelwf.dinomod.entity.DinosaurAction;
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
@@ -37,6 +38,7 @@ public final class SparGoal extends Goal {
     private static final int RETREAT_TICKS = 100;
 
     private final DinosaurEntity dinosaur;
+    private final Company company;
     private final double speed;
     private final Predicate<DinosaurEntity> ready;
     private @Nullable Bout bout;
@@ -45,6 +47,7 @@ public final class SparGoal extends Goal {
     /** @param ready whether one of them has what it takes */
     public SparGoal(DinosaurEntity dinosaur, double speed, Predicate<DinosaurEntity> ready) {
         this.dinosaur = dinosaur;
+        this.company = new Company(dinosaur);
         this.speed = speed;
         this.ready = ready;
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
@@ -56,7 +59,11 @@ public final class SparGoal extends Goal {
             bout = dinosaur.pack().bout();
             return true;
         }
-        if (dinosaur.tickCount < nextLook) {
+        LivingEntity owner = company.owner();
+        if (owner != null) {
+            company.watch(owner);
+        }
+        if (dinosaur.tickCount < nextLook || owner != null && company.isOwnerMoving()) {
             return false;
         }
         nextLook = dinosaur.tickCount + LOOK_INTERVAL;
@@ -65,7 +72,7 @@ public final class SparGoal extends Goal {
 
     /** Looks for somebody to push against. Returns whether there is one, and enough level ground. */
     public boolean challenge() {
-        if (!isFree(dinosaur) || !ready.test(dinosaur)) {
+        if (!isFree(dinosaur) || isLeftBehind() || !ready.test(dinosaur)) {
             return false;
         }
         DinosaurEntity other = dinosaur.pack().mates(SIGHT).stream().filter(mate -> mate.pack().bout() == null && isFree(mate) && mate.getScale() == dinosaur.getScale() && ready.test(mate))
@@ -99,7 +106,13 @@ public final class SparGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        return bout != null && !bout.over && isCalm(bout.one) && isCalm(bout.other);
+        return bout != null && !bout.over && isCalm(bout.one) && isCalm(bout.other) && !isLeftBehind();
+    }
+
+    /** Its owner may walk around and watch, but not go away. */
+    private boolean isLeftBehind() {
+        LivingEntity owner = company.owner();
+        return owner != null && !dinosaur.closerThan(owner, SIGHT);
     }
 
     @Override

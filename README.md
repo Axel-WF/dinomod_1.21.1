@@ -19,6 +19,10 @@ Open problems are listed in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md). To mak
 
 Jars land in `fabric/build/libs` and `neoforge/build/libs`.
 
+## Our own land
+
+Choose the world type **DinoMod** when you create a world: large continents and biomes, wide plains, large rivers, and mountains up to 312 blocks high. Minecraft warns about experimental settings, as with every world type that is not its own. Redwood forests have giant trees of up to 62 blocks, and 3 x 3 spruce saplings grow into one, if there is enough room. They tip over when nothing connects them to the ground anymore. How it works is in [docs/WORLD.md](docs/WORLD.md).
+
 ## Vanilla mobs
 
 The game rule `dinomodVanillaMobs` decides whether vanilla mobs still appear by themselves in the Overworld. It is on for now, because hungry hunters need the small animals, and some things only come from vanilla mobs. See [docs/SPAWNING.md](docs/SPAWNING.md#vanilla-mobs).
@@ -266,6 +270,7 @@ A herd travels close around you and fights when you say so.
 | Aggressive | Also attack monsters and wild hunters that come close, but never villagers, pets or players |
 
 - They only hurt villagers, golems, pets and other players when those are their target, not when they stand next to it. A dinosaur you ride bites whatever is in front of it.
+- They swim after you through rivers and lakes, and the big ones break trees when they fall behind. The others go around the trunks.
 - Whoever is stuck or far behind for about 10 seconds turns up near you. Never in a fight, and not in another dimension, in the air or in the water.
 - A dinosaur is either in the herd or at a work antenna.
 
@@ -323,7 +328,7 @@ Babies hatch from [eggs](docs/EGGS.md): place one 2 blocks from a campfire, cove
 - On a Chimerarachne G shoots silk where you look, once every 2 seconds, also while it runs. See [Silk](#silk).
 - On a Pulmonoscorpius G stings what is in front of it, once every 2 seconds. It stops for that. Attack uses the claws. See [Scorpions](#scorpions).
 - On a Deinosuchus G lunges at the place you look at and seizes what is there. While it holds something, G rolls over with it in the water, and shakes and drops it on land. Attack bites, but snaps to the side when you look aside, and whips the tail when you look back. See [Giant crocodiles](#giant-crocodiles).
-- Ridden at a run the Tyrannosaurus, the Spinosaurus, the Allosaurus, the Triceratops, the Ankylosaurus, the Stegosaurus, the Mammoth and the Deinosuchus break trees, at a walk they do not. The logs of what a Mammoth runs down go into his inventory. Leaves of grown trees give way to all of them except those that fly, only trunks and leaves placed by players are in their way (`LeavesBlockMixin`). The Utahraptor, the Parasaurolophus, the Chimerarachne, the Pulmonoscorpius, the Smilodon and the Megaloceros never do. While following they only do it after being stuck for 3 seconds (`FollowGoal`). A Brachiosaurus [does not notice small ones](#the-walking-base) at all.
+- Ridden at a run the Tyrannosaurus, the Spinosaurus, the Allosaurus, the Triceratops, the Ankylosaurus, the Stegosaurus, the Mammoth and the Deinosuchus break trees, at a walk they do not. The logs of what a Mammoth runs down go into his inventory. Leaves of grown trees give way to all of them except those that fly, only trunks and leaves placed by players are in their way (`LeavesBlockMixin`). The Utahraptor, the Parasaurolophus, the Chimerarachne, the Pulmonoscorpius, the Smilodon and the Megaloceros never do. While following they do it as soon as they are 4 blocks too far behind (`FollowGoal`), and never with a giant tree. A Brachiosaurus [does not notice small ones](#the-walking-base) at all.
 - He throws his rider off when he passes out.
 - The plates next to the rider of a Stegosaurus lean aside to make room for him (`adjust`).
 - The species' `Mount` says where the rider sits, how fast he walks and runs, where a rider's bite hits, where he gets off, and how far away the third person camera is.
@@ -423,7 +428,7 @@ A Megaloceros is the best mount for long ways: faster than most horses, with a l
 - **The stag stays behind** (`RearguardGoal`). He stands between you and his herd, snorts and stamps. Closer than 8 blocks, or when you hurt one of them, he charges. Then he runs after the others.
 - Hinds only fight for their calves (`DefendYoungGoal`): they kick whoever has hurt one or has almost caught it.
 - **He sheds his antlers** about every 3 days in the game and leaves both on the ground. They grow back within a day, first small and with velvet on them. Until then he kicks like a hind and cannot charge. Never while somebody rides him.
-- Now and then two grown stags spar on level ground (`SparGoal`). Nobody gets hurt, and it is over as soon as something disturbs them.
+- Now and then two grown stags spar on level ground (`SparGoal`). Nobody gets hurt, and it is over as soon as something disturbs them. Tame ones only start while you stand still close by, and come along when you leave.
 - For testing: `/dinomod sex <targets> male`, and `/dinomod animate <targets> shed`.
 
 ## The walking base
@@ -547,7 +552,7 @@ For another one that does this: `Grasp.Jaws` with a `DeathRoll`, the animations 
 - A wild hunter eats animals whole, so they drop nothing. Dinosaurs that belong to somebody still drop their inventory. When it cannot reach its prey for 30 seconds it gives up.
 - `HuntGoal` charges in a straight line at where the target is heading and bites on the run. Targets that stand still get the lunging bites. A species whose attack comes in lower than its head, like the paw of the Smilodon, says what it aims for in `placeToStrike`.
 - The Utahraptor jumps onto ledges up to 2 blocks high, and over fences and walls, when they are in his way (`Footing`, `DinosaurMoveControl`).
-- The Spinosaurus follows into deep water and bites there, from below if he has to (`SwimHuntGoal`). The [Deinosuchus](#giant-crocodiles) is at home there anyway. The others on land stay out of water more than 1 block deep, and go around or wait at the shore. If they end up in it, `LeaveWaterGoal` takes them to the nearest shore. They climb banks up to 2 blocks high.
+- The Spinosaurus follows into deep water and bites there, from below if he has to (`SwimHuntGoal`). The [Deinosuchus](#giant-crocodiles) is at home there anyway. The others on land stay out of water more than 1 block deep, and go around or wait at the shore. Only tame ones swim, to follow their owner or to go home. If they end up in it, `LeaveWaterGoal` takes them to the nearest shore. They climb banks up to 2 blocks high.
 - While fighting or fleeing, grown ones that [break trees under a rider](#riding) also do it on their own (`TreeBreaker`). Only grown trees count, not placed leaves or log buildings, and the `mobGriefing` game rule turns it off.
 
 ## Pouncing and packs
