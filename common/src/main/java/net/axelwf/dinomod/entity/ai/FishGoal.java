@@ -1,11 +1,12 @@
 package net.axelwf.dinomod.entity.ai;
 
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.Food;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.animal.AbstractFish;
 
 /** Goes after a fish nearby now and then, while it is in the water anyway. */
-public final class FishGoal extends NearestAttackableTargetGoal<AbstractFish> {
+public final class FishGoal extends NearestAttackableTargetGoal<LivingEntity> {
     /** On average, in ticks. */
     private static final int APPETITE = 600;
     private static final double DISTANCE = 16.0;
@@ -13,7 +14,7 @@ public final class FishGoal extends NearestAttackableTargetGoal<AbstractFish> {
     private final DinosaurEntity dinosaur;
 
     public FishGoal(DinosaurEntity dinosaur) {
-        super(dinosaur, AbstractFish.class, APPETITE, true, false, null);
+        super(dinosaur, LivingEntity.class, APPETITE, true, false, Food::isFish);
         this.dinosaur = dinosaur;
     }
 

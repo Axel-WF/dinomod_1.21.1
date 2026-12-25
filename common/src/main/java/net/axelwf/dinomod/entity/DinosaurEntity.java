@@ -1195,7 +1195,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     /** Gives it a coat like one from the wild. */
     public void randomizeColors() {
-        palette().randomColors(random).forEach(this::setColor);
+        palette().randomColors(random, level(), blockPosition()).forEach(this::setColor);
     }
 
     private void saveColors(CompoundTag tag) {

@@ -94,7 +94,7 @@ public final class SimpleAnimals {
             .body(0.14F, 0.6F, 7.5F)
             .life(5.0, 15.0F, 1.0F)
             .young(new Gestation(15, 0.3F), 20, 0.45F,
-                new NewbornShape.Parts(Map.of("head", 1.45F, "eye", 1.8F, "eyelid", 1.8F, "ear", 1.2F, "neck_lower", 0.9F, "thigh", 0.85F, "arm", 0.9F, "tail_1", 0.7F)))
+                new NewbornShape.Parts(Map.of("head", 1.45F, "eye", 1.5F, "eyelid", 1.5F, "ear", 1.2F, "neck_lower", 0.9F, "thigh", 0.85F, "arm", 0.9F, "tail_1", 0.7F)))
             .trusts(3, 20)
             // Coat, belly, back and ears, bare skin, eyes
             .colors(ColorPalette.oneOf(List.of(
@@ -116,7 +116,7 @@ public final class SimpleAnimals {
             .body(0.19F, 0.52F, 5.5F)
             .life(7.0, 20.0F, 1.0F)
             .young(new Gestation(15, 0.3F), 20, 0.45F,
-                new NewbornShape.Parts(Map.of("head", 1.4F, "eye", 1.8F, "eyelid", 1.8F, "neck_lower", 0.9F, "thigh", 0.85F, "arm", 0.86F, "tail_1", 0.6F)))
+                new NewbornShape.Parts(Map.of("head", 1.4F, "eye", 1.5F, "eyelid", 1.5F, "neck_lower", 0.9F, "thigh", 0.85F, "arm", 0.86F, "tail_1", 0.6F)))
             .trusts(3, 20)
             // Coat, belly and muzzle, back and paws, tail, eyes
             .colors(ColorPalette.oneOf(List.of(

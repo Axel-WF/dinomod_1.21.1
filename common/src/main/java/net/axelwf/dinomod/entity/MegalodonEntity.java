@@ -30,7 +30,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
-import net.minecraft.world.entity.animal.AbstractFish;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -152,7 +151,7 @@ public class MegalodonEntity extends DinosaurEntity {
     @Override
     public boolean killedEntity(ServerLevel level, LivingEntity victim) {
         heal(getMaxHealth() * HEALING);
-        if (!(victim instanceof AbstractFish)) {
+        if (!Food.isFish(victim)) {
             feeding = true;
         } else if (!isTame()) {
             chew(new ItemStack(Items.COD));

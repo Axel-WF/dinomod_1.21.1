@@ -33,6 +33,9 @@ public final class ModTags {
     /** Whoever does not run from hunters, so that even the smallest ones dare to attack it. */
     public static final TagKey<EntityType<?>> EASY_PREY = TagKey.create(Registries.ENTITY_TYPE, DinoMod.id("easy_prey"));
 
+    /** What swimmers catch on the way and swallow whole. Vanilla's fish and those of other mods count without being in here. */
+    public static final TagKey<EntityType<?>> FISH = TagKey.create(Registries.ENTITY_TYPE, DinoMod.id("fish"));
+
     private ModTags() {
     }
 }
