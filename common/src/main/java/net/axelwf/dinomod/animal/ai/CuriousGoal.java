@@ -23,6 +23,9 @@ public final class CuriousGoal<T extends Animal & RemadeAnimal> extends Goal {
     private static final int LONGEST_WALK = 400;
     /** How long it tries to get in front of him. When he keeps walking, it stares at him from where it is, if that is near. */
     private static final int PATIENCE = 160;
+    /** Whoever gets no further than this in that time stands still or sneaks, so there is a chance to get in front of him. In blocks and ticks. */
+    private static final double SLOW = 2.0;
+    private static final int SLOW_TICKS = 30;
     private static final double NEAR = 5.0;
     private static final int TURNING = 24;
     private static final double IN_FRONT = 2.0;
@@ -42,6 +45,9 @@ public final class CuriousGoal<T extends Animal & RemadeAnimal> extends Goal {
     /** When it started to turn to him, or 0. */
     private int arrivedAt;
     private boolean satisfied;
+    /** Where the player was when he last got away from there, and when that was. */
+    private Vec3 spot = Vec3.ZERO;
+    private int spotAt;
 
     public CuriousGoal(T animal, Move stare, double speed) {
         this.animal = animal;
@@ -71,6 +77,8 @@ public final class CuriousGoal<T extends Animal & RemadeAnimal> extends Goal {
         nextPath = 0;
         arrivedAt = 0;
         satisfied = false;
+        spot = player.position();
+        spotAt = animal.tickCount;
     }
 
     @Override
@@ -82,7 +90,7 @@ public final class CuriousGoal<T extends Animal & RemadeAnimal> extends Goal {
             if (animal.tickCount - arrivedAt >= TURNING) {
                 animal.body().play(stare);
             }
-        } else if (animal.tickCount < followUntil) {
+        } else if (animal.tickCount < followUntil && !isSlow()) {
             if (animal.distanceToSqr(player) < CLOSE * CLOSE) {
                 animal.getNavigation().stop();
             } else {
@@ -100,6 +108,19 @@ public final class CuriousGoal<T extends Animal & RemadeAnimal> extends Goal {
                 walkTo(place);
             }
         }
+    }
+
+    /** Whether the player has not gone anywhere lately. Then it does not follow him any longer. */
+    private boolean isSlow() {
+        if (player.position().distanceToSqr(spot) > SLOW * SLOW) {
+            spot = player.position();
+            spotAt = animal.tickCount;
+        }
+        if (animal.tickCount - spotAt < SLOW_TICKS) {
+            return false;
+        }
+        followUntil = animal.tickCount;
+        return true;
     }
 
     private void walkTo(Vec3 place) {
