@@ -50,7 +50,8 @@ public enum DinosaurColor implements StringRepresentable {
     ICE(0xD4F2FF),
     FAWN(0xCC9C60),
     CHESTNUT(0x945A3C),
-    SWAMP(0x827D5D);
+    SWAMP(0x827D5D),
+    FERN(0x91B749);
 
     public static final Codec<DinosaurColor> CODEC = StringRepresentable.fromEnum(DinosaurColor::values);
 

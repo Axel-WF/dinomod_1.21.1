@@ -38,6 +38,7 @@ All of them are first values, to tune by eye and by playing.
 | Megaloceros, a stag | 1 and a quarter hours | 1.1 | 2.6 | 4.7 |
 | Allosaurus | 1 and a half hours | 3.9 | 10.1 | 16.7 |
 | Utahraptor | 45 minutes | 1.9 | 5.1 | 8.5 |
+| Pachycephalosaurus, a male | 45 minutes | 2.0 | 5.2 | 8.5 |
 | Parasaurolophus | 45 minutes | 2.3 | 5.9 | 10.0 |
 | Argentavis, standing | 1 and a quarter hours | 1.0 | 2.3 | 3.5 |
 | Smilodon | 1 hour | 1.0 | 2.8 | 4.6 |

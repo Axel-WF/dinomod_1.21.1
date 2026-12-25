@@ -84,6 +84,14 @@ public record DinosaurSpecies(String name, float walkStride, float runStride, fl
         return load(name, walkStride, runStride, swimStride, maxTorpor, maxStamina, maxFood, growthMinutes, null, mammal, 0, palette, physique, sounds, mount, attacks, pounce, flight, dive, charge, social, regions, newborn, sexes);
     }
 
+    /** The same for one that lays eggs. */
+    public static DinosaurSpecies load(String name, float walkStride, float runStride, float swimStride, float maxTorpor, float maxStamina, float maxFood, int growthMinutes, EggTraits eggs, int mealsToTame, ColorPalette palette,
+                                       Physique physique, DinosaurSounds sounds, Mount mount, Attacks attacks,
+                                       @Nullable Pounce pounce, @Nullable Flight flight, @Nullable Dive dive, @Nullable Charge charge,
+                                       boolean social, Map<String, HitRegion> regions, NewbornShape.Parts newborn, @Nullable Sexes sexes) {
+        return load(name, walkStride, runStride, swimStride, maxTorpor, maxStamina, maxFood, growthMinutes, eggs, null, mealsToTame, palette, physique, sounds, mount, attacks, pounce, flight, dive, charge, social, regions, newborn, sexes);
+    }
+
     private static DinosaurSpecies load(String name, float walkStride, float runStride, float swimStride, float maxTorpor, float maxStamina, float maxFood, int growthMinutes, @Nullable EggTraits eggs, @Nullable Mammal mammal, int mealsToTame,
                                         ColorPalette palette, Physique physique, DinosaurSounds sounds, Mount mount, Attacks attacks,
                                         @Nullable Pounce pounce, @Nullable Flight flight, @Nullable Dive dive, @Nullable Charge charge,

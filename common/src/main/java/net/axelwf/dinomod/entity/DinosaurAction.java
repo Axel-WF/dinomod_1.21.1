@@ -136,7 +136,18 @@ public enum DinosaurAction {
     /** Like {@link #GRAZE}, for those whose animation of that name is for treetops. */
     GRAZE_LOW("graze_low", true),
     /** Tearing leaves out of a treetop, see {@link Browsing}. */
-    BROWSE("graze", true);
+    BROWSE("graze", true),
+    /** Swinging a head as hard as a hammer at whatever is in front of it. */
+    HEADBUTT("headbutt", true, 8, 11),
+    /** Like {@link #BITE_RUN}, with that head. */
+    HEADBUTT_RUN("headbutt_run", false, 6, 9),
+    /** The same at whoever is beside it, see {@link Blow}. */
+    SIDE_BUTT_LEFT("side_butt_left", true, 7, 10),
+    SIDE_BUTT_RIGHT("side_butt_right", true, 7, 10),
+    /** The end of a charge at something that is too big to move. */
+    RAM("ram", true),
+    /** Ramming a tree so that something falls out of it, see {@link Shaking}. */
+    RAM_TREE("ram_tree", true);
 
     /** When the body hits the ground while passing out. */
     public static final int FALL_IMPACT_TICK = 31;
@@ -245,7 +256,7 @@ public enum DinosaurAction {
     /** How old it has to be to do this by itself. */
     GrowthStage from() {
         return switch (this) {
-            case ROAR, CALL, POUNCE, TAKE_OFF, SCRAPE, GRAB, SILK, SILK_RUN, SEIZE, DIG_IN, LUNGE, DEATH_ROLL_START -> GrowthStage.ADOLESCENT;
+            case ROAR, CALL, POUNCE, TAKE_OFF, SCRAPE, GRAB, SILK, SILK_RUN, SEIZE, DIG_IN, LUNGE, DEATH_ROLL_START, RAM_TREE -> GrowthStage.ADOLESCENT;
             default -> isAttack() ? GrowthStage.JUVENILE : GrowthStage.BABY;
         };
     }

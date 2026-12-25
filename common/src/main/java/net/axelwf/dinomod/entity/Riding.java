@@ -252,7 +252,7 @@ public final class Riding {
     /** Attacks where the rider looks. */
     public void bite() {
         Player rider = rider();
-        if (rider == null || dinosaur.striking().swing(rider)) {
+        if (rider == null || shakesTree(rider) || dinosaur.striking().swing(rider)) {
             return;
         }
         if (dinosaur.attacks().whip() != null && (isSprinting() || isLookingBack(rider))) {
@@ -263,6 +263,11 @@ public final class Riding {
                 : dinosaur.diving().isSwimming() ? DinosaurAction.BITE_SWIM
                 : isSprinting() || dinosaur.charging().isActive() ? dinosaur.attacks().running() : standingBite(rider));
         }
+    }
+
+    /** Rams the tree the rider looks at, unless there is somebody to fight. */
+    private boolean shakesTree(Player rider) {
+        return dinosaur.shaking().isAble() && !isSprinting() && !dinosaur.charging().isActive() && biteTargets().isEmpty() && dinosaur.shaking().start(Vec3.directionFromRotation(0.0F, headYaw(rider)));
     }
 
     public void roar() {

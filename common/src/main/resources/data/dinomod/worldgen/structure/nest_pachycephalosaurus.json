@@ -1,0 +1,12 @@
+{
+  "type": "dinomod:nest",
+  "biomes": "#dinomod:has_structure/nest_pachycephalosaurus",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "species": "dinomod:pachycephalosaurus",
+  "spot": "rocks",
+  "fewest_others": 1,
+  "most_others": 3,
+  "chance": 1.0
+}

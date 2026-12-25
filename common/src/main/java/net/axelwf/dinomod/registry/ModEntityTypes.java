@@ -18,6 +18,7 @@ import net.axelwf.dinomod.entity.FallingTreeEntity;
 import net.axelwf.dinomod.entity.MammothEntity;
 import net.axelwf.dinomod.entity.MegalocerosEntity;
 import net.axelwf.dinomod.entity.MegalodonEntity;
+import net.axelwf.dinomod.entity.PachycephalosaurusEntity;
 import net.axelwf.dinomod.entity.ParasaurolophusEntity;
 import net.axelwf.dinomod.entity.PteranodonEntity;
 import net.axelwf.dinomod.entity.PulmonoscorpiusEntity;
@@ -202,6 +203,15 @@ public final class ModEntityTypes {
             .clientTrackingRange(12)
             .build("brachiosaurus"));
 
+    /** At scale 1, for a male. Up to his back. The head is above the box, and so is the name. */
+    public static final RegistrySupplier<EntityType<PachycephalosaurusEntity>> PACHYCEPHALOSAURUS = ENTITY_TYPES.register(
+        "pachycephalosaurus", () -> EntityType.Builder.of(PachycephalosaurusEntity::new, MobCategory.CREATURE)
+            .sized(2.1F, 3.8F)
+            .eyeHeight(3.55F)
+            .nameTagOffset(5.1F)
+            .clientTrackingRange(10)
+            .build("pachycephalosaurus"));
+
     public static final RegistrySupplier<EntityType<TranquilizerArrow>> TRANQUILIZER_ARROW = ENTITY_TYPES.register(
         "tranquilizer_arrow", () -> EntityType.Builder.<TranquilizerArrow>of(TranquilizerArrow::new, MobCategory.MISC)
             .sized(0.5F, 0.5F)
@@ -229,7 +239,7 @@ public final class ModEntityTypes {
             .build("falling_tree"));
 
     public static List<Supplier<? extends EntityType<? extends DinosaurEntity>>> dinosaurs() {
-        return List.of(TYRANNOSAURUS, UTAHRAPTOR, PTERANODON, SPINOSAURUS, MEGALODON, TRICERATOPS, PARASAUROLOPHUS, ANKYLOSAURUS, STEGOSAURUS, ALLOSAURUS, ARGENTAVIS, CHIMERARACHNE, PULMONOSCORPIUS, COMPSOGNATHUS, SMILODON, MAMMOTH, MEGALOCEROS, DEINOSUCHUS, BRACHIOSAURUS);
+        return List.of(TYRANNOSAURUS, UTAHRAPTOR, PTERANODON, SPINOSAURUS, MEGALODON, TRICERATOPS, PARASAUROLOPHUS, ANKYLOSAURUS, STEGOSAURUS, ALLOSAURUS, ARGENTAVIS, CHIMERARACHNE, PULMONOSCORPIUS, COMPSOGNATHUS, SMILODON, MAMMOTH, MEGALOCEROS, DEINOSUCHUS, BRACHIOSAURUS, PACHYCEPHALOSAURUS);
     }
 
     private ModEntityTypes() {
@@ -256,5 +266,6 @@ public final class ModEntityTypes {
         EntityAttributeRegistry.register(MEGALOCEROS, MegalocerosEntity::createAttributes);
         EntityAttributeRegistry.register(DEINOSUCHUS, DeinosuchusEntity::createAttributes);
         EntityAttributeRegistry.register(BRACHIOSAURUS, BrachiosaurusEntity::createAttributes);
+        EntityAttributeRegistry.register(PACHYCEPHALOSAURUS, PachycephalosaurusEntity::createAttributes);
     }
 }

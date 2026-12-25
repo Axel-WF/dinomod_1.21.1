@@ -16,6 +16,11 @@ public record Attacks(DinosaurAction high, DinosaurAction low, DinosaurAction ru
     /** One sweep from the ground to above the head, so it hits big and small targets alike. */
     public static final Attacks UPPERCUTS = new Attacks(DinosaurAction.UPPERCUT, DinosaurAction.UPPERCUT, DinosaurAction.UPPERCUT_RUN, 0.6F, null);
 
+    /** It hits with its head, down to small ones and up to the chest of big ones. */
+    public static Attacks headbutts(float lift) {
+        return new Attacks(DinosaurAction.HEADBUTT, DinosaurAction.HEADBUTT, DinosaurAction.HEADBUTT_RUN, lift, null);
+    }
+
     /** It rears up and kicks. That takes standing still, so on the run it only has its tail. */
     public static Attacks stomps(Mount.BiteArea behind) {
         return new Attacks(DinosaurAction.STOMP, DinosaurAction.STOMP, DinosaurAction.STOMP, 0.3F, new Whip(behind));

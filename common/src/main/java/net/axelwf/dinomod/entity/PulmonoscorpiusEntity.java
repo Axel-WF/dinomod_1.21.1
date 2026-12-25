@@ -1,5 +1,6 @@
 package net.axelwf.dinomod.entity;
 
+import static net.axelwf.dinomod.entity.ColorPalette.look;
 import static net.axelwf.dinomod.entity.ColorPalette.natural;
 import static net.axelwf.dinomod.entity.DinosaurColor.*;
 
@@ -96,18 +97,13 @@ public class PulmonoscorpiusEntity extends DinosaurEntity {
             new Sound(SoundEvents.SILVERFISH_AMBIENT, 1.5F, 0.5F));
     }
 
-    /** Night blue, pale sand in about one of four, brown in one of seven, and seldom black with red. */
+    /** Night blue, pale sand in about one of four, brown in one of seven, and seldom black with red. In this order: armor, underside, sheen, bands, eyes, claws with the needle. */
     private static ColorPalette naturalColors() {
         return ColorPalette.oneOf(List.of(
             natural(look(NAVY, SLATE, TEAL, CRIMSON, ICE, BONE), 60),
             natural(look(CREAM, IVORY, RUST, BROWN, ICE, CREAM), 22),
             natural(look(BROWN, TAN, AMBER, BLACK, ICE, CREAM), 14),
             natural(look(CHARCOAL, BASALT, RED, CRIMSON, RED, ASH), 4)));
-    }
-
-    /** Armor, underside, sheen, bands, eyes, and claws with the needle. */
-    private static ColorPalette look(DinosaurColor... colors) {
-        return new ColorPalette(List.of(colors).stream().map(color -> List.of(natural(color, 1))).toList());
     }
 
     private static Map<String, HitRegion> hitRegions() {

@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LLL",
+    "SWS",
+    " G "
+  ],
+  "key": {
+    "L": {
+      "tag": "dinomod:saddle_leather"
+    },
+    "S": [
+      {
+        "item": "minecraft:string"
+      },
+      {
+        "item": "minecraft:lead"
+      }
+    ],
+    "W": {
+      "item": "minecraft:white_wool"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    }
+  },
+  "result": {
+    "id": "dinomod:pachycephalosaurus_saddle",
+    "count": 1
+  }
+}

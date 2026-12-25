@@ -11,11 +11,11 @@ import net.minecraft.world.phys.Vec3;
  * In a herd at most two charge at once, while the others face the target and wait. It runs into walls, but not over cliffs.
  */
 public final class ChargeGoal extends HuntGoal {
-    /** In blocks at scale 1. Closer targets get its normal attacks. */
+    /** In blocks at scale 1. Closer targets get its normal attacks, unless its species needs less of a run-up. */
     private static final double MIN_DISTANCE = 14.0;
     private static final double MAX_DISTANCE = 42.0;
-    /** While it waits it only goes after targets this close. */
-    private static final double TOO_CLOSE = 10.5;
+    /** While it waits it only goes after targets closer than this share of that. */
+    private static final double TOO_CLOSE = 0.75;
     private static final int MAX_CHARGERS = 2;
     private static final int LOOK_INTERVAL = 4;
     private static final float AIMED = 8.0F;
@@ -36,6 +36,7 @@ public final class ChargeGoal extends HuntGoal {
     /** One in this many ticks it roars while it waits. */
     private static final int ROAR_CHANCE = 160;
 
+    private final double runUp;
     private boolean charged;
     private int passed;
     private int nextCharge;
@@ -43,7 +44,13 @@ public final class ChargeGoal extends HuntGoal {
     private boolean clear;
 
     public ChargeGoal(DinosaurEntity dinosaur, double speed, Reach lunge, Reach snap, float lowBiteHeight, float maxBiteHeight) {
+        this(dinosaur, speed, lunge, snap, lowBiteHeight, maxBiteHeight, MIN_DISTANCE);
+    }
+
+    /** @param runUp how far away a target has to be for a charge, in blocks at scale 1 */
+    public ChargeGoal(DinosaurEntity dinosaur, double speed, Reach lunge, Reach snap, float lowBiteHeight, float maxBiteHeight, double runUp) {
         super(dinosaur, speed, lunge, snap, lowBiteHeight, maxBiteHeight);
+        this.runUp = runUp;
     }
 
     @Override
@@ -64,11 +71,24 @@ public final class ChargeGoal extends HuntGoal {
         return clear && distance(target) <= MAX_DISTANCE || super.canReach(target, point);
     }
 
+    /** What it does to somebody beside it goes there and not ahead. */
+    @Override
+    protected boolean isAiming() {
+        return !dinosaur.striking().isAside() && super.isAiming();
+    }
+
+    /** Hits whoever stands beside it right there, if it can, and turns to everybody else. */
+    private void fight(LivingEntity target, Vec3 point) {
+        if (!canBite() || !dinosaur.striking().start(target)) {
+            super.attack(target, point);
+        }
+    }
+
     @Override
     protected void attack(LivingEntity target, Vec3 point) {
         Charging charging = dinosaur.charging();
         if (!charging.canCharge()) {
-            super.attack(target, point);
+            fight(target, point);
             return;
         }
         if (charging.isActive()) {
@@ -85,16 +105,16 @@ public final class ChargeGoal extends HuntGoal {
             clear = navigation().canWalkStraightTo(target.position());
         }
         double distance = distance(target);
-        if (!clear || distance > MAX_DISTANCE || distance < TOO_CLOSE) {
-            super.attack(target, point);
+        if (!clear || distance > MAX_DISTANCE || distance < runUp * TOO_CLOSE) {
+            fight(target, point);
         } else if (dinosaur.tickCount < nextCharge || !isItsTurn(target)) {
             navigation().stop();
             dinosaur.turnTowards(target.position());
             if (dinosaur.getRandom().nextInt(ROAR_CHANCE) == 0) {
                 dinosaur.perform(DinosaurAction.ROAR);
             }
-        } else if (distance < MIN_DISTANCE) {
-            super.attack(target, point);
+        } else if (distance < runUp) {
+            fight(target, point);
         } else {
             navigation().stop();
             if (dinosaur.turnTowards(target.position()) <= AIMED && charging.start()) {

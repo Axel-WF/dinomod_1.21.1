@@ -55,6 +55,11 @@ final class Ramming {
         return target.getBbWidth() * target.getBbWidth() * target.getBbHeight();
     }
 
+    /** Too big to be pushed around. */
+    static boolean isHuge(LivingEntity target) {
+        return bulk(target) >= HUGE_BULK;
+    }
+
     void start() {
         lastHits.clear();
         running = true;
@@ -81,17 +86,22 @@ final class Ramming {
         float power = (float) Math.min(speed * TICKS_PER_SECOND / topSpeed, 1.0);
         DamageSource source = dinosaur.damageSources().mobAttack(dinosaur);
         boolean shielded = target.isDamageSourceBlocked(source);
-        if (!target.hurt(source, Mth.lerp(power, minDamage, maxDamage) * dinosaur.might().damage()) && !shielded) {
+        float damage = Mth.lerp(power, minDamage, maxDamage) * dinosaur.might().damage();
+        boolean hurt = target.hurt(source, damage);
+        if (!hurt && !shielded) {
             return;
         }
         dinosaur.setLastHurtMob(target);
         dinosaur.playSound(SoundEvents.GOAT_RAM_IMPACT, 1.5F + 2.0F * power, 0.55F);
         float bulk = bulk(target);
-        Weight weight = bulk >= HUGE_BULK ? Weight.HUGE : bulk >= MEDIUM_BULK ? Weight.MEDIUM : Weight.SMALL;
+        Weight weight = isHuge(target) ? Weight.HUGE : bulk >= MEDIUM_BULK ? Weight.MEDIUM : Weight.SMALL;
         if (weight == Weight.HUGE) {
             stagger(target);
         } else {
             push(target, power, weight == Weight.MEDIUM, ahead);
+        }
+        if (hurt) {
+            dinosaur.concuss(target, damage);
         }
         running = reaction.test(weight);
     }
@@ -108,8 +118,8 @@ final class Ramming {
     /** Too big to move, but not to feel it. */
     private static void stagger(LivingEntity target) {
         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, STAGGER_TICKS, 3, false, false));
-        if (target instanceof DinosaurEntity other && other.action().isAttack()) {
-            other.start(DinosaurAction.NONE);
+        if (target instanceof DinosaurEntity other) {
+            other.flinch();
         }
     }
 

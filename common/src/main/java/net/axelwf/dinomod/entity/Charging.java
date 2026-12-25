@@ -255,6 +255,7 @@ public final class Charging {
             return;
         }
         dinosaur.start(DinosaurAction.DAZED);
+        dinosaur.shaking().strike();
         dinosaur.playSound(SoundEvents.GOAT_RAM_IMPACT, 4.0F, 0.4F);
         dinosaur.playSound(SoundEvents.HOSTILE_BIG_FALL, 3.0F, 0.6F);
         Vec3 horns = dinosaur.position().add(dinosaur.forward().scale((charge.reach() + 1.0) * dinosaur.getScale())).add(0.0, dinosaur.getEyeHeight() / 2.0, 0.0);
@@ -275,6 +276,7 @@ public final class Charging {
         if (weight == Ramming.Weight.HUGE) {
             stop();
             slowDown(STOPPED_EVENT);
+            dinosaur.perform(DinosaurAction.RAM);
             return false;
         }
         dinosaur.perform(DinosaurAction.TOSS);

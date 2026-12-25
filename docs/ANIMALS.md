@@ -45,7 +45,7 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 | 15 | Brachiosaurus (in the mod) | Late Jurassic | 22 m | 1.5x | **33 blocks**, 23 high | Walking base with four seats, chest, furnace, crafting table and bed. Eats from treetops. Rare, open plains only |
 | 16 | Parasaurolophus (in the mod) | Late Cretaceous | 9 m | 1.1x | **10.0 blocks** | First mount, warns of predators |
 | 17 | Therizinosaurus | Late Cretaceous | 10 m | 1.9x | **19.0 blocks** | Harvests with its claws, very territorial |
-| 18 | Pachycephalosaurus | Late Cretaceous | 4.5 m | 1.9x | **8.6 blocks** | Headbutt that stuns |
+| 18 | Pachycephalosaurus (in the mod) | Late Cretaceous | 4.5 m | 1.9x | **8.5 blocks** | Hot-headed. Headbutts that make dizzy and knock dinosaurs out, shakes trees, small mount |
 | 19 | Gallimimus | Late Cretaceous | 6 m | 1.9x | **11.4 blocks** | Fastest land mount |
 | 20 | Iguanodon | Early Cretaceous | 10 m | 1.9x | **19.0 blocks** | Farming, thumb-spike defense |
 | 21 | Amargasaurus | Early Cretaceous | 11 m | 1.9x | **20.9 blocks** | Smaller sauropod with neck spines |

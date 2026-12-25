@@ -35,6 +35,11 @@ public record ColorPalette(List<List<WeightedEntry.Wrapper<DinosaurColor>>> regi
         return new ColorPalette(looks.getFirst().data().regions(), looks);
     }
 
+    /** One color for each region, in their order. For {@link #oneOf}. */
+    static ColorPalette look(DinosaurColor... colors) {
+        return new ColorPalette(Arrays.stream(colors).map(color -> List.of(natural(color, 1))).toList());
+    }
+
     public static <T> WeightedEntry.Wrapper<T> natural(T colors, int weight) {
         return WeightedEntry.wrap(colors, weight);
     }
