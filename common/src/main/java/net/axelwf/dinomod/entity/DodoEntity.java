@@ -13,7 +13,7 @@ import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
 import net.axelwf.dinomod.entity.ai.CirclingPanicGoal;
 import net.axelwf.dinomod.entity.ai.CuriousGoal;
-import net.axelwf.dinomod.entity.ai.DanceForFoodGoal;
+import net.axelwf.dinomod.entity.ai.ComeForFoodGoal;
 import net.axelwf.dinomod.entity.ai.FollowGoal;
 import net.axelwf.dinomod.entity.ai.GawkGoal;
 import net.axelwf.dinomod.entity.ai.HerdGoal;
@@ -141,7 +141,7 @@ public class DodoEntity extends DinosaurEntity {
         goalSelector.addGoal(5, new SitWhenOrderedToGoal(this));
         goalSelector.addGoal(5, new ScavengeGoal(this, HURRY, PECK, true));
         goalSelector.addGoal(5, new ScavengeGoal(this, HURRY, PECK, false));
-        goalSelector.addGoal(6, new DanceForFoodGoal(this, HURRY));
+        goalSelector.addGoal(6, new ComeForFoodGoal(this, HURRY));
         goalSelector.addGoal(7, new FollowGoal(this));
         goalSelector.addGoal(8, new CuriousGoal(this, HURRY));
         goalSelector.addGoal(9, new SitDownGoal(this));

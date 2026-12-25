@@ -370,5 +370,8 @@
   "item.dinomod.dodo_spawn_egg": "Dodo Spawn Egg",
   "item.dinomod.dodo_egg": "Dodo Egg",
   "item.dinomod.raw_dodo": "Raw Dodo",
-  "item.dinomod.cooked_dodo": "Cooked Dodo"
+  "item.dinomod.cooked_dodo": "Cooked Dodo",
+  "entity.dinomod.aurochs": "Aurochs",
+  "item.dinomod.aurochs_spawn_egg": "Aurochs Spawn Egg",
+  "item.dinomod.aurochs_saddle": "Aurochs Saddle"
 }

@@ -9,10 +9,17 @@ package net.axelwf.dinomod.entity;
 public record Gestation(int minutes, float twins) implements Offspring {
     /** Compared to how long she carries them. Who lays eggs rests while they hatch, so she is not much slower. */
     private static final float BREAK = 0.5F;
+    private static final int SMALL = 30;
+    private static final int MEDIUM = 45;
 
     @Override
     public float breakMinutes() {
         return minutes * BREAK;
+    }
+
+    @Override
+    public int herdPoints() {
+        return minutes <= SMALL ? 1 : minutes <= MEDIUM ? 2 : DinosaurSpecies.MOST_HERD_POINTS;
     }
 
     @Override

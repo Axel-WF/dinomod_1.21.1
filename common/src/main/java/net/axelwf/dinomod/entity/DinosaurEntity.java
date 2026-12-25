@@ -52,6 +52,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.DifficultyInstance;
@@ -1162,6 +1163,13 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return index == 0 || index > ALL_COLORS.length ? palette().defaultColor(region) : ALL_COLORS[index - 1];
     }
 
+    /** What {@link #color} looks like on this one. A male of some species gets colors of his own while he grows up. */
+    public int shownColor(int region) {
+        DinosaurColor color = color(region);
+        DinosaurColor his = isFemale() ? color : palette().onMale(region, color);
+        return his == color ? color.rgb() : FastColor.ARGB32.lerp(dimorphism.maturity(), color.rgb(), his.rgb());
+    }
+
     public void setColor(int region, DinosaurColor color) {
         long others = entityData.get(COLORS) & ~(0xFFL << colorShift(region));
         entityData.set(COLORS, others | (color.ordinal() + 1L) << colorShift(region));
@@ -1234,9 +1242,9 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return handFeeding;
     }
 
-    /** Whether it runs instead of fighting: newborns, and wild ones that can still be won over by hand. */
+    /** Whether it runs instead of fighting: newborns, those that never fight, and wild young ones that can still be won over by hand. */
     public boolean isTimid() {
-        return !growth.hasReached(GrowthStage.JUVENILE) || handFeeding.isPossible();
+        return !growth.hasReached(GrowthStage.JUVENILE) || attacks().isNone() || handFeeding.isPossible() && !handTaming().atAnyAge();
     }
 
     public Work work() {
@@ -1804,7 +1812,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     /** Drops the fight and runs. A tame one only drops the fight, unless it is a baby. */
     public void fleeFrom(LivingEntity threat) {
-        if (isTame() && growth.hasReached(GrowthStage.JUVENILE)) {
+        if (isTame() && !isTimid()) {
             setTarget(null);
             return;
         }

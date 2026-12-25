@@ -3,8 +3,11 @@ package net.axelwf.dinomod.registry;
 import dev.architectury.registry.level.entity.EntityAttributeRegistry;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.entity.AllosaurusEntity;
 import net.axelwf.dinomod.entity.AnkylosaurusEntity;
@@ -25,6 +28,9 @@ import net.axelwf.dinomod.entity.ParasaurolophusEntity;
 import net.axelwf.dinomod.entity.PteranodonEntity;
 import net.axelwf.dinomod.entity.PulmonoscorpiusEntity;
 import net.axelwf.dinomod.entity.QuetzalcoatlusEntity;
+import net.axelwf.dinomod.entity.SimpleAnimal;
+import net.axelwf.dinomod.entity.SimpleAnimalEntity;
+import net.axelwf.dinomod.entity.SimpleAnimals;
 import net.axelwf.dinomod.entity.SmilodonEntity;
 import net.axelwf.dinomod.entity.SpinosaurusEntity;
 import net.axelwf.dinomod.entity.StegosaurusEntity;
@@ -275,8 +281,28 @@ public final class ModEntityTypes {
             .updateInterval(10)
             .build("food_egg"));
 
+    /** By name, see {@link SimpleAnimals}. */
+    private static final Map<String, RegistrySupplier<EntityType<SimpleAnimalEntity>>> SIMPLE_ANIMALS = new LinkedHashMap<>();
+
+    static {
+        SimpleAnimals.ALL.forEach(animal -> SIMPLE_ANIMALS.put(animal.name(), ENTITY_TYPES.register(animal.name(), () -> EntityType.Builder.of(SimpleAnimalEntity::new, MobCategory.CREATURE)
+            .sized(animal.box().width(), animal.box().height())
+            .eyeHeight(animal.box().eyes())
+            .nameTagOffset(animal.box().name())
+            .clientTrackingRange(animal.trackingRange())
+            .build(animal.name()))));
+    }
+
+    public static RegistrySupplier<EntityType<SimpleAnimalEntity>> of(SimpleAnimal animal) {
+        return SIMPLE_ANIMALS.get(animal.name());
+    }
+
+    private static final List<Supplier<? extends EntityType<? extends DinosaurEntity>>> DINOSAURS = Stream.concat(
+        Stream.<Supplier<? extends EntityType<? extends DinosaurEntity>>>of(TYRANNOSAURUS, UTAHRAPTOR, PTERANODON, SPINOSAURUS, MEGALODON, TRICERATOPS, PARASAUROLOPHUS, ANKYLOSAURUS, STEGOSAURUS, ALLOSAURUS, ARGENTAVIS, CHIMERARACHNE, PULMONOSCORPIUS, COMPSOGNATHUS, SMILODON, MAMMOTH, MEGALOCEROS, DEINOSUCHUS, BRACHIOSAURUS, QUETZALCOATLUS, PACHYCEPHALOSAURUS, DOEDICURUS, DODO),
+        SIMPLE_ANIMALS.values().stream()).toList();
+
     public static List<Supplier<? extends EntityType<? extends DinosaurEntity>>> dinosaurs() {
-        return List.of(TYRANNOSAURUS, UTAHRAPTOR, PTERANODON, SPINOSAURUS, MEGALODON, TRICERATOPS, PARASAUROLOPHUS, ANKYLOSAURUS, STEGOSAURUS, ALLOSAURUS, ARGENTAVIS, CHIMERARACHNE, PULMONOSCORPIUS, COMPSOGNATHUS, SMILODON, MAMMOTH, MEGALOCEROS, DEINOSUCHUS, BRACHIOSAURUS, QUETZALCOATLUS, PACHYCEPHALOSAURUS, DOEDICURUS, DODO);
+        return DINOSAURS;
     }
 
     private ModEntityTypes() {
@@ -307,5 +333,6 @@ public final class ModEntityTypes {
         EntityAttributeRegistry.register(PACHYCEPHALOSAURUS, PachycephalosaurusEntity::createAttributes);
         EntityAttributeRegistry.register(DOEDICURUS, DoedicurusEntity::createAttributes);
         EntityAttributeRegistry.register(DODO, DodoEntity::createAttributes);
+        SimpleAnimals.ALL.forEach(animal -> EntityAttributeRegistry.register(of(animal), animal::attributes));
     }
 }

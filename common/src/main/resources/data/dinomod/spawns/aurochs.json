@@ -1,0 +1,24 @@
+{
+  "species": "dinomod:aurochs",
+  "biomes": [
+    "#c:is_plains",
+    "minecraft:meadow",
+    "#minecraft:is_savanna",
+    "#minecraft:is_forest",
+    "dinomod:floodplain"
+  ],
+  "weight": 6,
+  "group": {
+    "min": 4,
+    "max": 7,
+    "even": true
+  },
+  "points": 1.5,
+  "realm": "small",
+  "place": "land",
+  "males": {
+    "count": 1,
+    "crowd": 6,
+    "chance": 0.4
+  }
+}

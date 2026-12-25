@@ -12,7 +12,7 @@ import net.minecraft.world.level.Level;
  * eggs, commands and breeding, stay what they are.
  */
 public final class ReplacedAnimals {
-    private static final Set<EntityType<?>> ALL = Set.of(EntityType.CHICKEN);
+    private static final Set<EntityType<?>> ALL = Set.of(EntityType.CHICKEN, EntityType.COW);
 
     private ReplacedAnimals() {
     }

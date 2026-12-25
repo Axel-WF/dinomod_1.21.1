@@ -12,9 +12,19 @@ import net.minecraft.world.item.ItemStack;
  * @param yield what comes out, asked anew each time
  * @param pause ticks until there is more
  * @param needsFood whether that takes only two thirds of the time while it is well fed
+ * @param onlyFemales whether males have none
  */
-public record Harvest(Item tool, Supplier<ItemStack> yield, int pause, SoundEvent sound, boolean needsFood) {
+public record Harvest(Item tool, Supplier<ItemStack> yield, int pause, SoundEvent sound, boolean needsFood, boolean onlyFemales) {
+    public Harvest(Item tool, Supplier<ItemStack> yield, int pause, SoundEvent sound, boolean needsFood) {
+        this(tool, yield, pause, sound, needsFood, false);
+    }
+
     public Harvest(Item tool, Supplier<ItemStack> yield, int pause, SoundEvent sound) {
         this(tool, yield, pause, sound, false);
+    }
+
+    /** Like milk. */
+    public static Harvest ofFemales(Item tool, Supplier<ItemStack> yield, int pause, SoundEvent sound) {
+        return new Harvest(tool, yield, pause, sound, false, true);
     }
 }
