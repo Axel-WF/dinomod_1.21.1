@@ -87,6 +87,8 @@ The Dodo, the Aurochs and the ten [small ones](../README.md#small-animals), with
 - **Room of their own:** 24 points that they share with nobody bigger.
 - **Chances of their own:** in 3 of 10 new squares lives a group of them, on top of the 3 of 10 with somebody else. The same goes for the looks after that. So they take neither room nor a turn away from the others.
 - The weight only counts among them.
+- **How many there are:** in new land the first one is within 96 blocks after 19 seconds at the latest, in all 37 biomes that were measured. The mushroom islands are the exception, because the place that was measured is nearly all water. After a minute 8 to 70 of them are loaded, 37 on average, and after 5 minutes 47. About 12 of those are within 96 blocks. `HitTest_small_land.java` counts them.
+- **What they cost:** 24 of them add 0.6 ms per tick, and a shoal of 20 Leptolepis 0.3. `HitTest_small_cost.java` measures it.
 - Everything else is the same as for the big ones: three groups of a kind at most, out of sight, leaving, and the same with vanilla mobs on or off.
 
 | Biomes | Small ones |

@@ -279,6 +279,7 @@ Two scripts in `C:\Users\Axt_e\Documents\Blockbench-models\tools` test without t
 
 - A test with `// PATCH` lines has to run with `run_test.py`, which changes its copy for them. `queue_tests.py` runs several tests one after the other, each as soon as no other Gradle runs, also not the owner's game.
 - A new test takes its fake players, `clean()` and `step()` from `HitTest_scorpion.java` or `HitTest_compsognathus.java`. Name temporary copies after yourself, so two agents do not overwrite each other.
+- **Hit boxes of a calm one are not exact on the server.** They move along with it, but its pose is only worked out every 4 ticks, or every second without a player within 32 blocks (`DinosaurEntity.mayGuessPose`). That is most of what an animal costs. Whoever fights, runs away, acts, flies, is hurt or carries somebody has them right in every tick.
 - **Traps of a test:** force the chunks. An animal has no hit boxes and is not known to the others before its first tick, so wait two ticks before you click or hit it. `clean()` leaves items lying. Each case starts where the last one left the random numbers. Whoever flees stops dead at the edge of the ticking chunks, about 175 blocks away, and nothing hurts it there.
 - An animal with `setNoAi` never stands on the ground (`onGround()`). Use `removeAllGoals` when something needs that.
 - **Vary where they start** when a goal depends on places, like who guards the young or who wins a duel. One arrangement hides mistakes.
