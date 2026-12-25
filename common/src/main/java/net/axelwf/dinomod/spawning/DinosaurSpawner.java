@@ -161,10 +161,11 @@ public final class DinosaurSpawner {
             return null;
         }
         double nearest = rule.place().nearest();
-        for (int i = 0; i < TRIES; i++) {
+        int tries = rule.place().tries();
+        for (int i = 0; i < tries; i++) {
             BlockPos place = surface(arrival.x + random.nextInt(SettledLand.SIZE), arrival.z + random.nextInt(SettledLand.SIZE));
             if (rule.livesIn(level.getBiome(place)) && SpawnPlaces.settle(level, first, rule.place(), place)
-                && (i < TRIES / 2 ? SpawnPlaces.isHidden(level, first, nearest) : SpawnPlaces.isAway(level, first, nearest))) {
+                && (i < tries / 2 ? SpawnPlaces.isHidden(level, first, nearest) : SpawnPlaces.isAway(level, first, nearest))) {
                 return new ArrivingGroup(level, rule, first, Math.min(rule.group().size(random), census.roomFor(rule)), true);
             }
         }

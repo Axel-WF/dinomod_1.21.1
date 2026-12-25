@@ -142,7 +142,7 @@ One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs
 | Ankylosaurus | Savannas, badlands, windswept hills, stony shores | 1 | 5 |
 | Pulmonoscorpius | Deserts, badlands | 1 | 8 |
 | Chimerarachne | Caves in every biome, only in the dark | 1 | 5 |
-| Allosaurus | Savannas, forests, badlands, redwood forests | 2 to 3 | 3 |
+| Allosaurus | Savannas, forests, jungles, badlands, redwood forests | 2 to 3 | 3 |
 | Argentavis | Mountains, meadows, windswept hills | 1 to 2 | 3 |
 | Quetzalcoatlus | Plains, savannas, swamps, beaches, rivers, only in open land | 1 to 2 | 2 |
 | Spinosaurus | Swamps, mangroves, jungles, rivers | 1 | 3 |
@@ -157,7 +157,7 @@ One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs
 - **Pairs with young ones:** `young` in a rule says with which `chance` a group of at least two has some, how many (`count`), and between which shares they are grown (`youngest`, `oldest`). They come on top of the group. Then nobody else in it is young, and the first two are male and female. For mammals, `oldest` has to stay under 0.5, or nobody can feed them.
 - **Herds with one male:** `males` says how many of the grown ones are male (`count`), and with which `chance` groups of at least `crowd` have one more. All others are female.
 - **The redwood forests (old growth taigas in vanilla's world types) are the most prehistoric place,** so they have as many species as a forest. The snowy taiga belongs to the animals of the ice age and the Tyrannosaurus.
-- **Jungles belong to the small ones.** They are too dense for the Spinosaurus, who only finds room at rivers in there. The Compsognathus, the Utahraptor and four [small animals](#small-animals) live between the trees.
+- **Jungles belong to the small ones.** The Compsognathus, the Utahraptor and four [small animals](#small-animals) live between the trees. There is room for large ones: 10 to 15 of 100 places fit an Allosaurus or a Spinosaurus, but only 2 are next to water as well. So the Allosaurus lives there too, and for whoever needs a shore the spawner tries 40 places in a square of land instead of 12.
 - Who lives in the new biomes of our land is in [WORLD.md](WORLD.md#new). `HitTest_biomes.java` measures for every biome how often each species finds a place there.
 - To try it: `/dinomod wildlife` counts them. `HitTest_forest.java` measures how far they walk in forests. `HitTest_spawner.java` visits 13 biomes, `HitTest_caves.java` three caves, `HitTest_visit.java` tests the limits and the leaving, and `HitTest_trip.java` the trip and the cost. All but the one for the limits need `DINO_LEVEL=normal`.
 

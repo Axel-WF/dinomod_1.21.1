@@ -189,6 +189,11 @@ public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLoca
             return this == CAVE ? 24.0 : this == OPEN ? 64.0 : 48.0;
         }
 
+        /** How many places in a square of land are worth a try. Next to water that is a lot, because in a jungle only 2 of 100 fit. */
+        int tries() {
+            return this == SHORE ? 40 : 12;
+        }
+
         @Override
         public String getSerializedName() {
             return name().toLowerCase(Locale.ROOT);
