@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "dinomod:swamp",
+    "dinomod:mangrove_swamp",
+    "minecraft:swamp",
+    "minecraft:mangrove_swamp",
+    "dinomod:floodplain",
+    "minecraft:river",
+    "dinomod:jungle",
+    "dinomod:sparse_jungle",
+    "dinomod:bamboo_jungle",
+    "minecraft:jungle",
+    "minecraft:sparse_jungle",
+    "minecraft:bamboo_jungle"
+  ]
+}

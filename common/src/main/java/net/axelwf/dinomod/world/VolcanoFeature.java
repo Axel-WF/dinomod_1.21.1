@@ -1,5 +1,6 @@
 package net.axelwf.dinomod.world;
 
+import net.axelwf.dinomod.nest.NestStructure;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -25,6 +26,9 @@ public final class VolcanoFeature extends Feature<NoneFeatureConfiguration> {
     private static final int UNEVEN = 16;
     private static final float GLOWING_CHANCE = 0.25F;
 
+    /** Between its foot and the middle of a wild nest. */
+    private static final int NEST_ROOM = 8;
+
     public VolcanoFeature() {
         super(NoneFeatureConfiguration.CODEC);
     }
@@ -43,7 +47,7 @@ public final class VolcanoFeature extends Feature<NoneFeatureConfiguration> {
             low = Math.min(low, ground);
             high = Math.max(high, ground);
         }
-        if (high - low > UNEVEN || !level.getFluidState(origin).isEmpty()) {
+        if (high - low > UNEVEN || !level.getFluidState(origin).isEmpty() || NestStructure.isNear(level, origin, radius + NEST_ROOM)) {
             return false;
         }
         int rim = low + height;

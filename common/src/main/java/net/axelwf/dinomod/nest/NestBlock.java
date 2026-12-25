@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.Map;
 import net.axelwf.dinomod.egg.DinosaurEgg;
 import net.axelwf.dinomod.egg.EggTraits;
+import net.axelwf.dinomod.registry.ModBlocks;
 import net.axelwf.dinomod.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,6 +31,8 @@ import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
@@ -100,6 +103,26 @@ public final class NestBlock extends BaseEntityBlock {
         return 0.0;
     }
 
+    /** From the middle to its edge, in blocks. */
+    static double radius(EggTraits.Size size) {
+        return switch (size) {
+            case SMALL -> 1.35;
+            case MEDIUM -> 2.3;
+            case LARGE -> 3.5;
+        };
+    }
+
+    /** What stands where, counted from the middle. */
+    Map<BlockPos, BlockState> parts() {
+        Map<BlockPos, BlockState> states = new HashMap<>();
+        parts.keySet().forEach(part -> states.put(part, state(part)));
+        return states;
+    }
+
+    private BlockState state(BlockPos part) {
+        return defaultBlockState().setValue(X, part.getX() + REACH).setValue(Z, part.getZ() + REACH);
+    }
+
     public EggTraits.Size size() {
         return size;
     }
@@ -148,6 +171,20 @@ public final class NestBlock extends BaseEntityBlock {
         return offset(state).equals(BlockPos.ZERO) ? new NestBlockEntity(pos, state) : null;
     }
 
+    @Override
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return level.isClientSide ? null : createTickerHelper(type, ModBlocks.NEST_ENTITY.get(), (world, pos, at, nest) -> nest.tick());
+    }
+
+    /** The parents come when somebody breaks it. */
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (level instanceof ServerLevel world) {
+            WildNests.of(world).robbed(world, middle(state, pos), player);
+        }
+        return super.playerWillDestroy(level, pos, state, player);
+    }
+
     /** Whether there is enough level and dry ground around this middle. */
     public boolean fits(LevelReader level, BlockPos middle) {
         return parts.keySet().stream().map(middle::offset).allMatch(pos -> {
@@ -158,7 +195,7 @@ public final class NestBlock extends BaseEntityBlock {
 
     /** Puts all parts around this middle, no matter what is there. */
     public void build(Level level, BlockPos middle) {
-        parts.keySet().forEach(part -> level.setBlockAndUpdate(middle.offset(part), defaultBlockState().setValue(X, part.getX() + REACH).setValue(Z, part.getZ() + REACH)));
+        parts.keySet().forEach(part -> level.setBlockAndUpdate(middle.offset(part), state(part)));
     }
 
     @Override
@@ -192,6 +229,7 @@ public final class NestBlock extends BaseEntityBlock {
                 if (level.getBlockEntity(pos) instanceof NestBlockEntity nest) {
                     nest.breakEggs(world);
                 }
+                WildNests.of(world).forget(pos);
                 parts.keySet().stream().map(middle::offset).filter(part -> isPart(level, part, middle)).forEach(part -> level.removeBlock(part, false));
                 double spread = size.width() / 16.0;
                 world.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 20 * parts.size() / 3, spread, 0.2, spread, 0.1);
@@ -228,7 +266,8 @@ public final class NestBlock extends BaseEntityBlock {
         if (nest == null || nest.isEmpty() || !player.isSecondaryUseActive()) {
             return InteractionResult.PASS;
         }
-        if (!level.isClientSide) {
+        if (level instanceof ServerLevel world) {
+            WildNests.of(world).robbed(world, nest.getBlockPos(), player);
             // Vanilla only lets players with empty hands get here while they sneak.
             player.setItemInHand(InteractionHand.MAIN_HAND, nest.take(player.getEyePosition(), hit.getLocation()));
             // Or holding the button a bit too long would put it down again.

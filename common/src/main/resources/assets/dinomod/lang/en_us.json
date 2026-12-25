@@ -121,6 +121,8 @@
   "egg.dinomod.died.wet": "%s died: it was too wet",
   "commands.dinomod.egg.success": "Gave you a %s",
   "commands.dinomod.nest.success": "Built a nest of a %s",
+  "commands.dinomod.nest.found": "The next %s nest is at %s (%s blocks away)",
+  "commands.dinomod.nest.none": "There is no %s nest anywhere near",
   "gamerule.dinomodHatchingSpeed": "Dinosaur egg hatching speed in percent",
   "gamerule.dinomodHatchingSpeed.description": "100 is normal, 200 is twice as fast, and 0 stops them.",
   "block.dinomod.tar": "Tar",

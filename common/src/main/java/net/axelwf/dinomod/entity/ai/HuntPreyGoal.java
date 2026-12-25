@@ -49,9 +49,9 @@ public final class HuntPreyGoal extends NearestAttackableTargetGoal<LivingEntity
         return isLooking() && !isStuck() && super.canContinueToUse();
     }
 
-    /** Not while a body lies around, or it would kill one after the other and never eat. */
+    /** Not while a body lies around, or it would kill one after the other and never eat, and not while it guards its nest. */
     private boolean isLooking() {
-        return dinosaur.isWildHunter() && dinosaur.food().isHunting() && dinosaur.food().findBody() == null;
+        return dinosaur.isWildHunter() && dinosaur.food().isHunting() && !dinosaur.nesting().isGuard() && dinosaur.food().findBody() == null;
     }
 
     private boolean isStuck() {

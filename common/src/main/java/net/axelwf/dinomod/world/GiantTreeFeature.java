@@ -2,6 +2,7 @@ package net.axelwf.dinomod.world;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.axelwf.dinomod.nest.NestStructure;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.BlockTags;
@@ -19,13 +20,16 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
 
 /** A giant or medium tree. Which one, and out of what, is in {@code data/dinomod/worldgen/configured_feature}. */
 public final class GiantTreeFeature extends Feature<GiantTreeFeature.Config> {
+    /** From the middle of its trunk to the middle of a wild nest, in blocks. */
+    private static final int NEST_ROOM = 10;
+
     public GiantTreeFeature() {
         super(Config.CODEC);
     }
 
     @Override
     public boolean place(FeaturePlaceContext<Config> context) {
-        return grow(context.level(), context.origin(), context.random(), context.config(), Heightmap.Types.OCEAN_FLOOR_WG, false);
+        return !NestStructure.isNear(context.level(), context.origin(), NEST_ROOM) && grow(context.level(), context.origin(), context.random(), context.config(), Heightmap.Types.OCEAN_FLOOR_WG, false);
     }
 
     /** @param planted whether it has to leave everything alone that stands in its way */

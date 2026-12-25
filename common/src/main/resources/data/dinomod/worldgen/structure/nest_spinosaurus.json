@@ -1,0 +1,12 @@
+{
+  "type": "dinomod:nest",
+  "biomes": "#dinomod:has_structure/nest_spinosaurus",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "species": "dinomod:spinosaurus",
+  "spot": "waterside",
+  "fewest_others": 0,
+  "most_others": 0,
+  "chance": 0.35
+}

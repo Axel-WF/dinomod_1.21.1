@@ -1,6 +1,6 @@
 # Taming by egg
 
-**Status:** decided in outline. [Growing](GROWING.md), [hunger](#hunger) and [hatching](EGGS.md) are built, nests come next. Until nests work, knocking out still tames, so the mod stays playable.
+**Status:** decided in outline. [Growing](GROWING.md), [hunger](#hunger) and [hatching](EGGS.md) are built, and so are [wild nests](SPAWNING.md#in-the-world) with parents who guard them. Next comes the [hunt for the thief](#the-hunt-for-the-thief). Until that works, knocking out still tames, so the mod stays playable.
 
 Find a nest, steal an egg, hatch it, raise the baby. Knocking out no longer tames anyone. It becomes a tool for the theft.
 

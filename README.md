@@ -65,6 +65,17 @@ They appear by themselves in the Overworld, each species in its own biomes. Who 
 - They leave when nobody was near for a day in the game. Tame ones, named ones, knocked out ones and those you have hurt stay.
 - `/dinomod wildlife` says who is around and how much room is left. The game rule `doMobSpawning` turns new ones off.
 
+### Wild nests
+
+Every species that lays eggs has nests in its own biomes and in its own kind of place: the Argentavis on the highest peak, the Pteranodon at a cliff, the Spinosaurus at the water, the Chimerarachne in a cave. All of them are in [SPAWNING.md](docs/SPAWNING.md#in-the-world).
+
+- They only appear in land that nobody has entered before.
+- The parents live there with up to 3 eggs, in herds with a few others. One of them always guards the nest.
+- **Come closer than 14 blocks and they roar.** Then you have 4 seconds to leave. Sneaking lets you get closer unnoticed.
+- **Take an egg and both attack at once.** Sneak and right-click with empty hands for that.
+- As long as both parents live there are new eggs, about 3 per hour. Break the nest and that is over.
+- `/dinomod nest find <species>` says where the next one is.
+
 ## Adding or editing a dinosaur model
 
 Sources live in `blockbench/` as Bedrock Entity projects.

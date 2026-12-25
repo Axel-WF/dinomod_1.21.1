@@ -1,5 +1,6 @@
 package net.axelwf.dinomod.world;
 
+import net.axelwf.dinomod.nest.NestStructure;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -22,6 +23,8 @@ public final class FallenTrunkFeature extends Feature<BlockStateConfiguration> {
     private static final int SHORTEST = 5;
     private static final int LONGEST = 11;
     private static final int UNEVEN = 2;
+    /** Between its end and the middle of a wild nest. */
+    private static final int NEST_ROOM = 6;
     private static final float MOSS_CHANCE = 0.45F;
     private static final float BROKEN_CHANCE = 0.4F;
     private static final int UPDATE_FLAGS = 19;
@@ -37,7 +40,7 @@ public final class FallenTrunkFeature extends Feature<BlockStateConfiguration> {
         BlockPos origin = context.origin();
         Direction.Axis axis = random.nextBoolean() ? Direction.Axis.X : Direction.Axis.Z;
         int half = Mth.nextInt(random, SHORTEST, LONGEST);
-        if (!level.getBlockState(origin.below()).is(BlockTags.DIRT) || !level.getFluidState(origin).isEmpty() || !hasRoom(level, origin, axis, half)) {
+        if (!level.getBlockState(origin.below()).is(BlockTags.DIRT) || !level.getFluidState(origin).isEmpty() || !hasRoom(level, origin, axis, half) || NestStructure.isNear(level, origin, half + NEST_ROOM)) {
             return false;
         }
         BlockState log = context.config().state.setValue(RotatedPillarBlock.AXIS, axis);

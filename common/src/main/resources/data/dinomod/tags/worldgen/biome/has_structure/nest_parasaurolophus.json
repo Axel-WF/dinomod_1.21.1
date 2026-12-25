@@ -1,0 +1,30 @@
+{
+  "replace": false,
+  "values": [
+    "dinomod:plains",
+    "dinomod:sunflower_plains",
+    "minecraft:plains",
+    "minecraft:sunflower_plains",
+    "dinomod:fern_prairie",
+    "dinomod:forest",
+    "dinomod:flower_forest",
+    "dinomod:birch_forest",
+    "dinomod:old_growth_birch_forest",
+    "dinomod:dark_forest",
+    "minecraft:forest",
+    "minecraft:flower_forest",
+    "minecraft:birch_forest",
+    "minecraft:old_growth_birch_forest",
+    "minecraft:dark_forest",
+    "dinomod:ginkgo_grove",
+    "dinomod:redwood_forest",
+    "minecraft:old_growth_pine_taiga",
+    "minecraft:old_growth_spruce_taiga",
+    "minecraft:taiga",
+    "dinomod:swamp",
+    "dinomod:mangrove_swamp",
+    "minecraft:swamp",
+    "minecraft:mangrove_swamp",
+    "dinomod:floodplain"
+  ]
+}

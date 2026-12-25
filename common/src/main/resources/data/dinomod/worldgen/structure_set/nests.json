@@ -1,0 +1,62 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 74201663,
+    "spacing": 32,
+    "separation": 16,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 8
+    }
+  },
+  "structures": [
+    {
+      "structure": "dinomod:nest_parasaurolophus",
+      "weight": 10
+    },
+    {
+      "structure": "dinomod:nest_triceratops",
+      "weight": 10
+    },
+    {
+      "structure": "dinomod:nest_stegosaurus",
+      "weight": 6
+    },
+    {
+      "structure": "dinomod:nest_stegosaurus_springs",
+      "weight": 6
+    },
+    {
+      "structure": "dinomod:nest_tyrannosaurus",
+      "weight": 5
+    },
+    {
+      "structure": "dinomod:nest_tyrannosaurus_redwoods",
+      "weight": 8
+    },
+    {
+      "structure": "dinomod:nest_utahraptor",
+      "weight": 6
+    },
+    {
+      "structure": "dinomod:nest_ankylosaurus",
+      "weight": 6
+    },
+    {
+      "structure": "dinomod:nest_allosaurus",
+      "weight": 4
+    },
+    {
+      "structure": "dinomod:nest_spinosaurus",
+      "weight": 3
+    },
+    {
+      "structure": "dinomod:nest_pteranodon",
+      "weight": 8
+    },
+    {
+      "structure": "dinomod:nest_argentavis",
+      "weight": 4
+    }
+  ]
+}

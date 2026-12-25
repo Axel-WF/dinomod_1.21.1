@@ -3,6 +3,7 @@ package net.axelwf.dinomod.world;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import net.axelwf.dinomod.DinoMod;
+import net.axelwf.dinomod.nest.NestStructure;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -29,6 +30,8 @@ public final class SkeletonFeature extends Feature<NoneFeatureConfiguration> {
     private static final int UNEVEN = 4;
     private static final int LENGTH = 15;
     private static final int DIGGING_REACH = 8;
+    /** Between its ends and the middle of a wild nest. */
+    private static final int NEST_ROOM = 8;
 
     public SkeletonFeature() {
         super(NoneFeatureConfiguration.CODEC);
@@ -39,7 +42,7 @@ public final class SkeletonFeature extends Feature<NoneFeatureConfiguration> {
         WorldGenLevel level = context.level();
         RandomSource random = context.random();
         BlockPos origin = context.origin();
-        if (!level.getFluidState(origin).isEmpty()) {
+        if (!level.getFluidState(origin).isEmpty() || NestStructure.isNear(level, origin, LENGTH + NEST_ROOM)) {
             return false;
         }
         Direction forward = Direction.Plane.HORIZONTAL.getRandomDirection(random);
@@ -70,7 +73,7 @@ public final class SkeletonFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     /** All bones, by their places from the ground below its hips, and which way they lie. */
-    static Long2ObjectMap<Direction.Axis> shape(RandomSource random, Direction forward) {
+    public static Long2ObjectMap<Direction.Axis> shape(RandomSource random, Direction forward) {
         Bones bones = new Bones(new Long2ObjectLinkedOpenHashMap<>(), forward, random.nextInt(3));
         int chest = 5 + random.nextInt(2);
         // From the tip of its tail to its neck.

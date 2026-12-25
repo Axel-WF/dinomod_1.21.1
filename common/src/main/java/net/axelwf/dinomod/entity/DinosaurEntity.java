@@ -15,10 +15,12 @@ import net.axelwf.dinomod.animation.Proportions;
 import net.axelwf.dinomod.config.DinoModConfig;
 import net.axelwf.dinomod.entity.ai.DinosaurMoveControl;
 import net.axelwf.dinomod.entity.ai.DinosaurNavigation;
+import net.axelwf.dinomod.entity.ai.GuardNestGoal;
 import net.axelwf.dinomod.entity.ai.HerdGuardGoal;
 import net.axelwf.dinomod.entity.ai.HerdHomeGoal;
 import net.axelwf.dinomod.entity.ai.HerdTargetGoal;
 import net.axelwf.dinomod.entity.ai.Herding;
+import net.axelwf.dinomod.entity.ai.NestHomeGoal;
 import net.axelwf.dinomod.entity.ai.Pack;
 import net.axelwf.dinomod.entity.ai.TreeBreaker;
 import net.axelwf.dinomod.entity.hitbox.DinosaurPart;
@@ -182,6 +184,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private static final float CATCHING_UP = 1.5F;
     /** Of the goals that every species shares. Orders to attack come first. */
     private static final int HERD_PRIORITY = 5;
+    private static final int NEST_PRIORITY = 2;
 
     private final DinosaurSpecies species;
     private final DinosaurAnimator animator;
@@ -215,6 +218,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private final Carcass carcass = new Carcass(this);
     private final Might might = new Might(this);
     private final Visit visit = new Visit(this);
+    private final Nesting nesting = new Nesting(this);
     private final Attitude attitude = new Attitude();
     private final int rootBone;
     /** Its whole body tilts around the joint of this one. */
@@ -275,6 +279,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             targetSelector.addGoal(0, new HerdTargetGoal(this));
             targetSelector.addGoal(HERD_PRIORITY, new HerdGuardGoal(this));
             goalSelector.addGoal(HERD_PRIORITY, new HerdHomeGoal(this));
+            targetSelector.addGoal(NEST_PRIORITY, new GuardNestGoal(this));
+            goalSelector.addGoal(HERD_PRIORITY, new NestHomeGoal(this));
         }
     }
 
@@ -343,6 +349,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         diving.save(tag);
         carcass.save(tag);
         visit.save(tag);
+        nesting.save(tag);
         saveColors(tag);
         tag.putBoolean(FEMALE_TAG, isFemale());
         ContainerHelper.saveAllItems(tag, inventory.getItems(), registryAccess());
@@ -363,6 +370,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         diving.load(tag);
         carcass.load(tag);
         visit.load(tag);
+        nesting.load(tag);
         loadColors(tag);
         // Those from before there were females get one or the other for good.
         setFemale(tag.contains(FEMALE_TAG) ? tag.getBoolean(FEMALE_TAG) : (getUUID().getLeastSignificantBits() & 1L) == 0L);
@@ -1032,6 +1040,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         if (before || !dead) {
             return;
         }
+        nesting.leave();
         if (carcass.isFilled()) {
             becomeCarcass();
             if (!isKnockedOut()) {
@@ -1066,6 +1075,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** Whether it came by itself and will leave again. */
     public Visit visit() {
         return visit;
+    }
+
+    /** The wild nest it belongs to. */
+    public Nesting nesting() {
+        return nesting;
     }
 
     void becomeCarcass() {
@@ -1437,6 +1451,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             growth.tick();
             might.tick();
             visit.tick();
+            nesting.tick();
             torpor.tick();
             taming.tick();
             food.tick();
@@ -1880,6 +1895,9 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     @Override
     public void remove(RemovalReason reason) {
+        if (reason.shouldDestroy()) {
+            nesting.leave();
+        }
         if (!level().isClientSide) {
             pouncing.release();
         }

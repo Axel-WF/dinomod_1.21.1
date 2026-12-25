@@ -1,0 +1,19 @@
+{
+  "replace": false,
+  "values": [
+    "dinomod:savanna",
+    "dinomod:savanna_plateau",
+    "dinomod:windswept_savanna",
+    "minecraft:savanna",
+    "minecraft:savanna_plateau",
+    "minecraft:windswept_savanna",
+    "minecraft:windswept_hills",
+    "minecraft:windswept_gravelly_hills",
+    "minecraft:windswept_forest",
+    "dinomod:volcanic_land",
+    "dinomod:hot_springs",
+    "minecraft:badlands",
+    "minecraft:wooded_badlands",
+    "minecraft:eroded_badlands"
+  ]
+}

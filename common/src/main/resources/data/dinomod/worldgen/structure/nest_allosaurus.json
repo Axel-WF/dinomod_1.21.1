@@ -1,0 +1,12 @@
+{
+  "type": "dinomod:nest",
+  "biomes": "#dinomod:has_structure/nest_allosaurus",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "species": "dinomod:allosaurus",
+  "spot": "rocks",
+  "fewest_others": 0,
+  "most_others": 1,
+  "chance": 1.0
+}

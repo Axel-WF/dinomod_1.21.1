@@ -128,6 +128,6 @@ Vanilla's trees are chopped as always.
 2. **The giant trees,** and fewer of the small ones.
 3. **Falling trees.** Done.
 4. Biomes of our own. Done.
-5. Wild nests with parents that guard them.
+5. [Wild nests](SPAWNING.md#in-the-world) with parents that guard them. Done.
 
 All of this only changes new land. A world that already exists would get walls where old and new land meet, so it needs a world type of its own.
