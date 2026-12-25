@@ -373,5 +373,11 @@
   "item.dinomod.cooked_dodo": "Cooked Dodo",
   "entity.dinomod.aurochs": "Aurochs",
   "item.dinomod.aurochs_spawn_egg": "Aurochs Spawn Egg",
-  "item.dinomod.aurochs_saddle": "Aurochs Saddle"
+  "item.dinomod.aurochs_saddle": "Aurochs Saddle",
+  "entity.dinomod.leptictidium": "Leptictidium",
+  "item.dinomod.leptictidium_spawn_egg": "Leptictidium Spawn Egg",
+  "entity.dinomod.ailuravus": "Ailuravus",
+  "item.dinomod.ailuravus_spawn_egg": "Ailuravus Spawn Egg",
+  "entity.dinomod.geiseltaliellus": "Geiseltaliellus",
+  "item.dinomod.geiseltaliellus_spawn_egg": "Geiseltaliellus Spawn Egg"
 }

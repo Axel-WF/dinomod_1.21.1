@@ -1,0 +1,17 @@
+{
+  "species": "dinomod:ailuravus",
+  "biomes": [
+    "#minecraft:is_jungle",
+    "#minecraft:is_forest",
+    "#minecraft:is_taiga"
+  ],
+  "weight": 7,
+  "group": {
+    "min": 2,
+    "max": 4,
+    "even": true
+  },
+  "points": 0.5,
+  "realm": "small",
+  "place": "land"
+}

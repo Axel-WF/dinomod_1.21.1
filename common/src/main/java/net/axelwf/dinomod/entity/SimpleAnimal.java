@@ -10,6 +10,7 @@ import net.axelwf.dinomod.animation.Skeleton;
 import net.axelwf.dinomod.entity.ai.HuntGoal;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -78,6 +79,13 @@ public record SimpleAnimal(DinosaurSpecies species, Box box, Life life, HandTami
 
     /** All of it is needed, unless it says otherwise. */
     static final class Builder {
+        /** What all models call these bones. */
+        private static final Map<HitRegion, List<String>> BONES = Map.of(
+            HitRegion.HEAD, List.of("head", "jaw"),
+            HitRegion.BODY, List.of("chest", "torso", "body", "neck_*"),
+            HitRegion.TAIL, List.of("tail_*"),
+            HitRegion.LEG, List.of("arm", "forearm", "hand", "pastern", "thigh", "shin", "metatarsus", "foot"));
+
         private final String name;
         private final float scale;
         private final Map<HitRegion, List<String>> hits = new EnumMap<>(HitRegion.class);
@@ -115,6 +123,7 @@ public record SimpleAnimal(DinosaurSpecies species, Box box, Life life, HandTami
         Builder(String name, float scale) {
             this.name = name;
             this.scale = scale;
+            BONES.forEach(this::hits);
         }
 
         Builder box(float width, float height, float eyes, float nameTag) {
@@ -190,16 +199,36 @@ public record SimpleAnimal(DinosaurSpecies species, Box box, Life life, HandTami
             return this;
         }
 
-        /** Bones without {@code left_} and {@code right_}. One that ends with a * stands for all that start like that. */
+        /** Bones that others do not have, without {@code left_} and {@code right_}. One that ends with a * stands for all that start like that. */
         Builder hits(HitRegion region, String... bones) {
-            hits.computeIfAbsent(region, known -> new ArrayList<>()).addAll(List.of(bones));
+            hits(region, List.of(bones));
             return this;
+        }
+
+        private void hits(HitRegion region, List<String> bones) {
+            hits.computeIfAbsent(region, known -> new ArrayList<>()).addAll(bones);
         }
 
         Builder sounds(DinosaurSounds sounds, Voice voice) {
             this.sounds = sounds;
             this.voice = voice;
             return this;
+        }
+
+        /** For small ones, who only need a step and a voice of their own. */
+        Builder sounds(SoundEvent step, Voice voice) {
+            float pitch = voice.pitch;
+            return sounds(new DinosaurSounds(
+                new DinosaurSounds.Sound(step, 0.15F, 1.2F),
+                new DinosaurSounds.Sound(SoundEvents.GENERIC_SWIM, 0.1F, 1.4F),
+                new DinosaurSounds.Sound(SoundEvents.FOX_SLEEP, 0.4F, 1.1F),
+                new DinosaurSounds.Sound(voice.ambient, 0.9F, pitch),
+                new DinosaurSounds.Sound(SoundEvents.FOX_BITE, 0.6F, pitch),
+                new DinosaurSounds.Sound(SoundEvents.GENERIC_EAT, 0.3F, 1.3F),
+                new DinosaurSounds.Sound(voice.hurt, 0.7F, pitch * 0.9F),
+                new DinosaurSounds.Sound(SoundEvents.GENERIC_SMALL_FALL, 0.6F, 0.9F),
+                new DinosaurSounds.Sound(voice.ambient, 0.6F, pitch),
+                new DinosaurSounds.Sound(voice.hurt, 0.8F, pitch)), voice);
         }
 
         Builder spawnEgg(int shell, int spots) {
