@@ -4,6 +4,8 @@ import java.util.Comparator;
 import java.util.List;
 import net.axelwf.dinomod.animation.Pose;
 import net.axelwf.dinomod.registry.ModEffects;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
@@ -92,6 +94,12 @@ public final class Grasping {
     private float bite;
     private float biteO;
     private float gape;
+    /**
+     * A player it let go of in the last tick, and how fast. His own game moves him, so it has to hear about this, but only now:
+     * vanilla tells him first where he got off, and that stops him.
+     */
+    private @Nullable ServerPlayer released;
+    private Vec3 push = Vec3.ZERO;
 
     Grasping(DinosaurEntity dinosaur, @Nullable Grasp grasp) {
         this.dinosaur = dinosaur;
@@ -206,6 +214,10 @@ public final class Grasping {
     void tick() {
         if (grasp == null) {
             return;
+        }
+        if (released != null) {
+            released.connection.send(new ClientboundSetEntityMotionPacket(released.getId(), push));
+            released = null;
         }
         LivingEntity prey = prey();
         if (grasp.trunk() != null) {
@@ -376,9 +388,9 @@ public final class Grasping {
         prey.stopRiding();
         prey.setDeltaMovement(speed);
         prey.hasImpulse = true;
-        if (prey instanceof Player) {
-            // His own game moves him, so it has to hear about this.
-            prey.hurtMarked = true;
+        if (prey instanceof ServerPlayer player) {
+            released = player;
+            push = speed;
         }
     }
 
