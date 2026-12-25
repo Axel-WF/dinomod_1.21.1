@@ -2,7 +2,7 @@
   "species": "dinomod:diplocaulus",
   "biomes": [
     "#c:is_swamp",
-    "#minecraft:is_river"
+    "minecraft:river"
   ],
   "weight": 8,
   "group": {

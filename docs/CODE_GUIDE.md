@@ -46,15 +46,29 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 
 ## The next remade animal
 
-For small peaceful ones that replace one of vanilla's, like the Aurochs. They are dinosaurs like all others, so the checklist above is theirs as well. `DodoEntity` is the example. On top of the checklist:
+For small ones that replace one of vanilla's or only give a land some life. They are dinosaurs like all others, so the checklist above is theirs as well.
+
+**Without abilities of its own it is only data,** like the Aurochs and ten more:
+
+1. Model, textures, wounds and animations at the usual places.
+2. One entry in `SimpleAnimals`, with a line in `ALL`. `SimpleAnimal.Builder` says what it takes. `SimpleAnimalEntity`, the entity type, the renderer and the spawn egg then come by themselves.
+3. One line in `world/simple_animals.py` in the tools folder. It writes the loot table, the spawn rule, the food tags, the name and the model of the spawn egg, and checks that all bones and animations are there.
+4. One that lays eggs gets a line in `world/nests.py`, one with a saddle the item with its recipe.
+
+What it does depends on its data. With `fights` it hits back, otherwise it runs. With `carries` somebody can ride it. With `dives` it lives in the water, and an `aquatic` one in shoals. An animation `roost` makes it sleep at night, `sunbathe` lie in the sun, and `leap` lets the young play. `gives` takes `Harvest.ofFemales` for milk and `Harvest.ofWool` for shears.
+
+**With a character of its own** it gets a class. `DodoEntity` is the example:
 
 - **Peaceful:** `Attacks.NONE`, `Mount.none` and no saddle files. Then it never attacks, nobody rides it, and its inventory has no slot for a saddle.
 - **Hands instead of torpor:** `handTaming()` with `atAnyAge`, and 0 meals in `load`.
-- **One line each** in `registerGoals`: `CuriousGoal`, `GawkGoal`, `StumbleGoal`, `NightRestGoal`, `SitDownGoal`, `PeckGoal`, `DanceForFoodGoal`, and `CirclingPanicGoal` instead of the `FleeGoal`. The comment of each says which animation it needs. Those come after what is more important: a hunter before a walk, sleeping before a hunter.
+- **One line each** in `registerGoals`: `CuriousGoal`, `GawkGoal`, `StumbleGoal`, `NightRestGoal`, `SitDownGoal`, `PeckGoal`, `ComeForFoodGoal`, and `CirclingPanicGoal` instead of the `FleeGoal`. The comment of each says which animation it needs. Those come after what is more important: a hunter before a walk, sleeping before a hunter.
 - **Food eggs:** `foodEggs()` with an item. `FoodEggItem` makes it one that can be thrown. **Nest:** `nestDefence()`.
+
+For both:
+
 - **Spawner:** `"realm": "small"`, see [SPAWNING.md](SPAWNING.md#small-animals).
 - **The old animal goes:** one more entry in `ReplacedAnimals`, and vanilla code that makes one without asking the biome needs a mixin like `ZombieMixin`.
-- **Tags and recipes:** its meat next to that of the old animal in all `<species>_foods` and `minecraft:meat`, and a second recipe for whatever takes a product of the old one, with its advancement.
+- **Loot:** vanilla's items where they fit, so all recipes and the meat eaters know them. Meat of its own goes next to that of the old animal in all `<species>_foods` and `minecraft:meat`, and whatever takes a product of the old one gets a second recipe, with its advancement.
 
 ## Shared systems: who uses what
 
@@ -67,15 +81,15 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `Stinging`, `Venom` | A needle: torpor for dinosaurs, effects for everybody else | `sting()` | Pulmonoscorpius |
 | `Hiding` | Staying hidden until prey is close: in the ground with the `BurrowGoal`, sneaking up on it with the `StalkGoal`, or in the water with the `AmbushGoal` | `hide()`, with a `Burrow`, a `Stalk` or a `Lurk` | Pulmonoscorpius; Smilodon; Deinosuchus |
 | `Noticing` | How close somebody who treads softly has to come until a wild one notices him. All goals that look for players, prey or danger ask it | `quietness()` | Smilodon, Deinosuchus |
-| `HandFeeding`, `LostGoal` | Winning over the wild young of mammals, and how those behave without their parents. With `atAnyAge` it works for grown ones too | `Mammal` in `load`, or `handTaming()` | Smilodon, Mammoth, Megaloceros, Doedicurus; Dodo |
-| `Sexes`, `Dimorphism` | How males and females look, how strong they are and how they attack. `Dimorphism` is asked by growing, stamina, attacks, charging and hit boxes, so nobody else has to know about it | last argument of `load` | Megaloceros, Pachycephalosaurus, Quetzalcoatlus |
+| `HandFeeding`, `LostGoal` | Winning over the wild young of mammals, and how those behave without their parents. With `atAnyAge` it works for grown ones too | `Mammal` in `load`, or `handTaming()` | Smilodon, Mammoth, Megaloceros, Doedicurus; Dodo and all `SimpleAnimals` |
+| `Sexes`, `Dimorphism` | How males and females look, how strong they are and how they attack. `Dimorphism` is asked by growing, stamina, attacks, charging and hit boxes, so nobody else has to know about it | last argument of `load` | Megaloceros, Pachycephalosaurus, Quetzalcoatlus, Aurochs |
 | `Shedding` | Losing something and growing it back | `Shed` in a `Look` of `Sexes` | Megaloceros stag |
 | `Overlay` | A picture over the skin under a condition | in `DinoModClient` | Megaloceros: spots, velvet |
 | `RearguardGoal`, `DefendYoungGoal` | For a herd that runs: one covers it, and some fight for the young | when he is brave, how close is too close | Megaloceros |
 | `SparGoal`, `PlayGoal` | Two measure their strength; the young jump or roll over | `SparGoal`: who is ready, and how far beside their line they stand, 0 when their heads meet, more for antlers. `PlayGoal`: which action | Megaloceros, Pachycephalosaurus; only the young: Doedicurus |
 | `PackHunt`, `ShieldYoungGoal` | Who of a herd attacks, and who stands around the young. The goal comes right before the one that attacks | how many attack, how far apart they stand | Mammoth, Brachiosaurus. `PackHunt` also for all packs |
 | `Victims` | Who a leap, a grab or a sting gets, and who is never one | none | everybody with one of those |
-| `Harvesting` | Something from a tame one, for a tool, with a pause, shorter for those that are well fed if it `needsFood` | `harvest()` | Pulmonoscorpius, Mammoth |
+| `Harvesting` | Something from a tame one, for a tool, with a pause, shorter for those that are well fed if it `needsFood` | `harvest()` | Pulmonoscorpius, Mammoth, Aurochs, Myotragus |
 | `Work`, `WorkGoal` | A job at the work antenna. What it does there is one `Chore` each: `DigChore`, `CollectChore`, `FellChore`, `MineChore` | `job()`, and a `Haul` for what it carries in sight | Parasaurolophus; Compsognathus; Mammoth; Doedicurus |
 | `TreeBreaker` | What belongs to a tree, and breaking it, with the logs for the inventory if it `gathersWood` | `breaksTrees`, `gathersWood()`, `tramples()` for those that walk small ones down all the time | everybody big; Mammoth; Brachiosaurus |
 | `Riding` | Who sits where, who may get on, and who steers | list of seats in `Mount` | everybody; two on the Mammoth, three on the Quetzalcoatlus, each on a bone of its own (`seatBones`), four on the Brachiosaurus |
@@ -91,7 +105,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `Drowning`, `DrownGoal` | What happens to prey in the jaws: dragging it into the water, rolling with it, shaking it, letting go or eating it | `DeathRoll` in `Jaws` | Deinosuchus |
 | `RivalGoal` | Two species that fight when they meet, until one gives up | entity type tag `<species>_rivals`, and how close | Spinosaurus, Deinosuchus |
 | `GuardNestGoal` | Warning, and then attacking, whoever stays at its [wild nest](SPAWNING.md#the-family) | none | All, added by `DinosaurEntity` |
-| `BaskGoal`, `ReturnToWaterGoal`, `Shore` | Lying in the sun at the bank, going back into the water, and finding it | how far it goes | Deinosuchus |
+| `BaskGoal`, `ReturnToWaterGoal`, `Shore` | Lying in the sun at the bank, going back into the water, and finding it | how far it goes, and how often | Deinosuchus; Diplocaulus; Priosphenodon anywhere |
 | `Striking`, `BlowGoal` | Blows that hit everything in an area once: arcs of a neck, jaws or a tail in any direction, rings around the feet. `Striking.start` takes whatever reaches a target, and a rider swings to where he looks. The goal is for those that have nothing else, all others call `start` in their own | `blows()`, with damage as a multiple of its attack damage, and `Ticks` if the same animation hits at another moment | Brachiosaurus; Deinosuchus; Pachycephalosaurus, who only has them for whoever stands beside him |
 | `Browsing`, `BrowseGoal` | Eating leaves from treetops, and bending the neck for each height. `NeckReach` measures where the mouth gets to | `browse()`, `neckBones()` | Brachiosaurus |
 | `Stations` | Chest, crafting table, furnace and bed on a saddle, and changing seats: what somebody looks at, using, saving and dropping it. `StationAim` is the player's side | `saddleStations()` | Brachiosaurus, Quetzalcoatlus (chest) |
@@ -105,11 +119,15 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `Mining`, `MineChore`, `Pits` | Breaking blocks with swings at fixed ticks, for a rider or at the antenna in pits. `OutOfReach` remembers what nobody gets to | `mine()`, two block tags | Doedicurus |
 | `SaddleLight` | A lamp that gives light, only in the game of whoever sees it | `saddleLight()` | Doedicurus |
 | `Bleeding` | Wounds that go on bleeding | called in `afterStrike` | Allosaurus, Smilodon |
-| `CuriousGoal`, `GawkGoal`, `StumbleGoal`, `NightRestGoal`, `SitDownGoal`, `PeckGoal`, `DanceForFoodGoal`, `CirclingPanicGoal` | What small peaceful ones do all day, see [the next remade animal](#the-next-remade-animal) | how fast, and how often | Dodo |
+| `CuriousGoal`, `GawkGoal`, `StumbleGoal`, `NightRestGoal`, `SitDownGoal`, `PeckGoal`, `ComeForFoodGoal`, `CirclingPanicGoal` | What small peaceful ones do all day, see [the next remade animal](#the-next-remade-animal) | how fast, and how often | Dodo; `SimpleAnimals` the plain ones |
+| `SimpleAnimal`, `SimpleAnimalEntity` | A whole animal as data, see [the next remade animal](#the-next-remade-animal) | an entry in `SimpleAnimals` | Aurochs and ten small ones |
+| `ColorPalette` | Colors in the wild: each region on its own, in sets (`oneOf`), with other ones for males (`bySex`), or where it snows (`inSnow`) | in `load` | everybody; most; Aurochs; Nuralagus |
+| `SwimRoute`, `ShoalGoal`, `RiverbedGoal`, `SipGoal` | Where a swimmer goes without a reason, swimming as one, resting on the bottom, and what small ones eat in the water | distances, water above and below | Megalodon; Leptolepis; Diplocaulus |
+| `ToolRecipe` | A recipe in which a tool stays in the grid and wears | `"type": "dinomod:shapeless_with_tool"` | String from wool |
 | `Breeding`, `Offspring`, `Delivery` | Finding a mate, then an egg (`Laying`) or a pregnancy (`Carrying`) | `EggTraits` or `Gestation` | everybody |
 | `FoodLaying` | Eggs to eat, without a mate | `foodEggs()` | Dodo |
 | `NestDefence` | Who goes after an egg thief: the parents, everybody, or nobody | `nestDefence()` | everybody; Compsognathus; Dodo |
-| `ReplacedAnimals` | Which animals of vanilla no longer appear in the Overworld | one entry each | Dodo for the chicken |
+| `ReplacedAnimals` | Which animals of vanilla no longer appear in the Overworld | one entry each | Dodo, Aurochs, Lystrosaurus, Myotragus, Nuralagus, Leptolepis |
 | `Flying`, `Diving`, `Stranding` | Air, water, and out of it | `Flight`, `Dive` in `load` | Pteranodon, Argentavis, Quetzalcoatlus; Spinosaurus, Megalodon, Deinosuchus; Megalodon |
 
 - What the strikes of `Holding` do besides hurting goes into `afterStrike`, with `action()` as `PIN`. A snarl or a jerk in between that does not hurt goes into `onActionTick`.

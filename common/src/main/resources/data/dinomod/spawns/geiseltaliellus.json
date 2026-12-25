@@ -3,7 +3,7 @@
   "biomes": [
     "#minecraft:is_jungle",
     "#c:is_swamp",
-    "#minecraft:is_river"
+    "minecraft:river"
   ],
   "weight": 7,
   "group": {

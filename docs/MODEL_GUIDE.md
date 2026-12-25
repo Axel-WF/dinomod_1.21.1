@@ -167,6 +167,7 @@ What replaces an animal of vanilla is small and simple, like the Dodo with 43 cu
 | Quetzalcoatlus | 154, wings 322 wide | 127 | 244 | 512 x 512 | 1024 x 1024 |
 | Doedicurus | 94 (shown at scale 0.7) | 98 | 183 | 256 x 512 | 512 x 1024 |
 | Dodo | 32 (shown at scale 0.7) | 38 | 43 | 128 x 64 | 256 x 128 |
+| The ten [small animals](../README.md#small-animals) | 16 to 37 (shown at 0.4 to 0.6) | 16 to 47 | 12 to 45 | 32 x 32 to 128 x 64 | 64 x 64 to 256 x 128 |
 
 More cubes are fine where they carry shape: body, limbs, head. Save them on large flat parts.
 

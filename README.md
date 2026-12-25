@@ -25,10 +25,10 @@ Choose the world type **DinoMod** when you create a world: large continents and 
 
 ## Vanilla mobs
 
-The game rule `dinomodVanillaMobs` decides whether vanilla mobs still appear by themselves in the Overworld. It is on for now, because hungry hunters need the small animals, and some things only come from vanilla mobs. See [docs/SPAWNING.md](docs/SPAWNING.md#vanilla-mobs).
+The game rule `dinomodVanillaMobs` decides whether vanilla mobs still appear by themselves in the Overworld. It is **off in new worlds**, because our [small animals](#small-animals) have taken their place. A world keeps the value it was made with. See [docs/SPAWNING.md](docs/SPAWNING.md#vanilla-mobs).
 
-- Turn it off under **More > Game Rules** while creating a world, or with `/gamerule dinomodVanillaMobs false`. Mobs that already live in a world stay.
-- Chickens never appear by themselves, with the rule on or off: [dodos](#dodos) have taken their place.
+- Turn it on under **More > Game Rules** while creating a world, or switch with `/gamerule dinomodVanillaMobs <true or false>`. Mobs that already live in a world stay.
+- Chickens, cows, pigs, sheep, rabbits and fish never appear by themselves in the Overworld, with the rule on or off: ours do. Those that are there already, and those from spawn eggs, stay.
 - Off means no animals, monsters, fish, villagers, patrols, traders or bee nests, nothing from vanilla mobs in spawners, and sleeping trial spawners. Mobs of other mods that spawn in the same ways stay away too.
 - Spawn eggs, `/summon`, breeding, and golems and withers built by players still work. The Nether, the End and dimensions of other mods do not change.
 
@@ -146,6 +146,7 @@ Every dinosaur has up to six color regions. Paint the texture in full color, and
 - For the Pulmonoscorpius: 1 armor, 2 underside, 3 plates on the back, 4 bands and spikes, 5 eyes, 6 claws and needle. The same goes for its colors: night blue with teal, pale sand in about one of four, brown in one of seven, and seldom black with red. Region 3 glows in the dark.
 - For the Compsognathus: 1 coat, 2 face and belly, 3 mask, tip of the tail and fringe, 4 patch on flanks and arms, 5 eyes, 6 snout, legs and claws. Brown, grey or olive, each with the patches that stand out on it.
 - For the Dodo: 1 plumage, 2 belly, 3 pattern, 4 beak and legs, 5 eyes. Brown in six of ten, otherwise grey, and seldom white, always as a set.
+- For the other [small animals](#small-animals) the comment above their colors in `SimpleAnimals` says what each region is. Their colors come in sets as well. A bull of the Aurochs has other colors than a cow (`ColorPalette.bySex`): everybody has and inherits those of a cow, and the palette says what each of them looks like on a bull. Where it snows, the Nuralagus is white (`inSnow`).
 - For the Smilodon: 1 coat, 2 belly, face and inner legs, 3 spots, 4 mane and tip of the tail, 5 eyes, 6 teeth and claws. Its colors come in sets as well: fawn in nearly half of them, grey in one of five, red-brown in one of six, sandy in one of ten, and seldom white or nearly black.
 - For the Deinosuchus: 1 upper coat, 2 belly, 3 bands, 4 plates, 5 eyes, 6 claws. Its colors come in sets: mud-brown in half of them, olive in one of five, green in one of eight, nearly black in one of eight, and seldom sand.
 - For the Mammoth: 1 long hair, 2 chin, inner legs and shorn skin, 3 dark strands, 4 mane, hump and crown, 5 eyes, 6 toenails. Brown in nearly half of them, red-brown in a quarter, dark in one of five and seldom blond, always as a set. The tusks belong to no region and stay ivory.
@@ -202,7 +203,7 @@ Watch one in-game with `/dinomod animate @e[type=dinomod:tyrannosaurus,limit=1,s
 
 ## Knocking out
 
-- Torpor is hidden. Tranquilizer arrows add 30, strong ones and the sting of a [Pulmonoscorpius](#scorpions) 60, doubled on the head and halved on the tail, and less when the bow is not fully drawn. At 1600 the Brachiosaurus passes out, at 1100 the Megalodon and the Deinosuchus, at 900 the Tyrannosaurus and the Quetzalcoatlus, at 850 the Spinosaurus and the Mammoth, at 800 the Triceratops, at 700 the Ankylosaurus, at 650 the Stegosaurus, at 450 the Allosaurus, at 300 the Argentavis and the Smilodon, at 260 the Megaloceros, at 250 the Utahraptor, at 240 the Pachycephalosaurus, at 220 the Pulmonoscorpius, at 200 the Parasaurolophus and the Doedicurus, at 180 the Chimerarachne, at 170 the Pteranodon, at 25 the Compsognathus, and at 20 the Dodo. Wings, horns, the frill and the crest of the Parasaurolophus count like the tail.
+- Torpor is hidden. Tranquilizer arrows add 30, strong ones and the sting of a [Pulmonoscorpius](#scorpions) 60, doubled on the head and halved on the tail, and less when the bow is not fully drawn. At 1600 the Brachiosaurus passes out, at 1100 the Megalodon and the Deinosuchus, at 900 the Tyrannosaurus and the Quetzalcoatlus, at 850 the Spinosaurus and the Mammoth, at 800 the Triceratops, at 700 the Ankylosaurus, at 650 the Stegosaurus, at 450 the Allosaurus, at 300 the Argentavis and the Smilodon, at 260 the Megaloceros, at 250 the Utahraptor, at 240 the Pachycephalosaurus, at 220 the Pulmonoscorpius, at 200 the Parasaurolophus and the Doedicurus, at 180 the Chimerarachne, at 170 the Pteranodon, at 25 the Compsognathus, and at 20 the Dodo. The other [small animals](#small-animals) need 5 to 35, and the Aurochs 220. Wings, horns, the frill and the crest of the Parasaurolophus count like the tail.
 - The other way is a [Pachycephalosaurus](#hot-heads): its headbutts add torpor as well.
 - Awake, it drains 2 per second, starting 5 seconds after the last dose. Knocked out, he sleeps for 10 minutes if nothing keeps him under.
 - From 70% he runs from whoever drugs him, unless they are close enough to bite. He also runs when something he cannot reach keeps shooting him (`FleeGoal`).
@@ -224,7 +225,7 @@ Watch one in-game with `/dinomod animate @e[type=dinomod:tyrannosaurus,limit=1,s
 
 ### Feeding by hand
 
-Mammals lay no eggs, and nobody ever tames a grown one. Once you have a pair, they can [have young of their own](#pregnancy). Their young learn to trust you (`HandFeeding`). So far those are the Smilodon, the Mammoth, the Megaloceros and the Doedicurus. A [Dodo](#dodos) is much easier: he is no mammal, but he eats from your hand at any age, also with others around.
+Mammals lay no eggs, and nobody ever tames a grown one. Once you have a pair, they can [have young of their own](#pregnancy). Their young learn to trust you (`HandFeeding`). So far those are the Smilodon, the Mammoth, the Megaloceros and the Doedicurus. A [Dodo](#dodos) is much easier: he is no mammal, but he eats from your hand at any age, also with others around. So do all other [small animals](#small-animals).
 
 - Find one that is less than half grown. About every third pair of Smilodons has a cub, every third herd of Mammoths one or two calves, every second herd of Megaloceros as well, and more than half of the pairs of Doedicurus.
 - **It only eats while no grown one of its kind is awake within 24 blocks.** Lure them away, put them to sleep with arrows, or fight them.
@@ -243,7 +244,7 @@ Mammals lay no eggs, and nobody ever tames a grown one. Once you have a pair, th
   - **From the ground.** Throw a steak and it comes from up to 16 blocks away. One that was told to stay only takes what it can reach.
   - **Whatever it kills**, for meat eaters. A cow is 2.5 meals. Monsters and golems give nothing. A pack shares it.
   - **Grass**, for the Triceratops, the Parasaurolophus, the Pachycephalosaurus, the Ankylosaurus, the Stegosaurus, the Mammoth, the Megaloceros and the Doedicurus. The Mammoth and the Megaloceros also find it under snow. They graze for about 5 minutes until they are full, and then rest for about 12. Each mouthful is only 1% and turns the grass block to dirt, so a herd needs space. Tall grass and ferns go first. They also graze when told to stay, as far as the head reaches. With the game rule `mobGriefing` off the grass stays, but still feeds them.
-  - **Whatever he pecks up**, for the Dodo. That leaves the grass as it is.
+  - **Whatever they peck up**, for the Dodo and the other [small animals](#small-animals). That leaves the grass as it is. Those in the water find something there.
   - **Leaves**, for the Brachiosaurus, see [The walking base](#the-walking-base). He grazes as well where there is no tree.
 - A full stomach holds this many whole meals: Brachiosaurus 30, Megalodon 25, Tyrannosaurus and Deinosuchus 20, Spinosaurus and Mammoth 18, Triceratops and Ankylosaurus 16, Stegosaurus 15, Quetzalcoatlus 14, Allosaurus 12, Parasaurolophus and Megaloceros 10, Doedicurus 9, Argentavis, Smilodon and Pachycephalosaurus 8, Utahraptor 6, Pteranodon, Chimerarachne and Pulmonoscorpius 5, Compsognathus and Dodo 1.
 - Who is not [tamed while knocked out](#taming) has its food tags as well. A Pulmonoscorpius eats like a Chimerarachne, but no spider eyes. A Compsognathus likes raw chicken, raw dodo, dodo eggs, rabbit and spider eyes best, and takes other meat, cod, salmon, sweet berries and melon slices for half a meal. Besides what [wins it over](#feeding-by-hand), a tame Smilodon takes chicken, rabbit and cooked meat for half a meal, a Mammoth carrots, potatoes, beetroots, melon slices, pumpkins, melons and glow berries, and a Megaloceros hay bales, potatoes, beetroots, melon slices, pumpkins, glow berries and mushrooms, and a Doedicurus hay bales, melon slices, pumpkins, glow berries, mushrooms and kelp. A Dodo takes wheat, beetroots, melon slices, sweet berries and glow berries for half a meal.
@@ -347,7 +348,7 @@ Babies hatch from [eggs](docs/EGGS.md): place one 2 blocks from a campfire, cove
 - `/dinomod nest <place> <species> <eggs>` builds a [nest](docs/SPAWNING.md#the-block) with eggs of that species in it.
 - `/dinomod growth set <targets> <percent>` makes dinosaurs younger or older. 0 is a newborn, 100 an adult.
 - A spawn egg used on an adult gives a newborn.
-- They grow up by themselves while they are loaded: the Brachiosaurus in 3 hours, the Tyrannosaurus, the Spinosaurus, the Triceratops, the Ankylosaurus, the Stegosaurus, the Megalodon, the Mammoth and the Deinosuchus in 2 hours, the Quetzalcoatlus in 1 hour and 40 minutes, the Allosaurus in 1 and a half, the Argentavis and the Megaloceros in 1 and a quarter, the Smilodon in 1, the Utahraptor, the Pteranodon, the Parasaurolophus, the Pachycephalosaurus, the Chimerarachne, the Pulmonoscorpius and the Doedicurus in 45 minutes, the Compsognathus in 30, the Dodo in 20. The steps are too small to see.
+- They grow up by themselves while they are loaded: the Brachiosaurus in 3 hours, the Tyrannosaurus, the Spinosaurus, the Triceratops, the Ankylosaurus, the Stegosaurus, the Megalodon, the Mammoth and the Deinosuchus in 2 hours, the Quetzalcoatlus in 1 hour and 40 minutes, the Allosaurus in 1 and a half, the Argentavis and the Megaloceros in 1 and a quarter, the Smilodon in 1, the Utahraptor, the Pteranodon, the Parasaurolophus, the Pachycephalosaurus, the Chimerarachne, the Pulmonoscorpius and the Doedicurus in 45 minutes, the Compsognathus in 30, the Dodo in 20. The other [small animals](#small-animals) take 10 to 25, and the Aurochs an hour. The steps are too small to see.
 - `/gamerule dinomodGrowthSpeed <percent>` changes how fast. 100 is normal, 200 is twice as fast, and 0 stops growing.
 - The inventory says how far it has grown. Point at it to see the stage and how long it still takes. The owner also gets a message for every new stage.
 - It needs room for its body: it steps away from walls, and stops growing where it does not fit. Then the number in the inventory is red. Head and tail do not count.
@@ -573,7 +574,7 @@ A Compsognathus is as big as a cat, and lives in swarms of 5 to 8 in forests and
 - He runs off with it in his mouth. Hit him within 30 seconds, and he drops it. After that he eats it.
 - A raised shield keeps them off. After a theft you have 45 seconds of peace from all of them.
 - **They are cowards.** Hit one, and the whole swarm runs. Alone or as two they run from everybody bigger (`ShyGoal`), and from hunters all of them do. Only when you have less than half of your health left, four or more really attack, with one heart per bite.
-- They hunt chickens, rabbits, whatever else is not bigger than that, and [dodos](#dodos).
+- They hunt the tiny ones among the [small animals](#small-animals), whatever else is not bigger than a chicken, and [dodos](#dodos).
 - **On your shoulder** (`Perching`): look at your own grown one from close by and press G. G again, and he hops down. He also does when you sleep, swim, die or go to another dimension. There is room for one. Nothing can hit him up there, and in first person you do not see him.
 - When you leave the game he waits where you were and climbs up again when you are back.
 - **Up there he warns you** like a [Parasaurolophus](#warning-the-others): he chirps when a hunter comes closer than 40 blocks, or when a mob within 24 blocks is after you.
@@ -616,7 +617,7 @@ A Quetzalcoatlus is as tall as a giraffe, and his wings are 20 blocks wide. He l
 - **He carries three.** The owner sits in front and steers, the others can shoot and use things. Behind the disc on his saddle is a large chest: look at it from any seat and use it.
 - **He flies slowly, but far:** 12 blocks per second, or 20 while sprinting. A little downwards he glides without getting tired, however fast he is. He is no good at hovering: that takes stamina, and without any he sinks.
 - **He needs room to take off:** 11 blocks above him, and 6 to each side. Otherwise he stays on the ground and you get a hint.
-- **Wild ones stalk through the grass like storks** and swallow what is small enough: dodos, chickens, rabbits, fish, a Compsognathus, and newborn dinosaurs. Never pets, and nobody with a name.
+- **Wild ones stalk through the grass like storks** and swallow what is small enough: dodos and other [small animals](#small-animals), fish, a Compsognathus, and newborn dinosaurs. Never pets, and nobody with a name.
 - **Come too close, and he rattles his beak.** After three warnings he picks you up, shakes you for a second and throws you 6 to 10 blocks away. That costs 2 health and the fall. Hit him for 12 damage, and he lets go. A raised shield keeps the beak away.
 - He is weak on the ground for his size, and flies away from whoever is much bigger.
 - Shoot him in the air, and he comes down slowly. Feed him fish or meat while he sleeps, or find his nest in open land.
@@ -670,7 +671,7 @@ For another one that does this: `Grasp.Jaws` with a `DeathRoll`, the animations 
 - The Tyrannosaurus attacks players he sees within 20 blocks of his centre, or 16 if they sneak, and anything that hits him. He gives up beyond 64 blocks, or 10 seconds after losing sight. For the Utahraptor, the Allosaurus and the Smilodon it is 24 and 19 blocks, and they give up beyond 48, the Allosaurus beyond 56. The Spinosaurus notices players within 16 blocks, or 28 if they are in the water or right next to it. The Deinosuchus does the same, but only close to the water.
 - That goes for hungry ones. A full one of these leaves players alone who stay more than 8 blocks away from its body.
 - Wild hunters go hunting when their [food](#food) drops below 60%, and stop when they are full (`HuntPreyGoal`). After that they are peaceful for about 40 minutes. They look for animals and other dinosaurs within 32 blocks, **also for tame dinosaurs**, but not for dogs, cats and horses that belong to somebody, or for villagers.
-- They only pick a fight they can win: the prey may have up to 80% of the hunter's health, and only a third if it is a dinosaur that fights back. That is all of them except the Parasaurolophus, the Megaloceros, the Doedicurus, the Compsognathus and the Dodo. Raptors add up the health of their pack. Prey that defends its herd counts its mates within 32 blocks as well, so a Tyrannosaurus only goes for a Triceratops when it is less than a quarter grown and alone.
+- They only pick a fight they can win: the prey may have up to 80% of the hunter's health, and only a third if it is a dinosaur that fights back. That is all of them except the Parasaurolophus, the Megaloceros, the Doedicurus, the Compsognathus, the Dodo and most other [small animals](#small-animals). Raptors add up the health of their pack. Prey that defends its herd counts its mates within 32 blocks as well, so a Tyrannosaurus only goes for a Triceratops when it is less than a quarter grown and alone.
 - A wild hunter eats animals whole, so they drop nothing. Dinosaurs that belong to somebody still drop their inventory. When it cannot reach its prey for 30 seconds it gives up.
 - `HuntGoal` charges in a straight line at where the target is heading and bites on the run. Targets that stand still get the lunging bites. A species whose attack comes in lower than its head, like the paw of the Smilodon, says what it aims for in `placeToStrike`.
 - The Utahraptor jumps onto ledges up to 2 blocks high, and over fences and walls, when they are in his way (`Footing`, `DinosaurMoveControl`).
@@ -704,3 +705,29 @@ He is small and harmless, but a dinosaur of the mod like all others: wild nests,
 - He carries 9 stacks, and gives feathers and dodo meat. Meat eaters eat that like chicken.
 - All hunters take him, even the Compsognathus (entity type tag `dinomod:easy_prey`).
 - To try it: `/dinomod animate @e[type=dinomod:dodo] trip` (`stare`, `graze`, `dance`, `sit`, `roost`), and `/dinomod nest find dodo`.
+
+## Small animals
+
+Eleven animals that give every land some life. They have no abilities of their own, but they are dinosaurs of the mod like all others: colors, wounds, torpor, hunger, breeding, growing, your herd and its commands.
+
+| Animal | Like | Lives in | Eats from your hand | Gives | When you hurt it |
+|---|---|---|---|---|---|
+| Aurochs | Wild cattle | Plains, meadows, savannas, forests, floodplains | 5 times wheat, hay or apples | Milk, 3 to 5 beef, 1 to 3 leather | The herd fights |
+| Leptictidium | A hopping mouse with a trunk | Forests, jungles | 3 times sweet berries, glow berries or spider eyes | 1 raw meat | Runs |
+| Ailuravus | A giant squirrel | Forests, jungles, taigas | 3 times apples, pumpkin seeds or sweet berries | 1 to 2 raw meat, 0 to 1 leather | Runs |
+| Geiseltaliellus | A lizard with a crest | Jungles, swamps, rivers | 2 times melon slices, glow berries or spider eyes | 0 to 1 raw meat | Runs on two legs |
+| Lystrosaurus | A pig with tusks and a beak | Plains, savannas, badlands, deserts, volcanic land | 3 times carrots, potatoes or beetroots | 1 to 3 porkchops | Fights |
+| Ceratogaulus | A gopher with two horns on its nose | Plains, savannas, mountains | 3 times carrots, potatoes or beetroots | 1 raw meat | Fights |
+| Myotragus | A small goat | Mountains, taigas, snow | 3 times wheat, hay or sweet berries | Wool, 1 to 2 mutton | Runs |
+| Nuralagus | A giant rabbit | Forests, taigas, mountains, snow, mushroom islands | 2 times carrots or dandelions | 1 to 2 rabbit, 1 to 2 rabbit hide, seldom a rabbit's foot | Runs |
+| Priosphenodon | A lizard with a beak | Deserts, badlands, volcanic land, beaches | 3 times cacti, melon slices or dandelions | 1 raw meat | Runs |
+| Diplocaulus | A newt with a head like a boomerang | Swamps, rivers, in the water | 3 times cod, salmon or spider eyes | 0 to 1 raw meat, 0 to 2 slime balls | Swims away |
+| Leptolepis | A small fish, in shoals of 8 to 20 | Rivers, swamps, coasts, seas | 2 times kelp | 1 cod | Swims away |
+
+- **Taming:** at any age, also with others around. Between two meals it chews for 10 to 60 seconds. Those on land come when you hold their food.
+- **Breeding:** the Geiseltaliellus, the Priosphenodon and the Diplocaulus lay [eggs](docs/EGGS.md) and have [nests](#wild-nests). All others [carry their young](#pregnancy).
+- **The Aurochs** is the only one you can ride, with a saddle from 3 leather, 2 wheat, an iron ingot and a bucket. He has one seat, no special key and 9 stacks of room without the saddle. Grown tame cows give a bucket of milk, once a minute. The bulls are bigger, nearly black and have a hump, and most herds have just one.
+- **The Myotragus** gives 1 to 3 wool when you shear a tame, grown one, in the color of its coat. It takes 10 minutes to grow back, or two thirds of that when it is well fed.
+- **String:** one wool and any sword or axe, anywhere in the crafting grid, make 4 string. The tool stays there and wears a little.
+- They have no inventory and no work, and only nests and herds are defended by those that fight.
+- They are one class (`SimpleAnimalEntity`), and each of them is only numbers in `SimpleAnimals`. How to add one is in [CODE_GUIDE.md](docs/CODE_GUIDE.md#the-next-remade-animal).
