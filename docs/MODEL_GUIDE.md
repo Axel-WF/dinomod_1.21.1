@@ -91,7 +91,7 @@ For Blockbench there is an MCP server at `http://localhost:3000/bb-mcp` while th
 - **Teeth are flat planes** cut out by transparency. No 3D tooth cubes, also not in front. Only in a giant jaw may the few largest be thin blades, tapering in two steps. Short and long ones take turns, an even row looks like a comb. Feathers, sails and fins are flat or thin and cut out the same way.
 - Eyelids are separate cubes that hide inside the head and slide over the eye. Without them he cannot sleep.
 - **A long mouth needs a cheek membrane:** a flat red plane per side in the bone `jaw`, inside the skull while the mouth is shut, stretched across the corner when it opens. Without it you look straight through the head.
-- **A plant-eating mammal opens only the tip of the mouth.** The owner on the deer: "its opening as a dino/reptile, while a deer opens only the tip." The slit is the front third of the snout, behind it is closed cheek on `head`. `jaw` is only lower lip and chin, its joint hidden in the cheek. Chewing is 5 to 8 degrees with 1 px sideways, calling at most 18. No upper front teeth (`examples/mega_mouth.png`). Check every `eat` you copy: the one of the Smilodon opens wide.
+- **A plant eater opens only the front of the mouth, also with a beak.** The owner on the Pachycephalosaurus: "the jaw is too long, opens from the back of the head", and on the deer: "its opening as a dino/reptile, while a deer opens only the tip." The slit is the front third of the snout, behind it is closed cheek on `head`. `jaw` is only lower lip and chin, its joint hidden in the cheek. Chewing is 5 to 8 degrees with 1 px sideways, calling at most 18. No upper front teeth (`examples/mega_mouth.png`). Check every `eat` you copy: the one of the Smilodon opens wide.
 - The seat: a flat place on the back, at least as wide as a player, in front of or away from sails and feathers. Test it with a player-sized dummy and remove the dummy before showing the model.
 - **Whatever has to reach over the rider is solved with that dummy before you refine anything.** For the sting of the scorpion that meant tail length, body tilt and lunge together.
 - **Tiny animals** are shown at scale 0.5 with finer pixels. Give them a bigger head than the skeleton has, and few clear shapes.
@@ -141,6 +141,8 @@ The game hides and scales bones. See `examples/mega_sexes.png`.
 | Megaloceros | 108, antlers 132 wide (shown at scale 0.7) | 125 | 210 | 512 x 512 | 1024 x 1024 |
 | Brachiosaurus | 531 | 77 | 279 | 1024 x 1024 | 1024 x 1024 |
 | Quetzalcoatlus | 322 from wing tip to wing tip, 166 high | 127 | 244 | 512 x 512 | 1024 x 1024 |
+| Pachycephalosaurus | 194 (shown at scale 0.7) | 105 | 205 | 512 x 512 | 1024 x 1024 |
+| Doedicurus | 94 (shown at scale 0.7) | 98 | 183 | 256 x 512 | 512 x 1024 |
 | Deinosuchus | 323 (shown at scale 1.2) | 125 | 304 | 512 x 1024 | 1024 x 2048 |
 
 More cubes are fine where they carry shape: body, limbs, head. Save them on large flat parts.
@@ -246,7 +248,7 @@ Names, lengths and key moments are fixed, because all species share the code. Th
 
 - A model of its own with bones named like the dinosaur's. Straps go around the body, follow its steps and never float.
 - Its own character: the Spinosaurus has rope, shells, a bone handle and a river-blue blanket.
-- **Never repeat a theme.** Taken so far: war (Triceratops), mining (Ankylosaurus), travel (Parasaurolophus, Argentavis), cave riding (Chimerarachne), hunting (Allosaurus), archery (Stegosaurus), poison brewing (Pulmonoscorpius), a thief's basket (Compsognathus), mountain climbing (Smilodon, `examples/smilo_saddle_close.png`), a lumberjack's bench for two (mammoth), a swamp fisher's seat with a lantern (Deinosuchus), a royal caparison with silver bells (Megaloceros), a travelling camp for four (Brachiosaurus) and a feathered Aztec throne with a sun disc (Quetzalcoatlus).
+- **Never repeat a theme.** Taken so far: war (Triceratops), mining (Ankylosaurus), travel (Parasaurolophus, Argentavis), cave riding (Chimerarachne), hunting (Allosaurus), archery (Stegosaurus), poison brewing (Pulmonoscorpius), a thief's basket (Compsognathus), mountain climbing (Smilodon, `examples/smilo_saddle_close.png`), a lumberjack's bench for two (mammoth), a swamp fisher's seat with a lantern (Deinosuchus), a royal caparison with silver bells (Megaloceros), a travelling camp for four (Brachiosaurus), a feathered Aztec throne with a sun disc (Quetzalcoatlus), a boxing ring (Pachycephalosaurus) and a miner's pack with a lantern (Doedicurus).
 - A sloping back needs a wedge under a level seat. If there is hair that can be shorn, test the saddle with and without it.
 - It must stand out on light and dark coats. Its item icon shows the same colors.
 - **Let the shape come from what he does.** The Triceratops charges, so he has a war saddle: a high backrest, horns to hold on to, footrests, shields and a roll of hay.

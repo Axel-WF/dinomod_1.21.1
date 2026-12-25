@@ -37,7 +37,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `Hiding` | Staying hidden until prey is close: in the ground with the `BurrowGoal`, sneaking up on it with the `StalkGoal`, or in the water with the `AmbushGoal` | `hide()`, with a `Burrow`, a `Stalk` or a `Lurk` | Pulmonoscorpius; Smilodon; Deinosuchus |
 | `Noticing` | How close somebody who treads softly has to come until a wild one notices him. All goals that look for players, prey or danger ask it | `quietness()` | Smilodon, Deinosuchus |
 | `HandFeeding`, `LostGoal` | Winning over the wild young of mammals, and how those behave without their parents | `Mammal` in `load` | Smilodon, Mammoth, Megaloceros, Doedicurus |
-| `Sexes`, `Dimorphism` | How males and females look, how strong they are and how they attack. `Dimorphism` is asked by growing, stamina, attacks, charging and hit boxes, so nobody else has to know about it | last argument of `load` | Megaloceros, Pachycephalosaurus |
+| `Sexes`, `Dimorphism` | How males and females look, how strong they are and how they attack. `Dimorphism` is asked by growing, stamina, attacks, charging and hit boxes, so nobody else has to know about it | last argument of `load` | Megaloceros, Pachycephalosaurus, Quetzalcoatlus |
 | `Shedding` | Losing something and growing it back | `Shed` in a `Look` of `Sexes` | Megaloceros stag |
 | `Overlay` | A picture over the skin under a condition | in `DinoModClient` | Megaloceros: spots, velvet |
 | `RearguardGoal`, `DefendYoungGoal` | For a herd that runs: one covers it, and some fight for the young | when he is brave, how close is too close | Megaloceros |
@@ -66,13 +66,12 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `Stations` | Chest, crafting table, furnace and bed on a saddle, and changing seats: what somebody looks at, using, saving and dropping it. `StationAim` is the player's side | `saddleStations()` | Brachiosaurus, Quetzalcoatlus (chest) |
 | `SaddleLayer` | What shines on a saddle, also at night | a picture `<species>_saddle_glow.png` next to its texture, and `saddleEmbers()` for bones that only glow while the furnace burns | Brachiosaurus |
 | `Charging` | Running things over. Those with an animation `ram` play it when they hit a giant. `ChargeGoal` has the run-up they need | `Charge` in `load` | Triceratops, Megaloceros stag, Pachycephalosaurus male |
-| `Ramming` | Who gets hurt by somebody who runs into him, how much, and where he flies | in `Charging` | everybody who charges |
+| `Ramming` | Who gets hurt by somebody who runs into him, how much, and where he flies. Also what running into a wall does (`crash`), and how much speed a hit costs | top speed, damage and force | everybody with `Charging` or `Rolling` |
 | `Concussion`, `Dizziness` | What a hard head does besides hurting: dizziness for everybody but giants, torpor for dinosaurs, by the damage of the blow. Counts for every attack, also a charge. Whoever runs into a wall himself plays `DAZED` instead | `concussion()` | Pachycephalosaurus |
 | `Shaking`, `ShakeTreeGoal` | Ramming a tree until its leaves drop what they always drop, with a pause for each tree. The animation and its tick are numbers, so a Mammoth could do it with `fell` | `shake()` | Pachycephalosaurus |
 | `Rolling`, `Roll` | A ball: speed, slopes, walls, pins, and a rider on top (`BallRunner`). The rider's game moves it, the server measures and decides about walls. `RollCycle` turns the model with the distance | `roll()`, with circumference, height and top speed | Doedicurus |
 | `Sheltering`, `TakeCoverGoal` | Ducking under a shell, and running or rolling from whoever is too big | `isTooBig()`, hit region `SHELL` | Doedicurus |
 | `Mining`, `MineChore`, `Pits` | Breaking blocks with swings at fixed ticks, for a rider or at the antenna in pits. `OutOfReach` remembers what nobody gets to | `mine()`, two block tags | Doedicurus |
-| `Ramming` | Hitting and pushing aside what stands in the way | speed and force | everybody with `Charging` or `Rolling` |
 | `SaddleLight` | A lamp that gives light, only in the game of whoever sees it | `saddleLight()` | Doedicurus |
 | `Bleeding` | Wounds that go on bleeding | called in `afterStrike` | Allosaurus, Smilodon |
 | `Flying`, `Diving`, `Stranding` | Air, water, and out of it | `Flight`, `Dive` in `load` | Pteranodon, Argentavis, Quetzalcoatlus; Spinosaurus, Megalodon, Deinosuchus; Megalodon |
@@ -200,7 +199,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 - **Goals are made before the fields of `DinosaurEntity`,** because vanilla's constructor calls `registerGoals`. A goal must not ask for `inventory()` or any other system in its constructor.
 - **Paths end up to 2 blocks short,** which is fine for a giant. Whoever is small has to go on with `DinosaurNavigation.closeIn`, or it never reaches what lies there.
 - **Two entities that move together do not tick in a fixed order.** Whatever sits on a player is drawn where the player is drawn (`getRenderOffset`), or it trembles.
-- **The next animal that breaks blocks:** a `Mine` with its two tags and its swings. Only `Mining.breakBlock` breaks anything, so `mobGriefing` and block entities are checked in one place. A block that shall count as nature, not as a building, goes into the tag `natural`, or nobody ever digs next to it.
+- **The next animal that breaks blocks:** a `Mine` with its two tags and its swings. Only `Mining.take` breaks anything, so `mobGriefing` and block entities are checked in one place. A block that shall count as nature, not as a building, goes into the tag `natural`, or nobody ever digs next to it.
 - **What the rider's game moves can only be checked by what arrives.** `Rolling` on the server works out the speed from positions and looks for the wall itself. The client never says that it hit one.
 
 ## Testing

@@ -97,7 +97,7 @@ Sources live in `blockbench/` as Bedrock Entity projects.
   - `Charge`: how it runs things over, see [Charging](#charging). `null` if it does not.
   - `social`: whether it lives in packs or herds, which fight together.
   - `Mammal`: how its young are [won over by hand](#feeding-by-hand), instead of eggs.
-  - `Sexes`: how males and females differ, if more than a symbol tells them apart, like on a [Megaloceros](#giant-deer) or a [Pachycephalosaurus](#hot-heads).
+  - `Sexes`: how males and females differ, if more than a symbol tells them apart, like on a [Megaloceros](#giant-deer), a [Pachycephalosaurus](#hot-heads) or a [Quetzalcoatlus](#the-flying-truck).
 - What only some can do is a method of the entity class that returns their numbers, `null` for everybody else:
   - `hold()`: what it can [hold](#pouncing-and-packs), how long, and when that hurts (`Hold`, `Holding`).
   - `grasp()`: what it takes hold of and [carries](#carrying) (`Grasp`, `Grasping`).
@@ -505,7 +505,7 @@ Tap G and he rolls until you press it again, or hold it and he rolls until you l
 - He needs 2.5 seconds for his full 14 blocks per second, and steers and stops like something heavy. Downhill he gets faster, up to 18, and uphill slower. Steps of one block are no problem.
 - You run on top of the ball, and your view stays level. The pack is inside the shell while he rolls, only its belts are left.
 - **What stands in the way flies aside** like pins and loses at most 6 health. Giants stop him.
-- A wall at full speed dazes him for two and a half seconds. A slow bump only throws him back.
+- A wall at full speed [dazes](#charging) him. A slow bump only throws him back.
 - He lands softly from any height, and so do you. Rolling costs as much stamina as running. Without any left, and in deep water, he opens up again.
 
 
