@@ -1,6 +1,9 @@
 package net.axelwf.dinomod.zoo;
 
 import com.mojang.serialization.MapCodec;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -17,7 +20,10 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Strings {@link Cables} to the posts around it as soon as it stands. An empty hand strings those again that somebody has cut. */
+/**
+ * Strings {@link Cables} to the posts around it as soon as it stands. An empty hand strings those again that somebody has cut. If there are none,
+ * it opens and closes the gate next to the post, because of an open one there is hardly anything left to click.
+ */
 public final class SteelPostBlock extends FencePartBlock {
     private static final MapCodec<SteelPostBlock> CODEC = simpleCodec(SteelPostBlock::new);
     private static final float RADIUS = 3.0F;
@@ -60,22 +66,40 @@ public final class SteelPostBlock extends FencePartBlock {
         if (!player.getMainHandItem().isEmpty()) {
             return InteractionResult.PASS;
         }
-        if (level instanceof ServerLevel server && restring(server, pos)) {
-            level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 1.0F, 0.8F);
+        if (level instanceof ServerLevel server) {
+            List<BlockPos> post = wholePost(level, pos);
+            boolean strung = false;
+            for (BlockPos part : post) {
+                strung |= Cables.stringAround(server, part);
+            }
+            if (strung) {
+                level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 1.0F, 0.8F);
+            } else {
+                toggleGate(level, pos, post);
+            }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    /** From the bottom of the whole post to its top. */
-    private boolean restring(ServerLevel level, BlockPos pos) {
+    /** From its bottom to its top. */
+    private List<BlockPos> wholePost(Level level, BlockPos pos) {
         BlockPos.MutableBlockPos part = pos.mutable();
         while (level.getBlockState(part.below()).is(this)) {
             part.move(Direction.DOWN);
         }
-        boolean strung = false;
+        List<BlockPos> post = new ArrayList<>();
         for (; level.getBlockState(part).is(this); part.move(Direction.UP)) {
-            strung |= Cables.stringAround(level, part.immutable());
+            post.add(part.immutable());
         }
-        return strung;
+        return post;
+    }
+
+    /** The one that begins closest to where somebody clicked. */
+    private static void toggleGate(Level level, BlockPos clicked, List<BlockPos> post) {
+        post.stream().flatMap(part -> Direction.Plane.HORIZONTAL.stream().filter(side -> SteelGateBlock.runsAlong(level.getBlockState(part.relative(side)), side.getAxis())).map(part::relative))
+            .min(Comparator.comparingInt(clicked::distManhattan)).ifPresent(panel -> {
+                BlockState gate = level.getBlockState(panel);
+                ((SteelGateBlock) gate.getBlock()).toggle(level, panel, gate);
+            });
     }
 }

@@ -41,12 +41,13 @@ Built, in the package `zoo`. How players use it is in the [README](../README.md#
 | Steel gate | Panels that make one gate together, in any size. It rolls up into its top row, which stays. The owner chose this for the pens over doors that swing or slide |
 | Post lamp | Shines when it is dark outside, or with redstone |
 | Warning sign | On top of a post or on its side, with six pictures |
-| Clear glass, and panes of it | No visible edges between two blocks. For small live animals and for windows |
+| Clear glass, and panes of it | No visible edges between two blocks. Bulletproof: dinosaurs smash other glass, but not this. For small live animals and for windows |
 
 - 3 iron ingots make 16 posts. A pen of 48 x 48 blocks, 8 high, takes about 256 of them, so 48 ingots.
 - **Cables are real blocks** with a thin model, so they cost nothing to draw. Every one needs something to hold on to at both ends (`updateShape`). That is why a whole row goes when one is cut.
 - **On a slope** the lower post also strings cables that end at the ground, if the next post stands higher. Otherwise there would be a hole.
 - **A cable stops every body, no matter how small**, but no arrows and no items (`Bars`). Hunters do not see through it either, because vanilla asks the same shape.
+- Using a post opens and closes the gate next to it, because of an open gate there is hardly anything left to click.
 - **A gate knows where it should end up** (`OPENS`), and each panel whether it is open now (`OPEN`). So redstone may change its mind while it moves. The rows go one after the other, and a row waits while somebody is below it, also only with his tail.
 - **Its bars are only for the eye** (`SteelGateBlockEntity`, `SteelGateRenderer`): they follow the panels that are closed, so nothing has to be sent.
 - Everything is painted and written by `build_zoo_fence.py` in the tools folder. `HitTest_zoo_fence.java` tests it, and `ClientShow_zoo.java` makes pictures.
@@ -83,7 +84,7 @@ The station says when a pen is too small for somebody.
 ### To solve first
 
 1. **Bodies pass through walls**, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md#1-bodies-pass-through-walls). In a pen the middle of a dinosaur stays `bodyRadius()` away from the fence. That needs no new collision.
-2. **Blows go through walls.** `Striking` only looks at the distance. The fence and both kinds of glass have to stop them, in both directions.
+2. ~~Blows go through walls.~~ **Done** for everything solid, see [hiding in the README](../README.md#hiding).
 3. **Wild hunters hunt tame dinosaurs.** They do not see them through the fence, but they smell them. Whoever is in a closed pen is no prey, and does not hunt what walks by outside.
 4. **Raptors jump** onto ledges 2 blocks high and leap 3 blocks up (`Footing`, `Pouncing`). In a pen they never jump over the fence.
 

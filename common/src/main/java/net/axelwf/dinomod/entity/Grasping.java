@@ -250,8 +250,9 @@ public final class Grasping {
         Vec3 claws = claws();
         AABB area = new AABB(claws, claws).inflate(MARGIN * scale).expandTowards(0.0, -DEPTH * scale, 0.0).expandTowards(dinosaur.moved());
         boolean ridden = dinosaur.riding().rider() != null;
-        dinosaur.level().getEntitiesOfClass(LivingEntity.class, area, target -> canHold(target) && (ridden || dinosaur.canBite(target))).stream()
+        dinosaur.level().getEntitiesOfClass(LivingEntity.class, area, target -> canHold(target) && (ridden || dinosaur.canBite(target)) && dinosaur.cover().isInReach(target)).stream()
             .min(Comparator.comparingDouble(target -> target == dinosaur.getTarget() ? -1.0 : target.distanceToSqr(claws)))
+            .filter(dinosaur.cover()::letsHit)
             .ifPresent(target -> take(target, !ridden));
     }
 

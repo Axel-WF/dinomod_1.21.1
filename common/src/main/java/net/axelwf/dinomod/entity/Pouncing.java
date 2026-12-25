@@ -85,6 +85,7 @@ public final class Pouncing {
             && way.y <= pounce.maxRise() * dinosaur.getScale() && way.y >= -MAX_DROP
             && Mth.degreesDifferenceAbs(dinosaur.yBodyRot, yaw(way)) <= MAX_ANGLE
             && prey.getFluidHeight(FluidTags.WATER) <= dinosaur.paddleDepth()
+            && dinosaur.cover().isExposed(prey)
             && Leap.arcs(way, dinosaur.getGravity()).stream().anyMatch(this::isClear);
     }
 

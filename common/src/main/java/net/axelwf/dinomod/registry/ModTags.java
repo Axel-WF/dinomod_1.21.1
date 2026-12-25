@@ -36,6 +36,11 @@ public final class ModTags {
     /** What swimmers catch on the way and swallow whole. Vanilla's fish and those of other mods count without being in here. */
     public static final TagKey<EntityType<?>> FISH = TagKey.create(Registries.ENTITY_TYPE, DinoMod.id("fish"));
 
+    /** Glass that a dinosaur from the size of a raptor on breaks to get at somebody. That of the zoo is not among it. */
+    public static final TagKey<Block> SMASHED_BY_DINOSAURS = TagKey.create(Registries.BLOCK, DinoMod.id("smashed_by_dinosaurs"));
+    /** What dinosaurs see through although it is solid. */
+    public static final TagKey<Block> SEEN_THROUGH = TagKey.create(Registries.BLOCK, DinoMod.id("seen_through"));
+
     private ModTags() {
     }
 }

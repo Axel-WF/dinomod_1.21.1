@@ -8,7 +8,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
 
-/** Who a move gets that only gets one: a leap, a grab or a sting. */
+/** Who a move gets that only gets one: a leap, a grab or a sting. Nobody behind a wall, see {@link Cover}. */
 final class Victims {
     private Victims() {
     }
@@ -18,11 +18,12 @@ final class Victims {
         LivingEntity best = null;
         double closest = Double.POSITIVE_INFINITY;
         for (LivingEntity candidate : candidates) {
-            if (!isFair(dinosaur, candidate)) {
+            if (!isFair(dinosaur, candidate) || !dinosaur.cover().isInReach(candidate)) {
                 continue;
             }
             if (candidate == dinosaur.getTarget()) {
-                return candidate;
+                best = candidate;
+                break;
             }
             double away = distance.applyAsDouble(candidate);
             if (away < closest) {
@@ -30,7 +31,7 @@ final class Victims {
                 best = candidate;
             }
         }
-        return best;
+        return best != null && dinosaur.cover().letsHit(best) ? best : null;
     }
 
     /** The same for everybody in an area. */

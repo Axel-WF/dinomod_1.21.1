@@ -111,7 +111,7 @@ final class Ramming {
     void hitAll(AABB area, int ticks, double speed, Vec3 ahead) {
         for (LivingEntity target : dinosaur.level().getEntitiesOfClass(LivingEntity.class, area, dinosaur::canBite)) {
             Integer lastHit = lastHits.get(target);
-            if (running && (lastHit == null || ticks - lastHit >= HIT_INTERVAL)) {
+            if (running && (lastHit == null || ticks - lastHit >= HIT_INTERVAL) && dinosaur.cover().letsHit(target)) {
                 lastHits.put(target, ticks);
                 hit(target, speed, ahead);
             }

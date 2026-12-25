@@ -26,6 +26,7 @@ import net.axelwf.dinomod.entity.ai.HerdHomeGoal;
 import net.axelwf.dinomod.entity.ai.HerdTargetGoal;
 import net.axelwf.dinomod.entity.ai.Herding;
 import net.axelwf.dinomod.entity.ai.NestHomeGoal;
+import net.axelwf.dinomod.entity.ai.SearchGoal;
 import net.axelwf.dinomod.entity.ai.Pack;
 import net.axelwf.dinomod.entity.ai.TreeBreaker;
 import net.axelwf.dinomod.entity.hitbox.DinosaurPart;
@@ -266,6 +267,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private final Stealing stealing = new Stealing(this);
     private final Perching perching = new Perching(this);
     private final Striking striking = new Striking(this);
+    private final Cover cover = new Cover(this);
+    private final Searching searching = new Searching(this);
     private final Browsing browsing;
     private final Shaking shaking;
     private final Stations stations;
@@ -370,6 +373,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             goalSelector.addGoal(HERD_PRIORITY, new HerdHomeGoal(this));
             targetSelector.addGoal(NEST_PRIORITY, new GuardNestGoal(this));
             goalSelector.addGoal(HERD_PRIORITY, new NestHomeGoal(this));
+            goalSelector.addGoal(HERD_PRIORITY, new SearchGoal(this));
         }
     }
 
@@ -847,6 +851,20 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     public @Nullable Hide hide() {
         return null;
+    }
+
+    public Cover cover() {
+        return cover;
+    }
+
+    public Searching searching() {
+        return searching;
+    }
+
+    /** Also through glass. */
+    @Override
+    public boolean hasLineOfSight(Entity entity) {
+        return cover.sees(entity);
     }
 
     public Hiding hiding() {
@@ -2200,6 +2218,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             if (isActing()) {
                 tickAction();
             }
+            searching.tick();
             holding.tick();
             pouncing.tick();
             hiding.tick();
@@ -2400,7 +2419,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     }
 
     void biteOnce(LivingEntity target) {
-        if (!bitten.add(target) || !doHurtTarget(target)) {
+        if (hasBitten(target) || !cover.letsHit(target)) {
+            return;
+        }
+        bitten.add(target);
+        if (!doHurtTarget(target)) {
             return;
         }
         if (action().isWhip()) {
@@ -2680,7 +2703,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     /** Whether nothing goes on with it that has to be exact. */
     private boolean isCalm() {
-        return getTarget() == null && threat() == null && hurtTime == 0 && isAlive() && !isKnockedOut() && !isAirborne() && !isVehicle() && !isPassenger();
+        return getTarget() == null && threat() == null && searching.place() == null && hurtTime == 0 && isAlive() && !isKnockedOut() && !isAirborne() && !isVehicle() && !isPassenger();
     }
 
     /** For calm wild ones that no player gets to see, time runs {@link #UNSEEN_PACE} times slower. There may be a hundred of them around him. */

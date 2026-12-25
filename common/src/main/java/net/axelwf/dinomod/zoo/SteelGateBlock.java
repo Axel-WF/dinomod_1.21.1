@@ -163,9 +163,14 @@ public final class SteelGateBlock extends Block implements EntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide) {
-            move(level, panels(level, pos, state.getValue(AXIS)), !state.getValue(OPENS));
+            toggle(level, pos, state);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /** Opens or closes the whole gate that this panel belongs to. */
+    void toggle(Level level, BlockPos pos, BlockState state) {
+        move(level, panels(level, pos, state.getValue(AXIS)), !state.getValue(OPENS));
     }
 
     @Override

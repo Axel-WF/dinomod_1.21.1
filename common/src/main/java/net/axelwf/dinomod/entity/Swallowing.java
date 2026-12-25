@@ -91,8 +91,9 @@ public final class Swallowing {
 
     private void pick() {
         Vec3 mouth = dinosaur.grasping().mouth();
-        dinosaur.level().getEntitiesOfClass(LivingEntity.class, new AABB(mouth, mouth).inflate(gulp.margin() * dinosaur.getScale()), this::canSwallow).stream()
+        dinosaur.level().getEntitiesOfClass(LivingEntity.class, new AABB(mouth, mouth).inflate(gulp.margin() * dinosaur.getScale()), target -> canSwallow(target) && dinosaur.cover().isInReach(target)).stream()
             .min(Comparator.comparingDouble(target -> target == dinosaur.getTarget() ? -1.0 : target.distanceToSqr(mouth)))
+            .filter(dinosaur.cover()::letsHit)
             .ifPresent(target -> busy = dinosaur.grasping().take(target, false));
     }
 }
