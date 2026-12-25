@@ -1,5 +1,6 @@
 package net.axelwf.dinomod.entity;
 
+import java.util.Set;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
 
 /** One-off animations that play over standing, walking, running or sleeping. */
@@ -98,7 +99,21 @@ public enum DinosaurAction {
     FELL("fell", true),
     /** Picking a log up to carry it, and laying it down again. */
     LOAD("load", true),
-    UNLOAD("unload", true);
+    UNLOAD("unload", true),
+    /** Rearing up and coming down so hard that the ground shakes, see {@link Blow}. */
+    QUAKE("stomp", true, 36, 36),
+    /** The same as far as those on its back can hold on. */
+    QUAKE_RIDDEN("stomp_ridden", true, 36, 36),
+    /** Sweeping a long neck over the ground to one side. */
+    NECK_SWEEP_LEFT("neck_sweep_left", true, 14, 22),
+    NECK_SWEEP_RIGHT("neck_sweep_right", true, 14, 22),
+    /** Like {@link #TAIL_WHIP}, to one side only. */
+    TAIL_SWEEP_LEFT("tail_whip_left", true, 14, 19),
+    TAIL_SWEEP_RIGHT("tail_whip_right", true, 14, 19),
+    /** Like {@link #GRAZE}, for those whose animation of that name is for treetops. */
+    GRAZE_LOW("graze_low", true),
+    /** Tearing leaves out of a treetop, see {@link Browsing}. */
+    BROWSE("graze", true);
 
     /** When the body hits the ground while passing out. */
     public static final int FALL_IMPACT_TICK = 31;
@@ -156,7 +171,22 @@ public enum DinosaurAction {
 
     /** Whether it stops doing this for anything else. */
     public boolean isIdle() {
-        return this == GRAZE;
+        return this == GRAZE || this == GRAZE_LOW || this == BROWSE;
+    }
+
+    /** Ticks in which it pulls something off and chews it. */
+    Set<Integer> chewTicks() {
+        return switch (this) {
+            case GRAZE -> Set.of(31, 53, 75);
+            case GRAZE_LOW -> Set.of(66, 90);
+            case BROWSE -> Set.of(35, 48);
+            default -> Set.of();
+        };
+    }
+
+    /** When the last bite of those goes down. */
+    public int swallowTick() {
+        return this == GRAZE_LOW ? 90 : this == BROWSE ? 48 : 75;
     }
 
     /** Whether it chirps, hoots or growls to warn somebody. */
@@ -166,7 +196,7 @@ public enum DinosaurAction {
 
     /** Whether it hits what is behind it instead of what is in front. In a spin, that is what was in front before. */
     public boolean isWhip() {
-        return this == TAIL_WHIP || this == TAIL_WHIP_RUN || this == SPIN;
+        return this == TAIL_WHIP || this == TAIL_WHIP_RUN || this == SPIN || this == TAIL_SWEEP_LEFT || this == TAIL_SWEEP_RIGHT;
     }
 
     /** Whether this part of its body hurts what it touches. */
@@ -189,6 +219,10 @@ public enum DinosaurAction {
 
     public boolean bitesAt(int tick) {
         return tick >= firstBiteTick && tick <= lastBiteTick;
+    }
+
+    int firstBiteTick() {
+        return firstBiteTick;
     }
 
     /** The tick the jaws close, or -1 if this is not a bite. */

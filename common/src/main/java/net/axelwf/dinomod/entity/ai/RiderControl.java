@@ -57,7 +57,7 @@ public final class RiderControl {
         Physique.Agility agility = dinosaur.physique().agility();
         float ahead = Math.signum(rider.zza);
         float side = Math.signum(rider.xxa);
-        boolean walking = !dinosaur.isRooted() && (ahead != 0.0F || side != 0.0F);
+        boolean walking = !dinosaur.isRooted() && !dinosaur.stations().isAnyoneAsleep() && (ahead != 0.0F || side != 0.0F);
         float heading = rider.getYRot();
         if (walking && ahead >= 0.0F) {
             heading -= (float) Mth.atan2(side, ahead) * Mth.RAD_TO_DEG;

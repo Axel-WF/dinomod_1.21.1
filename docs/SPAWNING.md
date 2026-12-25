@@ -49,7 +49,7 @@ One look every 2 seconds per player, instead of vanilla's look into every chunk 
 2. **Does somebody come this time?** 30% of the looks in an empty land, but only one in 30 once half of the room is taken. So a herd you have killed is not replaced at once.
 3. **Pick a place,** 12 tries. Half of them are up to 16 blocks beyond sight, the other half closer by but hidden. For somebody who is travelling only ahead of him.
 4. **Pick a species** that lives in that biome, by weight.
-5. **Does it fit?** Natural ground (`dinomod:dinosaurs_appear_on`), no light from torches, room for its movement box, and even ground from head to tail (`SpawnPlaces`). Water that is deep enough for swimmers, and water close by for those at the shore.
+5. **Does it fit?** Natural ground (`dinomod:dinosaurs_appear_on`), no light from torches, room for its movement box, and even ground from head to tail (`SpawnPlaces`). Water that is deep enough for swimmers, and water close by for those at the shore. `open` is for giants: flat land without a tree from the chest to the tip of the tail, mostly open around that, nobody else that close, and never closer than 64 blocks to a player.
 6. **Place the group,** one animal per tick, so that a herd never causes a stutter (`ArrivingGroup`). From the third on, one in four is young, unless the rule says who comes with a [pair](#who-lives-where).
 
 - **Out of sight** means more than 160 blocks away (192 for the Argentavis), because the game does not show our dinosaurs any further, or outside of the view, or behind something. Never closer than 48 blocks.
@@ -63,6 +63,7 @@ Each species costs points, and around each player is room for 48 on land, 18 in 
 
 | | Points each |
 |---|---|
+| Brachiosaurus | 5 |
 | Tyrannosaurus, Spinosaurus, Megalodon, Mammoth | 3 |
 | Triceratops, Ankylosaurus, Stegosaurus, Allosaurus, Argentavis, Smilodon | 2 |
 | Parasaurolophus, Utahraptor, Pteranodon, Chimerarachne, Pulmonoscorpius | 1 |
@@ -104,6 +105,7 @@ One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs
 | Argentavis | Mountains, meadows, windswept hills | 1 to 2 | 3 |
 | Spinosaurus | Swamps, mangroves, jungles, rivers | 1 | 3 |
 | Megalodon | Deep oceans | 1 | 3 |
+| Brachiosaurus | Plains, savannas, only where the land is open | 2 to 4, and a young one with every third herd | 3 |
 | Tyrannosaurus | Forests, taigas, plains | 1, seldom 2 | 2 |
 | Pulmonoscorpius | Caves in every biome, only in the dark | 1 | 1 |
 
@@ -122,7 +124,7 @@ Mushroom islands have nobody yet, and in the snow there are only the Smilodon an
 |---|---|---|---|
 | `nest_small` | 2.7 blocks | 10 pixels high | Utahraptor, Pteranodon, Chimerarachne, Pulmonoscorpius, Compsognathus, later the Velociraptor |
 | `nest_medium` | 4.6 blocks | 15 pixels | Parasaurolophus, Triceratops, Ankylosaurus, Stegosaurus, Allosaurus, later the Carnotaurus |
-| `nest_large` | 7 blocks | 22 pixels | Tyrannosaurus, Spinosaurus, later the Giganotosaurus and the Brachiosaurus |
+| `nest_large` | 7 blocks | 22 pixels | Tyrannosaurus, Spinosaurus, Brachiosaurus, later the Giganotosaurus |
 
 - Each is a model of its own (`geo/block`, `textures/block`), made by `build_nest.py` in the tools folder. Scaling one model would make the pixels bigger or smaller than those of the dinosaurs.
 - **The four modes** are the bones `egg_1`, `egg_2` and `egg_3`, shown or hidden.

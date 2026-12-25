@@ -27,6 +27,7 @@ All of them are first values, to tune by eye and by playing.
 
 | Species | Time to grow | Newborn | 50% | Adult |
 |---|---|---|---|---|
+| Brachiosaurus | 3 hours | 4.0 blocks | 16.8 | 33.2 |
 | Tyrannosaurus | 2 hours | 5.2 blocks | 13.6 | 22.6 |
 | Spinosaurus | 2 hours | 6.4 | 16.4 | 27.0 |
 | Triceratops | 2 hours | 3.8 | 10.2 | 17.8 |
@@ -44,7 +45,7 @@ All of them are first values, to tune by eye and by playing.
 | Pteranodon, standing | 45 minutes | 1.7 | 4.2 | 6.4 |
 | Megalodon | 2 hours | about 6 | about 16 | 25.0 |
 
-- **Size:** 25% of the adult at birth, then in a straight line to 100%.
+- **Size:** 25% of the adult at birth, then in a straight line to 100%. A species can start smaller (`newbornSize`), like the Brachiosaurus with 14%.
 - **Health, damage and most torpor:** 10% at birth, then in a straight line. A newborn Tyrannosaurus has 20 health.
 - **Time to grow:** `growthMinutes` in `DinosaurSpecies.load`.
 - **Server setting:** the game rule `dinomodGrowthSpeed`, in percent. 100 is normal, 0 stops growing.

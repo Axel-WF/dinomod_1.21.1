@@ -1,6 +1,7 @@
 package net.axelwf.dinomod.spawning;
 
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
 import net.axelwf.dinomod.registry.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -26,6 +27,12 @@ final class SpawnPlaces {
     /** Share of its body that may still be over a hole or in a trunk. */
     private static final double TOLERANCE = 0.1;
     private static final double STEP = 1.5;
+    /** The same for {@link #isOpen}, and how close others may be there, as a share of both their sizes. */
+    private static final double OPEN_STEP = 2.0;
+    private static final double ELBOW_ROOM = 0.6;
+    /** How far next to its box nothing may stand, in blocks, and what share of the land further away may be trees or hills. */
+    private static final double FLANK = 0.5;
+    private static final double CROWDED = 0.3;
     /** How far the water may be from a shore. */
     private static final int SHORE = 24;
     private static final int SHORE_LOOKS = 16;
@@ -51,7 +58,7 @@ final class SpawnPlaces {
         int y = switch (place) {
             case WATER -> swimmingHeight(level, dinosaur, x, z);
             case CAVE -> caveFloor(level, column);
-            case LAND, SHORE -> groundHeight(level, x, z);
+            case LAND, SHORE, OPEN -> groundHeight(level, x, z);
         };
         if (y == Integer.MIN_VALUE) {
             return false;
@@ -64,6 +71,7 @@ final class SpawnPlaces {
             case CAVE -> hasRoomToMove(level, dinosaur);
             case LAND -> isLevel(level, dinosaur);
             case SHORE -> isLevel(level, dinosaur) && hasWater(level, x, z);
+            case OPEN -> isOpen(level, dinosaur);
         };
     }
 
@@ -121,6 +129,40 @@ final class SpawnPlaces {
         return bad <= looks * TOLERANCE;
     }
 
+    /**
+     * Whether the land under it is flat and bare, from its chest to the tip of its tail. Its neck is above everything. Most of what is around it
+     * has to be open as well, and nobody of its size may stand there.
+     */
+    private static boolean isOpen(ServerLevel level, DinosaurEntity dinosaur) {
+        double reach = dinosaur.bodyRadius();
+        for (DinosaurEntity other : ((DinosaurTracker) level).dinomod$dinosaurs()) {
+            if (other.position().subtract(dinosaur.position()).horizontalDistance() < (reach + other.bodyRadius()) * ELBOW_ROOM) {
+                return false;
+            }
+        }
+        Vec3 forward = dinosaur.forward();
+        double flank = dinosaur.getBbWidth() / 2.0 + FLANK;
+        int looks = 0;
+        int bad = 0;
+        for (double x = -reach; x <= reach; x += OPEN_STEP) {
+            for (double z = -reach; z <= reach; z += OPEN_STEP) {
+                if (x * x + z * z > reach * reach) {
+                    continue;
+                }
+                // With leaves, so that no treetop is in its face either.
+                int height = level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(dinosaur.getX() + x), Mth.floor(dinosaur.getZ() + z));
+                looks++;
+                if (Math.abs(height - dinosaur.getBlockY()) > UNEVEN) {
+                    if (Math.abs(x * forward.z - z * forward.x) < flank && x * forward.x + z * forward.z < flank) {
+                        return false;
+                    }
+                    bad++;
+                }
+            }
+        }
+        return bad <= looks * CROWDED;
+    }
+
     private static boolean hasWater(ServerLevel level, int x, int z) {
         for (int look = 0; look < SHORE_LOOKS; look++) {
             int waterX = x + Mth.nextInt(level.random, -SHORE, SHORE);
@@ -150,7 +192,7 @@ final class SpawnPlaces {
         }
         int tracked = dinosaur.getType().clientTrackingRange() * 16;
         Vec3 middle = dinosaur.position().add(0.0, dinosaur.getBbHeight() * 0.5, 0.0);
-        Vec3 top = dinosaur.position().add(0.0, dinosaur.getBbHeight() * 1.2, 0.0);
+        Vec3 top = dinosaur.position().add(0.0, Math.max(dinosaur.getBbHeight() * 1.2, dinosaur.getEyeHeight()), 0.0);
         for (ServerPlayer player : level.players()) {
             Vec3 eye = player.getEyePosition();
             Vec3 way = middle.subtract(eye);

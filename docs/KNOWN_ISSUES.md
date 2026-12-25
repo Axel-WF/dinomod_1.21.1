@@ -20,6 +20,8 @@ Two giants do not stop each other, so they end up with their heads next to each 
 
 **What we want:** a stomp or tail attack for targets that are too close. The Parasaurolophus has both: `DinosaurAction.STOMP` and `Attacks.Whip`. The Ankylosaurus hits in front and behind, but steps aside first when somebody stands closer than 3 blocks to his middle.
 
+The Brachiosaurus has no such gap: his stomp hits what stands between the neck and the tail.
+
 ## 3. Deep water is safe from most dinosaurs
 
 **Status:** by design. Only the Spinosaurus follows a player into a lake, and dives after them, and only the Megalodon lives there. The others do not enter water more than 1 block deep by choice.

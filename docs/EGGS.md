@@ -14,7 +14,7 @@
 
 | Species | Egg | Minutes | Moisture |
 |---|---|---|---|
-| Tyrannosaurus | large | 60 | 40 to 70 |
+| Tyrannosaurus, Brachiosaurus | large | 60 | 40 to 70 |
 | Spinosaurus | large | 60 | 60 to 90 |
 | Triceratops, Ankylosaurus, Stegosaurus | medium | 60 | 40 to 70 |
 | Allosaurus, Argentavis | medium | 45 | 40 to 70 |

@@ -36,6 +36,7 @@ For an adult. Trophies only drop when a player or his dinosaur made the kill.
 | Pulmonoscorpius | 1 to 3 | | | | 1 to 2 spider eyes, 1 venom | 1 stinger |
 | Compsognathus | 0 to 1 | | | | 0 to 2 feathers | quill, 33% |
 | Smilodon | 3 to 5 | | | 1 to 3 | 1 to 3 leather | 1 to 2 saber teeth |
+| Brachiosaurus | 24 to 32 | 5 to 7 | 9 to 12 | 10 to 14 | | 1 crest |
 | Mammoth | 10 to 14 | 2 to 3 | 3 to 5 | 4 to 6 | 3 to 5 leather, 3 to 6 brown wool | 1 to 2 tusks |
 
 ## How it works

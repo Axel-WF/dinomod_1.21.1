@@ -19,8 +19,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 /** How far a dinosaur has grown up, and how big and strong that makes it. Only goes on while it is loaded. */
 public final class Growth {
     private static final ResourceLocation MODIFIER = DinoMod.id("growth");
-    /** What a newborn has of an adult's size, strength and stamina. */
-    private static final float NEWBORN_SIZE = 0.25F;
+    /** What a newborn has of an adult's strength and stamina. */
     private static final float NEWBORN_STRENGTH = 0.1F;
     private static final float NEWBORN_STAMINA = 0.5F;
     /** What it does to its sounds. */
@@ -96,7 +95,7 @@ public final class Growth {
             return;
         }
         float next = Math.min(share() + pending, 1.0F);
-        hasRoom = makeRoom(Mth.lerp(next, NEWBORN_SIZE, 1.0F) / size());
+        hasRoom = makeRoom(Mth.lerp(next, dinosaur.newbornSize(), 1.0F) / size());
         if (!hasRoom) {
             nextTry = dinosaur.tickCount + ROOM_INTERVAL;
             return;
@@ -188,7 +187,7 @@ public final class Growth {
     }
 
     private float size() {
-        return part(NEWBORN_SIZE);
+        return part(dinosaur.newbornSize());
     }
 
     /** How fast it flies and dives compared to an adult. */

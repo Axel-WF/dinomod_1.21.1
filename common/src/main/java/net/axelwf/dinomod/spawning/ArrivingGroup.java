@@ -13,6 +13,8 @@ final class ArrivingGroup {
     /** How far from the first one the others stand, in widths of their bodies. */
     private static final double SPREAD = 2.0;
     private static final double MORE_SPREAD = 1.2;
+    private static final double GIANT_SPREAD = 0.65;
+    private static final int GIANT_TRIES = 50;
     /** Without young ones of its own in the rule, some are young in groups of at least this many. */
     private static final int FAMILY = 3;
     private static final float YOUNG_CHANCE = 0.25F;
@@ -67,9 +69,11 @@ final class ArrivingGroup {
     }
 
     private boolean settle(DinosaurEntity dinosaur) {
-        for (int i = 0; i < TRIES; i++) {
+        for (int i = 0; i < (rule.place() == SpawnRule.Place.OPEN ? GIANT_TRIES : TRIES); i++) {
             double angle = level.random.nextDouble() * Math.PI * 2.0;
-            double distance = dinosaur.getBbWidth() * (SPREAD + MORE_SPREAD * placed * level.random.nextDouble());
+            // Giants keep as far apart as they are long.
+            double unit = rule.place() == SpawnRule.Place.OPEN ? dinosaur.bodyRadius() * GIANT_SPREAD : dinosaur.getBbWidth();
+            double distance = unit * (SPREAD + MORE_SPREAD * placed * level.random.nextDouble());
             BlockPos place = BlockPos.containing(first.getX() + Math.cos(angle) * distance, first.getY(), first.getZ() + Math.sin(angle) * distance);
             double nearest = rule.place().nearest();
             if (SpawnPlaces.settle(level, dinosaur, rule.place(), place) && (settled ? SpawnPlaces.isAway(level, dinosaur, nearest) : SpawnPlaces.isHidden(level, dinosaur, nearest))) {

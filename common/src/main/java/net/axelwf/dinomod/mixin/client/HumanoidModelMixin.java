@@ -29,8 +29,8 @@ abstract class HumanoidModelMixin {
         if (entity instanceof AbstractClientPlayer) {
             head.zRot = 0.0F;
         }
-        if (entity.getVehicle() instanceof DinosaurEntity dinosaur && dinosaur.grasping().holdsUpright(entity)) {
-            // Nobody sits in a trunk.
+        if (entity.getVehicle() instanceof DinosaurEntity dinosaur && (dinosaur.grasping().holdsUpright(entity) || dinosaur.stations().isInBed(entity))) {
+            // Nobody sits in a trunk or in a bed.
             ((HumanoidModel<?>) (Object) this).riding = false;
         }
     }

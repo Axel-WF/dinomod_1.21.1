@@ -110,6 +110,8 @@ public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLoca
         LAND,
         /** Land with water close by. */
         SHORE,
+        /** Flat and mostly open land, without a tree or another dinosaur where its body is. For giants. */
+        OPEN,
         /** Under water, where that is deep enough. */
         WATER,
         /** The dark below the surface. Only while a player is down there as well. */
@@ -117,7 +119,7 @@ public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLoca
 
         /** Closer to a player than this nobody appears, in blocks. Rock hides more than a hill does, and nobody gets far in a cave. */
         double nearest() {
-            return this == CAVE ? 24.0 : 48.0;
+            return this == CAVE ? 24.0 : this == OPEN ? 64.0 : 48.0;
         }
 
         @Override

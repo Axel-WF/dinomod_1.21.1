@@ -41,7 +41,7 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 | 12 | Triceratops (in the mod) | Late Cretaceous | 8.5 m | 1.9x | **16.2 blocks** | Tank, charges, protects its herd |
 | 13 | Stegosaurus (in the mod) | Late Jurassic | 9 m | 1.9x | **17.1 blocks** | Tail spikes, back plates block arrows |
 | 14 | Ankylosaurus (in the mod) | Late Cretaceous | 8 m | 1.9x | **15.2 blocks** | Mines ore with its tail |
-| 15 | Brachiosaurus | Late Jurassic | 22 m | 1.9x | **41.8 blocks** | Walking base, rare, open plains only |
+| 15 | Brachiosaurus (in the mod) | Late Jurassic | 22 m | 1.5x | **33 blocks**, 23 high | Walking base with four seats, chest, furnace, crafting table and bed. Eats from treetops. Rare, open plains only |
 | 16 | Parasaurolophus (in the mod) | Late Cretaceous | 9 m | 1.1x | **10.0 blocks** | First mount, warns of predators |
 | 17 | Therizinosaurus | Late Cretaceous | 10 m | 1.9x | **19.0 blocks** | Harvests with its claws, very territorial |
 | 18 | Pachycephalosaurus | Late Cretaceous | 4.5 m | 1.9x | **8.6 blocks** | Headbutt that stuns |
