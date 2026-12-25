@@ -781,7 +781,7 @@ public final class SimpleAnimals {
 
     private static SimpleAnimal keichousaurus() {
         return new SimpleAnimal.Builder("keichousaurus", 0.45F)
-            .box(0.9F, 0.55F, 0.42F, 1.0F)
+            .box(0.9F, 0.55F, 0.5F, 1.0F)
             .strides(0.34F, 0.57F, 1.6F)
             .moves(0.13, 1.5F, 16.0F)
             .body(0.31F, 0.2F, 3.6F)
@@ -794,7 +794,7 @@ public final class SimpleAnimals {
                 natural(look(FERN, CREAM, FOREST, OCHRE, AMBER), 45),
                 natural(look(FAWN, IVORY, WALNUT, RUST, GOLD), 35),
                 natural(look(STEEL, WHITE, NAVY, YELLOW, ORANGE), 20))))
-            .dives(new Dive(new FreeMotion(1.4F, 3.5F, 0.4F, 5.0F, 5.0F, 2.0F, 170.0F, 130.0F), 1.6F, 0.03F, 0.14F, 0.82F, 0.3F, 1.5F, 1.0F, false))
+            .dives(new Dive(new FreeMotion(1.4F, 3.5F, 0.4F, 5.0F, 5.0F, 2.0F, 170.0F, 130.0F), 1.6F, 0.03F, 0.14F, 0.88F, 0.3F, 1.5F, 1.0F, false))
             .staysDeep()
             .basks()
             .sounds(SoundEvents.FROG_STEP, new SimpleAnimal.Voice(SoundEvents.TURTLE_AMBIENT_LAND, SoundEvents.TURTLE_HURT_BABY, SoundEvents.TURTLE_DEATH_BABY, 1.4F))
