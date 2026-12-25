@@ -1,7 +1,5 @@
 package net.axelwf.dinomod.entity;
 
-import java.util.HashMap;
-import java.util.Map;
 import net.axelwf.dinomod.entity.ai.DinosaurMoveControl;
 import net.axelwf.dinomod.entity.ai.DinosaurNavigation;
 import net.axelwf.dinomod.entity.hitbox.DinosaurPart;
@@ -11,14 +9,9 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -45,16 +38,9 @@ public final class Charging {
     private static final double SPEED_SMOOTHING = 0.4;
     /** The rider's game moves on for a moment before it hears about a wall. */
     private static final double WALL_WARNING_TICKS = 2.0;
-    /** How long it takes until it can hit the same one again. */
-    private static final int HIT_INTERVAL = 20;
     /** How far around the body it hits, in blocks. */
     private static final double BODY_MARGIN = 0.5;
-    /** Width times width times height, in cubic blocks. A zombie has 0.7, a cow 1.1, a Utahraptor 2, an iron golem 5 and a Tyrannosaurus 60. */
-    private static final float MEDIUM_BULK = 1.5F;
-    private static final float HUGE_BULK = 20.0F;
     private static final float MEDIUM_SLOWDOWN = 0.35F;
-    /** How long the ones that are too big to push stagger. */
-    private static final int STAGGER_TICKS = 40;
     private static final int DUST_INTERVAL = 2;
     /** Ticks into scraping at which the ground flies. */
     private static final int SCRAPE_FROM = 4;
@@ -64,7 +50,7 @@ public final class Charging {
 
     private final DinosaurEntity dinosaur;
     private final @Nullable Charge charge;
-    private final Map<LivingEntity, Integer> lastHits = new HashMap<>();
+    private final @Nullable Ramming ramming;
     /** Whether the rider holds the key. */
     private boolean wanted;
     /** Whether it still has to start, because it was busy when the key went down. */
@@ -82,6 +68,7 @@ public final class Charging {
     Charging(DinosaurEntity dinosaur, @Nullable Charge charge) {
         this.dinosaur = dinosaur;
         this.charge = charge;
+        this.ramming = charge == null ? null : new Ramming(dinosaur, charge.speed(), charge.minDamage(), charge.maxDamage(), 1.0, this::reactTo);
     }
 
     /** Whether its species does this at all, it is old enough, and it has what it takes. */
@@ -137,7 +124,7 @@ public final class Charging {
     }
 
     private void run() {
-        lastHits.clear();
+        ramming.start();
         ticks = 0;
         speed = dinosaur.moved().horizontalDistance();
         heading = dinosaur.getYRot();
@@ -276,64 +263,25 @@ public final class Charging {
     }
 
     private void hitEveryone() {
-        hitAll(dinosaur.getBoundingBox().inflate(BODY_MARGIN));
+        ramming.hitAll(dinosaur.getBoundingBox().inflate(BODY_MARGIN), ticks, speed, dinosaur.forward());
         for (DinosaurPart part : dinosaur.parts()) {
             if (part.region().strikes()) {
-                hitAll(part.getBoundingBox().inflate(dinosaur.physique().biteMargin() * dinosaur.getScale()));
+                ramming.hitAll(part.getBoundingBox().inflate(dinosaur.physique().biteMargin() * dinosaur.getScale()), ticks, speed, dinosaur.forward());
             }
         }
     }
 
-    private void hitAll(AABB area) {
-        for (LivingEntity target : dinosaur.level().getEntitiesOfClass(LivingEntity.class, area, dinosaur::canBite)) {
-            Integer lastHit = lastHits.get(target);
-            if (isActive() && (lastHit == null || ticks - lastHit >= HIT_INTERVAL)) {
-                lastHits.put(target, ticks);
-                hit(target);
-            }
-        }
-    }
-
-    private void hit(LivingEntity target) {
-        float power = (float) Math.min(speed * TICKS_PER_SECOND / charge.speed(), 1.0);
-        DamageSource source = dinosaur.damageSources().mobAttack(dinosaur);
-        boolean shielded = target.isDamageSourceBlocked(source);
-        if (!target.hurt(source, Mth.lerp(power, charge.minDamage(), charge.maxDamage()) * dinosaur.might().damage()) && !shielded) {
-            return;
-        }
-        dinosaur.setLastHurtMob(target);
-        dinosaur.playSound(SoundEvents.GOAT_RAM_IMPACT, 1.5F + 2.0F * power, 0.55F);
-        float bulk = target.getBbWidth() * target.getBbWidth() * target.getBbHeight();
-        if (bulk >= HUGE_BULK) {
-            stagger(target);
+    private boolean reactTo(Ramming.Weight weight) {
+        if (weight == Ramming.Weight.HUGE) {
             stop();
             slowDown(STOPPED_EVENT);
-            return;
+            return false;
         }
-        boolean medium = bulk >= MEDIUM_BULK;
-        push(target, power, medium);
         dinosaur.perform(DinosaurAction.TOSS);
-        if (medium) {
+        if (weight == Ramming.Weight.MEDIUM) {
             slowDown(SLOWED_EVENT);
         }
-    }
-
-    /** Out of the way, to the side it stands on. */
-    private void push(LivingEntity target, float power, boolean medium) {
-        Vec3 ahead = dinosaur.forward();
-        Vec3 right = new Vec3(-ahead.z, 0.0, ahead.x);
-        double side = target.position().subtract(dinosaur.position()).dot(right) < 0.0 ? -1.0 : 1.0;
-        Vec3 way = right.scale(side * (medium ? 0.5 : 0.9)).add(ahead.scale(medium ? 0.7 : 0.4)).scale(0.4 + 0.8 * power).add(0.0, medium ? 0.3 : 0.4 + 0.3 * power, 0.0);
-        target.setDeltaMovement(target.getDeltaMovement().add(way.scale(1.0 - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE))));
-        target.hurtMarked = !(target instanceof Player player && player.getAbilities().flying);
-    }
-
-    /** Too big to move, but not to feel it. */
-    private static void stagger(LivingEntity target) {
-        target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, STAGGER_TICKS, 3, false, false));
-        if (target instanceof DinosaurEntity other && other.action().isAttack()) {
-            other.start(DinosaurAction.NONE);
-        }
+        return true;
     }
 
     private void throwDust(int amount) {
