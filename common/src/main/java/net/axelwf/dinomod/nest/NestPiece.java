@@ -138,6 +138,10 @@ public final class NestPiece extends StructurePiece {
             NestBlock block = ModBlocks.NESTS.get(size).get();
             block.parts().forEach((offset, state) -> {
                 put(nest.offset(offset), state);
+                if (!offset.equals(BlockPos.ZERO) && box.isInside(nest.offset(offset))) {
+                    // The game expects data for each of them, and would warn about all but the middle.
+                    level.getChunk(nest.offset(offset)).removeBlockEntity(nest.offset(offset));
+                }
                 for (int up = 1; up <= 3; up++) {
                     put(nest.offset(offset).above(up), Blocks.AIR.defaultBlockState());
                 }
