@@ -175,6 +175,7 @@ They are in `tools\baby_<species>`.
 | Megaloceros | 1.5 | 2.7 | 0.84 | 1 | 1 | 0.8 | Ears 2.4. Long legs on purpose |
 | Deinosuchus | 1.6 | 3.7 | 1 | 0.8 | 0.79 | 0.55 | `newbornSize` 0.1, so it is 2 blocks long. Snout 1.1, its halves 1.05 (`upper_jaw`) and 1.03 (`jaw_front`), lower jaw 1.48, brows 2.2 with ridges 1.6 or it looks angry, fangs 0.4 to 0.45, plates 0.5. Head raised by 10 |
 | Brachiosaurus | 2.3 | 3.0 | 0.62 | 0.66, `foot` 0.8 | 0.706, `hand` 0.8 | 0.62 | `newbornSize` 0.14 instead of 0.25, so it is 2 blocks high |
+| Quetzalcoatlus | 1.45 | 2.0 | 0.85 | 0.8 | 0.854 (wings) | 0.85 | Beak 0.75 (`snout` and `jaw_front`), crest 0.7. `newbornSize` 0.16 |
 | Megalodon | 1.25 | 1.7 | 1, `neck_upper` 1.12 | | | 0.85 | Back fin 0.8, side fins 0.85 |
 
 The Ankylosaurus follows what fossils show: young ones of his relative Pinacosaurus had a nearly smooth back and no club yet. So you can see how old he is by his spikes, and he grows into his weapon.

@@ -52,7 +52,7 @@ One look every 2 seconds per player, instead of vanilla's look into every chunk 
 5. **Does it fit?** Natural ground (`dinomod:dinosaurs_appear_on`), no light from torches, room for its movement box, and even ground from head to tail (`SpawnPlaces`). Water that is deep enough for swimmers, and water close by for those at the shore. `shallows` is for those that live in rivers and swamps: at least 2 blocks of water at any depth, and nothing but water or a low bank from head to tail. `open` is for giants: natural ground from head to tail that slopes by a few blocks at most, no giant tree, water or building there, nobody else that close, and never closer than 64 blocks to a player. Small trees do not matter, they fall as soon as he is there. The members of such a herd stand 22 to 38 blocks from the first one.
 6. **Place the group,** one animal per tick, so that a herd never causes a stutter (`ArrivingGroup`). From the third on, one in four is young, unless the rule says who comes with a [pair](#who-lives-where).
 
-- **Out of sight** means more than 160 blocks away (192 for the Argentavis and the Brachiosaurus, 96 for the Compsognathus), because the game does not show our dinosaurs any further, or outside of the view, or behind something. Never closer than 48 blocks.
+- **Out of sight** means more than 160 blocks away (192 for the Argentavis and the Brachiosaurus, 224 for the Quetzalcoatlus, 96 for the Compsognathus), because the game does not show our dinosaurs any further, or outside of the view, or behind something. Never closer than 48 blocks.
 - **Only beyond sight ahead of a traveller.** Where he cannot see them alone would mostly be behind him, and then on a trip of 2 km nobody is around half of the time.
 - **Caves have a search of their own,** for as long as the player is somewhere without any daylight. Every second look goes there, with 60 tries instead of 12, because only 2 to 7 of 100 places in a cave fit: 24 to 72 blocks away, up to 24 higher or lower than him, completely dark, a natural floor (`dinomod:cave_dinosaurs_appear_on`), and a block of room on all sides. The other half keeps the land above alive.
 - It respects `doMobSpawning`, and works the same with the vanilla mobs on or off.
@@ -64,7 +64,7 @@ Each species costs points, and around each player is room for 48 on land, 18 in 
 | | Points each |
 |---|---|
 | Brachiosaurus | 5 |
-| Tyrannosaurus, Spinosaurus, Megalodon, Mammoth, Deinosuchus | 3 |
+| Tyrannosaurus, Spinosaurus, Megalodon, Mammoth, Deinosuchus, Quetzalcoatlus | 3 |
 | Triceratops, Ankylosaurus, Stegosaurus, Allosaurus, Argentavis, Smilodon | 2 |
 | Megaloceros | 1.5 |
 | Parasaurolophus, Utahraptor, Pteranodon, Chimerarachne, Pulmonoscorpius | 1 |
@@ -105,6 +105,7 @@ One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs
 | Chimerarachne | Caves in every biome, only in the dark | 1 | 5 |
 | Allosaurus | Savannas, forests, badlands, redwood forests | 2 to 3 | 3 |
 | Argentavis | Mountains, meadows, windswept hills | 1 to 2 | 3 |
+| Quetzalcoatlus | Plains, savannas, swamps, beaches, rivers, only in open land | 1 to 2 | 2 |
 | Spinosaurus | Swamps, mangroves, jungles, rivers | 1 | 3 |
 | Megalodon | Deep oceans | 1 | 3 |
 | Deinosuchus | Swamps, mangroves, rivers, in the water | 1 | 2 |
@@ -131,7 +132,7 @@ Mushroom islands have nobody yet, and in snowy plains there are only the Smilodo
 |---|---|---|---|
 | `nest_small` | 2.7 blocks | 10 pixels high | Utahraptor, Pteranodon, Chimerarachne, Pulmonoscorpius, Compsognathus, later the Velociraptor |
 | `nest_medium` | 4.6 blocks | 15 pixels | Parasaurolophus, Triceratops, Ankylosaurus, Stegosaurus, Allosaurus, Argentavis, later the Carnotaurus |
-| `nest_large` | 7 blocks | 22 pixels | Tyrannosaurus, Spinosaurus, Deinosuchus, Brachiosaurus, later the Giganotosaurus |
+| `nest_large` | 7 blocks | 22 pixels | Tyrannosaurus, Spinosaurus, Deinosuchus, Brachiosaurus, Quetzalcoatlus, later the Giganotosaurus |
 
 - Each is a model of its own (`geo/block`, `textures/block`), made by `build_nest.py` in the tools folder. Scaling one model would make the pixels bigger or smaller than those of the dinosaurs.
 - **The four modes** are the bones `egg_1`, `egg_2` and `egg_3`, shown or hidden.
@@ -160,7 +161,7 @@ Built. Each species has a file in `data/dinomod/worldgen/structure` (`NestStruct
 
 | Spot | Where | Species |
 |---|---|---|
-| `open` | Flat and dry, with worn ground around it | Triceratops, Parasaurolophus, Stegosaurus, Brachiosaurus, Tyrannosaurus |
+| `open` | Flat and dry, with worn ground around it | Triceratops, Parasaurolophus, Stegosaurus, Brachiosaurus, Tyrannosaurus, Quetzalcoatlus |
 | `hidden` | Behind a hollow trunk and bushes | Utahraptor, Compsognathus |
 | `rocks` | Next to boulders. In hot springs next to a warm pool, in the bone desert between the ribs of a giant | Ankylosaurus, Allosaurus, Pulmonoscorpius, Stegosaurus in hot springs |
 | `waterside` | On the bank of a river or a swamp, at most 3 blocks above the water, with sugar cane and driftwood | Spinosaurus, Deinosuchus |
@@ -170,15 +171,15 @@ Built. Each species has a file in `data/dinomod/worldgen/structure` (`NestStruct
 
 | Biomes | Nests |
 |---|---|
-| Plains, fern prairie | Triceratops, Parasaurolophus, Stegosaurus, Brachiosaurus, Tyrannosaurus |
+| Plains, fern prairie | Triceratops, Parasaurolophus, Stegosaurus, Brachiosaurus, Tyrannosaurus, Quetzalcoatlus |
 | Forests, ginkgo grove | Parasaurolophus, Stegosaurus, Utahraptor, Compsognathus, Allosaurus, Tyrannosaurus |
 | Redwood forest | The same without the Compsognathus, and the Tyrannosaurus is common |
 | Taiga | Parasaurolophus, Utahraptor, Tyrannosaurus |
-| Savannas | Triceratops, Stegosaurus, Ankylosaurus, Allosaurus, Utahraptor, Brachiosaurus |
+| Savannas | Triceratops, Stegosaurus, Ankylosaurus, Allosaurus, Utahraptor, Brachiosaurus, Quetzalcoatlus |
 | Araucaria highlands | Argentavis, Stegosaurus, Allosaurus |
 | Jungles | Utahraptor, Compsognathus, Spinosaurus at rivers |
 | Misty valley | Pteranodon, Utahraptor |
-| Swamps, floodplain | Spinosaurus, Deinosuchus, Parasaurolophus |
+| Swamps, floodplain | Spinosaurus, Deinosuchus, Parasaurolophus, Quetzalcoatlus |
 | Rivers | Spinosaurus and Deinosuchus, on the bank of any other biome |
 | Stony shore | Pteranodon |
 | Windswept hills, volcanic land | Argentavis, Pteranodon, Ankylosaurus |

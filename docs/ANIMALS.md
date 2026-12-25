@@ -71,7 +71,7 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 | # | Animal | Lived in | Real size | Scale | Size in game | Role |
 |---|---|---|---|---|---|---|
 | 32 | Pteranodon (in the mod) | Late Cretaceous | 6 m wingspan | 1.9x | **11.4 blocks** wingspan | First flying mount |
-| 33 | Quetzalcoatlus | Late Cretaceous | 10.5 m wingspan | 1.9x | **20.0 blocks** wingspan | Slow flying cargo |
+| 33 | Quetzalcoatlus (in the mod) | Late Cretaceous | 10.5 m wingspan | 1.9x | **20.0 blocks** wingspan, 10 high | Flying truck: three seats, a chest, and other dinosaurs in a net. Slow, but flies the farthest |
 | 34 | Dimorphodon | Early Jurassic | 1.55 m wingspan, 1 m long | 3x | **4.7 blocks** wingspan, 3 long | Small flying attack pet |
 | 35 | Mosasaurus | Late Cretaceous | 12 m | 1.9x | **22.8 blocks** | Ocean apex |
 | 36 | Megalodon (in the mod) | Miocene to Pliocene | 24.3 m | 1x | **25.0 blocks** | Giant shark, smells blood from far away, rival of the Mosasaurus |

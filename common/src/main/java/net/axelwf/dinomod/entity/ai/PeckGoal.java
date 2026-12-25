@@ -46,9 +46,10 @@ public final class PeckGoal extends HuntGoal {
         Vec3 place = target.position().add(targetVelocity().scale(dinosaur.swallowing().pickTick()));
         double distance = distance(place);
         if (distance > peck.max()) {
-            charge(target, point);
+            // Not to its closest part: a tail in front of its mouth is no reason to stop.
+            charge(target, target.position());
         } else if (distance < peck.min()) {
-            corner(target, point);
+            corner(target, target.position());
         } else {
             navigation().stop();
             if (dinosaur.turnTowards(place) <= MAX_ANGLE) {

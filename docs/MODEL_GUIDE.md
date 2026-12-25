@@ -140,6 +140,7 @@ The game hides and scales bones. See `examples/mega_sexes.png`.
 | Woolly mammoth | 176 with the tusks, shoulder 91 | 126 | 233 | 512 x 1024 | 1024 x 2048 |
 | Megaloceros | 108, antlers 132 wide (shown at scale 0.7) | 125 | 210 | 512 x 512 | 1024 x 1024 |
 | Brachiosaurus | 531 | 77 | 279 | 1024 x 1024 | 1024 x 1024 |
+| Quetzalcoatlus | 322 from wing tip to wing tip, 166 high | 127 | 244 | 512 x 512 | 1024 x 1024 |
 | Deinosuchus | 323 (shown at scale 1.2) | 125 | 304 | 512 x 1024 | 1024 x 2048 |
 
 More cubes are fine where they carry shape: body, limbs, head. Save them on large flat parts.
@@ -245,7 +246,7 @@ Names, lengths and key moments are fixed, because all species share the code. Th
 
 - A model of its own with bones named like the dinosaur's. Straps go around the body, follow its steps and never float.
 - Its own character: the Spinosaurus has rope, shells, a bone handle and a river-blue blanket.
-- **Never repeat a theme.** Taken so far: war (Triceratops), mining (Ankylosaurus), travel (Parasaurolophus, Argentavis), cave riding (Chimerarachne), hunting (Allosaurus), archery (Stegosaurus), poison brewing (Pulmonoscorpius), a thief's basket (Compsognathus), mountain climbing (Smilodon, `examples/smilo_saddle_close.png`), a lumberjack's bench for two (mammoth), a swamp fisher's seat with a lantern (Deinosuchus), a royal caparison with silver bells (Megaloceros) and a travelling camp for four (Brachiosaurus).
+- **Never repeat a theme.** Taken so far: war (Triceratops), mining (Ankylosaurus), travel (Parasaurolophus, Argentavis), cave riding (Chimerarachne), hunting (Allosaurus), archery (Stegosaurus), poison brewing (Pulmonoscorpius), a thief's basket (Compsognathus), mountain climbing (Smilodon, `examples/smilo_saddle_close.png`), a lumberjack's bench for two (mammoth), a swamp fisher's seat with a lantern (Deinosuchus), a royal caparison with silver bells (Megaloceros), a travelling camp for four (Brachiosaurus) and a feathered Aztec throne with a sun disc (Quetzalcoatlus).
 - A sloping back needs a wedge under a level seat. If there is hair that can be shorn, test the saddle with and without it.
 - It must stand out on light and dark coats. Its item icon shows the same colors.
 - **Let the shape come from what he does.** The Triceratops charges, so he has a war saddle: a high backrest, horns to hold on to, footrests, shields and a roll of hay.

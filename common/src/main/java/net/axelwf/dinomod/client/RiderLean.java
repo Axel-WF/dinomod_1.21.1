@@ -22,7 +22,7 @@ public final class RiderLean {
             return;
         }
         float facing = Mth.PI - Mth.rotLerp(partialTick, dinosaur.yBodyRotO, dinosaur.yBodyRot) * Mth.DEG_TO_RAD;
-        Quaternionf tilt = new Quaternionf().rotateY(facing).mul(dinosaur.riding().lean(partialTick)).rotateY(-facing);
+        Quaternionf tilt = new Quaternionf().rotateY(facing).mul(dinosaur.riding().lean(rider, partialTick)).rotateY(-facing);
         float seat = (float) rider.getVehicleAttachmentPoint(dinosaur).y / scale;
         stack.rotateAround(tilt, 0.0F, seat, 0.0F);
         // Player models are drawn upside down and facing the other way.

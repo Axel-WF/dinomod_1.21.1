@@ -14,8 +14,14 @@ import org.joml.Vector3f;
  * @param lowBiteHeight targets that do not stand taller than this are bitten at the ground
  * @param dismountDistance how far from its centre a rider gets off. That is next to its legs
  * @param cameraDistance how far the third person camera stays away
+ * @param seatBones the bone each seat moves with, for a saddle whose parts sit on several of them
  */
-public record Mount(String bone, List<Vector3f> seats, float walkSpeed, float runSpeed, BiteArea bite, float lowBiteHeight, float dismountDistance, float cameraDistance) {
+public record Mount(String bone, List<Vector3f> seats, float walkSpeed, float runSpeed, BiteArea bite, float lowBiteHeight, float dismountDistance, float cameraDistance, List<String> seatBones) {
+    /** With all of its seats on the same bone as the saddle. */
+    public Mount(String bone, List<Vector3f> seats, float walkSpeed, float runSpeed, BiteArea bite, float lowBiteHeight, float dismountDistance, float cameraDistance) {
+        this(bone, seats, walkSpeed, runSpeed, bite, lowBiteHeight, dismountDistance, cameraDistance, seats.stream().map(seat -> bone).toList());
+    }
+
     /** With one seat. */
     public Mount(String bone, Vector3f seat, float walkSpeed, float runSpeed, BiteArea bite, float lowBiteHeight, float dismountDistance, float cameraDistance) {
         this(bone, List.of(seat), walkSpeed, runSpeed, bite, lowBiteHeight, dismountDistance, cameraDistance);

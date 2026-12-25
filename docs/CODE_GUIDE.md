@@ -4,7 +4,7 @@ The step after [MODEL_GUIDE.md](MODEL_GUIDE.md): model, skin, animations and sad
 
 ## Checklist
 
-Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own, `UtahraptorEntity` for a pack, `TriceratopsEntity` for a plant eater that fights, `AllosaurusEntity` for a pack without the pounce, `AnkylosaurusEntity` for a loner that warns first and fights with its tail, `ParasaurolophusEntity` for one that runs away, `SpinosaurusEntity` for a swimmer, `PteranodonEntity` for a flyer, `ArgentavisEntity` for a flyer that hunts from above, `MegalodonEntity` for the sea, `ChimerarachneEntity` for many legs, no neck, and shooting, `PulmonoscorpiusEntity` for one that hides, holds its prey or stings, `CompsognathusEntity` for a tiny one that nobody rides, `SmilodonEntity` for an ambusher, `BrachiosaurusEntity` for a giant with blows instead of bites and stations on its saddle, `MammothEntity` for a mammal that grazes, a herd that shields its young, a trunk, two riders, wool or wood, `MegalocerosEntity` for a shy herd, and for males and females that look different, `DeinosuchusEntity` for one that lurks in the water, drags its prey in, or guards a nest.
+Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own, `UtahraptorEntity` for a pack, `TriceratopsEntity` for a plant eater that fights, `AllosaurusEntity` for a pack without the pounce, `AnkylosaurusEntity` for a loner that warns first and fights with its tail, `ParasaurolophusEntity` for one that runs away, `SpinosaurusEntity` for a swimmer, `PteranodonEntity` for a flyer, `ArgentavisEntity` for a flyer that hunts from above, `MegalodonEntity` for the sea, `ChimerarachneEntity` for many legs, no neck, and shooting, `PulmonoscorpiusEntity` for one that hides, holds its prey or stings, `CompsognathusEntity` for a tiny one that nobody rides, `SmilodonEntity` for an ambusher, `BrachiosaurusEntity` for a giant with blows instead of bites and stations on its saddle, `MammothEntity` for a mammal that grazes, a herd that shields its young, a trunk, two riders, wool or wood, `MegalocerosEntity` for a shy herd, and for males and females that look different, `DeinosuchusEntity` for one that lurks in the water, drags its prey in, or guards a nest. `QuetzalcoatlusEntity` for a flyer with several seats, a net, a beak that swallows and throws, and two sexes.
 
 - `entity/<Species>Entity.java`: `SPECIES`, attributes, goals, colors, sounds, hit regions
 - `ModEntityTypes` (type **and** attributes, and `dinosaurs()`), `ModItems` (spawn egg and saddle), `DinoModClient` (renderer)
@@ -47,13 +47,15 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `Harvesting` | Something from a tame one, for a tool, with a pause, shorter for those that are well fed if it `needsFood` | `harvest()` | Pulmonoscorpius, Mammoth |
 | `Work`, `WorkGoal` | A job at the work antenna. What it does there is one `Chore` each: `DigChore`, `CollectChore`, `FellChore` | `job()`, and a `Haul` for what it carries in sight | Parasaurolophus; Compsognathus; Mammoth |
 | `TreeBreaker` | What belongs to a tree, and breaking it, with the logs for the inventory if it `gathersWood` | `breaksTrees`, `gathersWood()`, `tramples()` for those that walk small ones down all the time | everybody big; Mammoth; Brachiosaurus |
-| `Riding` | Who sits where, who may get on, and who steers | list of seats in `Mount` | everybody; two on the Mammoth, four on the Brachiosaurus |
+| `Riding` | Who sits where, who may get on, and who steers | list of seats in `Mount` | everybody; two on the Mammoth, three on the Quetzalcoatlus, each on a bone of its own (`seatBones`), four on the Brachiosaurus |
 | `Collecting` | Finding things that lie around, claiming and picking them up. For the antenna and for the herd (`CollectGoal`) | reach of its mouth | Compsognathus |
 | `Stealing` | Food out of a player's inventory with a leap, and what is in its mouth | `steal()` | Compsognathus |
 | `Perching` | Sitting on the shoulder of its owner | `perch()` | Compsognathus |
 | `AlarmGoal` | Noticing danger: a wild one calls its herd, a tame one warns its owner, from the ground, with a rider or from a shoulder | when it is awake, and a `Shyness` if it also runs from players | Parasaurolophus, Compsognathus, Megaloceros |
 | `Pockets` | The inventory, with fewer slots without a saddle | `slotsWithoutSaddle()` | Compsognathus |
-| `Grasping`, `GrabGoal` | Carrying prey: through the air in claws, in a trunk that throws it, or in the jaws | `grasp()`, with `Claws`, a `Trunk` or `Jaws` | Argentavis; Mammoth; Deinosuchus |
+| `Grasping`, `GrabGoal` | Carrying prey: through the air in claws, in a trunk that throws it, or in the jaws | `grasp()`, with `Claws`, a `Trunk` (or a beak, with a `jaw`) or `Jaws` | Argentavis; Mammoth, Quetzalcoatlus; Deinosuchus |
+| `Slinging`, `SlingLayer` | Tame dinosaurs in a net under it. They are passengers, so they are saved, unloaded and sent along with it, and sleep in there (`isBundled`). Whatever happens to it, they end up where there is room | `Sling` in `grasp()`, a model `<species>_net` | Quetzalcoatlus |
+| `Swallowing`, `PeckGoal`, `SmallPreyGoal` | Picking up small prey and swallowing it whole | `gulp()` | Quetzalcoatlus |
 | `Lunging`, `LungeGoal` | Throwing itself at prey with its jaws, out of the water or on land, and seizing it | `Jaws` in `grasp()` | Deinosuchus |
 | `Drowning`, `DrownGoal` | What happens to prey in the jaws: dragging it into the water, rolling with it, shaking it, letting go or eating it | `DeathRoll` in `Jaws` | Deinosuchus |
 | `RivalGoal` | Two species that fight when they meet, until one gives up | entity type tag `<species>_rivals`, and how close | Spinosaurus, Deinosuchus |
@@ -61,11 +63,11 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `BaskGoal`, `ReturnToWaterGoal`, `Shore` | Lying in the sun at the bank, going back into the water, and finding it | how far it goes | Deinosuchus |
 | `Striking`, `BlowGoal` | Blows that hit everything in an area once: arcs of a neck, jaws or a tail in any direction, rings around the feet. `Striking.start` takes whatever reaches a target, and a rider swings to where he looks. The goal is for those that have nothing else, all others call `start` in their own | `blows()`, with damage as a multiple of its attack damage, and `Ticks` if the same animation hits at another moment | Brachiosaurus; Deinosuchus |
 | `Browsing`, `BrowseGoal` | Eating leaves from treetops, and bending the neck for each height. `NeckReach` measures where the mouth gets to | `browse()`, `neckBones()` | Brachiosaurus |
-| `Stations` | Chest, crafting table, furnace and bed on a saddle, and changing seats: what somebody looks at, using, saving and dropping it. `StationAim` is the player's side | `saddleStations()` | Brachiosaurus |
+| `Stations` | Chest, crafting table, furnace and bed on a saddle, and changing seats: what somebody looks at, using, saving and dropping it. `StationAim` is the player's side | `saddleStations()` | Brachiosaurus, Quetzalcoatlus (chest) |
 | `SaddleLayer` | What shines on a saddle, also at night | a picture `<species>_saddle_glow.png` next to its texture, and `saddleEmbers()` for bones that only glow while the furnace burns | Brachiosaurus |
 | `Charging` | Running things over | `Charge` in `load` | Triceratops, Megaloceros stag |
 | `Bleeding` | Wounds that go on bleeding | called in `afterStrike` | Allosaurus, Smilodon |
-| `Flying`, `Diving`, `Stranding` | Air, water, and out of it | `Flight`, `Dive` in `load` | Pteranodon, Argentavis; Spinosaurus, Megalodon, Deinosuchus; Megalodon |
+| `Flying`, `Diving`, `Stranding` | Air, water, and out of it | `Flight`, `Dive` in `load` | Pteranodon, Argentavis, Quetzalcoatlus; Spinosaurus, Megalodon, Deinosuchus; Megalodon |
 
 - What the strikes of `Holding` do besides hurting goes into `afterStrike`, with `action()` as `PIN`. A snarl or a jerk in between that does not hurt goes into `onActionTick`.
 - `afterStrike` also runs for what a leap hits but cannot hold, with `action()` as `LAND`.
@@ -106,6 +108,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `HitTest_mammoth.java` | `Grasping` with a trunk and everything that ends it, seats, `FellChore`, `TreeBreaker` with logs, wool, `ShieldYoungGoal`. `ONLY` picks single cases |
 | `HitTest_brachiosaurus.java` | `Striking`, `BrowseGoal`, `Stations`, four seats and all ways that end, trampling, hills, giant trees, the cost of four of them. `ONLY` picks single cases |
 | `HitTest_argentavis.java` | `Grasping` with claws |
+| `HitTest_quetzalcoatlus.java` | `Slinging` and every way out of it, three seats, `Swallowing`, a beak as a `Trunk`, room to take off, gliding. `ONLY` picks cases |
 | `HitTest_megaloceros.java` | `Sexes`, `Shedding`, `males` in a spawn rule, `RearguardGoal`, `DefendYoungGoal`, `SparGoal`, charge, kick, jump and fall with a rider |
 | `HitTest_reach_food.java` | `ScavengeGoal`: how long every species needs to reach food, as an adult and as a newborn. Run it before and after a change and compare |
 | `HitTest_giant_trip.java` | Walks through plains and savannas until a whole herd of the rare giants has come by itself, and counts everybody. Needs `DINO_LEVEL=normal` |

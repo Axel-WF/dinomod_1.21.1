@@ -1,6 +1,7 @@
 package net.axelwf.dinomod.entity;
 
 import dev.architectury.registry.menu.MenuRegistry;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -220,6 +221,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private final Proportions proportions;
     private final Matrix4f[] frames;
     private final int seatBone;
+    /** The one each seat moves with. */
+    private final int[] seatBones;
     private final List<DinosaurPart> parts;
     /** Those of them it really has, see {@link Dimorphism}. */
     private List<DinosaurPart> ownParts;
@@ -319,7 +322,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         this.rootBone = species.skeleton().index("root");
         this.seatBone = species.skeleton().index(species.mount().bone());
         this.tiltBone = species.dive() == null ? seatBone : species.skeleton().index("body");
-        this.riding = new Riding(this, species.mount(), frames[seatBone]);
+        this.seatBones = species.mount().seatBones().stream().mapToInt(species.skeleton()::index).toArray();
+        this.riding = new Riding(this, species.mount(), Arrays.stream(seatBones).mapToObj(bone -> frames[bone]).toList());
         this.seats = species.mount().seats().stream().map(place -> new Vector3f()).toList();
         this.footPlanter = level.isClientSide && species.hasLegs() ? new FootPlanter(species.skeleton(), species.physique().footReach()) : null;
         this.moveControl = new DinosaurMoveControl(this);
@@ -1508,9 +1512,9 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             poseForRender(pose, species.animations(), 1.0F, Mth.wrapDegrees(yHeadRot - yBodyRot) * Mth.DEG_TO_RAD, getXRot() * Mth.DEG_TO_RAD);
             species.skeleton().apply(pose, frames);
         }
-        riding.lean(frames[seatBone]);
         for (int i = 0; i < seats.size(); i++) {
-            frames[seatBone].transformPosition(species.mount().seats().get(i), seats.get(i)).mul(getScale() * BLOCKS_PER_PIXEL).rotateY(modelFacing());
+            riding.lean(i, frames[seatBones[i]]);
+            frames[seatBones[i]].transformPosition(species.mount().seats().get(i), seats.get(i)).mul(getScale() * BLOCKS_PER_PIXEL).rotateY(modelFacing());
         }
     }
 
@@ -2187,6 +2191,9 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     }
 
     Vector3f seatOnSaddle(int seat) {
+        if (seatBones[seat] != seatBone) {
+            return toSaddle(position().add(new Vec3(seats.get(seat))));
+        }
         return new Vector3f(species.mount().seats().get(seat)).sub(species.skeleton().bones().get(seatBone).pivot());
     }
 

@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.world.entity.LivingEntity;
+import org.joml.Vector3f;
 
 /**
  * Draws the prey between its jaws, fixed to its skull however that moves. Drawn at its own place it would lag behind when they roll. The game
@@ -37,7 +38,8 @@ final class JawsLayer<T extends DinosaurEntity> extends RenderLayer<T, DinosaurM
         getParentModel().translateTo(mouth.bone(), pose);
         // Models hang upside down, and what is drawn here does not.
         pose.scale(-1.0F, -1.0F, 1.0F);
-        pose.translate(mouth.place().x / 16.0F, mouth.place().y / 16.0F, mouth.place().z / 16.0F);
+        Vector3f place = entity.grasping().placeInMouth(prey);
+        pose.translate(place.x / 16.0F, place.y / 16.0F, place.z / 16.0F);
         pose.mulPose(Grasping.turn(prey));
         // It keeps its own size.
         float size = 1.0F / (entity.getScale() * entity.boneSize(entity.grasping().bone()));

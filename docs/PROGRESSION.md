@@ -29,7 +29,7 @@ Nothing is locked. Whoever dares to rob a Tyrannosaurus on the first day may try
 | 2. Egg thief | Iron, tranquilizer arrows | Steal a first egg and hatch it at a campfire | Doedicurus: stone. Dung beetle: fertilizer | Parasaurolophus, Utahraptor, Compsognathus: picks things up |
 | 3. Rider | First saddle, thermometer | Ride, travel, steal from guarded nests | Parasaurolophus: berries and seeds | Pteranodon, Triceratops, Stegosaurus, Chimerarachne, Pulmonoscorpius, Smilodon, Megaloceros |
 | 4. Rancher | Diamonds, redstone incubator | Raise the giants, start breeding | Ankylosaurus: ore. Mammoth: wood | Ankylosaurus, Spinosaurus, Allosaurus, Argentavis, Mammoth, Deinosuchus |
-| 5. Master | Nether, smart incubator, cloning machine | Breed for stats and colors, win the Great Hunt | | Tyrannosaurus, Megalodon, Brachiosaurus: a base that walks |
+| 5. Master | Nether, smart incubator, cloning machine | Breed for stats and colors, win the Great Hunt | | Tyrannosaurus, Megalodon, Brachiosaurus: a base that walks. Quetzalcoatlus: flies your dinosaurs over the sea |
 
 - Strong and slow is a puzzle of its own: nobody beats an Ankylosaurus early, but everybody can outrun him with his egg.
 - Every stage ends with a small Hunt as a test.

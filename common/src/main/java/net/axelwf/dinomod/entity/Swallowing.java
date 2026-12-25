@@ -7,11 +7,13 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 
 /** Picking up something small with its mouth and swallowing it whole. {@link Gulp} has the numbers of a species, and {@link Grasping} holds the prey meanwhile. */
 public final class Swallowing {
@@ -34,7 +36,16 @@ public final class Swallowing {
     public boolean canSwallow(LivingEntity target) {
         return gulp != null && target instanceof Mob && !(target instanceof Enemy) && !(target instanceof AbstractVillager) && target.isAlive() && target.getType() != dinosaur.getType() && !target.hasCustomName()
             && !(target instanceof TamableAnimal pet && (pet.isTame() || !(pet instanceof DinosaurEntity))) && !target.isPassenger() && !target.isVehicle()
-            && size(target) <= gulp.size() * dinosaur.growth().strength();
+            && isSmall(target);
+    }
+
+    private boolean isSmall(LivingEntity target) {
+        return size(target) <= gulp.size() * dinosaur.growth().strength();
+    }
+
+    /** Where small prey is in its mouth, or null if this one is held like everybody else. Known on every side. */
+    @Nullable Vector3f place(@Nullable LivingEntity prey) {
+        return gulp != null && (prey == null ? dinosaur.action() == DinosaurAction.PECK_UP : !(prey instanceof Player) && isSmall(prey)) ? gulp.place() : null;
     }
 
     /** Blocks of body: 0.1 for a chicken, 0.7 for a pig. The box of a dinosaur says little about that, because its head and tail reach far beyond it. */

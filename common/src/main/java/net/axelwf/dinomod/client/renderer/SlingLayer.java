@@ -32,8 +32,8 @@ final class SlingLayer<T extends DinosaurEntity> extends RenderLayer<T, Dinosaur
     private static final float ROPE_WIDTH = 0.05F;
     /** How far the middle of a rope hangs down, as a share of its length. */
     private static final float SAG = 0.04F;
-    private static final Vector3f DARK = new Vector3f(0.37F, 0.27F, 0.16F);
-    private static final Vector3f BRIGHT = new Vector3f(0.52F, 0.39F, 0.23F);
+    private static final Vector3f DARK = new Vector3f(0.42F, 0.33F, 0.21F);
+    private static final Vector3f BRIGHT = new Vector3f(0.53F, 0.42F, 0.28F);
 
     private final ModelPart net;
     private final ResourceLocation texture;

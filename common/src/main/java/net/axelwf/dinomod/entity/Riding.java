@@ -49,16 +49,19 @@ public final class Riding {
     /** The id of whoever sits on each seat, if there is more than one. */
     private int[] seating = {};
     private final SimpleContainer saddle = new SimpleContainer(1);
-    private final Quaternionf upright;
-    private final Quaternionf lean = new Quaternionf();
-    private final Quaternionf leanO = new Quaternionf();
+    /** For each seat, seen from the dinosaur: how its bone lies in the resting model, and how far it is tilted from there now and in the last tick. */
+    private final List<Quaternionf> upright;
+    private final List<Quaternionf> lean;
+    private final List<Quaternionf> leanO;
 
-    /** @param rest the saddle's bone in the resting model */
-    Riding(DinosaurEntity dinosaur, Mount mount, Matrix4f rest) {
+    /** @param rest the bone of each seat in the resting model */
+    Riding(DinosaurEntity dinosaur, Mount mount, List<Matrix4f> rest) {
         this.dinosaur = dinosaur;
         this.mount = mount;
         this.control = new RiderControl(dinosaur, mount);
-        this.upright = rest.getNormalizedRotation(new Quaternionf()).conjugate();
+        this.upright = rest.stream().map(bone -> bone.getNormalizedRotation(new Quaternionf()).conjugate()).toList();
+        this.lean = rest.stream().map(bone -> new Quaternionf()).toList();
+        this.leanO = rest.stream().map(bone -> new Quaternionf()).toList();
         saddle.addListener(container -> dinosaur.setSaddled(!container.isEmpty()));
     }
 
@@ -271,15 +274,16 @@ public final class Riding {
         }
     }
 
-    /** Takes the tilt of the saddle from its bone, once per tick. */
-    void lean(Matrix4f saddle) {
-        leanO.set(lean);
-        saddle.getNormalizedRotation(lean).mul(upright);
+    /** Takes the tilt of a seat from its bone, once per tick. */
+    void lean(int seat, Matrix4f bone) {
+        leanO.get(seat).set(lean.get(seat));
+        bone.getNormalizedRotation(lean.get(seat)).mul(upright.get(seat));
     }
 
-    /** How far the saddle is tilted from where it rests, seen from the dinosaur, whose model faces -z. */
-    public Quaternionf lean(float partialTick) {
-        return new Quaternionf(leanO).slerp(lean, partialTick);
+    /** How far the seat of this rider is tilted from where it rests, seen from the dinosaur, whose model faces -z. */
+    public Quaternionf lean(Entity rider, float partialTick) {
+        int seat = seat(rider);
+        return new Quaternionf(leanO.get(seat)).slerp(lean.get(seat), partialTick);
     }
 
     /** Does what only its species can. */

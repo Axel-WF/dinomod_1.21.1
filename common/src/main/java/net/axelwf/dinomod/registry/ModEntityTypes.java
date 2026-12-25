@@ -232,9 +232,9 @@ public final class ModEntityTypes {
     /** Its neck and its head reach high above that, so that it still gets under a branch. */
     public static final RegistrySupplier<EntityType<QuetzalcoatlusEntity>> QUETZALCOATLUS = ENTITY_TYPES.register(
         "quetzalcoatlus", () -> EntityType.Builder.of(QuetzalcoatlusEntity::new, MobCategory.CREATURE)
-            .sized(2.8F, 6.5F)
-            .eyeHeight(8.0F)
-            .nameTagOffset(10.0F)
+            .sized(3.0F, 6.0F)
+            .eyeHeight(5.8F)
+            .nameTagOffset(10.8F)
             .clientTrackingRange(14)
             .build("quetzalcoatlus"));
 

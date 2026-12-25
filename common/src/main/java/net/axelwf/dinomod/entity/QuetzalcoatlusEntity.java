@@ -52,7 +52,7 @@ public class QuetzalcoatlusEntity extends DinosaurEntity {
     private static final HuntGoal.Reach SNAP = new HuntGoal.Reach(5.5F, 8.5F);
     /** Where something has to be to be taken from the ground, and somebody who stands there. */
     private static final HuntGoal.Reach PECK = new HuntGoal.Reach(5.9F, 7.7F);
-    private static final HuntGoal.Reach GRAB = new HuntGoal.Reach(6.3F, 8.3F);
+    private static final HuntGoal.Reach GRAB = new HuntGoal.Reach(5.9F, 8.3F);
     private static final int GRAB_INTERVAL = 100;
     /** How close somebody gets until it rattles its beak at him, and until it has had enough. From its body, in blocks. */
     private static final double PERSONAL_SPACE = 7.0;
@@ -68,20 +68,23 @@ public class QuetzalcoatlusEntity extends DinosaurEntity {
         new Sexes.Look(Map.of(Attributes.SCALE, 0.9, Attributes.MAX_HEALTH, 0.9, Attributes.ATTACK_DAMAGE, 0.9), 1.1F, List.of("crest"), Map.of("neck_lower", 0.97F, "head", 0.95F), Attacks.BITES, false, null),
         0.5F);
     public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("quetzalcoatlus", 3.75F, 8.0F, 2.4F, 900.0F, 400.0F, 14.0F, 100, new EggTraits(EggTraits.Size.LARGE, 60, 40.0F), 25, naturalColors(),
-        new Physique(1.7F, 1.0F, 3.0F, 0.25F, 0.5F, 4.5F, 1.5F, 56.0F / 16.0F, 0.13F, 0.0F, 90, false, new Physique.Agility(6.0F, 1.6F, 0.03F, 0.06F)), sounds(),
-        new Mount("chest", List.of(new Vector3f(0.0F, 65.4F, -32.5F), new Vector3f(0.0F, 65.3F, -15.3F), new Vector3f(0.0F, 64.4F, 0.1F)), 1.25F, RUN_SPEED,
-            new Mount.BiteArea(2.5F, 9.8F, 4.5F, 5.0F, 2.0F), LOW_BITE_HEIGHT, 3.2F, 16.0F), Attacks.BITES,
+        new Physique(1.7F, 1.0F, 2.2F, 0.25F, 0.5F, 4.5F, 1.5F, 56.0F / 16.0F, 0.13F, 0.0F, 90, false, new Physique.Agility(6.0F, 1.6F, 0.03F, 0.06F)), sounds(),
+        new Mount("chest", List.of(new Vector3f(0.0F, 64.06F, -32.5F), new Vector3f(0.0F, 65.04F, -15.34F), new Vector3f(0.0F, 63.62F, 0.08F)), 1.25F, RUN_SPEED,
+            new Mount.BiteArea(2.5F, 9.8F, 4.5F, 5.0F, 2.0F), LOW_BITE_HEIGHT, 3.2F, 16.0F, List.of("neck_lower", "chest", "torso")), Attacks.BITES,
         null, new Flight(new FreeMotion(12.0F, 20.0F, 2.0F, 6.0F, 9.0F, 2.5F, 55.0F, 45.0F), 34.0F,
             new Flight.Slam(6.0F, 18.0F, 4.0F), new Sound(SoundEvents.ENDER_DRAGON_FLAP, 1.2F, 0.7F), new Flight.Glider(3.0F, 11.0F, 6.0F, 4.0F)), null, null, false, hitRegions(),
-        new NewbornShape.Parts(Map.of("head", 1.2F, "snout", 0.85F, "jaw_front", 0.85F, "eye", 1.9F, "eyelid", 1.9F, "neck_lower", 0.8F, "thigh", 0.85F, "arm", 0.85F, "tail_1", 0.7F)), SEXES);
+        new NewbornShape.Parts(Map.of("head", 1.45F, "snout", 0.75F, "jaw_front", 0.75F, "eye", 2.0F, "eyelid", 2.0F, "crest", 0.7F, "neck_lower", 0.85F, "thigh", 0.8F, "arm", 0.854F, "tail_1", 0.85F)), SEXES);
 
     private static final Grasp GRASP = new Grasp(1.0F, 2.1F, 2.0F, null,
-        new Grasp.Trunk("head", "jaw", new Vector3f(0.0F, -3.0F, -52.0F), 7.4F, 1.0F, 20, 60, 12.0F, 0.95F, 0.45F), null,
-        new Grasp.Sling(2.0F, 160.0F, 3, 3.4F, 0.35F, 1.0F, List.of(new Grasp.Rope("chest", new Vector3f(9.0F, -9.0F, -2.0F)), new Grasp.Rope("chest", new Vector3f(-9.0F, -9.0F, -2.0F)),
+        new Grasp.Trunk("head", "jaw", new Vector3f(0.0F, -3.0F, -50.0F), 7.4F, 1.0F, 20, 60, 12.0F, 0.95F, 0.45F), null,
+        new Grasp.Sling(2.0F, 160.0F, 3, 2.2F, 0.35F, 1.0F, List.of(new Grasp.Rope("chest", new Vector3f(-9.0F, -9.0F, -2.0F)), new Grasp.Rope("chest", new Vector3f(9.0F, -9.0F, -2.0F)),
             new Grasp.Rope("left_foot", new Vector3f(0.0F, -2.0F, 0.0F)), new Grasp.Rope("right_foot", new Vector3f(0.0F, -2.0F, 0.0F)))));
     /** Chickens, rabbits, fish, and dinosaurs that have just hatched. */
-    private static final Gulp GULP = new Gulp(0.36F, 12, 13, 1.7F);
+    private static final Gulp GULP = new Gulp(0.36F, 12, 12, 1.7F, new Vector3f(0.0F, -2.2F, -60.0F));
     private static final List<Blow> BLOWS = List.of(new Blow(DinosaurAction.WING_BLOW, new Blow.Arc(new Mount.BiteArea(-1.0F, 3.8F, 6.0F, 3.0F, 1.5F), 0.0F, false), 0.5F, 1.1F, 0.4F));
+
+    /** Behind the sun on its saddle. From the joint of the chest, like everything on a saddle. */
+    private static final List<Station> STATIONS = List.of(new Station(Station.Kind.CHEST, new Vector3f(0.0F, 14.9F, 29.3F), new Vector3f(17.0F, 11.0F, 12.0F)));
 
     public QuetzalcoatlusEntity(EntityType<? extends QuetzalcoatlusEntity> type, Level level) {
         super(type, level, SPECIES);
@@ -105,7 +108,7 @@ public class QuetzalcoatlusEntity extends DinosaurEntity {
     /** Golden like dry grass, dark brown, or grey, and seldom white. The first one is the most common. */
     private static ColorPalette naturalColors() {
         return ColorPalette.oneOf(List.of(
-            natural(look(FAWN, DUNE, WALNUT, DUNE, BLUE, RED), 50),
+            natural(look(OCHRE, WHEAT, WALNUT, DUNE, BLUE, RED), 50),
             natural(look(BROWN, TAN, UMBER, TAN, SLATE, ORANGE), 27),
             natural(look(GREY, ASH, CHARCOAL, ASH, TEAL, NAVY), 18),
             natural(look(WHITE, IVORY, BLACK, ASH, CHARCOAL, RED), 5)));
@@ -180,6 +183,11 @@ public class QuetzalcoatlusEntity extends DinosaurEntity {
     }
 
     @Override
+    protected List<Station> saddleStations() {
+        return STATIONS;
+    }
+
+    @Override
     public List<Blow> blows() {
         return BLOWS;
     }
@@ -199,10 +207,10 @@ public class QuetzalcoatlusEntity extends DinosaurEntity {
         return tick >= RATTLE_TICK && tick < 4 * RATTLE_TICK && tick % 2 == 1;
     }
 
-    /** Its eyes are far above its box. */
+    /** A newborn stands as high as a child. */
     @Override
-    public boolean isInWall() {
-        return false;
+    protected float newbornSize() {
+        return 0.16F;
     }
 
     @Override

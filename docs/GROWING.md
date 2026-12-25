@@ -40,6 +40,7 @@ All of them are first values, to tune by eye and by playing.
 | Utahraptor | 45 minutes | 1.9 | 5.1 | 8.5 |
 | Parasaurolophus | 45 minutes | 2.3 | 5.9 | 10.0 |
 | Argentavis, standing | 1 and a quarter hours | 1.0 | 2.3 | 3.5 |
+| Quetzalcoatlus, height | 1 hour and 40 minutes | 1.7 | 6.0 | 10.4 |
 | Smilodon | 1 hour | 1.0 | 2.8 | 4.6 |
 | Chimerarachne | 45 minutes | 1.1 | 3.1 | 5.2 |
 | Pulmonoscorpius | 45 minutes | 1.0 | 2.5 | 4.1 |
@@ -47,7 +48,7 @@ All of them are first values, to tune by eye and by playing.
 | Pteranodon, standing | 45 minutes | 1.7 | 4.2 | 6.4 |
 | Megalodon | 2 hours | about 6 | about 16 | 25.0 |
 
-- **Size:** 25% of the adult at birth, then in a straight line to 100%. A species can start smaller (`newbornSize`), like the Brachiosaurus with 14% and the Deinosuchus with 10%.
+- **Size:** 25% of the adult at birth, then in a straight line to 100%. A species can start smaller (`newbornSize`), like the Brachiosaurus with 14%, the Quetzalcoatlus with 16% and the Deinosuchus with 10%.
 - **Health, damage and most torpor:** 10% at birth, then in a straight line. A newborn Tyrannosaurus has 20 health.
 - **Time to grow:** `growthMinutes` in `DinosaurSpecies.load`.
 - **Server setting:** the game rule `dinomodGrowthSpeed`, in percent. 100 is normal, 0 stops growing.

@@ -401,11 +401,14 @@ public final class Slinging {
             return other.position();
         }
         Vec3 knot = Vec3.ZERO;
+        double lowest = Double.POSITIVE_INFINITY;
         for (int rope = 0; rope < bones.length; rope++) {
-            knot = knot.add(knot(rope).scale(1.0 / bones.length));
+            Vec3 end = knot(rope);
+            knot = knot.add(end.scale(1.0 / bones.length));
+            lowest = Math.min(lowest, end.y);
         }
         AABB body = held.body != null ? held.body : other.getBoundingBox().move(other.position().reverse());
-        double top = knot.y - body.maxY;
+        double top = lowest - body.maxY;
         Vec3 aside = new Vec3(held.aside - body.getCenter().x, 0.0, -body.getCenter().z).yRot(-dinosaur.yBodyRot * Mth.DEG_TO_RAD);
         Vec3 place = new Vec3(knot.x, top - sling.length() * dinosaur.getScale(), knot.z).add(aside).add(swing);
         double ground = Math.max(groundUnder(place, knot.y), Math.max(groundUnder(place.add(dinosaur.forward().scale(body.maxZ * 0.6)), knot.y), groundUnder(place.add(dinosaur.forward().scale(body.minZ * 0.6)), knot.y)));

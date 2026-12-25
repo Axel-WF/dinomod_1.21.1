@@ -16,6 +16,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /**
  * Taking something into the claws in the air and flying off with it, lifting it up from the ground and hurling it away, or keeping hold of it
@@ -343,9 +344,15 @@ public final class Grasping {
         return (float) (height * (isUpright(prey) ? UPRIGHT_GRIP : GRIP));
     }
 
+    /** Where this one is in its mouth, from the joint of the skull, in pixels of the resting model. Nobody is there yet if it is null. */
+    public Vector3f placeInMouth(@Nullable LivingEntity prey) {
+        Vector3f small = dinosaur.swallowing().place(prey);
+        return small != null ? small : mouth.place();
+    }
+
     /** Where its jaws are: the middle of whatever is between them. */
     Vec3 mouth() {
-        return dinosaur.point(bones[0], mouth.place());
+        return dinosaur.point(bones[0], placeInMouth(prey()));
     }
 
     /** Returns whether it got hold of it. */

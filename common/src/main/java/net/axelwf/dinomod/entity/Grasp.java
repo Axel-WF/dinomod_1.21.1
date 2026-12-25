@@ -94,7 +94,7 @@ public record Grasp(float preyWidth, float preyHeight, float squeeze, @Nullable 
      * @param size the biggest one it lifts, in {@link DinosaurSpecies#herdPoints} of a grown one: 2 is everybody but the giants
      * @param capacity how much fits into it, in blocks of body, see {@link Slinging#bulk}
      * @param most how many of them at once
-     * @param length how far below the ropes' ends their backs hang, in blocks at scale 1
+     * @param length how far below the lowest of its ropes their backs hang, in blocks at scale 1
      * @param slowdown share of its speed that a full net takes
      * @param effort how much more stamina hurrying costs with a full net
      * @param ropes where the four ropes are tied to it: front left, front right, back left, back right
