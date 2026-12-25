@@ -20,6 +20,9 @@ public final class BaskGoal extends Goal {
     /** How far they swim to the shore for it, and how far they go up on it, in blocks. */
     private static final double WAY = 24.0;
     private static final double INLAND = 2.5;
+    private static final double ROOM_ASHORE = 1.0;
+    private static final double BELOW_SURFACE = 0.4;
+    private static final int SWIM_TICKS = 600;
     /** Those within this distance follow, each after this many ticks on average. */
     private static final double SIGHT = 16.0;
     private static final int FOLLOWING = 200;
@@ -60,7 +63,20 @@ public final class BaskGoal extends Goal {
     }
 
     private boolean isComingAshore() {
-        return haunt != null && dinosaur.tickCount < walkUntil && !dinosaur.getNavigation().isDone();
+        return ashore != null && dinosaur.tickCount < walkUntil && (dinosaur.isInWater() || !dinosaur.onGround() || distanceTo(ashore) > ROOM_ASHORE);
+    }
+
+    private double distanceTo(Vec3 place) {
+        return place.subtract(dinosaur.position()).horizontalDistance();
+    }
+
+    /** Swims to the bank, and climbs up on it. */
+    private void comeAshore(Vec3 place) {
+        if (dinosaur.diving().isSwimming() && distanceTo(place) > INLAND + ROOM_ASHORE) {
+            dinosaur.diving().swimTowards(place.subtract(0.0, BELOW_SURFACE, 0.0), dinosaur.diving().motion().speed());
+        } else {
+            dinosaur.getMoveControl().setWantedPosition(place.x, place.y, place.z, 1.0);
+        }
     }
 
     /** A place on the shore that is near enough and in the sun, or null. */
@@ -108,9 +124,7 @@ public final class BaskGoal extends Goal {
         endAt = dinosaur.tickCount + SHORTEST + dinosaur.getRandom().nextInt(LONGER);
         walkUntil = 0;
         if (ashore != null) {
-            if (dinosaur.getNavigation().moveTo(ashore.x, ashore.y, ashore.z, 1.0)) {
-                walkUntil = dinosaur.tickCount + WALK_TICKS;
-            }
+            walkUntil = dinosaur.tickCount + SWIM_TICKS;
             return;
         }
         if (dinosaur.hasRestriction()) {
@@ -130,7 +144,16 @@ public final class BaskGoal extends Goal {
     }
 
     @Override
+    public boolean requiresUpdateEveryTick() {
+        return haunt != null;
+    }
+
+    @Override
     public void tick() {
+        if (isComingAshore()) {
+            comeAshore(ashore);
+            return;
+        }
         if (dinosaur.tickCount < walkUntil && !dinosaur.getNavigation().isDone()) {
             return;
         }
