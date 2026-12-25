@@ -6,6 +6,7 @@ import dev.architectury.utils.Env;
 import dev.architectury.utils.EnvExecutor;
 import net.axelwf.dinomod.command.DinoModCommand;
 import net.axelwf.dinomod.config.DinoModConfig;
+import net.axelwf.dinomod.entity.Riding;
 import net.axelwf.dinomod.herd.Herds;
 import net.axelwf.dinomod.network.HerdOrderPayload;
 import net.axelwf.dinomod.network.HerdPayload;
@@ -13,6 +14,7 @@ import net.axelwf.dinomod.network.PerchPayload;
 import net.axelwf.dinomod.network.RiderActionPayload;
 import net.axelwf.dinomod.network.RosterMovePayload;
 import net.axelwf.dinomod.network.RosterViewPayload;
+import net.axelwf.dinomod.network.StationPayload;
 import net.axelwf.dinomod.registry.ModBlocks;
 import net.axelwf.dinomod.registry.ModComponents;
 import net.axelwf.dinomod.registry.ModCreativeTabs;
@@ -49,10 +51,12 @@ public final class DinoMod {
         ModGameRules.register();
         Remains.register();
         Herds.register();
+        Riding.register();
         RiderActionPayload.register();
         RosterMovePayload.register();
         HerdOrderPayload.register();
         PerchPayload.register();
+        StationPayload.register();
         EnvExecutor.runInEnv(Env.SERVER, () -> () -> {
             NetworkManager.registerS2CPayloadType(RosterViewPayload.TYPE, RosterViewPayload.CODEC);
             NetworkManager.registerS2CPayloadType(HerdPayload.TYPE, HerdPayload.CODEC);

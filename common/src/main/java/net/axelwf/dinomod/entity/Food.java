@@ -260,7 +260,11 @@ public final class Food {
 
     /** Swallows some grass. Once it has started it goes on until it is full. */
     public void graze() {
-        add(max() * MOUTHFUL);
+        graze(1);
+    }
+
+    public void graze(int mouthfuls) {
+        add(max() * MOUTHFUL * mouthfuls);
         eating = true;
     }
 

@@ -111,7 +111,9 @@ For Blockbench there is an MCP server at `http://localhost:3000/bb-mcp` while th
 | Compsognathus | 65 (shown at scale 0.5) | 56 | 91 | 128 x 128 | 256 x 256 |
 | Smilodon | 106 (shown at scale 0.7) | 91 | 160 | 256 x 512 | 512 x 1024 |
 | Woolly mammoth | 176 with the tusks, shoulder 91 | 126 | 233 | 512 x 1024 | 1024 x 2048 |
-| Deinosuchus | 323 (shown at scale 1.2) | 117 | 304 | 512 x 1024 | 1024 x 2048 |
+| Megaloceros | 108, antlers 132 wide (shown at scale 0.7) | 125 | 210 | 512 x 512 | 1024 x 1024 |
+| Brachiosaurus | 531 | 77 | 279 | 1024 x 1024 | 1024 x 1024 |
+| Deinosuchus | 323 (shown at scale 1.2) | 125 | 304 | 512 x 1024 | 1024 x 2048 |
 
 More cubes are fine where they carry shape: body, limbs, head. Save them on large flat parts.
 

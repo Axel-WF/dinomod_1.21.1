@@ -7,26 +7,33 @@ import java.util.Optional;
 import net.axelwf.dinomod.client.model.DinosaurModel;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.Nullable;
 
-/** Draws the saddle. It is a model of its own, whose bones move with the dinosaur's bones of the same name. */
+/** Draws the saddle, and what shines on it. It is a model of its own, whose bones move with the dinosaur's bones of the same name. */
 final class SaddleLayer<T extends DinosaurEntity> extends RenderLayer<T, DinosaurModel<T>> {
     private final ModelPart saddle;
     private final Map<ModelPart, ModelPart> bones;
-    private final ResourceLocation texture;
-    /** Those that show whether it carries something, see {@link DinosaurEntity#saddleLoad}. */
-    private final Map<String, Optional<ModelPart>> load = new HashMap<>();
+    private final RenderType texture;
+    /** Null for a saddle on which nothing shines. */
+    private final @Nullable RenderType glow;
+    /** Those that do not always look the same, see {@link DinosaurEntity#saddleLoad} and {@link DinosaurEntity#saddleEmbers}. */
+    private final Map<String, Optional<ModelPart>> changing = new HashMap<>();
 
-    SaddleLayer(RenderLayerParent<T, DinosaurModel<T>> parent, ModelPart saddle, ResourceLocation texture) {
+    SaddleLayer(RenderLayerParent<T, DinosaurModel<T>> parent, ModelPart saddle, ResourceLocation texture, @Nullable ResourceLocation glow) {
         super(parent);
         this.saddle = saddle;
         this.bones = getParentModel().matchBones(saddle);
-        this.texture = texture;
+        this.texture = RenderType.entityCutoutNoCull(texture);
+        // What spider eyes use.
+        this.glow = glow == null ? null : RenderType.eyes(glow);
     }
 
     @Override
@@ -35,9 +42,19 @@ final class SaddleLayer<T extends DinosaurEntity> extends RenderLayer<T, Dinosau
         if (entity.isSaddled() && !entity.isInvisible()) {
             bones.forEach(ModelPart::copyFrom);
             for (String bone : entity.saddleLoad()) {
-                load.computeIfAbsent(bone, name -> DinosaurModel.findBone(saddle, name)).ifPresent(part -> part.visible = entity.isPacked());
+                find(bone).ifPresent(part -> part.visible = entity.isPacked());
             }
-            saddle.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(texture)), light, LivingEntityRenderer.getOverlayCoords(entity, 0.0F));
+            saddle.render(pose, buffers.getBuffer(texture), light, LivingEntityRenderer.getOverlayCoords(entity, 0.0F));
+            if (glow != null) {
+                boolean burning = entity.stations().isBurning();
+                entity.saddleEmbers().forEach(bone -> find(bone).ifPresent(part -> part.skipDraw = !burning));
+                saddle.render(pose, buffers.getBuffer(glow), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+                entity.saddleEmbers().forEach(bone -> find(bone).ifPresent(part -> part.skipDraw = false));
+            }
         }
+    }
+
+    private Optional<ModelPart> find(String bone) {
+        return changing.computeIfAbsent(bone, name -> DinosaurModel.findBone(saddle, name));
     }
 }

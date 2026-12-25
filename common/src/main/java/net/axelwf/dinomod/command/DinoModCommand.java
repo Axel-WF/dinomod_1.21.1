@@ -10,6 +10,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -75,7 +76,7 @@ public final class DinoModCommand {
         RequiredArgumentBuilder<CommandSourceStack, EntitySelector> targets = Commands.argument(TARGETS, EntityArgument.entities());
         for (DinosaurAction action : DinosaurAction.values()) {
             if (action != DinosaurAction.NONE && !action.isInvoluntary()) {
-                targets.then(Commands.literal(action.animation()).executes(context -> animate(context, action)));
+                targets.then(Commands.literal(nameOf(action)).executes(context -> animate(context, action)));
             }
         }
         RequiredArgumentBuilder<CommandSourceStack, Integer> region = Commands.argument(REGION, IntegerArgumentType.integer(1, ColorPalette.REGIONS));
@@ -228,6 +229,11 @@ public final class DinoModCommand {
         return 1;
     }
 
+    /** Not that of its animation, because some share one. */
+    private static String nameOf(DinosaurAction action) {
+        return action.name().toLowerCase(Locale.ROOT);
+    }
+
     private static int animate(CommandContext<CommandSourceStack> context, DinosaurAction action) throws CommandSyntaxException {
         int started = 0;
         for (Entity entity : EntityArgument.getEntities(context, TARGETS)) {
@@ -240,7 +246,7 @@ public final class DinoModCommand {
             return 0;
         }
         int count = started;
-        context.getSource().sendSuccess(() -> Component.translatable("commands.dinomod.animate.success", action.animation(), count), true);
+        context.getSource().sendSuccess(() -> Component.translatable("commands.dinomod.animate.success", nameOf(action), count), true);
         return count;
     }
 }

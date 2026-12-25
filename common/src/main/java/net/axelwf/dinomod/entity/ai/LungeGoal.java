@@ -1,7 +1,5 @@
 package net.axelwf.dinomod.entity.ai;
 
-import net.axelwf.dinomod.entity.Attacks;
-import net.axelwf.dinomod.entity.DinosaurAction;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -93,20 +91,10 @@ public final class LungeGoal extends SwimHuntGoal {
             navigation().stop();
             return;
         }
-        if (!dinosaur.isFree() && canBite() && sweep(target)) {
+        if (!dinosaur.isFree() && canBite() && dinosaur.striking().start(target)) {
             navigation().stop();
             return;
         }
         super.attack(target, point);
-    }
-
-    /** Whoever stands beside or behind it gets what reaches him. */
-    private boolean sweep(LivingEntity target) {
-        for (DinosaurAction move : Attacks.Around.MOVES) {
-            if (dinosaur.riding().sweepTargets(move).contains(target)) {
-                return dinosaur.perform(move);
-            }
-        }
-        return false;
     }
 }

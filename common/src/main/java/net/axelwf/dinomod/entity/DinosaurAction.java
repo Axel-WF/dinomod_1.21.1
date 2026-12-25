@@ -1,5 +1,6 @@
 package net.axelwf.dinomod.entity;
 
+import java.util.Set;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
 
 /** One-off animations that play over standing, walking, running or sleeping. */
@@ -117,14 +118,25 @@ public enum DinosaurAction {
     DEATH_ROLL_START("death_roll_start", true),
     DEATH_ROLL("death_roll", true),
     DEATH_ROLL_END("death_roll_end", true),
-    /** Snapping at whoever is beside it. */
+    /** Snapping at whoever is beside it, see {@link Blow}. */
     SNAP_LEFT("snap_left", true, 7, 10),
     SNAP_RIGHT("snap_right", true, 7, 10),
-    /** Sweeping its tail over whoever is behind it, to one side only. */
+    /** Like {@link #TAIL_WHIP}, to one side only. */
     TAIL_WHIP_LEFT("tail_whip_left", true, 8, 11),
     TAIL_WHIP_RIGHT("tail_whip_right", true, 8, 11),
     /** Lying on its belly, in the sun or in shallow water. */
-    SUNBATHE("sunbathe", true);
+    SUNBATHE("sunbathe", true),
+    /** Rearing up and coming down so hard that the ground shakes, see {@link Blow}. */
+    QUAKE("stomp", true, 36, 36),
+    /** The same as far as those on its back can hold on. */
+    QUAKE_RIDDEN("stomp_ridden", true, 36, 36),
+    /** Sweeping a long neck over the ground to one side. */
+    NECK_SWEEP_LEFT("neck_sweep_left", true, 14, 22),
+    NECK_SWEEP_RIGHT("neck_sweep_right", true, 14, 22),
+    /** Like {@link #GRAZE}, for those whose animation of that name is for treetops. */
+    GRAZE_LOW("graze_low", true),
+    /** Tearing leaves out of a treetop, see {@link Browsing}. */
+    BROWSE("graze", true);
 
     /** When the body hits the ground while passing out. */
     public static final int FALL_IMPACT_TICK = 31;
@@ -182,7 +194,7 @@ public enum DinosaurAction {
 
     /** Whether it stops doing this for anything else. */
     public boolean isIdle() {
-        return this == GRAZE || this == SHED || this == LEAP || this == SPAR_START || this == SPAR || this == SPAR_END || this == SUNBATHE;
+        return this == GRAZE || this == SHED || this == LEAP || this == SPAR_START || this == SPAR || this == SPAR_END || this == SUNBATHE || this == GRAZE_LOW || this == BROWSE;
     }
 
     /** Whether it turns its body around its own length. */
@@ -195,9 +207,19 @@ public enum DinosaurAction {
         return isRoll() || this == LUNGE || this == LUNGE_MISS;
     }
 
-    /** Whether it goes for whoever is on one side of it, see {@link Attacks.Around}. */
-    public boolean isSided() {
-        return this == SNAP_LEFT || this == SNAP_RIGHT || this == TAIL_WHIP_LEFT || this == TAIL_WHIP_RIGHT;
+    /** Ticks in which it pulls something off and chews it. */
+    Set<Integer> chewTicks() {
+        return switch (this) {
+            case GRAZE -> Set.of(31, 53, 75);
+            case GRAZE_LOW -> Set.of(66, 90);
+            case BROWSE -> Set.of(35, 48);
+            default -> Set.of();
+        };
+    }
+
+    /** When the last bite of those goes down. */
+    public int swallowTick() {
+        return this == GRAZE_LOW ? 90 : this == BROWSE ? 48 : 75;
     }
 
     /** Whether it chirps, hoots or growls to warn somebody. */
@@ -228,8 +250,8 @@ public enum DinosaurAction {
         };
     }
 
-    public boolean bitesAt(int tick) {
-        return tick >= firstBiteTick && tick <= lastBiteTick;
+    int firstBiteTick() {
+        return firstBiteTick;
     }
 
     /** The tick the jaws close, or -1 if this is not a bite. */

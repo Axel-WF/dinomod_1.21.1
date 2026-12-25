@@ -18,6 +18,7 @@ import net.axelwf.dinomod.egg.DinosaurEgg;
 import net.axelwf.dinomod.entity.AllosaurusEntity;
 import net.axelwf.dinomod.entity.AnkylosaurusEntity;
 import net.axelwf.dinomod.entity.ArgentavisEntity;
+import net.axelwf.dinomod.entity.BrachiosaurusEntity;
 import net.axelwf.dinomod.entity.ChimerarachneEntity;
 import net.axelwf.dinomod.entity.CompsognathusEntity;
 import net.axelwf.dinomod.entity.DeinosuchusEntity;
@@ -74,6 +75,7 @@ public final class DinoModClient {
             new Overlay("calf_spots", "", dinosaur -> dinosaur instanceof MegalocerosEntity calf && calf.hasSpots()),
             new Overlay("velvet", "antler_", dinosaur -> dinosaur.shedding().isGrowing())));
         EntityRendererRegistry.register(ModEntityTypes.DEINOSUCHUS, context -> new DinosaurRenderer<>(context, DeinosuchusEntity.SPECIES, 3.0F));
+        EntityRendererRegistry.register(ModEntityTypes.BRACHIOSAURUS, context -> new DinosaurRenderer<>(context, BrachiosaurusEntity.SPECIES, 5.0F));
         EntityRendererRegistry.register(ModEntityTypes.TRANQUILIZER_ARROW, TranquilizerArrowRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.SILK_BALL, ThrownItemRenderer::new);
         ModBlocks.EGG_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, EggRenderer::new));
@@ -89,6 +91,8 @@ public final class DinoModClient {
         RiderKeys.register();
         HerdKeys.register();
         MountBars.register();
+        StationAim.register();
+        CameraShake.register();
         NetworkManager.registerReceiver(NetworkManager.s2c(), RosterViewPayload.TYPE, RosterViewPayload.CODEC, (payload, context) -> context.queue(() -> {
             if (context.getPlayer().containerMenu instanceof RosterMenu menu && menu.containerId == payload.menu()) {
                 menu.show(payload.view());

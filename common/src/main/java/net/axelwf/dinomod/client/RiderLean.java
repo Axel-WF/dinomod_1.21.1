@@ -30,6 +30,12 @@ public final class RiderLean {
         model.conjugate(HEAD_CORRECTION).mul(tilt.conjugate()).mul(model);
     }
 
+    /** What vanilla has to be told so that somebody in the bed of a saddle lies with his head to the back. */
+    public static float sleepingYaw(LivingEntity rider, float bodyYaw, float partialTick) {
+        return rider.getVehicle() instanceof DinosaurEntity dinosaur && dinosaur.stations().isInBed(rider)
+            ? -Mth.rotLerp(partialTick, dinosaur.yBodyRotO, dinosaur.yBodyRot) - 90.0F : bodyYaw;
+    }
+
     /** Undoes the tilt for the head. Only right after {@link #apply} for the same rider. */
     public static void straighten(LivingEntity rider, ModelPart head) {
         if (rider.getVehicle() instanceof DinosaurEntity dinosaur && !dinosaur.grasping().holds(rider)) {

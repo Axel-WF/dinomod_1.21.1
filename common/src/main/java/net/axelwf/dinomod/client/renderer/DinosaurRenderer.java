@@ -24,6 +24,7 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /** Draws a species with its model, texture and animations from the resource packs, so all three reload with F3+T. */
 public class DinosaurRenderer<T extends DinosaurEntity> extends MobRenderer<T, DinosaurModel<T>> {
@@ -41,7 +42,7 @@ public class DinosaurRenderer<T extends DinosaurEntity> extends MobRenderer<T, D
         }
         addLayer(new WoundLayer<>(this, WoundTextures.load(context.getResourceManager(), species, geometry)));
         addLayer(new SaddleLayer<>(this, BedrockGeometry.bake(read(context.getResourceManager(), DinosaurSpecies.saddleGeometryPath(species.name()))),
-            DinoMod.id(DinosaurSpecies.saddleTexturePath(species.name()))));
+            DinoMod.id(DinosaurSpecies.saddleTexturePath(species.name())), findIfThere(context.getResourceManager(), DinosaurSpecies.saddleGlowPath(species.name()))));
         addLayer(new MouthLayer<>(this, context.getItemInHandRenderer()));
         addLayer(new HaulLayer<>(this, context.getBlockRenderDispatcher()));
         addLayer(new JawsLayer<>(this, context.getEntityRenderDispatcher()));
@@ -52,6 +53,11 @@ public class DinosaurRenderer<T extends DinosaurEntity> extends MobRenderer<T, D
             BedrockGeometry.bake(read(resources, DinosaurSpecies.geometryPath(species.name()))),
             species.skeleton(),
             AnimationSet.read(read(resources, DinosaurSpecies.animationPath(species.name())), species.skeleton()));
+    }
+
+    private static @Nullable ResourceLocation findIfThere(ResourceManager resources, String path) {
+        ResourceLocation id = DinoMod.id(path);
+        return resources.getResource(id).isPresent() ? id : null;
     }
 
     static JsonObject read(ResourceManager resources, String path) {

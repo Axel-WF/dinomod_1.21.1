@@ -209,7 +209,7 @@ public final class Drowning {
                 shaken = -1;
                 done = true;
             }
-        } else if (roll().shakes().contains(action) && dinosaur.actionTicks() == action.lastBiteTick()) {
+        } else if (roll().shakes().contains(action) && dinosaur.actionTicks() == dinosaur.striking().lastTick()) {
             hurt(prey);
         }
     }

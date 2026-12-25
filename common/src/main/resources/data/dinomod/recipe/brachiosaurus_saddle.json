@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "HCH",
+    "TBF",
+    "HCH"
+  ],
+  "key": {
+    "H": {
+      "item": "dinomod:thick_hide"
+    },
+    "C": {
+      "item": "minecraft:chest"
+    },
+    "T": {
+      "item": "minecraft:crafting_table"
+    },
+    "B": {
+      "tag": "minecraft:beds"
+    },
+    "F": {
+      "item": "minecraft:furnace"
+    }
+  },
+  "result": {
+    "id": "dinomod:brachiosaurus_saddle",
+    "count": 1
+  }
+}

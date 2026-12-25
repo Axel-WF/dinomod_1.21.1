@@ -13,6 +13,7 @@
     "LeavesBlockMixin",
     "LevelMixin",
     "LivingEntityAccessor",
+    "LivingEntityMixin",
     "MobMixin",
     "PlayerMixin",
     "ProjectileMixin",
@@ -38,6 +39,7 @@
     "client.HumanoidModelMixin",
     "client.LivingEntityRendererMixin",
     "client.MinecraftMixin",
+    "client.MultiPlayerGameModeMixin",
     "client.PlayerRendererMixin"
   ],
   "injectors": {

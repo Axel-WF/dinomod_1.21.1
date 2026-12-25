@@ -153,6 +153,11 @@ public record DinosaurSpecies(String name, float walkStride, float runStride, fl
         return texturePath(name + "_saddle");
     }
 
+    /** What shines in the dark on it, painted at the same places. Not every saddle has that. */
+    public static String saddleGlowPath(String name) {
+        return texturePath(name + "_saddle_glow");
+    }
+
     private static JsonObject readBundled(String asset) {
         String path = "/assets/" + DinoMod.MOD_ID + "/" + asset;
         try (InputStream stream = DinosaurSpecies.class.getResourceAsStream(path)) {

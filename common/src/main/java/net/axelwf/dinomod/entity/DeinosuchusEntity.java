@@ -87,24 +87,35 @@ public class DeinosuchusEntity extends DinosaurEntity {
         new Physique(2.9F, 0.9F, 2.8F, 0.6F, 0.4F, 12.0F, 1.0F, 56.0F / 16.0F, 0.5F, 0.0F, 200, true, new Physique.Agility(4.5F, 1.1F, 0.04F, 0.05F)), sounds(),
         new Mount("torso", new Vector3f(0.0F, 56.5F, -8.0F), 1.15F, RIDDEN_SPEED,
             new Mount.BiteArea(4.5F, 10.0F, 5.0F, 5.0F, 1.5F), LOW_BITE_HEIGHT, 3.8F, 15.0F),
-        Attacks.bitesAround(new Attacks.Around(new Mount.BiteArea(3.0F, 8.5F, 4.5F, 3.6F, 0.5F), 48.0F, new Mount.BiteArea(3.0F, 10.5F, 7.0F, 2.5F, 0.5F), 142.0F)), null, null,
+        Attacks.BITES, null, null,
         new Dive(new FreeMotion(10.0F, 16.0F, 3.0F, 6.0F, 9.0F, 4.0F, 65.0F, 45.0F), 10.0F, 0.8F, 2.0F, 8.2F, 3.6F, 3.0F, 1.15F, false), null, false, hitRegions(), newborn());
 
     private static final Grasp GRASP = new Grasp(1.2F / SCALE, 2.25F / SCALE, 5.0F, null, null,
         new Grasp.Jaws("head", "jaw", new Vector3f(0.0F, -4.9F, -71.5F), new Mount.BiteArea(5.2F, 9.4F, 3.2F, 4.6F, 1.0F), 8.0F, 2.5F, 1.5F, 5.0F, 14.0F, 400,
             new DeathRoll(2, 4, 6.0F, 2.0F, 2.0F, 3.0F, 2.6F, 4.0F, List.of(DinosaurAction.SNAP_LEFT, DinosaurAction.SNAP_RIGHT))));
+    /** To both sides with its jaws, and with its tail to whoever is behind it. */
+    private static final Mount.BiteArea BESIDE = new Mount.BiteArea(3.0F, 8.5F, 4.5F, 3.6F, 0.5F);
+    private static final Mount.BiteArea BEHIND = new Mount.BiteArea(3.0F, 10.5F, 7.0F, 2.5F, 0.5F);
+    private static final List<Blow> BLOWS = List.of(
+        new Blow(DinosaurAction.SNAP_LEFT, new Blow.Arc(BESIDE, -48.0F, false), 1.0F, 0.75F, 0.4F),
+        new Blow(DinosaurAction.SNAP_RIGHT, new Blow.Arc(BESIDE, 48.0F, true), 1.0F, 0.75F, 0.4F),
+        new Blow(DinosaurAction.TAIL_WHIP_LEFT, new Blow.Arc(BEHIND, -142.0F, false), 1.0F, 0.75F, 0.4F),
+        new Blow(DinosaurAction.TAIL_WHIP_RIGHT, new Blow.Arc(BEHIND, 142.0F, true), 1.0F, 0.75F, 0.4F));
     private static final Hide HIDE = new Hide(7.0, null, null, new Hide.Lurk(120, 12.0, 2.4F));
 
     public DeinosuchusEntity(EntityType<? extends DeinosuchusEntity> type, Level level) {
         super(type, level, SPECIES);
     }
 
-    /** All head and eyes, with a short tail and hardly any plates yet. */
+    /** All head and eyes, with a short snout, a short tail, and hardly any plates and teeth yet. */
     private static NewbornShape.Parts newborn() {
-        Map<String, Float> sizes = new HashMap<>(Map.of("head", 1.3F, "brow", 1.25F, "eye", 1.8F, "eyelid", 1.8F, "thigh", 0.85F, "arm", 0.845F, "tail_1", 0.75F));
+        Map<String, Float> sizes = new HashMap<>(Map.of("thigh", 0.8F, "arm", 0.79F, "tail_1", 0.55F));
+        sizes.putAll(Map.of("head", 1.6F, "cheek", 1.3F, "brow", 2.2F, "brow_ridge", 1.6F, "brow_front", 1.0F, "brow_back", 1.7F, "eye", 3.7F, "eyelid", 3.7F));
+        sizes.putAll(Map.of("snout", 1.1F, "upper_jaw", 1.05F, "nose", 1.1F, "jaw", 1.48F, "jaw_side", 1.2F, "jaw_front", 1.03F));
+        sizes.putAll(Map.of("fang", 0.45F, "nose_fang", 0.45F, "jaw_fang", 0.4F, "jaw_teeth", 0.6F));
         List.of("neck", "neck_side", "front_1", "front_2", "middle_1", "middle_2", "middle_3", "rear_1", "rear_2").forEach(plate -> sizes.put("armor_" + plate, 0.5F));
         IntStream.rangeClosed(1, 10).forEach(plate -> sizes.put("armor_tail_" + plate, 0.5F));
-        return new NewbornShape.Parts(sizes, Map.of("head", -8.0F), 0.0F);
+        return new NewbornShape.Parts(sizes, Map.of("head", -10.0F), 0.0F);
     }
 
     private static DinosaurSounds sounds() {
@@ -139,7 +150,7 @@ public class DeinosuchusEntity extends DinosaurEntity {
     /** The plates cover its back and nothing else, so it is open from the side and from below. Those on the tail are only for show. */
     private static Map<String, HitRegion> hitRegions() {
         Map<String, HitRegion> regions = new HashMap<>();
-        List.of("head", "snout", "nose", "jaw", "jaw_line").forEach(bone -> regions.put(bone, HitRegion.HEAD));
+        List.of("head", "snout", "upper_jaw", "nose", "jaw", "jaw_front", "jaw_line").forEach(bone -> regions.put(bone, HitRegion.HEAD));
         List.of("neck_upper", "neck_lower", "throat", "chest", "torso", "body", "belly", "keel").forEach(bone -> regions.put(bone, HitRegion.BODY));
         // The ridge that carries the plates is higher than some of them.
         List.of("back_front", "back_rear").forEach(bone -> regions.put(bone, HitRegion.PLATE));
@@ -198,6 +209,17 @@ public class DeinosuchusEntity extends DinosaurEntity {
     @Override
     public Grasp grasp() {
         return GRASP;
+    }
+
+    @Override
+    public List<Blow> blows() {
+        return BLOWS;
+    }
+
+    /** A bit more than 2 blocks long, instead of 6. */
+    @Override
+    protected float newbornSize() {
+        return 0.1F;
     }
 
     @Override

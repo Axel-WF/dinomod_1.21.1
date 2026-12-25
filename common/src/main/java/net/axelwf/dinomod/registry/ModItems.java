@@ -90,6 +90,11 @@ public final class ModItems {
         "deinosuchus_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.DEINOSUCHUS, 0x827D5D, 0x333325,
             new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
+
+    public static final RegistrySupplier<Item> BRACHIOSAURUS_SPAWN_EGG = ITEMS.register(
+        "brachiosaurus_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.BRACHIOSAURUS, 0x8E9FB0, 0x2C9A94,
+            new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
     /** Who is inside is in its components, see {@link net.axelwf.dinomod.egg.DinosaurEgg}. */
     public static final RegistrySupplier<Item> EGG = ITEMS.register(
         "egg", () -> new EggItem(ModBlocks.EGG.get(), new Item.Properties().stacksTo(1)));
@@ -180,6 +185,11 @@ public final class ModItems {
     public static final RegistrySupplier<Item> DEINOSUCHUS_SADDLE = ITEMS.register(
         "deinosuchus_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.DEINOSUCHUS, new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
 
+
+    /** A platform with four seats and everything to live on. */
+    public static final RegistrySupplier<Item> BRACHIOSAURUS_SADDLE = ITEMS.register(
+        "brachiosaurus_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.BRACHIOSAURUS, new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
+
     public static final RegistrySupplier<Item> RAW_MEAT = ITEMS.register(
         "raw_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.3F).build()).arch$tab(ModCreativeTabs.MAIN)));
 
@@ -250,6 +260,9 @@ public final class ModItems {
 
     public static final RegistrySupplier<Item> DEINOSUCHUS_SCUTE = ITEMS.register(
         "deinosuchus_scute", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> BRACHIOSAURUS_CREST = ITEMS.register(
+        "brachiosaurus_crest", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
     private ModItems() {
     }

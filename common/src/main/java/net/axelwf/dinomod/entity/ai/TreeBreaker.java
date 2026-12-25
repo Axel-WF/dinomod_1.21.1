@@ -36,6 +36,9 @@ public final class TreeBreaker {
     private static final double AHEAD = 1.5;
     /** The same with a rider, whose game has to hear about the broken blocks before running into them. */
     private static final double AHEAD_OF_RIDER = 4.0;
+    /** For those that walk small trees down all the time, see {@link DinosaurEntity#tramples}. Ticks, and blocks around the body. */
+    private static final int TRAMPLE_INTERVAL = 3;
+    private static final double TRAMPLE_MARGIN = 0.5;
 
     private final DinosaurEntity dinosaur;
     private final Long2BooleanOpenHashMap knownLogs = new Long2BooleanOpenHashMap();
@@ -74,7 +77,7 @@ public final class TreeBreaker {
 
     private boolean isActive() {
         return dinosaur.physique().breaksTrees() && dinosaur.growth().isAdult()
-            && (dinosaur.isAggressive() || dinosaur.threat() != null || dinosaur.tickCount < pushUntil || isSpurredOn())
+            && (dinosaur.tramples() > 0 || dinosaur.isAggressive() || dinosaur.threat() != null || dinosaur.tickCount < pushUntil || isSpurredOn())
             && dinosaur.mayBreakTrees();
     }
 
@@ -82,7 +85,7 @@ public final class TreeBreaker {
         return dinosaur.riding().isSprinting() || dinosaur.charging().isActive();
     }
 
-    private static boolean isGrownLeaf(BlockState state) {
+    static boolean isGrownLeaf(BlockState state) {
         return state.is(BlockTags.LEAVES) && state.hasProperty(LeavesBlock.PERSISTENT) && !state.getValue(LeavesBlock.PERSISTENT);
     }
 
@@ -129,7 +132,7 @@ public final class TreeBreaker {
                 }
             }
         }
-        boolean tree = leaves >= MIN_LEAVES;
+        boolean tree = leaves >= MIN_LEAVES && (dinosaur.tramples() == 0 || logs.size() <= dinosaur.tramples());
         logs.forEach(log -> knownLogs.put(log.asLong(), tree));
         return logs;
     }
@@ -140,6 +143,13 @@ public final class TreeBreaker {
             return;
         }
         effects = 0;
+        if (dinosaur.tramples() > 0) {
+            // Only what its legs and its body run into. Its neck goes through the treetops without a scratch.
+            if (dinosaur.tickCount % TRAMPLE_INTERVAL == 0) {
+                clear(dinosaur.getBoundingBox().inflate(TRAMPLE_MARGIN, 0.0, TRAMPLE_MARGIN).expandTowards(dinosaur.forward().scale((isSpurredOn() ? AHEAD_OF_RIDER : AHEAD) * dinosaur.getScale())));
+            }
+            return;
+        }
         clear(dinosaur.getBoundingBox().expandTowards(dinosaur.forward().scale((isSpurredOn() ? AHEAD_OF_RIDER : AHEAD) * dinosaur.getScale())));
         for (DinosaurPart part : dinosaur.parts()) {
             if (part.region() != HitRegion.TAIL) {
@@ -151,7 +161,7 @@ public final class TreeBreaker {
     private void clear(AABB area) {
         for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(area.minX, area.minY, area.minZ), BlockPos.containing(area.maxX, area.maxY, area.maxZ))) {
             BlockState state = dinosaur.level().getBlockState(pos);
-            if (!clears(dinosaur.level(), pos, state)) {
+            if (!clears(dinosaur.level(), pos, state) || dinosaur.tramples() > 0 && brushesAside(state)) {
                 continue;
             }
             if (!state.is(BlockTags.OVERWORLD_NATURAL_LOGS)) {

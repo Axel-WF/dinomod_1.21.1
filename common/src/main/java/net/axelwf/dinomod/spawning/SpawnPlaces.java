@@ -1,6 +1,7 @@
 package net.axelwf.dinomod.spawning;
 
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
 import net.axelwf.dinomod.registry.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -26,12 +27,17 @@ final class SpawnPlaces {
     /** Share of its body that may still be over a hole or in a trunk. */
     private static final double TOLERANCE = 0.1;
     private static final double STEP = 1.5;
+    /** The same as UNEVEN for the neck and the tail of a giant, and how close others may be to it, as a share of both their sizes. */
+    private static final int SLOPE = 6;
+    private static final double ELBOW_ROOM = 0.6;
     /** How far the water may be from a shore. */
     private static final int SHORE = 24;
     private static final int SHORE_LOOKS = 16;
     /** Water above and below a swimmer. */
     private static final int WATER_ABOVE = 4;
     private static final int WATER_BELOW = 2;
+    /** The least for somebody who lies in shallow water. */
+    private static final int LEAST_WATER = 2;
     /** How far above and below somebody in a cave they look for a floor. */
     private static final int CAVE_LOOK = 24;
 
@@ -50,8 +56,10 @@ final class SpawnPlaces {
         float yaw = random.nextFloat() * 360.0F;
         int y = switch (place) {
             case WATER -> swimmingHeight(level, dinosaur, x, z);
+            case SHALLOWS -> wadingHeight(level, dinosaur, x, z);
             case CAVE -> caveFloor(level, column);
             case LAND, SHORE -> groundHeight(level, x, z);
+            case OPEN -> giantHeight(level, dinosaur, x, z);
         };
         if (y == Integer.MIN_VALUE) {
             return false;
@@ -59,11 +67,14 @@ final class SpawnPlaces {
         dinosaur.moveTo(x + 0.5, y, z + 0.5, yaw, 0.0F);
         dinosaur.yBodyRot = yaw;
         dinosaur.setYHeadRot(yaw);
-        return level.noCollision(dinosaur) && switch (place) {
+        // The trees in the way of a giant are no obstacle.
+        return (place == SpawnRule.Place.OPEN || level.noCollision(dinosaur)) && switch (place) {
             case WATER -> true;
             case CAVE -> hasRoomToMove(level, dinosaur);
-            case LAND -> isLevel(level, dinosaur);
-            case SHORE -> isLevel(level, dinosaur) && hasWater(level, x, z);
+            case SHALLOWS -> isLevel(level, dinosaur, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z));
+            case LAND -> isLevel(level, dinosaur, y);
+            case SHORE -> isLevel(level, dinosaur, y) && hasWater(level, x, z);
+            case OPEN -> hasRoomForGiant(level, dinosaur);
         };
     }
 
@@ -78,6 +89,13 @@ final class SpawnPlaces {
         int lowest = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) + WATER_BELOW;
         int highest = surface - WATER_ABOVE - Mth.ceil(dinosaur.getBbHeight());
         return highest < lowest || !level.getFluidState(new BlockPos(x, surface - 1, z)).is(FluidTags.WATER) ? Integer.MIN_VALUE : Mth.nextInt(level.random, lowest, highest);
+    }
+
+    /** On the bottom, or floating at the surface where the water is deeper than that. */
+    private static int wadingHeight(ServerLevel level, DinosaurEntity dinosaur, int x, int z) {
+        int surface = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+        int bottom = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
+        return surface - bottom < LEAST_WATER || !level.getFluidState(new BlockPos(x, surface - 1, z)).is(FluidTags.WATER) ? Integer.MIN_VALUE : Math.max(bottom, surface - Mth.floor(dinosaur.swimDepth()));
     }
 
     /** Any of the floors in this column that are completely dark, or the lowest number there is if there are none. */
@@ -101,8 +119,8 @@ final class SpawnPlaces {
         return level.noCollision(dinosaur, dinosaur.getBoundingBox().inflate(1.0, 0.0, 1.0).move(0.0, 1.0, 0.0));
     }
 
-    /** Whether there is ground under it from head to tail, and no trunk in the way. Leaves do not matter. */
-    private static boolean isLevel(ServerLevel level, DinosaurEntity dinosaur) {
+    /** Whether there is ground or water at about this height from its head to its tail, and no trunk in the way. Leaves do not matter. */
+    private static boolean isLevel(ServerLevel level, DinosaurEntity dinosaur, int ground) {
         Vec3 forward = dinosaur.forward();
         Vec3 side = new Vec3(-forward.z, 0.0, forward.x).scale(dinosaur.getBbWidth() / 2.0);
         double reach = dinosaur.bodyRadius();
@@ -113,12 +131,75 @@ final class SpawnPlaces {
                 Vec3 point = dinosaur.position().add(forward.scale(along)).add(side.scale(across));
                 int height = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(point.x), Mth.floor(point.z));
                 looks++;
-                if (Math.abs(height - dinosaur.getBlockY()) > UNEVEN) {
+                if (Math.abs(height - ground) > UNEVEN) {
                     bad++;
                 }
             }
         }
         return bad <= looks * TOLERANCE;
+    }
+
+    /**
+     * Whether there is room for a giant: natural ground under it from head to tail, which may slope a little, and nothing it could not step over
+     * or walk down. Small trees do not count, they fall as soon as it is there. The neck is above everything but giant trees. And nobody of its
+     * size may stand there.
+     */
+    private static boolean hasRoomForGiant(ServerLevel level, DinosaurEntity dinosaur) {
+        double reach = dinosaur.bodyRadius();
+        for (DinosaurEntity other : ((DinosaurTracker) level).dinomod$dinosaurs()) {
+            if (other.position().subtract(dinosaur.position()).horizontalDistance() < (reach + other.bodyRadius()) * ELBOW_ROOM) {
+                return false;
+            }
+        }
+        Vec3 forward = dinosaur.forward();
+        double flank = dinosaur.getBbWidth() / 2.0;
+        int looks = 0;
+        int bad = 0;
+        for (double along = -reach; along <= reach; along += STEP) {
+            for (double across = -flank; across <= flank; across += STEP) {
+                int x = Mth.floor(dinosaur.getX() + forward.x * along - forward.z * across);
+                int z = Mth.floor(dinosaur.getZ() + forward.z * along + forward.x * across);
+                int ground = groundUnderTree(level, dinosaur, x, z);
+                boolean below = Math.abs(along) <= flank;
+                looks++;
+                if (ground == Integer.MIN_VALUE || Math.abs(ground - dinosaur.getBlockY()) > (below ? UNEVEN : SLOPE)) {
+                    if (below) {
+                        return false;
+                    }
+                    bad++;
+                }
+            }
+        }
+        return bad <= looks * TOLERANCE;
+    }
+
+    /** The highest ground under its box, from which it could step down to the rest, or the lowest number there is if something is in the way. */
+    private static int giantHeight(ServerLevel level, DinosaurEntity dinosaur, int x, int z) {
+        int highest = groundHeight(level, x, z);
+        int flank = Mth.ceil(dinosaur.getBbWidth() / 2.0);
+        for (int offsetX = -flank; offsetX <= flank && highest != Integer.MIN_VALUE; offsetX++) {
+            for (int offsetZ = -flank; offsetZ <= flank; offsetZ++) {
+                int ground = groundUnderTree(level, dinosaur, x + offsetX, z + offsetZ);
+                if (ground == Integer.MIN_VALUE) {
+                    return ground;
+                }
+                highest = Math.max(highest, ground);
+            }
+        }
+        return highest;
+    }
+
+    /** The natural ground in this column, also below a tree that it walks down, or the lowest number there is if something else stands there. */
+    private static int groundUnderTree(ServerLevel level, DinosaurEntity dinosaur, int x, int z) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
+        BlockState state = level.getBlockState(pos);
+        while (!state.is(ModTags.DINOSAURS_APPEAR_ON)) {
+            if (!state.isAir() && !dinosaur.trees().clears(level, pos, state)) {
+                return Integer.MIN_VALUE;
+            }
+            state = level.getBlockState(pos.move(0, -1, 0));
+        }
+        return pos.getY() + 1;
     }
 
     private static boolean hasWater(ServerLevel level, int x, int z) {
@@ -150,7 +231,7 @@ final class SpawnPlaces {
         }
         int tracked = dinosaur.getType().clientTrackingRange() * 16;
         Vec3 middle = dinosaur.position().add(0.0, dinosaur.getBbHeight() * 0.5, 0.0);
-        Vec3 top = dinosaur.position().add(0.0, dinosaur.getBbHeight() * 1.2, 0.0);
+        Vec3 top = dinosaur.position().add(0.0, Math.max(dinosaur.getBbHeight() * 1.2, dinosaur.getEyeHeight()), 0.0);
         for (ServerPlayer player : level.players()) {
             Vec3 eye = player.getEyePosition();
             Vec3 way = middle.subtract(eye);
