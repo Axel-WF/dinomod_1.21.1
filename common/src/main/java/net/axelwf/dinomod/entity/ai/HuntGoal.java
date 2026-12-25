@@ -126,7 +126,7 @@ public class HuntGoal extends Goal {
         Vec3 point = placeToBite(target);
         if (dinosaur.isRooted()) {
             dinosaur.getNavigation().stop();
-            if (dinosaur.action() == DinosaurAction.ROAR || dinosaur.action() == DinosaurAction.SCRAPE || !dinosaur.action().isWhip() && dinosaur.actionTicks() < AIM_TICKS) {
+            if (isAiming()) {
                 dinosaur.turnTowards(point);
             }
         } else {
@@ -142,6 +142,11 @@ public class HuntGoal extends Goal {
             && dinosaur.tickCount - dinosaur.getLastHurtByMobTimestamp() < RECENTLY) {
             dinosaur.fleeFrom(target);
         }
+    }
+
+    /** Whether its body still follows the target during its action. */
+    protected boolean isAiming() {
+        return dinosaur.action() == DinosaurAction.ROAR || dinosaur.action() == DinosaurAction.SCRAPE || !dinosaur.action().isWhip() && dinosaur.actionTicks() < AIM_TICKS;
     }
 
     /**

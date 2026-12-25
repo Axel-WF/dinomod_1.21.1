@@ -1,0 +1,19 @@
+{
+  "species": "dinomod:pachycephalosaurus",
+  "biomes": [
+    "#minecraft:is_forest",
+    "minecraft:windswept_hills",
+    "minecraft:windswept_gravelly_hills",
+    "minecraft:windswept_forest",
+    "minecraft:meadow",
+    "dinomod:araucaria_highlands"
+  ],
+  "weight": 6,
+  "group": {
+    "min": 3,
+    "max": 5
+  },
+  "points": 1.0,
+  "realm": "land",
+  "place": "land"
+}

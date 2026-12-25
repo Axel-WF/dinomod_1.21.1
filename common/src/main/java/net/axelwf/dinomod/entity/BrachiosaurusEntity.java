@@ -1,5 +1,6 @@
 package net.axelwf.dinomod.entity;
 
+import static net.axelwf.dinomod.entity.ColorPalette.look;
 import static net.axelwf.dinomod.entity.ColorPalette.natural;
 import static net.axelwf.dinomod.entity.DinosaurColor.*;
 
@@ -102,7 +103,7 @@ public class BrachiosaurusEntity extends DinosaurEntity {
             new Sound(SoundEvents.RAVAGER_AMBIENT, 4.0F, 0.6F));
     }
 
-    /** Slate blue and grey, some of them brown or olive, and seldom pale. */
+    /** Slate blue and grey, some of them brown or olive, and seldom pale. In this order: coat, underside, blotches, crest and the ring around the eyes, eyes, claws and teeth. */
     private static ColorPalette naturalColors() {
         return ColorPalette.oneOf(List.of(
             natural(look(STEEL, ASH, SLATE, TEAL, AMBER, BONE), 10),
@@ -110,11 +111,6 @@ public class BrachiosaurusEntity extends DinosaurEntity {
             natural(look(SLATE, GREY, CHARCOAL, TEAL, AMBER, BONE), 4),
             natural(look(OLIVE, CREAM, BASALT, GOLD, AMBER, BONE), 4),
             natural(look(DUNE, IVORY, TAN, TEAL, HONEY, CREAM), 1)));
-    }
-
-    /** Coat, underside, blotches, crest and the ring around the eyes, eyes, and claws and teeth. */
-    private static ColorPalette look(DinosaurColor... colors) {
-        return new ColorPalette(List.of(colors).stream().map(color -> List.of(natural(color, 1))).toList());
     }
 
     private static Map<String, HitRegion> hitRegions() {

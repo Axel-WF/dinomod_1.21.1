@@ -4,6 +4,7 @@ import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.entity.Bleeding;
+import net.axelwf.dinomod.entity.Dizziness;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -25,6 +26,8 @@ public final class ModEffects {
 
     private static final RegistrySupplier<MobEffect> BLEEDING = EFFECTS.register("bleeding", Bleeding::new);
     private static final RegistrySupplier<MobEffect> VENOM = EFFECTS.register("venom", () -> new MobEffect(MobEffectCategory.HARMFUL, 0x5FD63A) { });
+
+    private static final RegistrySupplier<MobEffect> DIZZY = EFFECTS.register("dizzy", Dizziness::new);
 
     private ModEffects() {
     }
@@ -69,6 +72,11 @@ public final class ModEffects {
     /** Does nothing by itself. The amplifier counts the stings, see {@link net.axelwf.dinomod.entity.Venom}. */
     public static Holder<MobEffect> venom() {
         return holder(VENOM);
+    }
+
+    /** Was hit on the head, see {@link Dizziness}. */
+    public static Holder<MobEffect> dizzy() {
+        return holder(DIZZY);
     }
 
     /** Entities look their effects up by the registry's own holder, which the supplier is not equal to. */

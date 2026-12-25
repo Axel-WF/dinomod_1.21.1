@@ -1,5 +1,6 @@
 package net.axelwf.dinomod.entity;
 
+import static net.axelwf.dinomod.entity.ColorPalette.look;
 import static net.axelwf.dinomod.entity.ColorPalette.natural;
 import static net.axelwf.dinomod.entity.DinosaurColor.*;
 
@@ -131,7 +132,7 @@ public class DeinosuchusEntity extends DinosaurEntity {
             new Sound(SoundEvents.CAT_HISS, 3.0F, 0.5F));
     }
 
-    /** Half of them like the mud, some greener, some nearly black, and seldom pale. */
+    /** Half of them like the mud, some greener, some nearly black, and seldom pale. In this order: upper coat, belly, bands, plates, eyes, claws. */
     private static ColorPalette naturalColors() {
         return ColorPalette.oneOf(List.of(
             natural(look(SWAMP, BONE, SOOT, SOOT, AMBER, CHARCOAL), 50),
@@ -139,11 +140,6 @@ public class DeinosuchusEntity extends DinosaurEntity {
             natural(look(MOSS, BONE, SOOT, SOOT, AMBER, CHARCOAL), 13),
             natural(look(BASALT, GREY, CHARCOAL, CHARCOAL, GOLD, BLACK), 12),
             natural(look(SAND, CREAM, WALNUT, OLIVE, ORANGE, UMBER), 3)));
-    }
-
-    /** Upper coat, belly, bands, plates, eyes, and claws. */
-    private static ColorPalette look(DinosaurColor... colors) {
-        return new ColorPalette(List.of(colors).stream().map(color -> List.of(natural(color, 1))).toList());
     }
 
     /** The plates cover its back and nothing else, so it is open from the side and from below. Those on the tail are only for show. */

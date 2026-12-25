@@ -1,5 +1,6 @@
 package net.axelwf.dinomod.entity;
 
+import static net.axelwf.dinomod.entity.ColorPalette.look;
 import static net.axelwf.dinomod.entity.ColorPalette.natural;
 import static net.axelwf.dinomod.entity.DinosaurColor.*;
 
@@ -91,7 +92,7 @@ public class SmilodonEntity extends DinosaurEntity {
             new Sound(SoundEvents.POLAR_BEAR_WARNING, 1.7F, 0.7F));
     }
 
-    /** Fawn, grey, red-brown, sandy, and seldom white like snow or nearly black. */
+    /** Fawn, grey, red-brown, sandy, and seldom white like snow or nearly black. In this order: coat, belly, spots, mane, eyes, teeth and claws. */
     private static ColorPalette naturalColors() {
         return ColorPalette.oneOf(List.of(
             natural(look(FAWN, IVORY, UMBER, BROWN, AMBER, CREAM), 45),
@@ -100,11 +101,6 @@ public class SmilodonEntity extends DinosaurEntity {
             natural(look(SAND, IVORY, UMBER, BROWN, AMBER, CREAM), 10),
             natural(look(WHITE, WHITE, GREY, ASH, ICE, IVORY), 5),
             natural(look(CHARCOAL, SLATE, BLACK, BLACK, GOLD, BONE), 4)));
-    }
-
-    /** Coat, belly, spots, mane, eyes, and teeth and claws. */
-    private static ColorPalette look(DinosaurColor... colors) {
-        return new ColorPalette(List.of(colors).stream().map(color -> List.of(natural(color, 1))).toList());
     }
 
     private static Map<String, HitRegion> hitRegions() {

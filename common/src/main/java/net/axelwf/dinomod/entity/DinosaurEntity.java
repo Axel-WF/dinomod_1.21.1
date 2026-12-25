@@ -252,6 +252,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private final Perching perching = new Perching(this);
     private final Striking striking = new Striking(this);
     private final Browsing browsing;
+    private final Shaking shaking;
     private final Stations stations;
     private final Flying flying;
     private final Grasping grasping;
@@ -302,6 +303,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         this.torpor = new Torpor(this, species.maxTorpor());
         this.stamina = new Stamina(this, species.maxStamina());
         this.browsing = new Browsing(this, browse());
+        this.shaking = new Shaking(this, shake());
         this.stations = new Stations(this, saddleStations());
         this.food = new Food(this, species.maxFood(), species.diet());
         this.taming = new Taming(this, species.diet());
@@ -607,6 +609,13 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         bitten.clear();
         pickingUp = false;
         entityData.set(ACTION, (byte) action.ordinal());
+    }
+
+    /** Something hit it so hard that it forgets about its attack. */
+    void flinch() {
+        if (action().isAttack()) {
+            start(DinosaurAction.NONE);
+        }
     }
 
     /** Whether the current action has already hit this one. On the server only. */
@@ -949,6 +958,27 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     public Browsing browsing() {
         return browsing;
+    }
+
+    /** How it shakes trees, or null if it does not. */
+    public @Nullable Shake shake() {
+        return null;
+    }
+
+    public Shaking shaking() {
+        return shaking;
+    }
+
+    /** What its blows do to the heads of others, or null if they only hurt. */
+    public @Nullable Concussion concussion() {
+        return null;
+    }
+
+    /** Runs on the server after each of its blows that hurt, with their damage before armor. */
+    void concuss(LivingEntity target, float damage) {
+        if (concussion() != null) {
+            concussion().strike(this, target, damage);
+        }
     }
 
     /** What there is on its saddle for those who sit on it. */
@@ -2075,6 +2105,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             drowning.tick();
             stranding.tick();
             charging.tick();
+            shaking.tick();
         }
         slinging.tick(moved);
         browsing.tick();
@@ -2270,6 +2301,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             target.push(0.0, attacks().lift() * (1.0 - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)), 0.0);
             target.hurtMarked = true;
         }
+        concuss(target, (float) getAttributeValue(Attributes.ATTACK_DAMAGE));
         afterStrike(target);
     }
 
@@ -2404,7 +2436,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             swim();
             return;
         }
-        Vec3 step = holding.isActive() ? holding.stepToPrey() : forward().scale(lunge());
+        Vec3 step = holding.isActive() ? holding.stepToPrey() : forward().scale(lunge()).add(shaking.step());
         setDeltaMovement(step.x, getDeltaMovement().y, step.z);
         super.travel(Vec3.ZERO);
         swim();

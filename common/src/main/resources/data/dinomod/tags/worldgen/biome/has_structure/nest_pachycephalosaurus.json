@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "dinomod:forest",
+    "dinomod:flower_forest",
+    "dinomod:birch_forest",
+    "dinomod:old_growth_birch_forest",
+    "dinomod:dark_forest",
+    "minecraft:forest",
+    "minecraft:flower_forest",
+    "minecraft:birch_forest",
+    "minecraft:old_growth_birch_forest",
+    "minecraft:dark_forest",
+    "dinomod:ginkgo_grove",
+    "minecraft:windswept_hills",
+    "minecraft:windswept_gravelly_hills",
+    "minecraft:windswept_forest",
+    "dinomod:araucaria_highlands"
+  ]
+}

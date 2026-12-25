@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Two of a herd measure their strength now and then: they walk up to each other, lock their antlers and push until one gives way. Nobody gets
+ * Two of a herd measure their strength now and then: they walk up to each other, put their heads together and push until one gives way. Nobody gets
  * hurt, and it is over at once when anything else happens. Both have this goal. One of them starts it, and the other one joins in.
  */
 public final class SparGoal extends Goal {
@@ -20,9 +20,8 @@ public final class SparGoal extends Goal {
     /** One in this many looks it feels like it. */
     private static final int CHANCE = 90;
     private static final double SIGHT = 24.0;
-    /** How far apart their centres are when the animation starts, and how far each of them stands beside their line, in blocks at scale 1. */
+    /** How far apart their centres are when the animation starts, in blocks at scale 1. */
     private static final double DISTANCE = 240.4 / 16.0;
-    private static final double BESIDE = 5.0 / 16.0;
     /** How much higher one may stand than the other, and how uneven the ground between them may be, in blocks. */
     private static final double SLOPE = 0.6;
     /** How exactly they stand before they start, in blocks and degrees. The animation takes care of the rest. */
@@ -40,15 +39,20 @@ public final class SparGoal extends Goal {
     private final DinosaurEntity dinosaur;
     private final Company company;
     private final double speed;
+    private final double beside;
     private final Predicate<DinosaurEntity> ready;
     private @Nullable Bout bout;
     private int nextLook;
 
-    /** @param ready whether one of them has what it takes */
-    public SparGoal(DinosaurEntity dinosaur, double speed, Predicate<DinosaurEntity> ready) {
+    /**
+     * @param beside how far each of them stands beside their line, in blocks at scale 1. Antlers need that, or they go through each other
+     * @param ready whether one of them has what it takes
+     */
+    public SparGoal(DinosaurEntity dinosaur, double speed, double beside, Predicate<DinosaurEntity> ready) {
         this.dinosaur = dinosaur;
         this.company = new Company(dinosaur);
         this.speed = speed;
+        this.beside = beside;
         this.ready = ready;
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
@@ -85,7 +89,7 @@ public final class SparGoal extends Goal {
             return false;
         }
         Vec3 middle = dinosaur.position().add(other.position()).scale(0.5);
-        Bout next = new Bout(dinosaur, other, middle, line);
+        Bout next = new Bout(dinosaur, other, middle, line, beside);
         if (!next.isLevel()) {
             return false;
         }
@@ -168,17 +172,19 @@ public final class SparGoal extends Goal {
         private final Vec3 middle;
         /** From the first one to the other, level with the ground and of length 1. */
         private final Vec3 line;
+        private final double beside;
         private Phase phase = Phase.WALK;
         private int ticks;
         private int pushing;
         private boolean firstWins;
         private boolean over;
 
-        private Bout(DinosaurEntity one, DinosaurEntity other, Vec3 middle, Vec3 line) {
+        private Bout(DinosaurEntity one, DinosaurEntity other, Vec3 middle, Vec3 line, double beside) {
             this.one = one;
             this.other = other;
             this.middle = middle;
             this.line = line;
+            this.beside = beside;
         }
 
         private Vec3 facing(DinosaurEntity dinosaur) {
@@ -189,7 +195,7 @@ public final class SparGoal extends Goal {
             Vec3 ahead = facing(dinosaur);
             Vec3 left = new Vec3(ahead.z, 0.0, -ahead.x);
             double scale = dinosaur.getScale();
-            return middle.subtract(ahead.scale(DISTANCE / 2.0 * scale)).add(left.scale(BESIDE * scale));
+            return middle.subtract(ahead.scale(DISTANCE / 2.0 * scale)).add(left.scale(beside * scale));
         }
 
         /** Whether they can reach their places, and the ground is flat enough for both animations to fit together. */

@@ -21,6 +21,7 @@
 | Allosaurus, Argentavis | medium | 45 | 40 to 70 |
 | Parasaurolophus | medium | 30 | 40 to 70 |
 | Utahraptor | small | 30 | 25 to 55 |
+| Pachycephalosaurus | small | 30 | 40 to 70 |
 | Pulmonoscorpius | small | 30 | 25 to 55 |
 | Compsognathus | small, drawn at 0.55 of that | 20 | 45 to 75 |
 | Chimerarachne | small | 30 | 45 to 75 |

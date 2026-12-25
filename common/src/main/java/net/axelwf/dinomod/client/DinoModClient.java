@@ -27,6 +27,7 @@ import net.axelwf.dinomod.entity.DinosaurColor;
 import net.axelwf.dinomod.entity.MammothEntity;
 import net.axelwf.dinomod.entity.MegalocerosEntity;
 import net.axelwf.dinomod.entity.MegalodonEntity;
+import net.axelwf.dinomod.entity.PachycephalosaurusEntity;
 import net.axelwf.dinomod.entity.ParasaurolophusEntity;
 import net.axelwf.dinomod.entity.PteranodonEntity;
 import net.axelwf.dinomod.entity.PulmonoscorpiusEntity;
@@ -79,6 +80,7 @@ public final class DinoModClient {
         EntityRendererRegistry.register(ModEntityTypes.DEINOSUCHUS, context -> new DinosaurRenderer<>(context, DeinosuchusEntity.SPECIES, 3.0F));
         EntityRendererRegistry.register(ModEntityTypes.BRACHIOSAURUS, context -> new DinosaurRenderer<>(context, BrachiosaurusEntity.SPECIES, 5.0F));
         EntityRendererRegistry.register(ModEntityTypes.QUETZALCOATLUS, context -> new DinosaurRenderer<>(context, QuetzalcoatlusEntity.SPECIES, 3.0F));
+        EntityRendererRegistry.register(ModEntityTypes.PACHYCEPHALOSAURUS, context -> new DinosaurRenderer<>(context, PachycephalosaurusEntity.SPECIES, 1.4F));
         EntityRendererRegistry.register(ModEntityTypes.TRANQUILIZER_ARROW, TranquilizerArrowRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.SILK_BALL, ThrownItemRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.FALLING_TREE, FallingTreeRenderer::new);

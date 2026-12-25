@@ -1,5 +1,6 @@
 package net.axelwf.dinomod.entity;
 
+import static net.axelwf.dinomod.entity.ColorPalette.look;
 import static net.axelwf.dinomod.entity.ColorPalette.natural;
 import static net.axelwf.dinomod.entity.DinosaurColor.*;
 
@@ -96,18 +97,13 @@ public class MammothEntity extends DinosaurEntity {
             new Sound(SoundEvents.DONKEY_AMBIENT, 3.0F, 0.6F));
     }
 
-    /** Nearly always brown, some of them red or dark, and seldom pale. */
+    /** Nearly always brown, some of them red or dark, and seldom pale. In this order: coat, inner legs and shorn skin, dark strands, mane, eyes, toenails. */
     private static ColorPalette naturalColors() {
         return ColorPalette.oneOf(List.of(
             natural(look(BROWN, TAN, UMBER, UMBER, AMBER, CREAM), 45),
             natural(look(RUST, TAN, UMBER, UMBER, AMBER, CREAM), 25),
             natural(look(UMBER, TAN, BLACK, BLACK, AMBER, CREAM), 22),
             natural(look(TAN, CREAM, BROWN, BROWN, AMBER, CREAM), 8)));
-    }
-
-    /** Coat, inner legs and shorn skin, dark strands, mane, eyes, and toenails. */
-    private static ColorPalette look(DinosaurColor... colors) {
-        return new ColorPalette(List.of(colors).stream().map(color -> List.of(natural(color, 1))).toList());
     }
 
     private static Map<String, HitRegion> hitRegions() {

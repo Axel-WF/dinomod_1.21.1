@@ -1,5 +1,6 @@
 package net.axelwf.dinomod.entity;
 
+import static net.axelwf.dinomod.entity.ColorPalette.look;
 import static net.axelwf.dinomod.entity.ColorPalette.natural;
 import static net.axelwf.dinomod.entity.DinosaurColor.*;
 
@@ -60,6 +61,8 @@ public class MegalocerosEntity extends DinosaurEntity {
     private static final HuntGoal.Reach MOUTH = new HuntGoal.Reach(3.2F, 4.8F);
     /** How close somebody may come to a stag that covers his herd, in blocks. */
     private static final double TOO_CLOSE = 8.0;
+    /** Two stags stand this far beside their line, so that their antlers lock. */
+    private static final double ANTLERS_BESIDE = 5.0 / 16.0;
     /** With a rider the antlers must not swing around into his face, in degrees. */
     private static final int HEAD_TURN = 60;
     private static final int RIDDEN_HEAD_TURN = 35;
@@ -108,7 +111,7 @@ public class MegalocerosEntity extends DinosaurEntity {
             new Sound(SoundEvents.HORSE_BREATHE, 2.5F, 0.6F));
     }
 
-    /** Red-brown like chestnuts, brown, rust or dark, and seldom white. */
+    /** Red-brown like chestnuts, brown, rust or dark, and seldom white. In this order: coat, pale parts, dark parts, mane, eyes, hoofs. */
     private static ColorPalette naturalColors() {
         return ColorPalette.oneOf(List.of(
             natural(look(CHESTNUT, DUNE, UMBER, DUNE, WALNUT, CHARCOAL), 45),
@@ -116,11 +119,6 @@ public class MegalocerosEntity extends DinosaurEntity {
             natural(look(RUST, DUNE, UMBER, DUNE, WALNUT, CHARCOAL), 15),
             natural(look(BASALT, ASH, UMBER, DUNE, WALNUT, CHARCOAL), 12),
             natural(look(IVORY, WHITE, DUNE, WHITE, WALNUT, BASALT), 3)));
-    }
-
-    /** Coat, pale parts, dark parts, mane, eyes, and hoofs. */
-    private static ColorPalette look(DinosaurColor... colors) {
-        return new ColorPalette(List.of(colors).stream().map(color -> List.of(natural(color, 1))).toList());
     }
 
     private static Map<String, HitRegion> hitRegions() {
@@ -165,7 +163,7 @@ public class MegalocerosEntity extends DinosaurEntity {
         goalSelector.addGoal(6, new GrazeGoal(this, MOUTH_DISTANCE, true, true));
         goalSelector.addGoal(6, new ScavengeGoal(this, 1.5, MOUTH, true));
         goalSelector.addGoal(6, new ScavengeGoal(this, 1.5, MOUTH, false));
-        goalSelector.addGoal(7, new SparGoal(this, 1.2, other -> other instanceof MegalocerosEntity stag && stag.isGrownStag()));
+        goalSelector.addGoal(7, new SparGoal(this, 1.2, ANTLERS_BESIDE, other -> other instanceof MegalocerosEntity stag && stag.isGrownStag()));
         goalSelector.addGoal(8, new FollowGoal(this));
         goalSelector.addGoal(9, new HerdGoal(this, 1.2));
         goalSelector.addGoal(10, new GrazeGoal(this, MOUTH_DISTANCE, false, true));

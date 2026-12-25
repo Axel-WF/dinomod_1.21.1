@@ -1,18 +1,14 @@
 package net.axelwf.dinomod.entity.ai;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import net.axelwf.dinomod.entity.DinosaurAction;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.GrowthStage;
 import net.axelwf.dinomod.entity.Work.Activity;
 import net.axelwf.dinomod.work.WorkAntennaBlockEntity;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -25,7 +21,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -39,14 +34,8 @@ public final class FellChore implements Chore {
     private static final int CLIMB = 8;
     /** How many trees it looks at before it decides. */
     private static final int LOOKS = 12;
-    private static final double SPEED = 1.2;
-    private static final float BACK_UP_SPEED = -0.5F;
-    /** How exactly it has to stand in front of the trunk, in blocks and degrees. */
-    private static final double PRECISION = 0.6;
-    private static final float MAX_ANGLE = 6.0F;
-    /** Ticks for that. After that it leaves the tree alone for a while. */
+    /** Ticks to stand right in front of the trunk. After that it leaves the tree alone for a while. */
     private static final int LINE_UP_TICKS = 160;
-    private static final int OUT_OF_REACH_TICKS = 5 * 60 * 20;
     /** When the tree breaks, when its leaves notice, and when it has the log. */
     private static final int BREAK_TICK = 36;
     private static final int WITHER_TICKS = 8;
@@ -63,8 +52,8 @@ public final class FellChore implements Chore {
 
     private final DinosaurEntity dinosaur;
     private final Mouth reach;
-    /** Until when it leaves those alone that it could not get to, by their lowest log. */
-    private final Map<BlockPos, Integer> outOfReach = new HashMap<>();
+    /** By their lowest log. */
+    private final OutOfReach outOfReach;
     private final List<BlockPos> leaves = new ArrayList<>();
     /** The lowest log. */
     private @Nullable BlockPos tree;
@@ -76,6 +65,7 @@ public final class FellChore implements Chore {
     public FellChore(DinosaurEntity dinosaur, double distance) {
         this.dinosaur = dinosaur;
         this.reach = new Mouth(dinosaur, distance);
+        this.outOfReach = new OutOfReach(dinosaur);
     }
 
     /** The closest one. */
@@ -85,14 +75,14 @@ public final class FellChore implements Chore {
         if (!dinosaur.mayBreakTrees() || !dinosaur.growth().hasReached(GrowthStage.ADOLESCENT)) {
             return false;
         }
-        outOfReach.values().removeIf(until -> dinosaur.tickCount >= until);
+        outOfReach.clean();
         List<BlockPos> trunks = new ArrayList<>();
         BlockPos center = antenna.getBlockPos();
         int range = WorkAntennaBlockEntity.RANGE;
         for (BlockPos column : BlockPos.betweenClosed(center.offset(-range, 0, -range), center.offset(range, 0, range))) {
             if (column.distSqr(center) <= range * range && dinosaur.level().isLoaded(column)) {
-                BlockPos trunk = trunk(dinosaur.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column).below());
-                if (trunk != null && Math.abs(trunk.getY() - center.getY()) <= CLIMB && !outOfReach.containsKey(trunk)) {
+                BlockPos trunk = TreeBreaker.trunk(dinosaur.level(), dinosaur.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column).below());
+                if (trunk != null && Math.abs(trunk.getY() - center.getY()) <= CLIMB && !outOfReach.contains(trunk)) {
                     trunks.add(trunk);
                 }
             }
@@ -100,24 +90,6 @@ public final class FellChore implements Chore {
         trunks.sort(Comparator.comparingDouble(trunk -> trunk.distToCenterSqr(dinosaur.position())));
         tree = trunks.stream().limit(LOOKS).filter(trunk -> !smallTree(trunk).isEmpty()).findFirst().orElse(null);
         return tree != null;
-    }
-
-    /** The lowest log below this one, if it stands alone on the ground. Quickly sorts out walls, branches and thick trunks. */
-    private @Nullable BlockPos trunk(BlockPos top) {
-        BlockPos.MutableBlockPos pos = top.mutable();
-        while (dinosaur.level().getBlockState(pos).is(BlockTags.OVERWORLD_NATURAL_LOGS)) {
-            pos.move(Direction.DOWN);
-        }
-        BlockPos lowest = pos.above();
-        if (lowest.getY() >= top.getY() || !dinosaur.level().getBlockState(pos).is(BlockTags.DIRT)) {
-            return null;
-        }
-        for (Direction side : Direction.Plane.HORIZONTAL) {
-            if (dinosaur.level().getBlockState(lowest.relative(side)).is(BlockTags.LOGS)) {
-                return null;
-            }
-        }
-        return lowest;
     }
 
     /** All logs of the tree on this trunk if it may fell that, or none. Nothing else of it reaches down that far. */
@@ -172,22 +144,11 @@ public final class FellChore implements Chore {
             lineUpUntil = dinosaur.tickCount + LINE_UP_TICKS;
         }
         if (dinosaur.tickCount >= lineUpUntil || smallTree(tree).isEmpty()) {
-            outOfReach.put(tree, dinosaur.tickCount + OUT_OF_REACH_TICKS);
+            outOfReach.add(tree);
             phase = Phase.OVER;
             return;
         }
-        Vec3 trunk = Vec3.atBottomCenterOf(tree);
-        Vec3 way = trunk.subtract(dinosaur.position()).multiply(1.0, 0.0, 1.0);
-        double missing = way.length() - reach.reach();
-        if (missing > PRECISION) {
-            Vec3 place = dinosaur.position().add(way.normalize().scale(missing));
-            dinosaur.getMoveControl().setWantedPosition(place.x, place.y, place.z, SPEED);
-            return;
-        }
-        float angle = dinosaur.turnTowards(trunk);
-        if (missing < -PRECISION) {
-            dinosaur.getMoveControl().strafe(BACK_UP_SPEED, 0.0F);
-        } else if (angle <= MAX_ANGLE && dinosaur.perform(DinosaurAction.FELL)) {
+        if (reach.lineUp(tree) && dinosaur.perform(DinosaurAction.FELL)) {
             phase = Phase.FELL;
         }
     }
@@ -200,7 +161,8 @@ public final class FellChore implements Chore {
             return;
         }
         ServerLevel level = (ServerLevel) dinosaur.level();
-        findLeaves(logs);
+        leaves.clear();
+        leaves.addAll(TreeBreaker.leaves(level, logs, LEAF_DISTANCE));
         BlockState leaf = leaves.isEmpty() ? null : level.getBlockState(leaves.getFirst());
         level.playSound(null, tree, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.BLOCKS, 2.0F, 0.5F);
         int effects = 0;
@@ -214,26 +176,6 @@ public final class FellChore implements Chore {
         }
         if (leaf != null) {
             plant(level, leaf);
-        }
-    }
-
-    /** Everything that may lose its hold with the tree. */
-    private void findLeaves(List<BlockPos> logs) {
-        leaves.clear();
-        Map<BlockPos, Integer> distances = new HashMap<>();
-        ArrayDeque<BlockPos> open = new ArrayDeque<>(logs);
-        logs.forEach(log -> distances.put(log, 0));
-        while (!open.isEmpty()) {
-            BlockPos pos = open.poll();
-            int distance = distances.get(pos) + 1;
-            for (Direction direction : Direction.values()) {
-                BlockPos next = pos.relative(direction);
-                if (distance <= LEAF_DISTANCE && !distances.containsKey(next) && dinosaur.level().getBlockState(next).getBlock() instanceof LeavesBlock) {
-                    distances.put(next, distance);
-                    leaves.add(next);
-                    open.add(next);
-                }
-            }
         }
     }
 

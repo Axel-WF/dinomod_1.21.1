@@ -1,5 +1,6 @@
 package net.axelwf.dinomod.entity;
 
+import static net.axelwf.dinomod.entity.ColorPalette.look;
 import static net.axelwf.dinomod.entity.ColorPalette.natural;
 import static net.axelwf.dinomod.entity.DinosaurColor.*;
 
@@ -105,18 +106,13 @@ public class QuetzalcoatlusEntity extends DinosaurEntity {
             new Sound(SoundEvents.SKELETON_STEP, 3.0F, 0.6F));
     }
 
-    /** Golden like dry grass, dark brown, or grey, and seldom white. The first one is the most common. */
+    /** Golden like dry grass, dark brown, or grey, and seldom white. In this order: coat, belly and beak, dark skin and wing tips, wing skin, face, crest and throat pouch. */
     private static ColorPalette naturalColors() {
         return ColorPalette.oneOf(List.of(
             natural(look(OCHRE, WHEAT, WALNUT, DUNE, BLUE, RED), 50),
             natural(look(BROWN, TAN, UMBER, TAN, SLATE, ORANGE), 27),
             natural(look(GREY, ASH, CHARCOAL, ASH, TEAL, NAVY), 18),
             natural(look(WHITE, IVORY, BLACK, ASH, CHARCOAL, RED), 5)));
-    }
-
-    /** Coat, belly and beak, dark skin and wing tips, wing skin, face, and crest and pouch. */
-    private static ColorPalette look(DinosaurColor... colors) {
-        return new ColorPalette(List.of(colors).stream().map(color -> List.of(natural(color, 1))).toList());
     }
 
     private static Map<String, HitRegion> hitRegions() {

@@ -67,7 +67,7 @@ Each species costs points, and around each player is room for 48 on land, 18 in 
 | Tyrannosaurus, Spinosaurus, Megalodon, Mammoth, Deinosuchus, Quetzalcoatlus | 3 |
 | Triceratops, Ankylosaurus, Stegosaurus, Allosaurus, Argentavis, Smilodon | 2 |
 | Megaloceros | 1.5 |
-| Parasaurolophus, Utahraptor, Pteranodon, Chimerarachne, Pulmonoscorpius | 1 |
+| Parasaurolophus, Pachycephalosaurus, Utahraptor, Pteranodon, Chimerarachne, Pulmonoscorpius | 1 |
 | Compsognathus | 0.5 |
 
 - **At most three groups of a kind** (`Census.GROUPS`). Otherwise the taiga slowly fills up with Tyrannosaurus, because nobody else lives there. Caves are the exception: there is rock between them, so one of them somewhere does not mean that anybody ever meets it.
@@ -99,6 +99,7 @@ One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs
 | Smilodon | Snowy plains, taigas, ice spikes, groves, slopes, peaks, windswept hills | 1 or 2, and a cub with every third pair | 6 |
 | Mammoth | Snowy plains, taigas, ice spikes, groves | 2 to 5, and 1 or 2 calves with every third herd | 6 |
 | Megaloceros | Snowy plains, all taigas and forests, redwood forests as well (as tags, so those of other mods as well) | 3 to 6 with one stag, from 5 on sometimes two, and 1 or 2 calves with every second herd | 6 |
+| Pachycephalosaurus | Forests, windswept hills, meadows, araucaria highlands | 3 to 5 | 6 |
 | Stegosaurus | Plains, forests, savannas, redwood forests | 2 to 4 | 5 |
 | Ankylosaurus | Savannas, badlands, windswept hills, stony shores | 1 | 5 |
 | Pulmonoscorpius | Deserts, badlands | 1 | 8 |
@@ -130,7 +131,7 @@ Mushroom islands have nobody yet, and in snowy plains there are only the Smilodo
 
 | | Width | Eggs | For |
 |---|---|---|---|
-| `nest_small` | 2.7 blocks | 10 pixels high | Utahraptor, Pteranodon, Chimerarachne, Pulmonoscorpius, Compsognathus, later the Velociraptor |
+| `nest_small` | 2.7 blocks | 10 pixels high | Utahraptor, Pachycephalosaurus, Pteranodon, Chimerarachne, Pulmonoscorpius, Compsognathus, later the Velociraptor |
 | `nest_medium` | 4.6 blocks | 15 pixels | Parasaurolophus, Triceratops, Ankylosaurus, Stegosaurus, Allosaurus, Argentavis, later the Carnotaurus |
 | `nest_large` | 7 blocks | 22 pixels | Tyrannosaurus, Spinosaurus, Deinosuchus, Brachiosaurus, Quetzalcoatlus, later the Giganotosaurus |
 
@@ -163,7 +164,7 @@ Built. Each species has a file in `data/dinomod/worldgen/structure` (`NestStruct
 |---|---|---|
 | `open` | Flat and dry, with worn ground around it | Triceratops, Parasaurolophus, Stegosaurus, Brachiosaurus, Tyrannosaurus, Quetzalcoatlus |
 | `hidden` | Behind a hollow trunk and bushes | Utahraptor, Compsognathus |
-| `rocks` | Next to boulders. In hot springs next to a warm pool, in the bone desert between the ribs of a giant | Ankylosaurus, Allosaurus, Pulmonoscorpius, Stegosaurus in hot springs |
+| `rocks` | Next to boulders. In hot springs next to a warm pool, in the bone desert between the ribs of a giant | Ankylosaurus, Pachycephalosaurus, Allosaurus, Pulmonoscorpius, Stegosaurus in hot springs |
 | `waterside` | On the bank of a river or a swamp, at most 3 blocks above the water, with sugar cane and driftwood | Spinosaurus, Deinosuchus |
 | `high` | The highest place around, at least 40 blocks above the sea, with big branches | Argentavis |
 | `cliff` | At an edge of at least 10 blocks | Pteranodon |
@@ -172,17 +173,17 @@ Built. Each species has a file in `data/dinomod/worldgen/structure` (`NestStruct
 | Biomes | Nests |
 |---|---|
 | Plains, fern prairie | Triceratops, Parasaurolophus, Stegosaurus, Brachiosaurus, Tyrannosaurus, Quetzalcoatlus |
-| Forests, ginkgo grove | Parasaurolophus, Stegosaurus, Utahraptor, Compsognathus, Allosaurus, Tyrannosaurus |
-| Redwood forest | The same without the Compsognathus, and the Tyrannosaurus is common |
+| Forests, ginkgo grove | Parasaurolophus, Pachycephalosaurus, Stegosaurus, Utahraptor, Compsognathus, Allosaurus, Tyrannosaurus |
+| Redwood forest | The same without the Compsognathus and the Pachycephalosaurus, and the Tyrannosaurus is common |
 | Taiga | Parasaurolophus, Utahraptor, Tyrannosaurus |
 | Savannas | Triceratops, Stegosaurus, Ankylosaurus, Allosaurus, Utahraptor, Brachiosaurus, Quetzalcoatlus |
-| Araucaria highlands | Argentavis, Stegosaurus, Allosaurus |
+| Araucaria highlands | Argentavis, Pachycephalosaurus, Stegosaurus, Allosaurus |
 | Jungles | Utahraptor, Compsognathus, Spinosaurus at rivers |
 | Misty valley | Pteranodon, Utahraptor |
 | Swamps, floodplain | Spinosaurus, Deinosuchus, Parasaurolophus, Quetzalcoatlus |
 | Rivers | Spinosaurus and Deinosuchus, on the bank of any other biome |
 | Stony shore | Pteranodon |
-| Windswept hills, volcanic land | Argentavis, Pteranodon, Ankylosaurus |
+| Windswept hills, volcanic land | Argentavis, Pteranodon, Ankylosaurus, and the Pachycephalosaurus in the hills |
 | Meadow, cherry grove, peaks | Argentavis, and the Triceratops in the meadow |
 | Hot springs | Ankylosaurus, Stegosaurus |
 | Tar pits, badlands, bone desert | Allosaurus. Utahraptor in the tar pits, Ankylosaurus and Pulmonoscorpius in the badlands |

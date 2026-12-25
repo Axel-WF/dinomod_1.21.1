@@ -89,7 +89,7 @@ public final class Striking {
 
     // ---- for its rider
 
-    /** Swings to the side the rider looks to, or its tail when he looks back. Returns false if it can only bite there. */
+    /** Swings to the side the rider looks to, or its tail when he looks back, if it uses that. Returns false if it can only bite there. */
     boolean swing(Player rider) {
         if (!isAble()) {
             return false;
@@ -100,7 +100,7 @@ public final class Striking {
             return false;
         }
         boolean toTheRight = Math.abs(side) < LOOKING_AHEAD ? dinosaur.getRandom().nextBoolean() : side > 0.0F;
-        boolean behind = dinosaur.riding().isLookingBack(rider);
+        boolean behind = dinosaur.riding().isLookingBack(rider) && dinosaur.blows().stream().anyMatch(blow -> blow.reach() instanceof Blow.Arc arc && arc.behind());
         dinosaur.blows().stream().filter(blow -> blow.reach() instanceof Blow.Arc arc && arc.behind() == behind && arc.toTheRight() == toTheRight).findFirst().ifPresent(this::perform);
         return true;
     }
@@ -194,7 +194,8 @@ public final class Striking {
         }
         dinosaur.setStruck(target);
         DamageSource source = dinosaur.damageSources().mobAttack(dinosaur);
-        if (!target.hurt(source, (float) dinosaur.getAttributeValue(Attributes.ATTACK_DAMAGE) * blow.damage() * share)) {
+        float damage = (float) dinosaur.getAttributeValue(Attributes.ATTACK_DAMAGE) * blow.damage() * share;
+        if (!target.hurt(source, damage)) {
             return;
         }
         dinosaur.setLastHurtMob(target);
@@ -202,6 +203,7 @@ public final class Striking {
         double weight = (1.0 - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)) * share * dinosaur.growth().strength();
         target.setDeltaMovement(target.getDeltaMovement().scale(0.5).add(way.scale(blow.push() * weight)).add(0.0, blow.lift() * weight, 0.0));
         target.hurtMarked = !(target instanceof Player player && player.getAbilities().flying);
+        dinosaur.concuss(target, damage);
         dinosaur.afterStrike(target);
     }
 }

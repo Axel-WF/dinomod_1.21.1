@@ -4,12 +4,15 @@ import it.unimi.dsi.fastutil.longs.Long2BooleanOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.hitbox.DinosaurPart;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
 import net.axelwf.dinomod.world.GiantTree;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
@@ -19,6 +22,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * What trees are to a dinosaur. Leaves always give way to its body. The big ones also run straight through trunks when they are angry,
@@ -88,7 +92,7 @@ public final class TreeBreaker {
         return dinosaur.riding().isSprinting() || dinosaur.charging().isActive();
     }
 
-    static boolean isGrownLeaf(BlockState state) {
+    public static boolean isGrownLeaf(BlockState state) {
         return state.is(BlockTags.LEAVES) && state.hasProperty(LeavesBlock.PERSISTENT) && !state.getValue(LeavesBlock.PERSISTENT);
     }
 
@@ -104,12 +108,51 @@ public final class TreeBreaker {
     }
 
     /** All logs of the tree this one belongs to, or none if it is no tree that grew. */
-    List<BlockPos> tree(BlockGetter level, BlockPos log) {
+    public List<BlockPos> tree(BlockGetter level, BlockPos log) {
         if (!level.getBlockState(log).is(BlockTags.OVERWORLD_NATURAL_LOGS)) {
             return List.of();
         }
         List<BlockPos> logs = findLogs(level, log);
         return knownLogs.get(log.asLong()) ? logs : List.of();
+    }
+
+    /** The lowest log below this one, if it stands alone on the ground, or null. Quickly sorts out walls, branches and thick trunks. */
+    static @Nullable BlockPos trunk(BlockGetter level, BlockPos top) {
+        BlockPos.MutableBlockPos pos = top.mutable();
+        while (level.getBlockState(pos).is(BlockTags.OVERWORLD_NATURAL_LOGS)) {
+            pos.move(Direction.DOWN);
+        }
+        BlockPos lowest = pos.above();
+        if (lowest.getY() >= top.getY() || !level.getBlockState(pos).is(BlockTags.DIRT)) {
+            return null;
+        }
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            if (level.getBlockState(lowest.relative(side)).is(BlockTags.LOGS)) {
+                return null;
+            }
+        }
+        return lowest;
+    }
+
+    /** All leaves around these logs, the closest ones first. @param farthest steps from a log */
+    public static List<BlockPos> leaves(BlockGetter level, List<BlockPos> logs, int farthest) {
+        List<BlockPos> leaves = new ArrayList<>();
+        Map<BlockPos, Integer> distances = new HashMap<>();
+        ArrayDeque<BlockPos> open = new ArrayDeque<>(logs);
+        logs.forEach(log -> distances.put(log, 0));
+        while (!open.isEmpty()) {
+            BlockPos pos = open.poll();
+            int distance = distances.get(pos) + 1;
+            for (Direction direction : Direction.values()) {
+                BlockPos next = pos.relative(direction);
+                if (distance <= farthest && !distances.containsKey(next) && level.getBlockState(next).getBlock() instanceof LeavesBlock) {
+                    distances.put(next, distance);
+                    leaves.add(next);
+                    open.add(next);
+                }
+            }
+        }
+        return leaves;
     }
 
     /** Collects the logs connected to this one, and remembers whether they are a tree. */

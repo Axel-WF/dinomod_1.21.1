@@ -12,7 +12,7 @@ import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 public final class WarnOffGoal extends TargetGoal {
     private static final int LOOK_INTERVAL = 10;
     private static final int WARN_INTERVAL = 70;
-    /** How often it warns before it has had enough. */
+    /** How often it warns before it has had enough, if it is patient. */
     private static final int WARNINGS = 3;
     /** How long a player has to stay away until it forgets about them. */
     private static final int CALM_TICKS = 300;
@@ -20,6 +20,7 @@ public final class WarnOffGoal extends TargetGoal {
     private final DinosaurEntity dinosaur;
     private final double tooClose;
     private final double distance;
+    private final int patience;
     private final TargetingConditions conditions = TargetingConditions.forCombat();
     private int nextLook;
     private int nextWarning;
@@ -31,10 +32,16 @@ public final class WarnOffGoal extends TargetGoal {
      * @param tooClose blocks from its body at which it attacks when warning did not help
      */
     public WarnOffGoal(DinosaurEntity dinosaur, double distance, double tooClose) {
+        this(dinosaur, distance, tooClose, WARNINGS);
+    }
+
+    /** @param patience how often it warns before it has had enough */
+    public WarnOffGoal(DinosaurEntity dinosaur, double distance, double tooClose, int patience) {
         super(dinosaur, true);
         this.dinosaur = dinosaur;
         this.tooClose = tooClose;
         this.distance = distance;
+        this.patience = patience;
         setFlags(EnumSet.of(Flag.TARGET));
     }
 
@@ -55,7 +62,7 @@ public final class WarnOffGoal extends TargetGoal {
         if (dinosaur.tickCount < nextWarning) {
             return false;
         }
-        if (warnings >= WARNINGS && distanceTo(intruder) < tooClose) {
+        if (warnings >= patience && distanceTo(intruder) < tooClose) {
             targetMob = intruder;
             return true;
         }

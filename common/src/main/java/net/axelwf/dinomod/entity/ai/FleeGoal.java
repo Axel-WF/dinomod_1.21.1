@@ -110,7 +110,7 @@ public final class FleeGoal extends Goal {
         }
         if (dinosaur.tickCount >= nextLook) {
             nextLook = dinosaur.tickCount + LOOK_INTERVAL;
-            way = findWay(threat.position());
+            way = clearWay(dinosaur, together ? middle() : dinosaur.position(), threat.position());
         }
         if (dinosaur.attacks().whip() != null && dinosaur.growth().hasReached(GrowthStage.JUVENILE) && dinosaur.tickCount >= nextDefense && defend(threat, dinosaur.attacks().whip())) {
             return;
@@ -166,10 +166,14 @@ public final class FleeGoal extends Goal {
         return sum.scale(1.0 / count);
     }
 
-    /** The clear straight line that leads away from the threat the most, or null when it is boxed in. */
-    private @Nullable Vec3 findWay(Vec3 threat) {
+    /**
+     * The clear straight line that leads away from the threat the most, or null when it is boxed in.
+     *
+     * @param from where whoever runs is, or the middle of a herd that runs together
+     */
+    static @Nullable Vec3 clearWay(DinosaurEntity dinosaur, Vec3 from, Vec3 threat) {
         DinosaurNavigation navigation = (DinosaurNavigation) dinosaur.getNavigation();
-        Vec3 away = (together ? middle() : dinosaur.position()).subtract(threat).multiply(1.0, 0.0, 1.0).normalize();
+        Vec3 away = from.subtract(threat).multiply(1.0, 0.0, 1.0).normalize();
         Vec3 best = null;
         double bestScore = 0.0;
         for (int i = 0; i < DIRECTIONS; i++) {

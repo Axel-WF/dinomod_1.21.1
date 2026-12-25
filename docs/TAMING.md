@@ -67,7 +67,7 @@ Still to come:
 ## Male and female
 
 - Every dinosaur is one or the other from the start. Its inventory, the lists and eggs show it.
-- **Visible from outside: built** (`Sexes`), so far only for the Megaloceros. A species says for each sex which bones it does not have, how big others are, how big, strong and fast it is, and how it attacks. Next could be a bigger crest, frill or sail and brighter colors for males.
+- **Visible from outside: built** (`Sexes`), so far for the Megaloceros and the Pachycephalosaurus. A species says for each sex which bones it does not have, how big others are, how big, strong and fast it is, and how it attacks. Next could be a bigger crest, frill or sail and brighter colors for males.
 - For breeding, ask `isFemale()`.
 - Known at hatching, or before that in the incubator.
 
