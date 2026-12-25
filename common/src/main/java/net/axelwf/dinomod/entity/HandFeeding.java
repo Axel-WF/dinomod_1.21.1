@@ -17,8 +17,8 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Winning over the young of species that lay no eggs. A wild one takes food from a hand while no grown one of its kind is awake nearby. After
- * enough meals it belongs to whoever gave it the most. {@link Mammal} has the numbers of a species, and how a young one without its parents
+ * Winning over wild ones by hand. For most species that only works with the young, and while no grown one of its kind is awake nearby. After
+ * enough meals it belongs to whoever gave it the most. {@link HandTaming} has the numbers of a species, and how a young one without its parents
  * behaves is up to {@link net.axelwf.dinomod.entity.ai.LostGoal}. All of this is only known on the server, apart from who takes which food.
  */
 public final class HandFeeding {
@@ -41,22 +41,22 @@ public final class HandFeeding {
     private static final String FORGETS_TAG = "Forgets";
 
     private final DinosaurEntity dinosaur;
-    /** Null for species that lay eggs. */
-    private final @Nullable Mammal mammal;
+    /** Null for species that nobody wins over like this. */
+    private final @Nullable HandTaming taming;
     /** What each player has given it, in whole meals. */
     private final Map<UUID, Float> trust = new HashMap<>();
     /** When it takes the next meal, and when it forgets one, in game time. */
     private long readyAt;
     private long forgetsAt;
 
-    HandFeeding(DinosaurEntity dinosaur, @Nullable Mammal mammal) {
+    HandFeeding(DinosaurEntity dinosaur, @Nullable HandTaming taming) {
         this.dinosaur = dinosaur;
-        this.mammal = mammal;
+        this.taming = taming;
     }
 
-    /** Whether it can still be won over: less than half grown, or it already trusts somebody a little. Such a wild one runs instead of fighting. */
+    /** Whether it can still be won over: its species trusts at any age, it is less than half grown, or it already trusts somebody a little. Such a wild one runs instead of fighting. */
     public boolean isPossible() {
-        return mammal != null && !dinosaur.isTame() && (!trust.isEmpty() || !dinosaur.growth().hasReached(GrowthStage.ADOLESCENT));
+        return taming != null && !dinosaur.isTame() && (taming.atAnyAge() || !trust.isEmpty() || !dinosaur.growth().hasReached(GrowthStage.ADOLESCENT));
     }
 
     /** The same, and there is no grown one of its kind around. */
@@ -70,7 +70,7 @@ public final class HandFeeding {
 
     /** From 0 to 1. */
     public float progress() {
-        return mammal == null ? 0.0F : Math.min(total() / mammal.meals(), 1.0F);
+        return taming == null ? 0.0F : Math.min(total() / taming.meals(), 1.0F);
     }
 
     private float total() {
@@ -83,7 +83,7 @@ public final class HandFeeding {
 
     /** Somebody holds out something. Returns whether that is food for a wild one that is awake, on both sides. Whether it takes it is another question. */
     boolean offer(Player player, ItemStack stack) {
-        if (mammal == null || dinosaur.isTame() || !dinosaur.isAlive() || dinosaur.isKnockedOut() || dinosaur.species().diet().value(stack) <= 0.0F) {
+        if (taming == null || dinosaur.isTame() || !dinosaur.isAlive() || dinosaur.isKnockedOut() || dinosaur.species().diet().value(stack) <= 0.0F) {
             return false;
         }
         if (!dinosaur.level().isClientSide) {
@@ -128,9 +128,9 @@ public final class HandFeeding {
         dinosaur.visit().end();
         dinosaur.food().eat(meal);
         trust.merge(player.getUUID(), DinoModConfig.get().taming().speed(), Float::sum);
-        readyAt = now + mammal.pause();
+        readyAt = now + taming.pause();
         forgetsAt = now + MEMORY;
-        if (total() < mammal.meals() * ENOUGH) {
+        if (total() < taming.meals() * ENOUGH) {
             showTrust();
             player.displayClientMessage(message("ate", Mth.floor(progress() * 100.0F)), true);
             return;
@@ -192,8 +192,8 @@ public final class HandFeeding {
 
     /** Calls for its parents. */
     public void whimper() {
-        if (mammal != null) {
-            dinosaur.play(mammal.whimper());
+        if (taming != null) {
+            dinosaur.play(taming.whimper());
         }
     }
 

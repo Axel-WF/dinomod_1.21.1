@@ -22,6 +22,11 @@ public record Mount(String bone, List<Vector3f> seats, float walkSpeed, float ru
         this(bone, seats, walkSpeed, runSpeed, bite, lowBiteHeight, dismountDistance, cameraDistance, seats.stream().map(seat -> bone).toList());
     }
 
+    /** For those that nobody rides, and that never bite for anybody. */
+    public static Mount none(String bone, float runSpeed) {
+        return new Mount(bone, List.of(), 1.0F, runSpeed, new BiteArea(0.0F, 0.0F, 0.0F, 0.0F, 0.0F), 0.0F, 1.0F, 4.0F);
+    }
+
     /** With one seat. */
     public Mount(String bone, Vector3f seat, float walkSpeed, float runSpeed, BiteArea bite, float lowBiteHeight, float dismountDistance, float cameraDistance) {
         this(bone, List.of(seat), walkSpeed, runSpeed, bite, lowBiteHeight, dismountDistance, cameraDistance);

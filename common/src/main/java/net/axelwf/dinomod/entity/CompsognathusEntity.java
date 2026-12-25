@@ -26,6 +26,7 @@ import net.axelwf.dinomod.entity.ai.ShyGoal;
 import net.axelwf.dinomod.entity.ai.StrollGoal;
 import net.axelwf.dinomod.entity.ai.WorkGoal;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
+import net.axelwf.dinomod.registry.ModTags;
 import net.axelwf.dinomod.work.Job;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.random.WeightedEntry;
@@ -160,11 +161,11 @@ public class CompsognathusEntity extends DinosaurEntity {
         targetSelector.addGoal(3, new HuntPreyGoal(this));
     }
 
-    /** By itself it only goes for players it dares to or who are at its nest, and for the smallest animals. */
+    /** By itself it only goes for players it dares to or who are at its nest, and for the smallest animals, or those that let anybody come close. */
     @Override
     public boolean canAttack(LivingEntity target) {
         return super.canAttack(target)
-            && (isTame() || (target instanceof Player player ? stealing().wants(player) || stealing().dares(player) || nesting().defendsAgainst(player) : target.getBbHeight() <= PREY_HEIGHT));
+            && (isTame() || (target instanceof Player player ? stealing().wants(player) || stealing().dares(player) || nesting().defendsAgainst(player) : target.getBbHeight() <= PREY_HEIGHT || target.getType().is(ModTags.EASY_PREY)));
     }
 
     /** The whole swarm runs, unless whoever did that is nearly done for. */
@@ -179,8 +180,8 @@ public class CompsognathusEntity extends DinosaurEntity {
 
     /** Two of them would not stop anybody. */
     @Override
-    public boolean huntsThievesTogether() {
-        return true;
+    public NestDefence nestDefence() {
+        return NestDefence.EVERYBODY;
     }
 
     /** They all run away instead. */

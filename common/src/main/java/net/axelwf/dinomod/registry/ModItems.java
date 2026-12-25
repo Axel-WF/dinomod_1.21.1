@@ -6,6 +6,7 @@ import dev.architectury.registry.registries.RegistrySupplier;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.egg.EggItem;
 import net.axelwf.dinomod.item.DinosaurSaddleItem;
+import net.axelwf.dinomod.item.FoodEggItem;
 import net.axelwf.dinomod.item.TranquilizerArrowItem;
 import net.axelwf.dinomod.remains.RemainsItem;
 import net.minecraft.core.registries.Registries;
@@ -13,6 +14,7 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.DispenserBlock;
 
 public final class ModItems {
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(DinoMod.MOD_ID, Registries.ITEM);
@@ -298,10 +300,24 @@ public final class ModItems {
     public static final RegistrySupplier<Item> DOEDICURUS_SPIKE = ITEMS.register(
         "doedicurus_spike", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
+    public static final RegistrySupplier<Item> DODO_SPAWN_EGG = ITEMS.register(
+        "dodo_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.DODO, 0x8E6A52, 0xF0C860,
+            new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> DODO_EGG = ITEMS.register(
+        "dodo_egg", () -> new FoodEggItem(new Item.Properties().stacksTo(16).arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> RAW_DODO = ITEMS.register(
+        "raw_dodo", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.3F).build()).arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> COOKED_DODO = ITEMS.register(
+        "cooked_dodo", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.6F).build()).arch$tab(ModCreativeTabs.MAIN)));
+
     private ModItems() {
     }
 
     public static void register() {
         ITEMS.register();
+        DODO_EGG.listen(DispenserBlock::registerProjectileBehavior);
     }
 }

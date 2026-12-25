@@ -109,7 +109,9 @@ public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLoca
         LAND(48.0F),
         SEA(18.0F),
         AIR(18.0F),
-        CAVES(6.0F);
+        CAVES(6.0F),
+        /** Peaceful animals that are not bigger than a sheep. They come as often as all others together, or nobody would see any between the giants. */
+        SMALL(24.0F);
 
         private final float room;
 

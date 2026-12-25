@@ -6,7 +6,7 @@ The Overworld belongs to the dinosaurs. Our own spawner replaces vanilla's, with
 
 ## Decided by the owner
 
-- No vanilla mobs in the Overworld, villagers included. Prehistoric versions of cows, pigs, chickens and so on come later, see [ANIMALS.md](ANIMALS.md#remade-vanilla-animals).
+- No vanilla mobs in the Overworld, villagers included. The chicken is a [dodo](#small-animals) already. Prehistoric versions of cows, pigs and so on come later, see [ANIMALS.md](ANIMALS.md#remade-vanilla-animals).
 - The Nether and the End stay as they are.
 - Species spawn by biome. Nests are structures of their own.
 - Around a nest live the two parents, and more of them for species in herds.
@@ -25,7 +25,8 @@ The game rule `dinomodVanillaMobs` turns them off, see the [README](../README.md
   - There is small prey. Hungry wild Tyrannosaurus, Utahraptor and Spinosaurus live on `Animal`s within 32 blocks (`HuntPreyGoal`), and a Tyrannosaurus eats about 4 the size of a cow per hour. Without any they stay hungry and attack every player they see.
 
 - `VanillaMobs` decides, and the mixins in `mixin/spawning` ask it. Almost all of them stop vanilla before it looks for a place, so what is off costs nothing.
-- Our spawner must not use vanilla's lists per biome (`BiomeModifications`), because nobody reads them with the rule off.
+- **None of our animals is in vanilla's lists per biome.** Nobody reads those with the rule off, and with the rule on they would come twice.
+- Vanilla animals that have a successor are gone in both cases: `ReplacedAnimals` takes the chicken out of the lists of all Overworld biomes, and `ZombieMixin` keeps small zombies from bringing one. The next one is one more entry there.
 - Structures without a dinosaur in them stay empty. Only creatures of the mod get through.
 - Trial spawners sleep completely. To use them for our animals, `TrialSpawnerMixin` has to look at what is inside, like `BaseSpawnerMixin` does.
 
@@ -59,7 +60,7 @@ One look every 2 seconds per player, instead of vanilla's look into every chunk 
 
 ### How many
 
-Each species costs points, and around each player is room for 48 on land, 18 in the sea, 18 in the air and 6 in caves (`SpawnRule.Realm`). `world.dinosaurs` in the [config](../README.md#settings) multiplies that.
+Each species costs points, and around each player is room for 48 on land, 18 in the sea, 18 in the air, 6 in caves and 24 for [small animals](#small-animals) (`SpawnRule.Realm`). `world.dinosaurs` in the [config](../README.md#settings) multiplies that.
 
 | | Points each |
 |---|---|
@@ -68,16 +69,26 @@ Each species costs points, and around each player is room for 48 on land, 18 in 
 | Triceratops, Ankylosaurus, Stegosaurus, Allosaurus, Argentavis, Smilodon | 2 |
 | Megaloceros | 1.5 |
 | Parasaurolophus, Pachycephalosaurus, Utahraptor, Pteranodon, Chimerarachne, Pulmonoscorpius, Doedicurus | 1 |
-| Compsognathus | 0.5 |
+| Compsognathus, Dodo | 0.5 |
 
 - **At most three groups of a kind** (`Census.GROUPS`). Otherwise the taiga slowly fills up with Tyrannosaurus, because nobody else lives there. Caves are the exception: there is rock between them, so one of them somewhere does not mean that anybody ever meets it.
 - The census goes 192 blocks far, more than what is loaded. With 128 herds walked out of it, others took their place, and then they came back.
 - The owner tried a third of that first, and the land felt empty.
-- There can be a few more for a while, when a herd walks in from further away.
+- There can be about a quarter more for a while: herds walk in from further away, where they are not counted, and calves come on top of the room for their parents.
 - Two players next to each other share most of the room, but together they load more land, so there are up to one and a half times as many.
 - Tame ones and [carcasses](../README.md#loot) do not count, and families of a nest will not either.
-- The remade small animals get room of their own, or a herd of cows would keep the dinosaurs away.
+- [Small animals](#small-animals) have room of their own, or a herd of them would keep the big ones away.
 - **What they cost:** measured in a savanna, 10 dinosaurs add 1 to 2.5 ms per tick, 20 add 2 to 5, and 40 add 3 to 6.
+
+### Small animals
+
+Peaceful ones that are not bigger than a sheep, with `"realm": "small"` in their file. So far that is the dodo. A land in which everything that comes is a giant does not feel real, so there should nearly always be some of them around.
+
+- **Room of their own:** 24 points that they share with nobody bigger.
+- **Chances of their own:** in 3 of 10 new squares lives a group of them, on top of the 3 of 10 with somebody else. The same goes for the looks after that. So they take neither room nor a turn away from the others.
+- The weight only counts among them. As long as there are few, the dodo with 10 of 20 comes to every second place that would fit.
+- Everything else is the same as for the big ones: three groups of a kind at most, out of sight, leaving, and the same with vanilla mobs on or off.
+- To count them: `HitTest_dodo_land.java`.
 
 ### Coming and going
 
@@ -96,6 +107,7 @@ One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs
 | Pteranodon | Beaches, stony shores, windswept hills | 2 to 5 | 10 |
 | Utahraptor | Forests, savannas, badlands, jungles, taigas | 3 to 5 | 5 |
 | Compsognathus | Forests, jungles, redwood forests | 5 to 8 | 8 |
+| Dodo ([small](#small-animals)) | Plains, savannas, forests, jungles, redwood forests, beaches | 4 to 7 | 10 |
 | Smilodon | Snowy plains, taigas, ice spikes, groves, slopes, peaks, windswept hills | 1 or 2, and a cub with every third pair | 6 |
 | Mammoth | Snowy plains, taigas, ice spikes, groves | 2 to 5, and 1 or 2 calves with every third herd | 6 |
 | Megaloceros | Snowy plains, all taigas and forests, redwood forests as well (as tags, so those of other mods as well) | 3 to 6 with one stag, from 5 on sometimes two, and 1 or 2 calves with every second herd | 6 |
@@ -132,7 +144,7 @@ Mushroom islands have nobody yet, and in snowy plains there are only the Smilodo
 
 | | Width | Eggs | For |
 |---|---|---|---|
-| `nest_small` | 2.7 blocks | 10 pixels high | Utahraptor, Pachycephalosaurus, Pteranodon, Chimerarachne, Pulmonoscorpius, Compsognathus, later the Velociraptor |
+| `nest_small` | 2.7 blocks | 10 pixels high | Utahraptor, Pachycephalosaurus, Pteranodon, Chimerarachne, Pulmonoscorpius, Compsognathus, Dodo, later the Velociraptor |
 | `nest_medium` | 4.6 blocks | 15 pixels | Parasaurolophus, Triceratops, Ankylosaurus, Stegosaurus, Allosaurus, Argentavis, later the Carnotaurus |
 | `nest_large` | 7 blocks | 22 pixels | Tyrannosaurus, Spinosaurus, Deinosuchus, Brachiosaurus, Quetzalcoatlus, later the Giganotosaurus |
 
@@ -163,7 +175,7 @@ Built. Each species has a file in `data/dinomod/worldgen/structure` (`NestStruct
 
 | Spot | Where | Species |
 |---|---|---|
-| `open` | Flat and dry, with worn ground around it | Triceratops, Parasaurolophus, Stegosaurus, Brachiosaurus, Tyrannosaurus, Quetzalcoatlus |
+| `open` | Flat and dry, with worn ground around it | Triceratops, Parasaurolophus, Stegosaurus, Brachiosaurus, Tyrannosaurus, Quetzalcoatlus, Dodo |
 | `hidden` | Behind a hollow trunk and bushes | Utahraptor, Compsognathus |
 | `rocks` | Next to boulders. In hot springs next to a warm pool, in the bone desert between the ribs of a giant | Ankylosaurus, Pachycephalosaurus, Allosaurus, Pulmonoscorpius, Stegosaurus in hot springs |
 | `waterside` | On the bank of a river or a swamp, at most 3 blocks above the water, with sugar cane and driftwood | Spinosaurus, Deinosuchus |
@@ -173,13 +185,14 @@ Built. Each species has a file in `data/dinomod/worldgen/structure` (`NestStruct
 
 | Biomes | Nests |
 |---|---|
-| Plains, fern prairie | Triceratops, Parasaurolophus, Stegosaurus, Brachiosaurus, Tyrannosaurus, Quetzalcoatlus |
-| Forests, ginkgo grove | Parasaurolophus, Pachycephalosaurus, Stegosaurus, Utahraptor, Compsognathus, Allosaurus, Tyrannosaurus |
+| Plains, fern prairie | Triceratops, Parasaurolophus, Stegosaurus, Brachiosaurus, Tyrannosaurus, Quetzalcoatlus, Dodo |
+| Forests, ginkgo grove | Parasaurolophus, Pachycephalosaurus, Stegosaurus, Utahraptor, Compsognathus, Allosaurus, Tyrannosaurus, Dodo |
 | Redwood forest | The same without the Compsognathus and the Pachycephalosaurus, and the Tyrannosaurus is common |
 | Taiga | Parasaurolophus, Utahraptor, Tyrannosaurus |
-| Savannas | Triceratops, Stegosaurus, Ankylosaurus, Allosaurus, Utahraptor, Brachiosaurus, Quetzalcoatlus |
+| Savannas | Triceratops, Stegosaurus, Ankylosaurus, Allosaurus, Utahraptor, Brachiosaurus, Quetzalcoatlus, Dodo |
 | Araucaria highlands | Argentavis, Pachycephalosaurus, Stegosaurus, Allosaurus |
-| Jungles | Utahraptor, Compsognathus, Spinosaurus at rivers |
+| Jungles | Utahraptor, Compsognathus, Dodo, Spinosaurus at rivers |
+| Beaches | Dodo |
 | Misty valley | Pteranodon, Utahraptor |
 | Swamps, floodplain | Spinosaurus, Deinosuchus, Parasaurolophus, Quetzalcoatlus |
 | Rivers | Spinosaurus and Deinosuchus, on the bank of any other biome |
@@ -189,7 +202,7 @@ Built. Each species has a file in `data/dinomod/worldgen/structure` (`NestStruct
 | Hot springs | Ankylosaurus, Stegosaurus |
 | Tar pits, badlands, bone desert | Allosaurus. Utahraptor in the tar pits, Ankylosaurus and Pulmonoscorpius in the badlands |
 | Desert | Pulmonoscorpius |
-| Snow lands, beaches, mushroom fields, oceans | None. The snow is kept for mammals, and later the Yutyrannus |
+| Snow lands, mushroom fields, oceans | None. The snow is kept for mammals, and later the Yutyrannus |
 
 - **How a spot is found** (`NestSpot`, `NestLand`): it searches up to 72 blocks around the point of the grid, before that land exists. Never ask vanilla for the height of a place in a loop: `getBaseHeight` copies the whole formula of the terrain each time, which takes 0.1 seconds in our land. `NestLand` asks the formula itself. Only the last question goes to vanilla: the exact height, and whether there is water, because some land below the sea is dry.
 - **What is around it** (`NestPiece`) is built chunk by chunk, so every random number has to come from the place of the nest. The colors of the ground come from the ground that is there.
@@ -205,7 +218,7 @@ Built (`WildNest`, `WildNests`, and `Nesting` for each dinosaur).
 - They stay within 32 blocks of the nest, and walk or fly home when they got further away (`NestHomeGoal`, `HerdGoal`, `SoarGoal`).
 - **One parent guards** within 12 blocks and does not hunt, while the other one looks for food. After 5 minutes they change places, if both are at home.
 - **Whoever comes closer than 14 blocks gets a roar** and has 4 seconds to leave. Closer than 4 blocks they attack right after it (`GuardNestGoal`). Sneaking helps on the way there.
-- **Whoever takes an egg or breaks the nest is attacked at once** by both parents, if they are within 64 blocks. From the Compsognathus the whole swarm comes (`huntsThievesTogether`). The long hunt for the thief is not built yet, see [TAMING.md](TAMING.md#the-hunt-for-the-thief).
+- **Whoever takes an egg or breaks the nest is attacked at once** by both parents, if they are within 64 blocks. From the Compsognathus the whole swarm comes, and the family of a Dodo only comes to stare (`NestDefence`). The long hunt for the thief is not built yet, see [TAMING.md](TAMING.md#the-hunt-for-the-thief).
 - They do not count for the [limit](#how-many).
 
 ### New eggs

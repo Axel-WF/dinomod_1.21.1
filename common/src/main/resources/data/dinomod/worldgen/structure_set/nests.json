@@ -67,12 +67,16 @@
       "weight": 3
     },
     {
+      "structure": "dinomod:nest_pachycephalosaurus",
+      "weight": 6
+    },
+    {
       "structure": "dinomod:nest_quetzalcoatlus",
       "weight": 2
     },
     {
-      "structure": "dinomod:nest_pachycephalosaurus",
-      "weight": 6
+      "structure": "dinomod:nest_dodo",
+      "weight": 8
     },
     {
       "structure": "dinomod:nest_compsognathus",

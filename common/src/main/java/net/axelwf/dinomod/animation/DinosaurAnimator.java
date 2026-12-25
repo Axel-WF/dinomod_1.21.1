@@ -13,6 +13,8 @@ public final class DinosaurAnimator {
     private static final float TICKS_PER_SECOND = 20.0F;
     private static final int FADE_IN_TICKS = 3;
     private static final int FADE_OUT_TICKS = 5;
+    /** It falls when it has gone down for this long, so that a step does not count. */
+    private static final int MIN_FALL_TICKS = 3;
     /** How much an action keeps the dinosaur from looking around. While it can still walk, it keeps aiming sideways. */
     private static final float ACTION_FOCUS = 0.8F;
     /** The same for charging, which needs its horns pointing ahead. */
@@ -29,6 +31,11 @@ public final class DinosaurAnimator {
     private final @Nullable Flopping flopping;
     /** Null for species without a jump animation. */
     private final @Nullable Airtime airtime;
+    /** Whether it beats its wings while it falls, which only slows it down. */
+    private final boolean flutters;
+    private int fallTicks;
+    private float fluttering;
+    private float flutteringO;
     private final Swimming swimming;
     private final DragCycle drag = new DragCycle();
     /** Null for species that do not fly. */
@@ -72,6 +79,7 @@ public final class DinosaurAnimator {
         this.gait = walkStride > 0.0F ? new Gait(animations, walkStride, runStride, chargeStride, stalkStride) : null;
         this.flopping = gait == null ? new Flopping() : null;
         this.airtime = animations.has("jump") ? new Airtime() : null;
+        this.flutters = animations.has("flutter");
         this.swimming = new Swimming(swimStride, diveStride, lurkStride, animations.get("swim").length() * TICKS_PER_SECOND);
         this.wings = flightSpeed > 0.0F ? new WingBeats(animations, flightSpeed) : null;
         this.neck = neck;
@@ -130,6 +138,11 @@ public final class DinosaurAnimator {
      * @param jumpSpeed blocks per tick with which it leaves the ground when it jumps
      */
     public void tickAir(float rise, boolean grounded, float jumpSpeed) {
+        if (flutters) {
+            fallTicks = grounded || rise >= 0.0F ? 0 : fallTicks + 1;
+            flutteringO = fluttering;
+            fluttering = Mth.approach(fluttering, fallTicks >= MIN_FALL_TICKS ? 1.0F : 0.0F, 1.0F / FADE_IN_TICKS);
+        }
         if (airtime == null) {
             return;
         }
@@ -215,6 +228,11 @@ public final class DinosaurAnimator {
         return wings != null && flies && !knockedOut && wings.hasBeaten();
     }
 
+    /** Whether its wings slow it down when it falls. That is up to its species, not to what it does right now. */
+    public boolean flutters() {
+        return flutters;
+    }
+
     public boolean isSwimming() {
         return swimming.isSwimming();
     }
@@ -298,6 +316,10 @@ public final class DinosaurAnimator {
         stagger.add(pose, (float) ((age + partialTick) / TICKS_PER_SECOND % stagger.length()), Mth.lerp(partialTick, groggyO, groggy));
         if (airtime != null) {
             addAirtime(pose, set, partialTick);
+        }
+        if (fluttering + flutteringO > 0.0F) {
+            Animation flutter = set.get("flutter");
+            flutter.replace(pose, (float) ((age + partialTick) / TICKS_PER_SECOND % flutter.length()), Mth.lerp(partialTick, flutteringO, fluttering));
         }
 
         boolean lying = isLying();

@@ -21,6 +21,13 @@ public record Attacks(DinosaurAction high, DinosaurAction low, DinosaurAction ru
         return new Attacks(DinosaurAction.HEADBUTT, DinosaurAction.HEADBUTT, DinosaurAction.HEADBUTT_RUN, lift, null);
     }
 
+    /** It never attacks anybody. */
+    public static final Attacks NONE = new Attacks(DinosaurAction.NONE, DinosaurAction.NONE, DinosaurAction.NONE, 0.0F, null);
+
+    public boolean isNone() {
+        return this == NONE;
+    }
+
     /** It rears up and kicks. That takes standing still, so on the run it only has its tail. */
     public static Attacks stomps(Mount.BiteArea behind) {
         return new Attacks(DinosaurAction.STOMP, DinosaurAction.STOMP, DinosaurAction.STOMP, 0.3F, new Whip(behind));

@@ -45,14 +45,14 @@ public final class DinosaurSpawner {
     private static final double AHEAD = 1.0;
     /** Places per look. */
     private static final int TRIES = 12;
-    /** The chance per look that somebody comes. In an empty land that is every 7 seconds, and once it is half full every minute. */
+    /** The chance per look that somebody comes, and the same again for the small ones. In an empty land that is every 7 seconds, and once it is half full every minute. */
     private static final float CHANCE = 0.3F;
     private static final float CHANCE_WHEN_FULLER = 1.0F / 30.0F;
     /** Ticks between two looks for new land. */
     private static final int ARRIVAL_INTERVAL = 4;
     /** How many squares of land around a player's own that covers, to every side. */
     private static final int ARRIVAL_REACH = 3;
-    /** The chance that a group lives in a square, if anybody lives in that biome at all. */
+    /** The chance that a group lives in a square, if anybody lives in that biome at all, and the same again for the small ones. */
     private static final float SETTLED_CHANCE = 0.3F;
 
     private static @Nullable DinosaurSpawner current;
@@ -130,7 +130,8 @@ public final class DinosaurSpawner {
                 land.visit(square, now);
                 if (isNew) {
                     // One at a time. The others are still new at the next look.
-                    return level.random.nextFloat() < SETTLED_CHANCE * amount ? inhabit(player, x, z) : null;
+                    float luck = level.random.nextFloat() / amount;
+                    return luck < SETTLED_CHANCE * 2.0F ? inhabit(player, x, z, luck >= SETTLED_CHANCE) : null;
                 }
             }
         }
@@ -138,11 +139,11 @@ public final class DinosaurSpawner {
     }
 
     /** Somebody who already lives in this square, or null. Hidden if possible, but land that has just been loaded was not there before either. */
-    private @Nullable ArrivingGroup inhabit(ServerPlayer player, int x, int z) {
+    private @Nullable ArrivingGroup inhabit(ServerPlayer player, int x, int z, boolean small) {
         RandomSource random = level.random;
         BlockPos middle = surface(x + SettledLand.SIZE / 2, z + SettledLand.SIZE / 2);
         Census census = Census.around(level, player.position());
-        SpawnRule rule = pick(SpawnRules.all().stream().filter(census::hasRoomFor).toList(), false, level.getBiome(middle), random);
+        SpawnRule rule = pick(candidates(census, small), false, level.getBiome(middle), random);
         if (rule == null || !(rule.species().create(level) instanceof DinosaurEntity first)) {
             return null;
         }
@@ -157,6 +158,11 @@ public final class DinosaurSpawner {
         return null;
     }
 
+    /** Whoever there is still room for. Small ones have their own chances, so that they take nobody's place. */
+    private static List<SpawnRule> candidates(Census census, boolean small) {
+        return SpawnRules.all().stream().filter(rule -> (rule.realm() == SpawnRule.Realm.SMALL) == small && census.hasRoomFor(rule)).toList();
+    }
+
     private BlockPos surface(int x, int z) {
         return new BlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z), z);
     }
@@ -164,17 +170,18 @@ public final class DinosaurSpawner {
     private @Nullable ArrivingGroup look(ServerPlayer player) {
         Vec3 way = player.position().subtract(Objects.requireNonNullElse(places.put(player, player.position()), player.position()));
         Census census = Census.around(level, player.position());
-        List<SpawnRule> rules = SpawnRules.all().stream().filter(census::hasRoomFor).toList();
+        RandomSource random = level.random;
+        float luck = random.nextFloat();
+        boolean small = luck >= CHANCE;
+        if (small) {
+            luck -= CHANCE;
+        }
+        List<SpawnRule> rules = luck >= CHANCE ? List.of() : candidates(census, small);
         if (rules.isEmpty()) {
             return null;
         }
-        RandomSource random = level.random;
-        float luck = random.nextFloat();
-        if (luck >= CHANCE) {
-            return null;
-        }
         // The land above goes on living while he is in a cave.
-        boolean cave = level.getBrightness(LightLayer.SKY, player.blockPosition()) == 0 && random.nextBoolean();
+        boolean cave = !small && level.getBrightness(LightLayer.SKY, player.blockPosition()) == 0 && random.nextBoolean();
         int tries = cave ? CAVE_TRIES : TRIES;
         for (int i = 0; i < tries; i++) {
             double angle = way.horizontalDistance() > TRAVELLING ? Math.atan2(way.z, way.x) + Mth.nextDouble(random, -AHEAD, AHEAD) : random.nextDouble() * Math.PI * 2.0;

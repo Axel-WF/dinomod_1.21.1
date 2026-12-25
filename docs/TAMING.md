@@ -14,7 +14,7 @@ Find a nest, steal an egg, hatch it, raise the baby. Knocking out no longer tame
 - Parents hunt an egg thief very far, without a short leash. Stealing has to be dangerous.
 - Neglected babies can die for good. Neglected adults starve too, and can die of it.
 - Starving ones look thin and pale, with ribs and hip bones showing. The look is approved from a preview.
-- Vanilla's cows, pigs, chickens and so on will probably go, and prehistoric ones take their place. The limit for animals will probably go up.
+- Vanilla's cows, pigs and so on will probably go, and prehistoric ones take their place, like the Dodo for the chicken. The limit for animals will probably go up.
 
 ## Nests
 
@@ -23,6 +23,7 @@ Find a nest, steal an egg, hatch it, raise the baby. Knocking out no longer tame
 - Up to 3 eggs, each the child of two dinosaurs from that herd. A player carries one at a time.
 - One parent guards while the other hunts, then they switch. That is the moment to sneak in.
 - **Compsognathus: the whole swarm hunts the thief,** at any health, and not only the parents. Without an egg they only dare to attack somebody who is nearly dead (`Stealing.dares`), and run from whoever hits them, so the hunt has to come first.
+- **Dodo: nobody hunts the thief.** The whole family only comes and stares at him (`NestDefence`). He is also the one that trusts you at any age: 3 seeds by hand.
 - In a herd only the parents hunt the thief. The others close ranks around the young. A Triceratops takes about 27 full arrows to knock out, so nobody can put a whole herd to sleep.
 - Parents left alive lay again: every few minutes there is a chance for a new egg. Lost members come back slowly, but a nest never grows past its first size. Sizes, numbers and how it works are in [SPAWNING.md](SPAWNING.md#nests).
 - Placed when the world is made, with distance between them. That keeps them out of the limit for animals.

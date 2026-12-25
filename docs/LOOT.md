@@ -44,6 +44,8 @@ For an adult. Trophies only drop when a player or his dinosaur made the kill.
 | Doedicurus | 3 to 5 | | 1 to 3 | 2 to 3 | | 1 to 2 spikes from his club |
 | Deinosuchus | 11 to 15 | 2 to 4 | 5 to 7 | 4 to 6 | 3 to 5 leather | 1 to 2 scutes |
 
+The [dodo](../README.md#dodos) gives 1 to 2 raw dodo and 1 to 3 feathers, and nothing before he is half grown. He has no trophy: his meat and his egg are already only his.
+
 ## How it works
 
 - One loot table per species in `data/dinomod/loot_table/entities`. Data packs can change them.
@@ -70,7 +72,8 @@ With [vanilla mobs off](SPAWNING.md#vanilla-mobs) these have no good source in t
 | String | Bows, wool, most saddles | Insects or spiders |
 | Wool | Every saddle, beds | **Done:** Mammoth, 8 to 12 from a tame one with shears |
 | Leather | Books, armor, item frames | **Done:** Smilodon, Mammoth, Megaloceros and Deinosuchus. Saddles already take thick hide |
-| Eggs, milk | Cake | The dodo and remade cows |
+| Eggs | Cake, pumpkin pie | **Done:** the dodo, one every 5 to 10 minutes. It is in the tag `c:eggs`, and vanilla's recipes have a second one with it |
+| Milk | Cake | Remade cows |
 | Fish | Pteranodon, Spinosaurus and Megalodon | Remade fish. Fishing still works |
 | Ink | Books | Belemnites |
 | Slime balls | Leads, sticky pistons | Beelzebufo, the giant frog |

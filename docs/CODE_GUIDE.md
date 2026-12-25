@@ -2,32 +2,63 @@
 
 The step after [MODEL_GUIDE.md](MODEL_GUIDE.md): model, skin, animations and saddle are approved. The [README](../README.md) explains what every system does. This is about how to add a species, and what goes wrong.
 
-## Checklist
+## An animal is finished when
+
+**It is plugged into every system of the mod, completely, end to end.** Go through every line. Leaving a system out, like work or a saddle, is the owner's decision, never something for later. For what it does that others can as well, look into [the shared systems](#shared-systems-who-uses-what) first.
 
 Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own, `UtahraptorEntity` for a pack, `TriceratopsEntity` for a plant eater that fights, `AllosaurusEntity` for a pack without the pounce, `AnkylosaurusEntity` for a loner that warns first and fights with its tail, `ParasaurolophusEntity` for one that runs away, `SpinosaurusEntity` for a swimmer, `PteranodonEntity` for a flyer, `ArgentavisEntity` for a flyer that hunts from above, `MegalodonEntity` for the sea, `ChimerarachneEntity` for many legs, no neck, and shooting, `PulmonoscorpiusEntity` for one that hides, holds its prey or stings, `CompsognathusEntity` for a tiny one that nobody rides, `SmilodonEntity` for an ambusher, `BrachiosaurusEntity` for a giant with blows instead of bites and stations on its saddle, `MammothEntity` for a mammal that grazes, a herd that shields its young, a trunk, two riders, wool or wood, `MegalocerosEntity` for a shy herd, and for males and females that look different, `PachycephalosaurusEntity` for a hot-headed one with two sexes that lays eggs, `DeinosuchusEntity` for one that lurks in the water, drags its prey in, or guards a nest. `QuetzalcoatlusEntity` for a flyer with several seats, a net, a beak that swallows and throws, and two sexes.
 
-- `entity/<Species>Entity.java`: `SPECIES`, attributes, goals, colors, sounds, hit regions
-- `ModEntityTypes` (type **and** attributes, and `dinosaurs()`), `ModItems` (spawn egg and saddle), `DinoModClient` (renderer)
-- **New species only come from eggs:** give `DinosaurSpecies.load` 0 for the meals. Then knocking it out tames nobody. **Mammals** lay none: give it a `Mammal` instead of eggs and meals, and the `LostGoal`, and its young are [fed by hand](PROGRESSION.md#hand-feeding). Make it `social`, or its parents do not count as guards, and give it `HurtByTargetGoal` and `JoinPackGoal`, so the grown ones defend their young
-- `EggTraits` in the species, with one of the three egg sizes, or `null` if it lays none. Region 2 has to be the belly and region 3 the pattern, because the egg shows them
-- Has it a job for [work antennas](PROGRESSION.md#how-to-build-it)? Then `job()` and a `WorkGoal`. Work of a new kind is a new `Chore`, and `Job` gets a method for it
-- `en_us.json`: entity, spawn egg, saddle
-- Colors that only go together: `ColorPalette.oneOf` with one palette per look, or a wild one mixes them
-- `models/item/<species>_spawn_egg.json` and `<species>_saddle.json`
-- Recipe **and** its advancement in `data/dinomod/advancement/recipes`, or the recipe book never shows it
-- Item tags `<species>_favorites` and `<species>_foods`
-- Loot table and trophy, see [LOOT.md](LOOT.md#a-new-species)
-- What it does that others can as well: look into [the shared systems](#shared-systems-who-uses-what) first
-- Where it lives: `data/dinomod/spawns/<species>.json`, one more if it also lives in caves, see [SPAWNING.md](SPAWNING.md#who-lives-where). One of rivers and swamps needs `"place": "shallows"` to appear in the water. Count with `HitTest_places.java` how many places fit, after adding its biome to the `SPOTS` there
-- `textures/entity/<species>_wounds.png`, or the game stops while loading
-- The shape of its babies, the last argument of `DinosaurSpecies.load`, see [BABY_GUIDE.md](BABY_GUIDE.md)
-- `blockbench/<species>.bbmodel`
-- `GrazeGoal` for plant eaters, twice: once for staying. `ScavengeGoal` for everybody on land, also twice. `HuntPreyGoal` for hunters
-- README (colors, water line, eyelids, torpor, taming, food, saddle, stamina, behavior), `ANIMALS.md` "(in the mod)", `KNOWN_ISSUES.md`
+| Done | Connected in | Example |
+|---|---|---|
+| Registered as a dinosaur | `entity/<Species>Entity.java` with `SPECIES`, `ModEntityTypes` (type, attributes, `dinosaurs()`), `DinoModClient` (renderer) | all |
+| Spawn egg in the creative tab | `ModItems` with `arch$tab`, `models/item/<species>_spawn_egg.json`. The egg of an egg layer gets into the tab by itself | all |
+| Language | `lang/en_us.json`: animal, spawn egg, saddle, trophy | all |
+| Colors | `_regions.png` and the palette in `SPECIES`. Colors that only go together: `ColorPalette.oneOf`, or a wild one mixes them | Compsognathus, Mammoth |
+| Wounds | `textures/entity/<species>_wounds.png`, or the game stops while loading | all |
+| Hit regions | the regions in `DinosaurSpecies.load` | Triceratops |
+| Torpor | the maximum in `load`, and the animations `fall`, `sleep`, `wake`, `stir`, `groggy` | all |
+| Attacks | `Attacks`, see [below](#attacks) | Triceratops, Utahraptor |
+| Eggs and incubating | `EggTraits` in `load`, with one of three sizes, `null` if it lays none. Color region 2 is the belly and 3 the pattern, because the egg shows them | Triceratops |
+| Growing | growth minutes and the shape of its babies in `load`, see [BABY_GUIDE.md](BABY_GUIDE.md) | Utahraptor |
+| Males and females | `Sexes`, if they differ in more than the symbol | Megaloceros |
+| Breeding and mutations | egg layers need nothing (`Breeding`). Mammals [cannot breed yet](TAMING.md#breeding-and-mutations) | Utahraptor |
+| Taming: egg layer | 0 meals in `load`, so it only comes from eggs | Compsognathus |
+| Taming: mammal | a `Mammal` instead of eggs and meals, `LostGoal`, social, `HurtByTargetGoal` and `JoinPackGoal`, so the grown ones defend their young. [Fed by hand](PROGRESSION.md#hand-feeding) | Smilodon |
+| Food: what it eats | item tags `<species>_favorites` and `<species>_foods`, `ScavengeGoal` twice (once for staying). Plant eaters `GrazeGoal` twice, hunters `HuntPreyGoal` | Triceratops, Smilodon |
+| Food: who eats it | its loot drops the mod's meat, which the meat eaters' tags take. `dinomod:easy_prey` if even a Compsognathus dares | all |
+| Fear and rivals | `Attacks.BITES` makes plant eaters run from it. `AlarmGoal` and `FleeGoal` for the shy, `RivalGoal` with `<species>_rivals`, `quietness()` for who treads softly | Parasaurolophus, Deinosuchus |
+| Water and terrain | `swim`, `swim_idle` and the swimming numbers, `Dive` and the tag `can_breathe_under_water` for divers, `LeaveWaterGoal`; for the big ones `TreeBreaker`, `tramples()`, `bellyHeight()` | Spinosaurus, Brachiosaurus |
+| Flying | `Flight` in `load` | Pteranodon, Argentavis, Quetzalcoatlus |
+| Sounds | `DinosaurSounds` in `load` | Compsognathus |
+| Spawner | `data/dinomod/spawns/<species>.json`: biomes, weight, group, young, points, `realm` and `place`. One more file if it also lives in caves, see [SPAWNING.md](SPAWNING.md#who-lives-where). Rivers and swamps need `"place": "shallows"`. **No animal ever uses vanilla's spawning:** no spawn placement, no biome spawns | Tyrannosaurus, Deinosuchus |
+| Biomes of `dinomod:land` | the spawn rule and the nests name the mod's own biomes, or tags that have them | Tyrannosaurus |
+| Wild nests and families | egg layers: one line in `NESTS` of `world/nests.py` in the tools folder, which writes the structure, its biome tag and its weight. Parents, new eggs and `GuardNestGoal` come by themselves | Utahraptor |
+| Herd | social if it lives in packs. Herd points come from the egg size or the `Mammal`, and the party screen and herd station take it by themselves. Goals `FollowGoal`, `HerdGoal`, `StrollGoal`, `SitWhenOrderedToGoal` | Compsognathus, Smilodon |
+| Work | `job()` and a `WorkGoal`, see [work antennas](PROGRESSION.md#how-to-build-it). Work of a new kind is a `Chore` | Parasaurolophus, Mammoth |
+| Inventory | there by itself, `slotsWithoutSaddle()` for fewer slots without a saddle | Compsognathus |
+| Saddle and seats | `<species>_saddle` model and texture, the item in `ModItems` with its model, recipe **and** advancement (or the recipe book never shows it), seats and bite area in `Mount`, `pounce()` for the key G | Triceratops, Mammoth |
+| Stations | `saddleStations()` | Brachiosaurus |
+| Loot and trophy | `loot_table/entities/<species>.json` and the trophy, see [LOOT.md](LOOT.md#a-new-species). Carcass and remains come by themselves | Triceratops |
+| Config | the factors work by themselves. Damage of a special move is multiplied with `might().damage()`, see [Traps](#traps) | `Pouncing`, `Charging` |
+| Commands | `/dinomod egg`, `nest`, `tame`, `growth`, `animate` and `wildlife` take it from `dinosaurs()`, its actions and its spawn rule. Try each | all |
+| Tests | `HitTest_<species>.java`. The rest runs [at the end](#testing) | Compsognathus |
+| Docs | README, `ANIMALS.md` "(in the mod)", `SPAWNING.md`, `TAMING.md`, `LOOT.md`, `BABY_GUIDE.md`, `KNOWN_ISSUES.md`, and `blockbench/<species>.bbmodel` | all |
+
+## The next remade animal
+
+For small peaceful ones that replace one of vanilla's, like the Aurochs. They are dinosaurs like all others, so the checklist above is theirs as well. `DodoEntity` is the example. On top of the checklist:
+
+- **Peaceful:** `Attacks.NONE`, `Mount.none` and no saddle files. Then it never attacks, nobody rides it, and its inventory has no slot for a saddle.
+- **Hands instead of torpor:** `handTaming()` with `atAnyAge`, and 0 meals in `load`.
+- **One line each** in `registerGoals`: `CuriousGoal`, `GawkGoal`, `StumbleGoal`, `NightRestGoal`, `SitDownGoal`, `PeckGoal`, `DanceForFoodGoal`, and `CirclingPanicGoal` instead of the `FleeGoal`. The comment of each says which animation it needs. Those come after what is more important: a hunter before a walk, sleeping before a hunter.
+- **Food eggs:** `foodEggs()` with an item. `FoodEggItem` makes it one that can be thrown. **Nest:** `nestDefence()`.
+- **Spawner:** `"realm": "small"`, see [SPAWNING.md](SPAWNING.md#small-animals).
+- **The old animal goes:** one more entry in `ReplacedAnimals`, and vanilla code that makes one without asking the biome needs a mixin like `ZombieMixin`.
+- **Tags and recipes:** its meat next to that of the old animal in all `<species>_foods` and `minecraft:meat`, and a second recipe for whatever takes a product of the old one, with its advancement.
 
 ## Shared systems: who uses what
 
-One system, one file, one test. The class of an animal only says what it uses, with its own numbers. **No shared class asks which species it is.** If something is missing, extend the system, and show with its test that the others did not change.
+One system, one file, one test. The class of an animal only says what it uses, with its own numbers. **No shared class asks which species it is.** If something is missing, extend the system. Its test shows [at the end](#testing) that the others did not change.
 
 | System | What it does | Numbers | Who |
 |---|---|---|---|
@@ -36,7 +67,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `Stinging`, `Venom` | A needle: torpor for dinosaurs, effects for everybody else | `sting()` | Pulmonoscorpius |
 | `Hiding` | Staying hidden until prey is close: in the ground with the `BurrowGoal`, sneaking up on it with the `StalkGoal`, or in the water with the `AmbushGoal` | `hide()`, with a `Burrow`, a `Stalk` or a `Lurk` | Pulmonoscorpius; Smilodon; Deinosuchus |
 | `Noticing` | How close somebody who treads softly has to come until a wild one notices him. All goals that look for players, prey or danger ask it | `quietness()` | Smilodon, Deinosuchus |
-| `HandFeeding`, `LostGoal` | Winning over the wild young of mammals, and how those behave without their parents | `Mammal` in `load` | Smilodon, Mammoth, Megaloceros, Doedicurus |
+| `HandFeeding`, `LostGoal` | Winning over the wild young of mammals, and how those behave without their parents. With `atAnyAge` it works for grown ones too | `Mammal` in `load`, or `handTaming()` | Smilodon, Mammoth, Megaloceros, Doedicurus; Dodo |
 | `Sexes`, `Dimorphism` | How males and females look, how strong they are and how they attack. `Dimorphism` is asked by growing, stamina, attacks, charging and hit boxes, so nobody else has to know about it | last argument of `load` | Megaloceros, Pachycephalosaurus, Quetzalcoatlus |
 | `Shedding` | Losing something and growing it back | `Shed` in a `Look` of `Sexes` | Megaloceros stag |
 | `Overlay` | A picture over the skin under a condition | in `DinoModClient` | Megaloceros: spots, velvet |
@@ -55,7 +86,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `Pockets` | The inventory, with fewer slots without a saddle | `slotsWithoutSaddle()` | Compsognathus |
 | `Grasping`, `GrabGoal` | Carrying prey: through the air in claws, in a trunk that throws it, or in the jaws | `grasp()`, with `Claws`, a `Trunk` (or a beak, with a `jaw`) or `Jaws` | Argentavis; Mammoth, Quetzalcoatlus; Deinosuchus |
 | `Slinging`, `SlingLayer` | Tame dinosaurs in a net under it. They are passengers, so they are saved, unloaded and sent along with it, and sleep in there (`isBundled`). Whatever happens to it, they end up where there is room | `Sling` in `grasp()`, a model `<species>_net` | Quetzalcoatlus |
-| `Swallowing`, `PeckGoal`, `SmallPreyGoal` | Picking up small prey and swallowing it whole | `gulp()` | Quetzalcoatlus |
+| `Swallowing`, `SwallowGoal`, `SmallPreyGoal` | Picking up small prey and swallowing it whole | `gulp()` | Quetzalcoatlus |
 | `Lunging`, `LungeGoal` | Throwing itself at prey with its jaws, out of the water or on land, and seizing it | `Jaws` in `grasp()` | Deinosuchus |
 | `Drowning`, `DrownGoal` | What happens to prey in the jaws: dragging it into the water, rolling with it, shaking it, letting go or eating it | `DeathRoll` in `Jaws` | Deinosuchus |
 | `RivalGoal` | Two species that fight when they meet, until one gives up | entity type tag `<species>_rivals`, and how close | Spinosaurus, Deinosuchus |
@@ -74,6 +105,10 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `Mining`, `MineChore`, `Pits` | Breaking blocks with swings at fixed ticks, for a rider or at the antenna in pits. `OutOfReach` remembers what nobody gets to | `mine()`, two block tags | Doedicurus |
 | `SaddleLight` | A lamp that gives light, only in the game of whoever sees it | `saddleLight()` | Doedicurus |
 | `Bleeding` | Wounds that go on bleeding | called in `afterStrike` | Allosaurus, Smilodon |
+| `CuriousGoal`, `GawkGoal`, `StumbleGoal`, `NightRestGoal`, `SitDownGoal`, `PeckGoal`, `DanceForFoodGoal`, `CirclingPanicGoal` | What small peaceful ones do all day, see [the next remade animal](#the-next-remade-animal) | how fast, and how often | Dodo |
+| `Laying` | Eggs to eat, without a mate | `foodEggs()` | Dodo |
+| `NestDefence` | Who goes after an egg thief: the parents, everybody, or nobody | `nestDefence()` | everybody; Compsognathus; Dodo |
+| `ReplacedAnimals` | Which animals of vanilla no longer appear in the Overworld | one entry each | Dodo for the chicken |
 | `Flying`, `Diving`, `Stranding` | Air, water, and out of it | `Flight`, `Dive` in `load` | Pteranodon, Argentavis, Quetzalcoatlus; Spinosaurus, Megalodon, Deinosuchus; Megalodon |
 
 - What the strikes of `Holding` do besides hurting goes into `afterStrike`, with `action()` as `PIN`. A snarl or a jerk in between that does not hurt goes into `onActionTick`.
@@ -81,7 +116,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 - **A new goal that notices somebody from a distance** asks `Noticing.slipsPast` with its own distance. Without that, riding quietly is worth nothing there.
 - **What an animal costs in a herd** is `DinosaurSpecies.herdPoints`: the size of its eggs, or what its `Mammal` says.
 - How fast a target moves is measured by `Quarry`. Players do not report their speed to the server.
-- `isTimid()` is true for whoever runs instead of fighting: newborns, and wild young mammals.
+- `isTimid()` is true for whoever runs instead of fighting: newborns, wild young mammals, and wild ones that trust at any age.
 - How long reaching out takes is up to the length of `seize`. Only the claws always close at 0.40 s, like the jaws in a bite.
 - A species whose paw or claws hurt instead of its head overrides `strikesWith`, and can ask the part for its `bone()`. If they come in lower than its head, it also overrides `placeToStrike` with `placeToStrikeLow`, or it goes for the head or the chest of a giant, ends up right under it and hits nothing. The Mammoth does the same for his tusks.
 - The next small pet for a shoulder: a `Perch`, the animations `shoulder` and `shoulder_call`, and an `AlarmGoal` if it warns. The key, saving, and coming down are all in `Perching`.
@@ -105,11 +140,11 @@ One system, one file, one test. The class of an animal only says what it uses, w
 
 | Test | For |
 |---|---|
-| `HitTest_hold.java` | `Pouncing` and `Holding`: every digit of 22 leaps, nothing by chance. Run it before and after a change and compare |
+| `HitTest_hold.java` | `Pouncing` and `Holding`: every digit of 22 leaps, nothing by chance. Compare with a run from before the change |
 | `HitTest_deinosuchus.java` | `Lunging`, `Drowning` and `Hiding` in the water, every way out of the jaws, `RivalGoal`, `GuardNestGoal`. `ONLY` picks cases |
 | `HitTest_scorpion.java` | `Stinging`, `Venom`, `Hiding`, `Victims`, and `Holding` with `SEIZE` |
 | `HitTest_scorpion_things.java` | `Harvesting`, the strong arrow, no taming, the egg, two spawn rules |
-| `HitTest_work_alarm.java` | `Work`, `DigChore` and `AlarmGoal` of a Parasaurolophus: every digit. Run it before and after a change and compare |
+| `HitTest_work_alarm.java` | `Work`, `DigChore` and `AlarmGoal` of a Parasaurolophus: every digit. Compare with a run from before the change |
 | `HitTest_compsognathus.java` | `Stealing`, `ShyGoal`, `Perching`, `Collecting`, `Pockets` |
 | `HitTest_smilodon.java` | `StalkGoal`, `Hiding` without a burrow, a hold with one bite, `Noticing`, `HandFeeding`, young ones from the spawn rule, herd points |
 | `HitTest_mammoth.java` | `Grasping` with a trunk and everything that ends it, seats, `FellChore`, `TreeBreaker` with logs, wool, `ShieldYoungGoal`. `ONLY` picks single cases |
@@ -119,7 +154,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `HitTest_megaloceros.java` | `Sexes`, `Shedding`, `males` in a spawn rule, `RearguardGoal`, `DefendYoungGoal`, `SparGoal`, charge, kick, jump and fall with a rider |
 | `HitTest_pachycephalosaurus.java` | `Concussion`, `Dizziness`, `Shaking`, `ShakeTreeGoal`, `WarnOffGoal`, `SparGoal` without antlers, charge and `ram`, how many blows knock whom out. `ONLY` picks cases |
 | `HitTest_doedicurus.java` | `Rolling` on flat ground, slopes, walls, edges and in water, pins, every way out with a rider, `Sheltering`, the shell, `Mining`, `MineChore` with hills, water, houses and two workers, `HandFeeding`. `ONLY` picks cases |
-| `HitTest_reach_food.java` | `ScavengeGoal`: how long every species needs to reach food, as an adult and as a newborn. Run it before and after a change and compare |
+| `HitTest_reach_food.java` | `ScavengeGoal`: how long every species needs to reach food, as an adult and as a newborn. Compare with a run from before the change |
 | `HitTest_giant_trip.java` | Walks through plains and savannas until a whole herd of the rare giants has come by itself, and counts everybody. Needs `DINO_LEVEL=normal` |
 | `HitTest_scorpion_desert.java` | Whether wild scorpions find places to appear and to hide. Needs `DINO_LEVEL=normal` |
 | `HitTest_places.java` | For the spawn rules outside caves: how many places around a player fit, and how many of those nobody sees. Needs `DINO_LEVEL=normal` |
@@ -204,15 +239,25 @@ One system, one file, one test. The class of an animal only says what it uses, w
 
 ## Testing
 
-Two scripts in `C:\Users\Axt_e\Documents\Blockbench-models\tools` test without touching the owner's screen. Both put a throwaway class into the repo, so **remove the class and its call before you build or commit.** `run_test.py <class>.java neoforge` does all of that in a copy, so there is nothing to remove.
+**While an animal is being built, test only this animal and only what you just wrote, on one loader, and keep it short.** `check_compile.py` in the tools folder compiles without Gradle.
 
-| | `server_test.py fabric 300` | `client_show.py neoforge 300` |
+Everything else runs once at the end, on the merged version, before it goes to `main`:
+
+- the old animals that shared changes touch: their tests from [the list](#shared-systems-who-uses-what), and the one of the Tyrannosaurus after changing something all species share
+- `HitTest_balance.java` after changing `HuntGoal` or anyone's strength
+- NeoForge
+- what animals cost (`HitTest_cost.java`)
+- land and spawning (`HitTest_places.java`, `HitTest_newcomers.java`, `HitTest_giant_trip.java`)
+- the build, `.\gradlew.bat build`
+
+Two scripts in `C:\Users\Axt_e\Documents\Blockbench-models\tools` test without touching the owner's screen. Both put a throwaway class into the repo, so **remove the class and its call before you build or commit.** `run_test.py <class>.java fabric` does all of that in a copy, so there is nothing to remove.
+
+| | `server_test.py fabric 300` | `client_show.py fabric 300` |
 |---|---|---|
 | Copy | `HitTest_triceratops.java` or `HitTest_example.java` (Tyrannosaurus) to `HitTest.java` next to `DinoMod` | `ClientShow_example.java` to `client/ClientShow.java` |
 | Call | `HitTest.init();` in `DinoMod.init` | `ClientShow.init();` in `DinoModClient.init` |
 | Shows | Numbers: speeds, damage, distances, who attacks whom | Screenshots in `shots_<loader>`, and how it feels with a real rider's game |
 
-- Test on **both** loaders.
 - A test with `// PATCH` lines has to run with `run_test.py`, which changes its copy for them. `queue_tests.py` runs several tests one after the other, each as soon as no other Gradle runs, also not the owner's game.
 - A new test takes its fake players, `clean()` and `step()` from `HitTest_scorpion.java` or `HitTest_compsognathus.java`. Name temporary copies after yourself, so two agents do not overwrite each other.
 - **Traps of a test:** force the chunks. An animal has no hit boxes and is not known to the others before its first tick, so wait two ticks before you click or hit it. `clean()` leaves items lying. Each case starts where the last one left the random numbers. Whoever flees stops dead at the edge of the ticking chunks, about 175 blocks away, and nothing hurts it there.
@@ -225,12 +270,11 @@ Two scripts in `C:\Users\Axt_e\Documents\Blockbench-models\tools` test without t
 - Measure how far the body turns in every tick, also after a move and not only during it. Jumps are easy to miss in pictures.
 - Is the owner playing? Then never build in the repo. Copy it without `build`, `run`, `.git` and `.gradle`, and set `DINO_REPO` to the copy for both scripts.
 - How a group moves is easier to judge as a picture: log positions once a second and draw the paths from above.
-- After changing something all species share, run the Tyrannosaurus test too.
-- `HitTest_balance.java` lets the big ones fight each other, also packs. Run it after changing `HuntGoal` or the strength of anyone. Fixing how giants stand to each other made the Tyrannosaurus a lot stronger.
+- `HitTest_balance.java` lets the big ones fight each other, also packs. Fixing how giants stand to each other made the Tyrannosaurus a lot stronger.
 - Measure the special move over time. "It works" hides a charge that is twice as fast as planned.
 - Test the ends as well: walls, cliffs, water, no stamina, knocked out in the middle of it, something small, medium and huge in the way.
 - The test players on the server do not tick. Their `invulnerableTime` never runs out, so reset it, or every second hit is missing. They also do not fly when they are hit.
 - For screenshots, `orbit` shows what the rider sees and `side` is closer. The hotbar hides the feet in `orbit`, so use `side` for them.
 - Look at uneven ground, stairs, lying down, the hit boxes, first person and the inventory icon.
 
-Then build with `.\gradlew.bat build`, start the game for the owner, and tell him what to try. He decides about speed, damage and sounds. Sounds cannot be tested by you, so say that.
+Then start the game for the owner and tell him what to try. He decides about speed, damage and sounds. Sounds cannot be tested by you, so say that.

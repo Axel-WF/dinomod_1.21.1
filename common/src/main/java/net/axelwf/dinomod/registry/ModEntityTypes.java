@@ -15,6 +15,7 @@ import net.axelwf.dinomod.entity.CompsognathusEntity;
 import net.axelwf.dinomod.entity.DeinosuchusEntity;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.DoedicurusEntity;
+import net.axelwf.dinomod.entity.DodoEntity;
 import net.axelwf.dinomod.entity.FallingTreeEntity;
 import net.axelwf.dinomod.entity.MammothEntity;
 import net.axelwf.dinomod.entity.MegalocerosEntity;
@@ -31,6 +32,7 @@ import net.axelwf.dinomod.entity.TriceratopsEntity;
 import net.axelwf.dinomod.entity.TyrannosaurusEntity;
 import net.axelwf.dinomod.entity.UtahraptorEntity;
 import net.axelwf.dinomod.entity.projectile.SilkBall;
+import net.axelwf.dinomod.entity.projectile.ThrownFoodEgg;
 import net.axelwf.dinomod.entity.projectile.TranquilizerArrow;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
@@ -258,8 +260,23 @@ public final class ModEntityTypes {
             .clientTrackingRange(10)
             .build("doedicurus"));
 
+    /** At scale 1. Its normal scale makes it 0.7 blocks wide and 1.3 high. */
+    public static final RegistrySupplier<EntityType<DodoEntity>> DODO = ENTITY_TYPES.register(
+        "dodo", () -> EntityType.Builder.of(DodoEntity::new, MobCategory.CREATURE)
+            .sized(1.0F, 1.86F)
+            .eyeHeight(1.64F)
+            .clientTrackingRange(8)
+            .build("dodo"));
+
+    public static final RegistrySupplier<EntityType<ThrownFoodEgg>> FOOD_EGG = ENTITY_TYPES.register(
+        "food_egg", () -> EntityType.Builder.<ThrownFoodEgg>of(ThrownFoodEgg::new, MobCategory.MISC)
+            .sized(0.25F, 0.25F)
+            .clientTrackingRange(4)
+            .updateInterval(10)
+            .build("food_egg"));
+
     public static List<Supplier<? extends EntityType<? extends DinosaurEntity>>> dinosaurs() {
-        return List.of(TYRANNOSAURUS, UTAHRAPTOR, PTERANODON, SPINOSAURUS, MEGALODON, TRICERATOPS, PARASAUROLOPHUS, ANKYLOSAURUS, STEGOSAURUS, ALLOSAURUS, ARGENTAVIS, CHIMERARACHNE, PULMONOSCORPIUS, COMPSOGNATHUS, SMILODON, MAMMOTH, MEGALOCEROS, DEINOSUCHUS, BRACHIOSAURUS, QUETZALCOATLUS, PACHYCEPHALOSAURUS, DOEDICURUS);
+        return List.of(TYRANNOSAURUS, UTAHRAPTOR, PTERANODON, SPINOSAURUS, MEGALODON, TRICERATOPS, PARASAUROLOPHUS, ANKYLOSAURUS, STEGOSAURUS, ALLOSAURUS, ARGENTAVIS, CHIMERARACHNE, PULMONOSCORPIUS, COMPSOGNATHUS, SMILODON, MAMMOTH, MEGALOCEROS, DEINOSUCHUS, BRACHIOSAURUS, QUETZALCOATLUS, PACHYCEPHALOSAURUS, DOEDICURUS, DODO);
     }
 
     private ModEntityTypes() {
@@ -289,5 +306,6 @@ public final class ModEntityTypes {
         EntityAttributeRegistry.register(QUETZALCOATLUS, QuetzalcoatlusEntity::createAttributes);
         EntityAttributeRegistry.register(PACHYCEPHALOSAURUS, PachycephalosaurusEntity::createAttributes);
         EntityAttributeRegistry.register(DOEDICURUS, DoedicurusEntity::createAttributes);
+        EntityAttributeRegistry.register(DODO, DodoEntity::createAttributes);
     }
 }

@@ -1,60 +1,49 @@
 package net.axelwf.dinomod.entity.ai;
 
+import java.util.EnumSet;
+import net.axelwf.dinomod.entity.DinosaurAction;
 import net.axelwf.dinomod.entity.DinosaurEntity;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.phys.Vec3;
 
-/** Walks up to something small and swallows it, see {@link net.axelwf.dinomod.entity.Swallowing}. Has to come before the goal that attacks everybody else. */
-public final class PeckGoal extends HuntGoal {
-    private static final float MAX_ANGLE = 12.0F;
+/**
+ * For small plant eaters: looks for something to eat on the ground now and then, wherever it is, and always finds a little. Unlike the
+ * {@link GrazeGoal} that leaves the grass as it is.
+ */
+public final class PeckGoal extends PauseGoal {
+    private boolean swallowed;
 
-    private final Reach peck;
+    /** @param pause seconds between two times, on average */
+    public PeckGoal(DinosaurEntity dinosaur, int pause) {
+        super(dinosaur, pause);
+        // The order to stay keeps the legs, and it can do this then as well.
+        setFlags(EnumSet.of(Flag.LOOK));
+    }
 
-    /** @param peck where the middle of its target has to be when its mouth shuts */
-    public PeckGoal(DinosaurEntity dinosaur, double speed, Reach peck, float lowBiteHeight, float maxBiteHeight) {
-        super(dinosaur, speed, peck, peck, lowBiteHeight, maxBiteHeight);
-        this.peck = peck;
+    @Override
+    DinosaurAction action() {
+        return dinosaur.grazing();
     }
 
     @Override
     public boolean canUse() {
-        return dinosaur.getTarget() != null && dinosaur.swallowing().canSwallow(dinosaur.getTarget()) && super.canUse();
+        return super.canUse() && dinosaur.getNavigation().isDone();
     }
 
     @Override
-    public boolean canContinueToUse() {
-        return dinosaur.swallowing().isActive() || super.canContinueToUse();
-    }
-
-    /** It only wants to swallow this one, not to bite it. */
-    @Override
-    protected boolean canBite() {
-        return false;
+    public void start() {
+        super.start();
+        swallowed = false;
     }
 
     @Override
-    protected boolean announces(LivingEntity target) {
-        return false;
+    public boolean requiresUpdateEveryTick() {
+        return true;
     }
 
     @Override
-    protected void attack(LivingEntity target, Vec3 point) {
-        if (dinosaur.swallowing().isActive() || dinosaur.isActing()) {
-            navigation().stop();
-            return;
-        }
-        Vec3 place = target.position().add(targetVelocity().scale(dinosaur.swallowing().pickTick()));
-        double distance = distance(place);
-        if (distance > peck.max()) {
-            // Not to its closest part: a tail in front of its mouth is no reason to stop.
-            charge(target, target.position());
-        } else if (distance < peck.min()) {
-            corner(target, target.position());
-        } else {
-            navigation().stop();
-            if (dinosaur.turnTowards(place) <= MAX_ANGLE) {
-                dinosaur.swallowing().start();
-            }
+    public void tick() {
+        if (!swallowed && dinosaur.actionTicks() >= dinosaur.grazing().swallowTick()) {
+            swallowed = true;
+            dinosaur.food().graze();
         }
     }
 }

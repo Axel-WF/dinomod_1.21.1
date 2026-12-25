@@ -30,7 +30,8 @@
     "spawning.SpawnUtilMixin",
     "spawning.ThrownEnderpearlMixin",
     "spawning.TrialSpawnerMixin",
-    "spawning.WorldGenRegionMixin"
+    "spawning.WorldGenRegionMixin",
+    "spawning.ZombieMixin"
   ],
   "client": [
     "client.AbstractClientPlayerMixin",

@@ -100,19 +100,20 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 
 ## Remade vanilla animals
 
-With [vanilla mobs off](SPAWNING.md#vanilla-mobs) these take the place of the farm animals and fish. Decided by the owner: they match the look of the dinosaurs, realism does not matter, and the chicken becomes the dodo. The other animals are suggestions, and all sizes are still open.
+These take the place of the farm animals and fish. Decided by the owner: they match the look of the dinosaurs, realism does not matter, and the chicken becomes the dodo. Every one of them is a dinosaur of the mod with all of its systems, and none ever comes by vanilla's spawning. The other animals are suggestions, and their sizes are still open.
 
 | Instead of | Animal | Lived in | Gives |
 |---|---|---|---|
-| Chicken | Dodo | Until about 1660, on Mauritius | Feathers, eggs, meat. Waddles, is trusting and cannot fly |
+| Chicken | Dodo (in the mod), 1.3 blocks high | Until about 1660, on Mauritius | Feathers, eggs, meat. Waddles, trips, is afraid of nobody and cannot fly |
 | Cow | Aurochs, the wild ancestor of cows | Ice Age | Milk, leather, beef |
 | Pig | Lystrosaurus, a pig-sized plant eater with tusks | Early Triassic | Pork, digs up roots |
 | Sheep | Myotragus, a small goat-like animal, with thick wool here | Ice Age | Wool, mutton |
 | Fish | Small Jurassic fish such as Leptolepis | Jurassic | Fish. **Needed soon:** wild Spinosaurus eat fish, and without vanilla's there are none |
 | Squid | Belemnite | Jurassic to Cretaceous | Ink |
 
-- They stay simple mobs: no torpor, no color regions, no hit boxes per bone. So they cost as little as cows.
-- They can extend the vanilla animal they replace. Then breeding, milking and shearing work at once, and `FishGoal` finds the fish.
+- They extend `DinosaurEntity` like everybody else, so they get torpor, colors, wounds, eggs, breeding, the herd and the commands by themselves. The first plan was simple mobs beside all of that, but then every system would exist twice.
+- They have [room of their own](SPAWNING.md#small-animals), so that they are common and take nothing away from the big ones.
+- The old animal disappears from the Overworld as soon as its successor is there. What the next one needs is in [CODE_GUIDE.md](CODE_GUIDE.md#the-next-remade-animal).
 - What else is missing without vanilla mobs is listed in [LOOT.md](LOOT.md#not-from-dinosaurs).
 
 ## Items

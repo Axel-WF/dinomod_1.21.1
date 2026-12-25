@@ -25,6 +25,8 @@ import net.axelwf.dinomod.entity.CompsognathusEntity;
 import net.axelwf.dinomod.entity.DeinosuchusEntity;
 import net.axelwf.dinomod.entity.DinosaurColor;
 import net.axelwf.dinomod.entity.DoedicurusEntity;
+import net.axelwf.dinomod.entity.DodoEntity;
+import net.axelwf.dinomod.entity.GrowthStage;
 import net.axelwf.dinomod.entity.MammothEntity;
 import net.axelwf.dinomod.entity.MegalocerosEntity;
 import net.axelwf.dinomod.entity.MegalodonEntity;
@@ -83,6 +85,9 @@ public final class DinoModClient {
         EntityRendererRegistry.register(ModEntityTypes.QUETZALCOATLUS, context -> new DinosaurRenderer<>(context, QuetzalcoatlusEntity.SPECIES, 3.0F));
         EntityRendererRegistry.register(ModEntityTypes.PACHYCEPHALOSAURUS, context -> new DinosaurRenderer<>(context, PachycephalosaurusEntity.SPECIES, 1.4F));
         EntityRendererRegistry.register(ModEntityTypes.DOEDICURUS, context -> new DinosaurRenderer<>(context, DoedicurusEntity.SPECIES, 1.4F));
+        EntityRendererRegistry.register(ModEntityTypes.DODO, context -> new DinosaurRenderer<>(context, DodoEntity.SPECIES, 0.5F,
+            new Overlay("chick", "", dinosaur -> !dinosaur.growth().hasReached(GrowthStage.ADOLESCENT))));
+        EntityRendererRegistry.register(ModEntityTypes.FOOD_EGG, ThrownItemRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.TRANQUILIZER_ARROW, TranquilizerArrowRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.SILK_BALL, ThrownItemRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.FALLING_TREE, FallingTreeRenderer::new);

@@ -17,7 +17,7 @@ import net.axelwf.dinomod.entity.ai.FollowGoal;
 import net.axelwf.dinomod.entity.ai.GrabGoal;
 import net.axelwf.dinomod.entity.ai.HuntGoal;
 import net.axelwf.dinomod.entity.ai.LeaveWaterGoal;
-import net.axelwf.dinomod.entity.ai.PeckGoal;
+import net.axelwf.dinomod.entity.ai.SwallowGoal;
 import net.axelwf.dinomod.entity.ai.ScavengeGoal;
 import net.axelwf.dinomod.entity.ai.ShyGoal;
 import net.axelwf.dinomod.entity.ai.SmallPreyGoal;
@@ -80,8 +80,8 @@ public class QuetzalcoatlusEntity extends DinosaurEntity {
         new Grasp.Trunk("head", "jaw", new Vector3f(0.0F, -3.0F, -50.0F), 7.4F, 1.0F, 20, 60, 12.0F, 0.95F, 0.45F), null,
         new Grasp.Sling(2.0F, 160.0F, 3, 2.2F, 0.35F, 1.0F, List.of(new Grasp.Rope("chest", new Vector3f(-9.0F, -9.0F, -2.0F)), new Grasp.Rope("chest", new Vector3f(9.0F, -9.0F, -2.0F)),
             new Grasp.Rope("left_foot", new Vector3f(0.0F, -2.0F, 0.0F)), new Grasp.Rope("right_foot", new Vector3f(0.0F, -2.0F, 0.0F)))));
-    /** Chickens, rabbits, fish, and dinosaurs that have just hatched. */
-    private static final Gulp GULP = new Gulp(0.36F, 12, 12, 1.7F, new Vector3f(0.0F, -2.2F, -60.0F));
+    /** Dodos, chickens, rabbits, fish, and dinosaurs that have just hatched. */
+    private static final Gulp GULP = new Gulp(0.5F, 12, 12, 1.7F, new Vector3f(0.0F, -2.2F, -60.0F));
     private static final List<Blow> BLOWS = List.of(new Blow(DinosaurAction.WING_BLOW, new Blow.Arc(new Mount.BiteArea(-1.0F, 3.8F, 6.0F, 3.0F, 1.5F), 0.0F, false), 0.5F, 1.1F, 0.4F));
 
     /** Behind the sun on its saddle. From the joint of the chest, like everything on a saddle. */
@@ -145,7 +145,7 @@ public class QuetzalcoatlusEntity extends DinosaurEntity {
         goalSelector.addGoal(2, new ShyGoal(this, Integer.MAX_VALUE, GIANTS));
         goalSelector.addGoal(3, new FlyAwayGoal(this));
         goalSelector.addGoal(4, new FleeGoal(this, RUN_SPEED));
-        goalSelector.addGoal(5, new PeckGoal(this, 1.2, PECK, LOW_BITE_HEIGHT, HIGHEST_BITE));
+        goalSelector.addGoal(5, new SwallowGoal(this, 1.2, PECK, LOW_BITE_HEIGHT, HIGHEST_BITE));
         goalSelector.addGoal(6, new GrabGoal(this, RUN_SPEED, STAB, SNAP, LOW_BITE_HEIGHT, HIGHEST_BITE, GRAB, GRAB_INTERVAL, true));
         goalSelector.addGoal(7, new SitWhenOrderedToGoal(this));
         goalSelector.addGoal(7, new ScavengeGoal(this, 1.2, PECK, true));

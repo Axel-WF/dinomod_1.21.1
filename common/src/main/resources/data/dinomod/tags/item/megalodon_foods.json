@@ -10,6 +10,7 @@
     "minecraft:cooked_mutton",
     "dinomod:raw_meat",
     "dinomod:cooked_meat",
-    "dinomod:cooked_prime_meat"
+    "dinomod:cooked_prime_meat",
+    "dinomod:raw_dodo"
   ]
 }

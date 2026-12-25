@@ -30,6 +30,9 @@ public final class ModTags {
     /** What players put into a pit without giving it up, like torches. */
     public static final TagKey<Block> PIT_FITTINGS = TagKey.create(Registries.BLOCK, DinoMod.id("pit_fittings"));
 
+    /** Whoever does not run from hunters, so that even the smallest ones dare to attack it. */
+    public static final TagKey<EntityType<?>> EASY_PREY = TagKey.create(Registries.ENTITY_TYPE, DinoMod.id("easy_prey"));
+
     private ModTags() {
     }
 }

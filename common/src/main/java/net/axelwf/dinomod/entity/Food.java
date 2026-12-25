@@ -116,6 +116,11 @@ public final class Food {
         return diet.grazes();
     }
 
+    /** Whether it likes nothing better than this. */
+    public boolean isFavorite(ItemStack stack) {
+        return diet.value(stack) >= 1.0F;
+    }
+
     /** Whether it would eat this item from the ground. */
     public boolean wants(ItemEntity item) {
         return item.isAlive() && !item.hasPickUpDelay() && diet.value(item.getItem()) > 0.0F;

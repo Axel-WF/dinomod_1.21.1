@@ -8,6 +8,8 @@
     "minecraft:cooked_chicken",
     "minecraft:cooked_rabbit",
     "dinomod:cooked_meat",
-    "dinomod:cooked_prime_meat"
+    "dinomod:cooked_prime_meat",
+    "dinomod:raw_dodo",
+    "dinomod:cooked_dodo"
   ]
 }
