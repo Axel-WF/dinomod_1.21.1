@@ -7,10 +7,9 @@
   ],
   "weight": 8,
   "group": {
-    "min": 5,
-    "max": 8
+    "min": 6,
+    "max": 10
   },
-  "points": 0.5,
-  "realm": "land",
+  "realm": "small",
   "place": "land"
 }

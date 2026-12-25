@@ -20,7 +20,9 @@ public final class Visit {
     private final DinosaurEntity dinosaur;
     private boolean active;
     private boolean over;
+    /** For how many ticks, and when it looked the last time. */
     private int alone;
+    private long lastLook;
 
     Visit(DinosaurEntity dinosaur) {
         this.dinosaur = dinosaur;
@@ -48,7 +50,10 @@ public final class Visit {
             end();
             return;
         }
-        alone = dinosaur.level().hasNearbyAlivePlayer(dinosaur.getX(), dinosaur.getY(), dinosaur.getZ(), FAR) ? 0 : alone + LOOK_INTERVAL;
+        // Its own time is slower while nobody sees it.
+        long now = dinosaur.level().getGameTime();
+        alone = lastLook == 0L || dinosaur.level().hasNearbyAlivePlayer(dinosaur.getX(), dinosaur.getY(), dinosaur.getZ(), FAR) ? 0 : alone + (int) (now - lastLook);
+        lastLook = now;
         boolean busy = !dinosaur.isAlive() || dinosaur.isKnockedOut() || dinosaur.isPassenger() || dinosaur.isLeashed();
         if ((over || alone >= PATIENCE) && !busy) {
             dinosaur.discard();

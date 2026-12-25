@@ -107,6 +107,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private static final int LONELY_POSE_INTERVAL = 20;
     private static final double LONELY_DISTANCE = 32.0;
     private static final float CALM_TURN = 5.0F;
+    /** Odd, because vanilla looks for new goals only in every second tick of the server. */
+    private static final int UNSEEN_PACE = 15;
+    /** Ticks after which one that somebody has seen finds out that nobody does any more. The other way round it is at once, that many blocks before they do. */
+    private static final int UNSEEN_LOOK_INTERVAL = 20;
+    private static final double UNSEEN_MARGIN = 24.0;
     private static final List<String> NECK_BONES = List.of("neck_lower", "neck_upper", "head");
     private static final EntityDataAccessor<Byte> ACTION = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> KNOCKED_OUT = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
@@ -304,6 +309,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private Vec3 partsPosition = Vec3.ZERO;
     private float partsYaw;
     private int nextPose;
+    private boolean unseen;
+    private int skipped;
     /** Where its body faced when it started its action, in degrees. */
     private float actionYaw;
 
@@ -2127,6 +2134,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     @Override
     public void tick() {
+        if (skipsTick()) {
+            // Its own time stands still, so that nothing in it misses its turn.
+            tickCount--;
+            return;
+        }
         super.tick();
         perching.follow();
         // With a rider the server gets the new position before the tick, so its own old position is already the new one.
@@ -2659,8 +2671,36 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
      * that every few ticks. Whoever fights, runs, acts, flies or carries somebody has it right in every tick.
      */
     private boolean mayGuessPose() {
-        return !level().isClientSide && partBounds != null && tickCount < nextPose && !isActing() && getTarget() == null && threat() == null
-            && hurtTime == 0 && isAlive() && !isAirborne() && !isVehicle() && !isPassenger() && Mth.degreesDifferenceAbs(yBodyRot, partsYaw) < CALM_TURN;
+        return !level().isClientSide && partBounds != null && tickCount < nextPose && !isActing() && isCalm() && Mth.degreesDifferenceAbs(yBodyRot, partsYaw) < CALM_TURN;
+    }
+
+    /** Whether nothing goes on with it that has to be exact. */
+    private boolean isCalm() {
+        return getTarget() == null && threat() == null && hurtTime == 0 && isAlive() && !isKnockedOut() && !isAirborne() && !isVehicle() && !isPassenger();
+    }
+
+    /** For calm wild ones that no player gets to see, time runs {@link #UNSEEN_PACE} times slower. There may be a hundred of them around him. */
+    private boolean skipsTick() {
+        if (level().isClientSide) {
+            return false;
+        }
+        if (unseen || tickCount % UNSEEN_LOOK_INTERVAL == 0) {
+            unseen = !isTame() && isCalm() && nobodySees();
+        }
+        skipped = unseen ? (skipped + 1) % UNSEEN_PACE : 0;
+        return skipped != 0;
+    }
+
+    private boolean nobodySees() {
+        double sight = Math.min(getType().clientTrackingRange(), level().getServer().getPlayerList().getViewDistance()) * 16.0 + UNSEEN_MARGIN;
+        for (Player player : level().players()) {
+            double x = player.getX() - getX();
+            double z = player.getZ() - getZ();
+            if (x * x + z * z < sight * sight) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private void updateParts() {

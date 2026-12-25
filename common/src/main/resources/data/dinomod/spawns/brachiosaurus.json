@@ -7,7 +7,7 @@
   "weight": 1,
   "group": {
     "min": 2,
-    "max": 4
+    "max": 3
   },
   "young": {
     "chance": 0.33,
@@ -18,7 +18,6 @@
     "youngest": 0.1,
     "oldest": 0.4
   },
-  "points": 5.0,
-  "realm": "land",
+  "realm": "large",
   "place": "open"
 }
