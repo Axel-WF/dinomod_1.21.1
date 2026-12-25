@@ -1,6 +1,6 @@
 # World
 
-**Status:** the land is built, as the world type "DinoMod" (`dinomod:land`), with 27 biomes of our own, giant and medium trees for all of them, and falling trees.
+**Status:** the land is built, as the world type "DinoMod" (`dinomod:land`), with 30 biomes of our own, giant and medium trees for all of them, and falling trees.
 
 Vanilla's land is too small and too crowded for giants. A normal forest tries to place 10 trees in every chunk, and a Tyrannosaurus is 22 blocks long. So the mod gets land of its own.
 
@@ -23,6 +23,7 @@ Vanilla's land is too small and too crowded for giants. A normal forest tries to
 | Tree | Wood | Large | Medium | Where |
 |---|---|---|---|---|
 | Redwood | Spruce | 42 to 62 | 24 to 32 | Redwood forest |
+| Giant spruce | Spruce | 42 to 62 | 24 to 32 | Taigas and groves. As high as a redwood, but slender |
 | Ancient oak | Oak | 26 to 33 | 14 to 18 | Forest, flower forest, single ones on plains |
 | Giant birch | Birch | 34 to 44 | 18 to 24 | Birch forests |
 | Giant dark oak | Dark oak | 23 to 29 | 13 to 16 | Dark forest |
@@ -66,13 +67,14 @@ Vanilla's generator with other numbers, made and tested outside of the game with
 
 - **All of them are in `world/biomes.py`** in the tools folder: what vanilla's version loses, what grows there and how often, colors, ground, tags and names. Change it there and run it. It writes all files again.
 - Vanilla's biomes stay as they are in vanilla's world types. The reworked ones are copies with the same name in our namespace, like `dinomod:forest`, with the ground, structures and mobs of the original.
-- **To see one:** `/locate biome dinomod:hot_springs`. In the world type DinoMod with seed 2024, 25 of the 27 are within 12 km.
+- **To see one:** `/locate biome dinomod:hot_springs`. In the world type DinoMod with seed 2024, 25 of the first 27 are within 12 km.
 
 ### Reworked
 
 | Biomes | What is different |
 |---|---|
 | Redwood forest | In the places of the two old growth taigas. Moss, ferns, boulders, hollow fallen trunks |
+| Taiga, snowy taiga, grove | Giant spruces instead of ten small trees per chunk, with the same room between them as in the redwood forest (`redwoods` in the script holds the numbers for all). Birches, ferns and white flowers in the taiga, snow in the two cold ones |
 | Forest, flower forest | Ancient oaks with room below instead of ten trees per chunk |
 | Plains, sunflower plains | Ferns, and now and then a single ancient oak |
 | Birch forest, old growth birch forest | Giant birches like pillars |

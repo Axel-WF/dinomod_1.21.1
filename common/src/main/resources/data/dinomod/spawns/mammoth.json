@@ -4,8 +4,11 @@
     "minecraft:snowy_plains",
     "minecraft:ice_spikes",
     "minecraft:snowy_taiga",
+    "dinomod:snowy_taiga",
     "minecraft:taiga",
-    "minecraft:grove"
+    "dinomod:taiga",
+    "minecraft:grove",
+    "dinomod:grove"
   ],
   "weight": 6,
   "group": {

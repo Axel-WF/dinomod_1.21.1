@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
+    "dinomod:taiga",
+    "dinomod:grove",
     "dinomod:plains",
     "dinomod:savanna",
     "dinomod:fern_prairie",
