@@ -53,6 +53,8 @@ public final class Flying {
     private static final float LANDING_PITCH = 10.0F;
     /** Blocks per second it still goes forward while landing. */
     private static final float LANDING_SPEED = 5.0F;
+    /** And the least while it heads for the place where it wants to come down. */
+    private static final float SLOWEST_APPROACH = 2.5F;
     /** Blocks per tick it sinks while landing, right above the ground and at most, and by how much more per block of height. */
     private static final double MIN_SINK = 0.12;
     private static final double MAX_SINK = 0.5;
@@ -152,6 +154,14 @@ public final class Flying {
     /** Blocks per second without hurrying, and with. */
     public FreeMotion motion() {
         return motion;
+    }
+
+    /** How fast it may be to still turn onto a place this far away, in blocks per second. Small ones hardly need to slow down for that. */
+    public float approachSpeed(double distance) {
+        if (flight == null || flight.glider() == null) {
+            return motion.speed();
+        }
+        return Mth.clamp((float) distance * motion.turnSpeed() * Mth.DEG_TO_RAD / 2.0F, SLOWEST_APPROACH, motion.speed());
     }
 
     /** It has grown. */

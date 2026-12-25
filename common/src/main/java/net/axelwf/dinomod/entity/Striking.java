@@ -101,7 +101,8 @@ public final class Striking {
             return false;
         }
         boolean toTheRight = Math.abs(side) < LOOKING_AHEAD ? dinosaur.getRandom().nextBoolean() : side > 0.0F;
-        boolean behind = dinosaur.riding().isLookingBack(rider) && dinosaur.blows().stream().anyMatch(blow -> blow.reach() instanceof Blow.Arc arc && arc.behind());
+        // Whoever has neither a whip nor a blow for what is behind swings to that side.
+        boolean behind = dinosaur.riding().isLookingBack(rider) && (dinosaur.attacks().whip() != null || dinosaur.blows().stream().anyMatch(blow -> blow.reach() instanceof Blow.Arc arc && arc.behind()));
         Optional<Blow> fitting = dinosaur.blows().stream().filter(blow -> blow.reach() instanceof Blow.Arc arc && arc.behind() == behind && arc.toTheRight() == toTheRight).findFirst();
         fitting.ifPresent(this::perform);
         return fitting.isPresent();

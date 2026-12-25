@@ -101,8 +101,9 @@ abstract class FlyGoal extends Goal {
         if (landing == null) {
             landing = findLanding(near, radius);
         }
-        if (landing.subtract(dinosaur.position()).horizontalDistance() > LANDING_DISTANCE) {
-            dinosaur.flying().flyTowards(landing.add(0.0, APPROACH_HEIGHT, 0.0), normalSpeed());
+        double distance = landing.subtract(dinosaur.position()).horizontalDistance();
+        if (distance > LANDING_DISTANCE) {
+            dinosaur.flying().flyTowards(landing.add(0.0, APPROACH_HEIGHT, 0.0), Math.min(normalSpeed(), dinosaur.flying().approachSpeed(distance)));
         }
     }
 
