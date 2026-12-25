@@ -85,6 +85,14 @@ public final class EggBlockEntity extends BlockEntity {
         return egg == null ? EggTraits.UNKNOWN : egg.traits();
     }
 
+    /** A fresh one, from a dinosaur of this keeper. */
+    void lay(DinosaurEgg egg, @Nullable UUID keeper) {
+        this.egg = egg;
+        this.care = EggCare.fresh(egg.traits());
+        this.keeper = keeper;
+        show();
+    }
+
     /** Whoever placed it last gets the baby. */
     void setKeeper(Player player) {
         keeper = player.getUUID();

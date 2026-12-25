@@ -215,6 +215,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private final Carcass carcass = new Carcass(this);
     private final Might might = new Might(this);
     private final Visit visit = new Visit(this);
+    private final Breeding breeding;
     private final Attitude attitude = new Attitude();
     private final int rootBone;
     /** Its whole body tilts around the joint of this one. */
@@ -256,6 +257,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         this.diving = new Diving(this, species.dive());
         this.charging = new Charging(this, species.charge());
         this.pack = new Pack(this, species.social());
+        this.breeding = new Breeding(this, species.eggs());
         this.pose = new Pose(species.skeleton());
         this.proportions = new Proportions(species.newborn());
         this.frames = species.skeleton().createFrames();
@@ -343,6 +345,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         diving.save(tag);
         carcass.save(tag);
         visit.save(tag);
+        breeding.save(tag);
         saveColors(tag);
         tag.putBoolean(FEMALE_TAG, isFemale());
         ContainerHelper.saveAllItems(tag, inventory.getItems(), registryAccess());
@@ -363,6 +366,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         diving.load(tag);
         carcass.load(tag);
         visit.load(tag);
+        breeding.load(tag);
         loadColors(tag);
         // Those from before there were females get one or the other for good.
         setFemale(tag.contains(FEMALE_TAG) ? tag.getBoolean(FEMALE_TAG) : (getUUID().getLeastSignificantBits() & 1L) == 0L);
@@ -1068,6 +1072,10 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return visit;
     }
 
+    public Breeding breeding() {
+        return breeding;
+    }
+
     void becomeCarcass() {
         entityData.set(CARCASS, true);
         // Anything less, and it would stir like before waking up.
@@ -1442,6 +1450,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             food.tick();
             work.tick();
             herding.tick();
+            breeding.tick();
             entityData.set(MAY_BREAK_TREES, DinoModConfig.get().world().breakTrees() && level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING));
             trees.tick();
             if (isActing()) {

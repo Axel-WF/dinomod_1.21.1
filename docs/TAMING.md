@@ -75,9 +75,13 @@ Still to come:
 
 ## Breeding and mutations
 
-- A tame male and female of the same species, fed with their favorite food, make an egg.
+Breed mode, eggs, colors and mutations are built, see [breeding in the README](../README.md#breeding). Still missing are stats, the Amber Deinocroton and mammals.
+
+- **Breed mode**, like in ARK, decided by the owner: a button turns it on and off for each dinosaur. A pair needs no special food, it only must not be hungry.
+- Mammals get pregnant while it is on, instead of laying eggs. The Megalodon lays none either, and has no breed mode yet.
+- **Break:** as long as her egg takes to hatch, 30 to 60 minutes. It is the only brake against egg farms. He needs none.
 - **Colors:** each region comes from one of the two parents at random.
-- **Mutations:** a small chance that one region gets a color its species never has there in the wild. The Amber Deinocroton (see [ANIMALS.md](ANIMALS.md#items)) raises it to about 10%. Only one region per baby, so a completely black Tyrannosaurus takes generations.
+- **Mutations:** a chance of 5% that one region gets a color its species never has there in the wild. Colors that look nearly like a wild one are left out (`ColorPalette.strangeColors`). The Amber Deinocroton (see [ANIMALS.md](ANIMALS.md#items)) will raise it to about 10%. Only one region per baby, so a completely black Tyrannosaurus takes generations.
 - Stat mutations are rolled separately from colors, so nobody has to choose between strong and pretty. Only a few per bloodline, or it ends in mass breeding like in ARK.
 - Mutations only come from breeding. Wild eggs stay useful for fresh stats.
 - Violet and pink appear in no species in the wild so far. Keep it that way in new palettes, so at least those two always mean a mutation.
@@ -88,4 +92,4 @@ Still to come:
 2. Eggs, hatching and the needs of babies
 3. Nests, parents and theft. **Then remove knockout taming**, with its meals and progress bar
 4. Dinosaurs and herds without a nest, and the limit for animals
-5. Stats, the stat window, then breeding and mutations
+5. Stats, the stat window, and how babies inherit them. Breeding with colors and mutations is done

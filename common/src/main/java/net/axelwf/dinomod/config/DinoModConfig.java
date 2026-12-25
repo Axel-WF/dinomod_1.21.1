@@ -25,7 +25,7 @@ import org.slf4j.Logger;
  * balanced without breaking anyone's file.
  * <p>Only ask for it on the server. A player on somebody else's server has a file of his own, which does not count there.
  */
-public record DinoModConfig(Hunger hunger, Stamina stamina, Taming taming, Fighting fighting, Work work, World world) {
+public record DinoModConfig(Hunger hunger, Stamina stamina, Taming taming, Breeding breeding, Fighting fighting, Work work, World world) {
     public static final String FILE = "dinomod.json";
 
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -37,10 +37,11 @@ public record DinoModConfig(Hunger hunger, Stamina stamina, Taming taming, Fight
         Hunger.CODEC.fieldOf("hunger").forGetter(DinoModConfig::hunger),
         Stamina.CODEC.fieldOf("stamina").forGetter(DinoModConfig::stamina),
         Taming.CODEC.fieldOf("taming").forGetter(DinoModConfig::taming),
+        Breeding.CODEC.fieldOf("breeding").forGetter(DinoModConfig::breeding),
         Fighting.CODEC.fieldOf("fighting").forGetter(DinoModConfig::fighting),
         Work.CODEC.fieldOf("work").forGetter(DinoModConfig::work),
         World.CODEC.fieldOf("world").forGetter(DinoModConfig::world)).apply(instance, DinoModConfig::new));
-    private static final DinoModConfig NORMAL = new DinoModConfig(new Hunger(1.0F, true), new Stamina(1.0F, 1.0F), new Taming(1.0F, 1.0F),
+    private static final DinoModConfig NORMAL = new DinoModConfig(new Hunger(1.0F, true), new Stamina(1.0F, 1.0F), new Taming(1.0F, 1.0F), new Breeding(1.0F),
         new Fighting(1.0F, 1.0F, 1.0F, 1.0F), new Work(1.0F), new World(true, 1.0F));
 
     private static DinoModConfig current = NORMAL;
@@ -126,6 +127,12 @@ public record DinoModConfig(Hunger hunger, Stamina stamina, Taming taming, Fight
         private static final Codec<Taming> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             factor("taming", "speed", 0.0F).forGetter(Taming::speed),
             factor("taming", "sleep_time", LEAST).forGetter(Taming::sleepTime)).apply(instance, Taming::new));
+    }
+
+    /** @param mutations how often a baby has a color of its own */
+    public record Breeding(float mutations) {
+        private static final Codec<Breeding> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            factor("breeding", "mutations", 0.0F).forGetter(Breeding::mutations)).apply(instance, Breeding::new));
     }
 
     public record Fighting(float wildHealth, float wildDamage, float tameHealth, float tameDamage) {

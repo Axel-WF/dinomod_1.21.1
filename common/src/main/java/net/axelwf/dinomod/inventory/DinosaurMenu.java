@@ -1,5 +1,6 @@
 package net.axelwf.dinomod.inventory;
 
+import net.axelwf.dinomod.entity.Breeding;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.item.DinosaurSaddleItem;
 import net.axelwf.dinomod.registry.ModItems;
@@ -20,6 +21,7 @@ import org.jetbrains.annotations.Nullable;
 public final class DinosaurMenu extends AbstractContainerMenu {
     public static final int FORCE_FEED_BUTTON = 0;
     public static final int STAY_BUTTON = 1;
+    public static final int BREED_BUTTON = 2;
     public static final int SADDLE_X = 152;
     public static final int SADDLE_Y = 33;
     /** Data values are sent as shorts, so shares go in thousandths. */
@@ -34,7 +36,12 @@ public final class DinosaurMenu extends AbstractContainerMenu {
     /** Minutes until it is grown up, {@link #NEVER} or {@link #NO_ROOM}. */
     private static final int GROWING_DATA = 7;
     private static final int FEMALE_DATA = 8;
-    private static final int DATA_COUNT = 9;
+    /** Position of a {@link Breeding.Status} plus one, or 0 if it cannot breed. */
+    private static final int BREEDING_DATA = 9;
+    /** Minutes until she can lay the next egg. */
+    private static final int BREAK_DATA = 10;
+    private static final int DATA_COUNT = 11;
+    private static final Breeding.Status[] BREEDING = Breeding.Status.values();
     private static final int NEVER = -1;
     private static final int NO_ROOM = -2;
     private static final int COLUMNS = 9;
@@ -89,6 +96,8 @@ public final class DinosaurMenu extends AbstractContainerMenu {
                     case KNOCKED_OUT_DATA -> dinosaur.isKnockedOut() ? 1 : 0;
                     case STAYING_DATA -> dinosaur.isOrderedToSit() ? 1 : 0;
                     case FEMALE_DATA -> dinosaur.isFemale() ? 1 : 0;
+                    case BREEDING_DATA -> dinosaur.breeding().isPossible() ? dinosaur.breeding().status().ordinal() + 1 : 0;
+                    case BREAK_DATA -> Math.min(dinosaur.breeding().minutesLeft(), Short.MAX_VALUE);
                     case SPECIES_DATA -> BuiltInRegistries.ENTITY_TYPE.getId(dinosaur.getType());
                     case FOOD_DATA -> Math.round(SHARE_STEPS * dinosaur.food().share());
                     // Rounded down, so it never looks older than it is.
@@ -160,6 +169,16 @@ public final class DinosaurMenu extends AbstractContainerMenu {
         return data.get(STAYING_DATA) != 0;
     }
 
+    /** Null if it has no breed mode. */
+    public @Nullable Breeding.Status breeding() {
+        int status = data.get(BREEDING_DATA);
+        return status == 0 ? null : BREEDING[status - 1];
+    }
+
+    public int minutesToBreed() {
+        return data.get(BREAK_DATA);
+    }
+
     public boolean hasSaddle() {
         return slots.get(SADDLE_SLOT).hasItem();
     }
@@ -175,6 +194,10 @@ public final class DinosaurMenu extends AbstractContainerMenu {
         }
         if (button == STAY_BUTTON && takesOrders()) {
             dinosaur.toggleStaying(player);
+            return true;
+        }
+        if (button == BREED_BUTTON && dinosaur.breeding().isPossible()) {
+            dinosaur.breeding().toggle();
             return true;
         }
         if (button != FORCE_FEED_BUTTON || !canForceFeed()) {
