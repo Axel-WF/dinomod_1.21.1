@@ -74,7 +74,7 @@ Each species costs points, and around each player is room for 48 on land, 18 in 
 - **At most three groups of a kind** (`Census.GROUPS`). Otherwise the taiga slowly fills up with Tyrannosaurus, because nobody else lives there. Caves are the exception: there is rock between them, so one of them somewhere does not mean that anybody ever meets it.
 - The census goes 192 blocks far, more than what is loaded. With 128 herds walked out of it, others took their place, and then they came back.
 - The owner tried a third of that first, and the land felt empty.
-- There can be about a quarter more for a while: herds walk in from further away, where they are not counted, and calves come on top of the room for their parents.
+- There can be a few more for a while, when a herd walks in from further away. Calves come on top of the room for their parents.
 - Two players next to each other share most of the room, but together they load more land, so there are up to one and a half times as many.
 - Tame ones and [carcasses](../README.md#loot) do not count, and families of a nest will not either.
 - [Small animals](#small-animals) have room of their own, or a herd of them would keep the big ones away.
