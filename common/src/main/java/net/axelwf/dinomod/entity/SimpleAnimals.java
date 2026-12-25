@@ -172,7 +172,7 @@ public final class SimpleAnimals {
             .body(0.43F, 1.08F, 8.5F)
             .life(12.0, 35.0F, 1.5F)
             .young(new Gestation(20, 0.3F), 25, 0.45F,
-                new NewbornShape.Parts(Map.of("head", 1.3F, "eye", 1.7F, "eyelid", 1.7F, "tusk", 0.4F)))
+                new NewbornShape.Parts(Map.of("head", 1.3F, "eye", 1.5F, "eyelid", 1.5F, "tusk", 0.4F)))
             .trusts(3, 30)
             // Hide, belly and face, bristles, beak and claws, eyes
             .colors(ColorPalette.oneOf(List.of(
@@ -196,7 +196,7 @@ public final class SimpleAnimals {
             .body(0.27F, 0.66F, 5.6F)
             .life(7.0, 20.0F, 1.0F)
             .young(new Gestation(15, 0.3F), 20, 0.45F,
-                new NewbornShape.Parts(Map.of("head", 1.4F, "eye", 1.6F, "eyelid", 1.6F, "horn", 0.45F, "claws", 0.7F, "neck_lower", 0.9F)))
+                new NewbornShape.Parts(Map.of("head", 1.4F, "eye", 1.5F, "eyelid", 1.5F, "horn", 0.45F, "claws", 0.7F, "neck_lower", 0.9F)))
             .trusts(3, 20)
             // Coat, belly and muzzle, back and feet, horns and claws, eyes
             .colors(ColorPalette.oneOf(List.of(
@@ -241,7 +241,7 @@ public final class SimpleAnimals {
             .body(0.3F, 0.84F, 8.0F)
             .life(7.0, 20.0F, 1.0F)
             .young(new Gestation(15, 0.4F), 20, 0.45F,
-                new NewbornShape.Parts(Map.of("head", 1.4F, "eye", 1.6F, "eyelid", 1.6F, "ear", 1.05F, "neck_lower", 0.9F, "thigh", 0.85F, "arm", 0.9F)))
+                new NewbornShape.Parts(Map.of("head", 1.4F, "eye", 1.5F, "eyelid", 1.5F, "ear", 1.05F, "neck_lower", 0.9F, "thigh", 0.85F, "arm", 0.9F)))
             .trusts(2, 20)
             // Coat, belly and feet, tips of the ears, tail, eyes
             .colors(ColorPalette.oneOf(List.of(
