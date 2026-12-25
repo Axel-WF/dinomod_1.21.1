@@ -6,6 +6,7 @@ import static net.axelwf.dinomod.entity.DinosaurColor.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import net.axelwf.dinomod.animation.NewbornShape;
@@ -14,6 +15,7 @@ import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
 import net.axelwf.dinomod.entity.Sexes.Look;
 import net.axelwf.dinomod.entity.ai.HuntGoal;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
+import net.axelwf.dinomod.registry.ModTags;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityType;
@@ -50,8 +52,10 @@ public final class SimpleAnimals {
     private static final SimpleAnimal CEPHALASPIS = cephalaspis();
     /** A trilobite with a trident on its head. It rolls up when something hurts it. */
     private static final SimpleAnimal WALLISEROPS = walliserops();
+    /** A dragonfly as big as a crow, close to the water. */
+    private static final SimpleAnimal MEGANEURA = meganeura();
 
-    public static final List<SimpleAnimal> ALL = List.of(AUROCHS, LEPTICTIDIUM, AILURAVUS, GEISELTALIELLUS, LYSTROSAURUS, CERATOGAULUS, MYOTRAGUS, NURALAGUS, PRIOSPHENODON, DIPLOCAULUS, LEPTOLEPIS, CEPHALASPIS, WALLISEROPS);
+    public static final List<SimpleAnimal> ALL = List.of(AUROCHS, LEPTICTIDIUM, AILURAVUS, GEISELTALIELLUS, LYSTROSAURUS, CERATOGAULUS, MYOTRAGUS, NURALAGUS, PRIOSPHENODON, DIPLOCAULUS, LEPTOLEPIS, CEPHALASPIS, WALLISEROPS, MEGANEURA);
     private static final Map<String, SimpleAnimal> BY_NAME = ALL.stream().collect(Collectors.toMap(SimpleAnimal::name, Function.identity()));
 
     private SimpleAnimals() {
@@ -376,6 +380,29 @@ public final class SimpleAnimals {
             .shelters()
             .sounds(SoundEvents.SILVERFISH_STEP, new SimpleAnimal.Voice(SoundEvents.SILVERFISH_STEP, SoundEvents.SILVERFISH_HURT, SoundEvents.SILVERFISH_DEATH, 1.6F))
             .spawnEgg(0x7A4A30, 0xDE9C2C)
+            .build();
+    }
+
+    private static SimpleAnimal meganeura() {
+        return new SimpleAnimal.Builder("meganeura", 0.4F)
+            .box(0.87F, 0.62F, 0.33F, 1.25F)
+            .strides(0.27F, 0.34F, 0.5F)
+            .moves(0.08, 1.6F, 20.0F)
+            .body(0.12F, 0.16F, 4.6F)
+            .tiny(3.0)
+            .young(new Gestation(10, 0.5F), 10, 0.5F,
+                new NewbornShape.Parts(Map.of("head", 1.3F, "tail_1", 0.8F)))
+            .trusts(2, 10)
+            // Body, stripes and face, veins of the wings, their roots and tips, eyes
+            .colors(ColorPalette.oneOf(List.of(
+                natural(look(TEAL, YELLOW, ICE, AMBER, GREEN), 45),
+                natural(look(RUST, SAND, IVORY, HONEY, CRIMSON), 30),
+                natural(look(NAVY, ICE, ASH, STEEL, BLUE), 25))))
+            .hits(HitRegion.LEG, "leg_*")
+            // Darts, and stands in the air in between
+            .flits(new Flit(new FreeMotion(3.0F, 7.0F, 1.5F, 14.0F, 14.0F, 4.0F, 400.0F, 300.0F), 1.0, 3.5, 6.0, 40, 0.0F, 45, 20, false, Set.of(Flit.Spot.PLANT, Flit.Spot.GROUND), ModTags.WATERSIDE, false))
+            .sounds(SoundEvents.SPIDER_STEP, new SimpleAnimal.Voice(SoundEvents.BEE_LOOP, SoundEvents.SILVERFISH_HURT, SoundEvents.SILVERFISH_DEATH, 0.7F))
+            .spawnEgg(0x1F7A72, 0xE8C040)
             .build();
     }
 }

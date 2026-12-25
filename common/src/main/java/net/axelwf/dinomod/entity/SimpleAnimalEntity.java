@@ -59,6 +59,7 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
     private static final int POCKETS = 9;
     /** Particles in a cloud of ink. */
     private static final int INK = 30;
+    private static final float TINY_VOLUME = 0.15F;
 
     /** Asked for long before the constructor of this class runs, so it must have no value here. */
     private @Nullable SimpleAnimal kind;
@@ -91,10 +92,7 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
         }
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new LeaveWaterGoal(this, run));
-        if (habits().shelters()) {
-            goalSelector.addGoal(1, new TakeCoverGoal(this, true));
-        }
-        goalSelector.addGoal(2, new FleeGoal(this, run, true));
+        goalSelector.addGoal(2, habits().shelters() ? new TakeCoverGoal(this, true) : new FleeGoal(this, run, true));
         SimpleAnimal.Fight fight = kind().fight();
         if (fight != null) {
             goalSelector.addGoal(3, new HuntGoal(this, run, fight.reach(), fight.reach(), fight.height(), fight.height()));
@@ -123,10 +121,7 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
 
     /** @param aquatic whether it never leaves the water */
     private void addWaterGoals(float run, boolean aquatic) {
-        if (habits().shelters()) {
-            goalSelector.addGoal(0, new TakeCoverGoal(this, true));
-        }
-        goalSelector.addGoal(1, new SwimAwayGoal(this));
+        goalSelector.addGoal(1, habits().shelters() ? new TakeCoverGoal(this, true) : new SwimAwayGoal(this));
         SimpleAnimal.Fight fight = kind().fight();
         if (fight != null) {
             goalSelector.addGoal(2, new SwimHuntGoal(this, run, fight.reach(), fight.reach(), fight.reach(), fight.height(), fight.height()));
@@ -178,6 +173,14 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
     public float glow(int region, float partialTick) {
         SimpleAnimal.Lantern lantern = habits().lantern();
         return lantern != null && lantern.region() == region ? lantern.brightness(this, partialTick) : 0.0F;
+    }
+
+    /** Whoever has a shell stays where it is. */
+    @Override
+    public void fleeFrom(LivingEntity threat) {
+        if (!habits().shelters()) {
+            super.fleeFrom(threat);
+        }
     }
 
     private void leaveInk(ServerLevel level) {
@@ -234,7 +237,14 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
 
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
-        return isKnockedOut() || action() == DinosaurAction.ROOST ? null : kind().voice().ambient();
+        // Whoever flies hums, and is quiet while it sits.
+        boolean silent = isKnockedOut() || action() == DinosaurAction.ROOST || flit() != null && !flit().walks() && !isAirborne();
+        return silent ? null : kind().voice().ambient();
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return kind().species().isTiny() ? TINY_VOLUME : super.getSoundVolume();
     }
 
     @Override

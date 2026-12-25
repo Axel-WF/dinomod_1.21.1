@@ -359,7 +359,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         this.seatBones = species.mount().seatBones().stream().mapToInt(species.skeleton()::index).toArray();
         this.riding = new Riding(this, species.mount(), Arrays.stream(seatBones).mapToObj(bone -> frames[bone]).toList());
         this.seats = species.mount().seats().stream().map(place -> new Vector3f()).toList();
-        this.footPlanter = level.isClientSide && species.hasLegs() && (species.skeleton().has("left_thigh") || species.skeleton().has("left_leg_1")) ? new FootPlanter(species.skeleton(), species.physique().footReach()) : null;
+        this.footPlanter = level.isClientSide && species.hasLegs() && (species.skeleton().has("left_thigh") || species.skeleton().has("left_leg_4")) ? new FootPlanter(species.skeleton(), species.physique().footReach()) : null;
         this.moveControl = new DinosaurMoveControl(this);
         this.parts = species.hitboxes().boxes().stream()
             .map(box -> new DinosaurPart(this, box.region(), box.bone(), dimensions(box.standing()), dimensions(box.lying()), dimensions(box.free().size())))
@@ -2200,7 +2200,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
                 playLocally(stepSound(), LANDING_LOUDNESS);
             } else if (animator.stroked()) {
                 playLocally(species.sounds().swim(), 1.0F);
-            } else if (animator.flapped()) {
+            } else if (animator.flapped() && species.flight() != null) {
                 playLocally(species.flight().flap(), 1.0F);
             } else if (animator.stepped() && onGround() && !animator.isSwimming()) {
                 playLocally(stepSound(), 1.0F + animator.running());

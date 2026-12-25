@@ -1,0 +1,16 @@
+{
+  "species": "dinomod:meganeura",
+  "biomes": [
+    "#c:is_swamp",
+    "minecraft:river",
+    "#minecraft:is_jungle"
+  ],
+  "weight": 8,
+  "group": {
+    "min": 2,
+    "max": 4,
+    "even": true
+  },
+  "realm": "tiny",
+  "place": "shore"
+}
