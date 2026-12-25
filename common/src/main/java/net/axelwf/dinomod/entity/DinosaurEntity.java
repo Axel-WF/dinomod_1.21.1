@@ -2634,7 +2634,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** Lets the water carry it at swimming depth, and climbs out of deep water over a bank it runs into. */
     private void swim() {
         if (crawls() && isInWater()) {
-            setDeltaMovement(getDeltaMovement().with(Direction.Axis.Y, onGround() ? 0.0 : -CRAWLER_SINK));
+            setDeltaMovement(getDeltaMovement().with(Direction.Axis.Y, -CRAWLER_SINK));
             return;
         }
         double water = waterDepth();

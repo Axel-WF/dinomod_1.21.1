@@ -1,0 +1,14 @@
+{
+  "species": "dinomod:dactylioceras",
+  "biomes": [
+    "#minecraft:is_ocean"
+  ],
+  "weight": 7,
+  "group": {
+    "min": 2,
+    "max": 5,
+    "even": true
+  },
+  "realm": "small",
+  "place": "shallows"
+}

@@ -18,6 +18,7 @@ import net.axelwf.dinomod.entity.hitbox.HitRegion;
 import net.axelwf.dinomod.registry.ModTags;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
@@ -54,8 +55,12 @@ public final class SimpleAnimals {
     private static final SimpleAnimal WALLISEROPS = walliserops();
     /** A dragonfly as big as a crow, close to the water. */
     private static final SimpleAnimal MEGANEURA = meganeura();
+    /** Looks like a butterfly with eyes on its wings, long before there were any. */
+    private static final SimpleAnimal KALLIGRAMMA = kalligramma();
+    /** An ammonite. It swims backwards, with its shell first. */
+    private static final SimpleAnimal DACTYLIOCERAS = dactylioceras();
 
-    public static final List<SimpleAnimal> ALL = List.of(AUROCHS, LEPTICTIDIUM, AILURAVUS, GEISELTALIELLUS, LYSTROSAURUS, CERATOGAULUS, MYOTRAGUS, NURALAGUS, PRIOSPHENODON, DIPLOCAULUS, LEPTOLEPIS, CEPHALASPIS, WALLISEROPS, MEGANEURA);
+    public static final List<SimpleAnimal> ALL = List.of(AUROCHS, LEPTICTIDIUM, AILURAVUS, GEISELTALIELLUS, LYSTROSAURUS, CERATOGAULUS, MYOTRAGUS, NURALAGUS, PRIOSPHENODON, DIPLOCAULUS, LEPTOLEPIS, CEPHALASPIS, WALLISEROPS, MEGANEURA, KALLIGRAMMA, DACTYLIOCERAS);
     private static final Map<String, SimpleAnimal> BY_NAME = ALL.stream().collect(Collectors.toMap(SimpleAnimal::name, Function.identity()));
 
     private SimpleAnimals() {
@@ -403,6 +408,54 @@ public final class SimpleAnimals {
             .flits(new Flit(new FreeMotion(3.0F, 7.0F, 1.5F, 14.0F, 14.0F, 4.0F, 400.0F, 300.0F), 1.0, 3.5, 6.0, 40, 0.0F, 45, 20, false, Set.of(Flit.Spot.PLANT, Flit.Spot.GROUND), ModTags.WATERSIDE, false))
             .sounds(SoundEvents.SPIDER_STEP, new SimpleAnimal.Voice(SoundEvents.BEE_LOOP, SoundEvents.SILVERFISH_HURT, SoundEvents.SILVERFISH_DEATH, 0.7F))
             .spawnEgg(0x1F7A72, 0xE8C040)
+            .build();
+    }
+
+    private static SimpleAnimal kalligramma() {
+        return new SimpleAnimal.Builder("kalligramma", 0.4F)
+            .box(0.75F, 0.62F, 0.25F, 1.25F)
+            .strides(0.17F, 0.22F, 0.4F)
+            .moves(0.06, 1.5F, 20.0F)
+            .body(0.07F, 0.11F, 2.7F)
+            .tiny(2.0)
+            .young(new Gestation(10, 0.5F), 10, 0.5F,
+                new NewbornShape.Parts(Map.of("head", 1.3F, "tail_1", 0.85F)))
+            .trusts(2, 10)
+            // Fur, wings, their rims with legs and feelers, rings of the eye spots, and what is in them
+            .colors(ColorPalette.oneOf(List.of(
+                natural(look(BROWN, FAWN, UMBER, CREAM, TEAL), 40),
+                natural(look(ASH, ORANGE, CHARCOAL, WHITE, CRIMSON), 30),
+                natural(look(TAN, IVORY, CHESTNUT, AMBER, NAVY), 20),
+                natural(look(CHARCOAL, VIOLET, BLACK, ICE, BLUE), 10))))
+            .hits(HitRegion.LEG, "leg_*")
+            // From flower to flower, never quite straight
+            .flits(new Flit(new FreeMotion(1.4F, 3.5F, 0.6F, 5.0F, 5.0F, 3.0F, 240.0F, 160.0F), 0.4, 2.0, 5.0, 0, 30.0F, 25, 25, false, Set.of(Flit.Spot.PLANT), BlockTags.FLOWERS, false))
+            .sounds(SoundEvents.SPIDER_STEP, new SimpleAnimal.Voice(SoundEvents.EMPTY, SoundEvents.SILVERFISH_HURT, SoundEvents.SILVERFISH_DEATH, 1.6F))
+            .spawnEgg(0xC8965A, 0x2C9A94)
+            .build();
+    }
+
+    private static SimpleAnimal dactylioceras() {
+        return new SimpleAnimal.Builder("dactylioceras", 0.4F)
+            .box(1.0F, 1.0F, 0.27F, 1.5F)
+            .strides(0.0F, 0.0F, 0.9F)
+            .moves(0.12, 1.0F, 14.0F)
+            .body(0.0F, 0.6F, 13.7F)
+            .life(5.0, 14.0F, 0.5F)
+            .young(new Gestation(10, 0.5F), 20, 0.45F,
+                new NewbornShape.Parts(Map.of("head", 1.25F, "eye", 1.3F)))
+            .trusts(2, 15)
+            // Shell, funnel and tips of the arms, bands, head and arms, eyes
+            .colors(ColorPalette.oneOf(List.of(
+                natural(look(FAWN, IVORY, RUST, CORAL, YELLOW), 42),
+                natural(look(BONE, WHITE, SLATE, ROSE, GOLD), 28),
+                natural(look(TEAL, WHEAT, NAVY, OCHRE, YELLOW), 25),
+                natural(look(SLATE, ASH, GOLD, CRIMSON, WHITE), 5))))
+            .hits(HitRegion.HEAD, "eye", "tentacle_*")
+            .hits(HitRegion.BODY, "shell_*")
+            .dives(new Dive(new FreeMotion(0.5F, 1.8F, 0.3F, 5.0F, 4.0F, 1.5F, 120.0F, 90.0F), 0.9F, 0.02F, 0.6F, 0.8F, 1.02F, 0.0F, 1.0F, true))
+            .sounds(SoundEvents.COD_FLOP, new SimpleAnimal.Voice(SoundEvents.GENERIC_SWIM, SoundEvents.SQUID_HURT, SoundEvents.SQUID_DEATH, 1.6F))
+            .spawnEgg(0xCC9C60, 0xD8583E)
             .build();
     }
 }

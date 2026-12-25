@@ -406,5 +406,9 @@
   "entity.dinomod.walliserops": "Walliserops",
   "item.dinomod.walliserops_spawn_egg": "Walliserops Spawn Egg",
   "entity.dinomod.meganeura": "Meganeura",
-  "item.dinomod.meganeura_spawn_egg": "Meganeura Spawn Egg"
+  "item.dinomod.meganeura_spawn_egg": "Meganeura Spawn Egg",
+  "entity.dinomod.dactylioceras": "Dactylioceras",
+  "item.dinomod.dactylioceras_spawn_egg": "Dactylioceras Spawn Egg",
+  "entity.dinomod.kalligramma": "Kalligramma",
+  "item.dinomod.kalligramma_spawn_egg": "Kalligramma Spawn Egg"
 }

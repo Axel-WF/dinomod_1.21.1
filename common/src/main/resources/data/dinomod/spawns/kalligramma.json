@@ -1,0 +1,19 @@
+{
+  "species": "dinomod:kalligramma",
+  "biomes": [
+    "minecraft:meadow",
+    "#c:is_plains",
+    "minecraft:cherry_grove",
+    "dinomod:cherry_grove",
+    "minecraft:flower_forest",
+    "dinomod:flower_forest"
+  ],
+  "weight": 10,
+  "group": {
+    "min": 3,
+    "max": 6,
+    "even": true
+  },
+  "realm": "tiny",
+  "place": "land"
+}
