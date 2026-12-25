@@ -3,6 +3,7 @@
     "minecraft:chicken",
     "minecraft:rabbit",
     "minecraft:rotten_flesh",
-    "dinomod:raw_meat"
+    "dinomod:raw_meat",
+    "dinomod:raw_dodo"
   ]
 }

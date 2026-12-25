@@ -7,13 +7,13 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.WeakHashMap;
 import net.axelwf.dinomod.config.DinoModConfig;
-import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
@@ -26,7 +26,8 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Brings wild dinosaurs into the Overworld. Land that was not loaded for a while has some from the start, see {@link SettledLand}. After that,
  * unlike vanilla, it does not look into every chunk all the time, but around every player now and then: whether there is room, who lives there,
- * and where a whole group fits without anybody seeing it appear.
+ * and where a whole group fits without anybody seeing it appear. Remade animals come the same way while vanilla's spawning is off, but
+ * have a search of their own, so that they never take the turn of a dinosaur.
  */
 public final class DinosaurSpawner {
     /** Together with nobody else, a species with this weight comes at the first opportunity. Rarer ones take longer. */
@@ -102,7 +103,11 @@ public final class DinosaurSpawner {
                 group = arrive(player);
             }
             if (group == null && time % LOOK_INTERVAL == 0) {
-                group = look(player);
+                Vec3 way = player.position().subtract(Objects.requireNonNullElse(places.put(player, player.position()), player.position()));
+                group = look(player, way, false);
+                if (group == null && !VanillaMobs.mayAppear(level)) {
+                    group = look(player, way, true);
+                }
             }
         }
     }
@@ -130,7 +135,8 @@ public final class DinosaurSpawner {
                 land.visit(square, now);
                 if (isNew) {
                     // One at a time. The others are still new at the next look.
-                    return level.random.nextFloat() < SETTLED_CHANCE * amount ? inhabit(player, x, z) : null;
+                    ArrivingGroup found = level.random.nextFloat() < SETTLED_CHANCE * amount ? inhabit(player, x, z, false) : null;
+                    return found == null && !VanillaMobs.mayAppear(level) && level.random.nextFloat() < SETTLED_CHANCE * amount ? inhabit(player, x, z, true) : found;
                 }
             }
         }
@@ -138,12 +144,12 @@ public final class DinosaurSpawner {
     }
 
     /** Somebody who already lives in this square, or null. Hidden if possible, but land that has just been loaded was not there before either. */
-    private @Nullable ArrivingGroup inhabit(ServerPlayer player, int x, int z) {
+    private @Nullable ArrivingGroup inhabit(ServerPlayer player, int x, int z, boolean small) {
         RandomSource random = level.random;
         BlockPos middle = surface(x + SettledLand.SIZE / 2, z + SettledLand.SIZE / 2);
         Census census = Census.around(level, player.position());
-        SpawnRule rule = pick(SpawnRules.all().stream().filter(census::hasRoomFor).toList(), false, level.getBiome(middle), random);
-        if (rule == null || !(rule.species().create(level) instanceof DinosaurEntity first)) {
+        SpawnRule rule = pick(candidates(census, small), false, level.getBiome(middle), random);
+        if (rule == null || !(rule.species().create(level) instanceof Animal first)) {
             return null;
         }
         double nearest = rule.place().nearest();
@@ -161,10 +167,15 @@ public final class DinosaurSpawner {
         return new BlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z), z);
     }
 
-    private @Nullable ArrivingGroup look(ServerPlayer player) {
-        Vec3 way = player.position().subtract(Objects.requireNonNullElse(places.put(player, player.position()), player.position()));
+    /** Everybody there is room for: either remade animals or dinosaurs. */
+    private static List<SpawnRule> candidates(Census census, boolean small) {
+        return SpawnRules.all().stream().filter(rule -> (rule.realm() == SpawnRule.Realm.SMALL) == small && census.hasRoomFor(rule)).toList();
+    }
+
+    /** @param way where he went since the last look */
+    private @Nullable ArrivingGroup look(ServerPlayer player, Vec3 way, boolean small) {
         Census census = Census.around(level, player.position());
-        List<SpawnRule> rules = SpawnRules.all().stream().filter(census::hasRoomFor).toList();
+        List<SpawnRule> rules = candidates(census, small);
         if (rules.isEmpty()) {
             return null;
         }
@@ -189,7 +200,7 @@ public final class DinosaurSpawner {
             if (rule == null || census.share(rule.realm()) >= 0.5F && luck >= CHANCE_WHEN_FULLER) {
                 continue;
             }
-            if (rule.species().create(level) instanceof DinosaurEntity first && SpawnPlaces.settle(level, first, rule.place(), place) && SpawnPlaces.isHidden(level, first, rule.place().nearest())) {
+            if (rule.species().create(level) instanceof Animal first && SpawnPlaces.settle(level, first, rule.place(), place) && SpawnPlaces.isHidden(level, first, rule.place().nearest())) {
                 return new ArrivingGroup(level, rule, first, Math.min(rule.group().size(random), census.roomFor(rule)), false);
             }
         }

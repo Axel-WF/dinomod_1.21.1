@@ -25,6 +25,9 @@ public final class ModTags {
     /** Where a scorpion buries itself. */
     public static final TagKey<Block> SCORPIONS_DIG_INTO = TagKey.create(Registries.BLOCK, DinoMod.id("scorpions_dig_into"));
 
+    /** Whoever does not run from hunters, so that even the smallest ones dare to attack it. */
+    public static final TagKey<EntityType<?>> EASY_PREY = TagKey.create(Registries.ENTITY_TYPE, DinoMod.id("easy_prey"));
+
     private ModTags() {
     }
 }

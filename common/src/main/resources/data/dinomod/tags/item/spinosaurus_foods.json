@@ -9,6 +9,7 @@
     "minecraft:chicken",
     "minecraft:rabbit",
     "dinomod:raw_meat",
-    "dinomod:raw_prime_meat"
+    "dinomod:raw_prime_meat",
+    "dinomod:raw_dodo"
   ]
 }

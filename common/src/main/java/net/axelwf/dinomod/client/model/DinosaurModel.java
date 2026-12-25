@@ -9,13 +9,15 @@ import java.util.Optional;
 import java.util.Set;
 import net.axelwf.dinomod.animation.AnimationSet;
 import net.axelwf.dinomod.animation.Pose;
+import net.axelwf.dinomod.animation.Posed;
 import net.axelwf.dinomod.animation.Skeleton;
-import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 
-public class DinosaurModel<T extends DinosaurEntity> extends HierarchicalModel<T> {
+/** Any of our models. The entity itself knows its pose, see {@link Posed}. */
+public class DinosaurModel<T extends Entity & Posed> extends HierarchicalModel<T> {
     private final ModelPart root;
     private final Skeleton skeleton;
     private final AnimationSet animations;

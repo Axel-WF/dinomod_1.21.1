@@ -12,6 +12,7 @@ import net.axelwf.dinomod.animation.Attitude;
 import net.axelwf.dinomod.animation.DinosaurAnimator;
 import net.axelwf.dinomod.animation.FootPlanter;
 import net.axelwf.dinomod.animation.Pose;
+import net.axelwf.dinomod.animation.Posed;
 import net.axelwf.dinomod.animation.Proportions;
 import net.axelwf.dinomod.config.DinoModConfig;
 import net.axelwf.dinomod.entity.ai.DinosaurMoveControl;
@@ -30,6 +31,7 @@ import net.axelwf.dinomod.inventory.DinosaurMenu;
 import net.axelwf.dinomod.mixin.EntityAccessor;
 import net.axelwf.dinomod.registry.ModItems;
 import net.axelwf.dinomod.remains.Remains;
+import net.axelwf.dinomod.spawning.Settler;
 import net.axelwf.dinomod.work.Job;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -94,7 +96,7 @@ import org.joml.Vector3f;
  * Base for every dinosaur. The entity's own box only handles movement and collision;
  * attacks, projectiles, potions and clicks land on its {@link DinosaurPart}s, which follow the animation.
  */
-public abstract class DinosaurEntity extends TamableAnimal implements HasCustomInventoryScreen {
+public abstract class DinosaurEntity extends TamableAnimal implements HasCustomInventoryScreen, Posed, Settler {
     public static final int INVENTORY_SIZE = 27;
     private static final List<String> NECK_BONES = List.of("neck_lower", "neck_upper", "head");
     private static final EntityDataAccessor<Byte> ACTION = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BYTE);
@@ -498,7 +500,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return false;
     }
 
-    /** From its center to the farther end of its body, in blocks. */
+    @Override
     public float bodyRadius() {
         return species.hitboxes().radius() * BLOCKS_PER_PIXEL * getScale();
     }
@@ -1512,8 +1514,14 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     }
 
     /** Whether it came by itself and will leave again. */
+    @Override
     public Visit visit() {
         return visit;
+    }
+
+    @Override
+    public void arriveYoung(float grown) {
+        growth.set(grown);
     }
 
     void becomeCarcass() {
@@ -2343,6 +2351,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     }
 
     /** Fills {@code pose} for drawing, with the feet on the ground. */
+    @Override
     public void poseForRender(Pose pose, AnimationSet animations, float partialTick, float headYaw, float headPitch) {
         animator.pose(pose, animations, idleAge(), partialTick, headYaw, nod(headPitch, partialTick));
         browsing.bend(pose, partialTick);

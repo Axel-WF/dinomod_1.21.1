@@ -28,6 +28,7 @@ Choose the world type **DinoMod** when you create a world: large continents and 
 The game rule `dinomodVanillaMobs` decides whether vanilla mobs still appear by themselves in the Overworld. It is on for now, because hungry hunters need the small animals, and some things only come from vanilla mobs. See [docs/SPAWNING.md](docs/SPAWNING.md#vanilla-mobs).
 
 - Turn it off under **More > Game Rules** while creating a world, or with `/gamerule dinomodVanillaMobs false`. Mobs that already live in a world stay.
+- [Dodos](#dodos) come either way.
 - Off means no animals, monsters, fish, villagers, patrols, traders or bee nests, nothing from vanilla mobs in spawners, and sleeping trial spawners. Mobs of other mods that spawn in the same ways stay away too.
 - Spawn eggs, `/summon`, breeding, and golems and withers built by players still work. The Nether, the End and dimensions of other mods do not change.
 
@@ -46,7 +47,7 @@ The game rule `dinomodVanillaMobs` decides whether vanilla mobs still appear by 
 | `fighting.wild_health`, `wild_damage` | Health and damage of wild ones | Health 0.1 to 100, damage 0 to 100 |
 | `fighting.tame_health`, `tame_damage` | The same for tame ones | |
 | `work.speed` | How often dinosaurs at a [work antenna](#work-antennas) find something | 0.1 to 100 |
-| `world.dinosaurs` | How many wild ones there are. 0 means no new ones | 0 to 100 |
+| `world.dinosaurs` | How many wild ones there are. 0 means no new ones. With vanilla mobs off, dodos count as well | 0 to 100 |
 | `world.break_trees` | Whether the big ones break trees. The game rule `mobGriefing` has to be on as well | true or false |
 
 - Numbers are factors: 1 is normal, 2 is twice as much, 0.5 is half.
@@ -220,7 +221,7 @@ Mammals lay no eggs, and nobody ever tames a grown one. Their young learn to tru
   - **Grass**, for the Triceratops, the Parasaurolophus, the Ankylosaurus, the Stegosaurus, the Mammoth and the Megaloceros. The last two also find it under snow. They graze for about 5 minutes until they are full, and then rest for about 12. Each mouthful is only 1% and turns the grass block to dirt, so a herd needs space. Tall grass and ferns go first. They also graze when told to stay, as far as the head reaches. With the game rule `mobGriefing` off the grass stays, but still feeds them.
   - **Leaves**, for the Brachiosaurus, see [The walking base](#the-walking-base). He grazes as well where there is no tree.
 - A full stomach holds this many whole meals: Brachiosaurus 30, Megalodon 25, Tyrannosaurus and Deinosuchus 20, Spinosaurus and Mammoth 18, Triceratops and Ankylosaurus 16, Stegosaurus 15, Allosaurus 12, Parasaurolophus and Megaloceros 10, Argentavis and Smilodon 8, Utahraptor 6, Pteranodon, Chimerarachne and Pulmonoscorpius 5, Compsognathus 1.
-- Who is not [tamed while knocked out](#taming) has its food tags as well. A Pulmonoscorpius eats like a Chimerarachne, but no spider eyes. A Compsognathus likes raw chicken, rabbit and spider eyes best, and takes other meat, cod, salmon, sweet berries and melon slices for half a meal. Besides what [wins it over](#feeding-by-hand), a tame Smilodon takes chicken, rabbit and cooked meat for half a meal, a Mammoth carrots, potatoes, beetroots, melon slices, pumpkins, melons and glow berries, and a Megaloceros hay bales, potatoes, beetroots, melon slices, pumpkins, glow berries and mushrooms.
+- Who is not [tamed while knocked out](#taming) has its food tags as well. A Pulmonoscorpius eats like a Chimerarachne, but no spider eyes. A Compsognathus likes raw chicken, raw dodo, dodo eggs, rabbit and spider eyes best, and takes other meat, cod, salmon, sweet berries and melon slices for half a meal. Besides what [wins it over](#feeding-by-hand), a tame Smilodon takes chicken, rabbit and cooked meat for half a meal, a Mammoth carrots, potatoes, beetroots, melon slices, pumpkins, melons and glow berries, and a Megaloceros hay bales, potatoes, beetroots, melon slices, pumpkins, glow berries and mushrooms.
 - Below 25% it gets slower and weaker bit by bit, down to 70% of its speed and half its damage. Its owner gets a message, and another one when the stomach is empty.
 - A tame one with an empty stomach loses a sixtieth of its health every minute, so it dies after an hour. Not on peaceful. While its stomach is empty it also [grows](#growing) at half the speed. Wild ones get hungry as well, but always find enough to not get weak.
 - `/dinomod food set <targets> <percent>` makes dinosaurs hungry or full. 0 is starving, 100 is full.
@@ -469,7 +470,7 @@ A Compsognathus is as big as a cat, and lives in swarms of 5 to 8 in forests and
 - He runs off with it in his mouth. Hit him within 30 seconds, and he drops it. After that he eats it.
 - A raised shield keeps them off. After a theft you have 45 seconds of peace from all of them.
 - **They are cowards.** Hit one, and the whole swarm runs. Alone or as two they run from everybody bigger (`ShyGoal`), and from hunters all of them do. Only when you have less than half of your health left, four or more really attack, with one heart per bite.
-- They hunt chickens, rabbits and whatever else is not bigger than that.
+- They hunt chickens, rabbits, whatever else is not bigger than that, and [dodos](#dodos).
 - **On your shoulder** (`Perching`): look at your own grown one from close by and press G. G again, and he hops down. He also does when you sleep, swim, die or go to another dimension. There is room for one. Nothing can hit him up there, and in first person you do not see him.
 - When you leave the game he waits where you were and climbs up again when you are back.
 - **Up there he warns you** like a [Parasaurolophus](#warning-the-others): he chirps when a hunter comes closer than 40 blocks, or when a mob within 24 blocks is after you.
@@ -565,3 +566,16 @@ For another one that does this: `Grasp.Jaws` with a `DeathRoll`, the animations 
 - When calm, a wild pack roams together like a [herd](#herds).
 - A wild raptor that is alone and below a quarter of its health runs away.
 - For another pack hunter, set `social` in its species and use `PackHuntGoal`, `JoinPackGoal` and `HerdGoal`.
+
+## Dodos
+
+The dodo takes the place of the chicken (`DodoEntity`). In the Overworld every chicken that vanilla would bring by itself is a dodo, also the one a small zombie rides on. Chickens that are there already, and those from spawn eggs and commands, stay chickens.
+
+- He lives in groups of 3 to 5 in plains, savannas, forests, jungles and on beaches. With [vanilla mobs](#vanilla-mobs) off he still comes, see [SPAWNING.md](docs/SPAWNING.md#remade-animals).
+- **He is afraid of nobody.** He comes up to you, follows you for a while, stands in front of you and stares. In front of a big meat eater he does the same, until it eats him. Only when he is hurt does he run, and then in circles.
+- He trips over his own feet every few minutes, and more often when he runs. That does not hurt him. He falls slowly and never gets hurt by it.
+- Hold seeds and he dances for you. Two of them that have been fed have a chick, with the coat of one of its parents: brown, grey or, seldom, white.
+- At night he sleeps with his head under his wing, and only a blow wakes him.
+- He gives feathers and dodo meat, and lays dodo eggs. They work like those of chickens: you can throw them, one in eight hatches, and cakes and pumpkin pies can be made with them. Meat eaters eat his meat like that of a chicken.
+- All hunters take him, even the Compsognathus (entity type tag `dinomod:easy_prey`).
+- To try it: `/summon dinomod:dodo ~ ~ ~ {Variant:"white"}` (`brown`, `grey`), and `/dinomod animate @e[type=dinomod:dodo] trip` (`stare`, `peck`, `dance`, `sit`, `sleep`).

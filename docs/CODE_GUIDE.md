@@ -25,6 +25,18 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 - `GrazeGoal` for plant eaters, twice: once for staying. `ScavengeGoal` for everybody on land, also twice. `HuntPreyGoal` for hunters
 - README (colors, water line, eyelids, torpor, taming, food, saddle, stamina, behavior), `ANIMALS.md` "(in the mod)", `KNOWN_ISSUES.md`
 
+## The next remade animal
+
+For those that replace one of vanilla's, like the Aurochs. They are no `DinosaurEntity`: no torpor, colors, boxes per bone or saddle. `DodoEntity` is the example, everything else in the package `animal` is shared.
+
+- `animal/<Species>Entity.java` extends vanilla's animal and implements `RemadeAnimal`. It has an `AnimalSpecies` (strides, young, coats, moves), an `AnimalBody`, two synced bytes for that, and hands over in `defineSynchedData`, `onSyncedDataUpdated`, `aiStep`, saving, `finalizeSpawn`, `getBreedOffspring`, `getAgeScale` and `getDefaultDimensions`. Copy those lines.
+- Goals: do not call `super.registerGoals()`. Ready to use: `MoveGoal` (a move now and then), `SleepGoal`, `ShowMoveGoal` (for `/dinomod animate`), and for silly ones `CuriousGoal`, `GawkGoal`, `DanceForFoodGoal`, `StumbleGoal` and `CirclingPanicGoal`. A goal starts a move with `body().play` and always ends it in `stop`.
+- Animations: `idle`, `walk`, `run` and `flap` (falling) play by themselves, everything else is a `Move`. One that ends with the name of the young, like `sit_chick`, is played by them instead.
+- One line in `Replacements`: which animal of vanilla, how many come together, more biomes. That covers everything while vanilla's mobs are on. `data/dinomod/spawns/<species>.json` with `"realm": "small"` covers the rest. Vanilla code that makes the old one without asking the biome needs a mixin with `Replacements.insteadOf`, like `ZombieMixin`.
+- `ModEntityTypes` (type and attributes, not `dinosaurs()`), `ModItems`, `DinoModClient` (`AnimalRenderer`), `en_us.json`, loot table, recipes with advancements, tags: its meat next to that of the old animal in all `<species>_foods` and `minecraft:meat`, and `dinomod:easy_prey` if even a Compsognathus dares to attack it.
+- What the old one has that is hard coded, like the egg of the chicken, is done right before vanilla would do it, see `DodoEntity.aiStep`.
+- Tests: `HitTest_dodo.java` (`ONLY` picks cases), `HitTest_dodo_land.java` (new land with vanilla's mobs on and off) and `HitTest_dodo_cost.java`, run with `dodo_run.py`.
+
 ## Shared systems: who uses what
 
 One system, one file, one test. The class of an animal only says what it uses, with its own numbers. **No shared class asks which species it is.** If something is missing, extend the system, and show with its test that the others did not change.
@@ -65,6 +77,8 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `SaddleLayer` | What shines on a saddle, also at night | a picture `<species>_saddle_glow.png` next to its texture, and `saddleEmbers()` for bones that only glow while the furnace burns | Brachiosaurus |
 | `Charging` | Running things over | `Charge` in `load` | Triceratops, Megaloceros stag |
 | `Bleeding` | Wounds that go on bleeding | called in `afterStrike` | Allosaurus, Smilodon |
+| `AnimalBody`, `AnimalSpecies`, `AnimalAnimator` | Everything a [remade animal](#the-next-remade-animal) has on top of vanilla's: moves, coats, leaving by itself, drawing | `AnimalSpecies.load` | Dodo |
+| `Replacements` | Who comes instead of vanilla's animals | one line each | Dodo |
 | `Flying`, `Diving`, `Stranding` | Air, water, and out of it | `Flight`, `Dive` in `load` | Pteranodon, Argentavis; Spinosaurus, Megalodon, Deinosuchus; Megalodon |
 
 - What the strikes of `Holding` do besides hurting goes into `afterStrike`, with `action()` as `PIN`. A snarl or a jerk in between that does not hurt goes into `onActionTick`.

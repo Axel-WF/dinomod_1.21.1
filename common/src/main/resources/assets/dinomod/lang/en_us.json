@@ -270,8 +270,8 @@
   "gamerule.dinomodGrowthSpeed": "Dinosaur growth speed in percent",
   "gamerule.dinomodGrowthSpeed.description": "100 is normal, 200 is twice as fast, and 0 stops growing.",
   "commands.dinomod.food.success": "Set food to %s%% on %s dinosaur(s)",
-  "commands.dinomod.animate.success": "Playing %s on %s dinosaur(s)",
-  "commands.dinomod.animate.none": "No dinosaur there that is free to act",
+  "commands.dinomod.animate.success": "Playing %s on %s animal(s)",
+  "commands.dinomod.animate.none": "No animal there that is free to act",
   "commands.dinomod.torpor.success": "Set torpor to %s on %s dinosaur(s)",
   "commands.dinomod.growth.success": "Set growth to %s%% on %s dinosaur(s)",
   "commands.dinomod.wildlife.success": "Wild dinosaurs around here: %s",
@@ -291,5 +291,11 @@
   "key.categories.dinomod": "DinoMod",
   "key.dinomod.roar": "Roar (while riding)",
   "key.dinomod.pounce": "Special attack (while riding) or small pet on shoulder",
-  "key.dinomod.dive": "Dive (while riding)"
+  "key.dinomod.dive": "Dive (while riding)",
+  "entity.dinomod.dodo": "Dodo",
+  "entity.dinomod.dodo_egg": "Thrown Dodo Egg",
+  "item.dinomod.dodo_spawn_egg": "Dodo Spawn Egg",
+  "item.dinomod.dodo_egg": "Dodo Egg",
+  "item.dinomod.raw_dodo": "Raw Dodo",
+  "item.dinomod.cooked_dodo": "Cooked Dodo"
 }

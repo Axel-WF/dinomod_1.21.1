@@ -7,6 +7,8 @@ import dev.architectury.registry.client.rendering.ColorHandlerRegistry;
 import dev.architectury.registry.item.ItemPropertiesRegistry;
 import dev.architectury.registry.menu.MenuRegistry;
 import net.axelwf.dinomod.DinoMod;
+import net.axelwf.dinomod.animal.DodoEntity;
+import net.axelwf.dinomod.client.renderer.AnimalRenderer;
 import net.axelwf.dinomod.client.renderer.DinosaurRenderer;
 import net.axelwf.dinomod.client.renderer.EggRenderer;
 import net.axelwf.dinomod.client.renderer.FallingTreeRenderer;
@@ -77,6 +79,8 @@ public final class DinoModClient {
             new Overlay("velvet", "antler_", dinosaur -> dinosaur.shedding().isGrowing())));
         EntityRendererRegistry.register(ModEntityTypes.DEINOSUCHUS, context -> new DinosaurRenderer<>(context, DeinosuchusEntity.SPECIES, 3.0F));
         EntityRendererRegistry.register(ModEntityTypes.BRACHIOSAURUS, context -> new DinosaurRenderer<>(context, BrachiosaurusEntity.SPECIES, 5.0F));
+        EntityRendererRegistry.register(ModEntityTypes.DODO, context -> new AnimalRenderer<>(context, DodoEntity.SPECIES, 0.5F));
+        EntityRendererRegistry.register(ModEntityTypes.DODO_EGG, ThrownItemRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.TRANQUILIZER_ARROW, TranquilizerArrowRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.SILK_BALL, ThrownItemRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.FALLING_TREE, FallingTreeRenderer::new);

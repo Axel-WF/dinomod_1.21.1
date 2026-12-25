@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
@@ -16,7 +17,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** Finds out where a dinosaur can appear without standing in a wall, on a tree or in somebody's sight. */
+/** Finds out where a dinosaur or a remade animal can appear without standing in a wall, on a tree or in somebody's sight. */
 final class SpawnPlaces {
     /** Most of our dinosaurs are not even sent to players further away than this, see {@link net.axelwf.dinomod.registry.ModEntityTypes}. */
     static final int TRACKED = 160;
@@ -45,36 +46,36 @@ final class SpawnPlaces {
     }
 
     /** Moves it into this column if it fits there. Returns false if it does not. The height only matters in caves. */
-    static boolean settle(ServerLevel level, DinosaurEntity dinosaur, SpawnRule.Place place, BlockPos column) {
+    static boolean settle(ServerLevel level, Animal animal, SpawnRule.Place place, BlockPos column) {
         int x = column.getX();
         int z = column.getZ();
-        int reach = Mth.ceil(dinosaur.bodyRadius());
+        int reach = Mth.ceil(((Settler) animal).bodyRadius());
         if (!level.getWorldBorder().isWithinBounds(column) || !level.hasChunksAt(x - reach, z - reach, x + reach, z + reach)) {
             return false;
         }
         RandomSource random = level.random;
         float yaw = random.nextFloat() * 360.0F;
         int y = switch (place) {
-            case WATER -> swimmingHeight(level, dinosaur, x, z);
-            case SHALLOWS -> wadingHeight(level, dinosaur, x, z);
+            case WATER -> swimmingHeight(level, animal, x, z);
+            case SHALLOWS -> wadingHeight(level, (DinosaurEntity) animal, x, z);
             case CAVE -> caveFloor(level, column);
             case LAND, SHORE -> groundHeight(level, x, z);
-            case OPEN -> giantHeight(level, dinosaur, x, z);
+            case OPEN -> giantHeight(level, (DinosaurEntity) animal, x, z);
         };
         if (y == Integer.MIN_VALUE) {
             return false;
         }
-        dinosaur.moveTo(x + 0.5, y, z + 0.5, yaw, 0.0F);
-        dinosaur.yBodyRot = yaw;
-        dinosaur.setYHeadRot(yaw);
+        animal.moveTo(x + 0.5, y, z + 0.5, yaw, 0.0F);
+        animal.yBodyRot = yaw;
+        animal.setYHeadRot(yaw);
         // The trees in the way of a giant are no obstacle.
-        return (place == SpawnRule.Place.OPEN || level.noCollision(dinosaur)) && switch (place) {
+        return (place == SpawnRule.Place.OPEN || level.noCollision(animal)) && switch (place) {
             case WATER -> true;
-            case CAVE -> hasRoomToMove(level, dinosaur);
-            case SHALLOWS -> isLevel(level, dinosaur, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z));
-            case LAND -> isLevel(level, dinosaur, y);
-            case SHORE -> isLevel(level, dinosaur, y) && hasWater(level, x, z);
-            case OPEN -> hasRoomForGiant(level, dinosaur);
+            case CAVE -> hasRoomToMove(level, animal);
+            case SHALLOWS -> isLevel(level, animal, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z));
+            case LAND -> isLevel(level, animal, y);
+            case SHORE -> isLevel(level, animal, y) && hasWater(level, x, z);
+            case OPEN -> hasRoomForGiant(level, (DinosaurEntity) animal);
         };
     }
 
@@ -84,10 +85,10 @@ final class SpawnPlaces {
         return level.getBlockState(pos.below()).is(ModTags.DINOSAURS_APPEAR_ON) && level.getBrightness(LightLayer.BLOCK, pos) == 0 ? pos.getY() : Integer.MIN_VALUE;
     }
 
-    private static int swimmingHeight(ServerLevel level, DinosaurEntity dinosaur, int x, int z) {
+    private static int swimmingHeight(ServerLevel level, Animal animal, int x, int z) {
         int surface = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
         int lowest = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) + WATER_BELOW;
-        int highest = surface - WATER_ABOVE - Mth.ceil(dinosaur.getBbHeight());
+        int highest = surface - WATER_ABOVE - Mth.ceil(animal.getBbHeight());
         return highest < lowest || !level.getFluidState(new BlockPos(x, surface - 1, z)).is(FluidTags.WATER) ? Integer.MIN_VALUE : Mth.nextInt(level.random, lowest, highest);
     }
 
@@ -115,20 +116,20 @@ final class SpawnPlaces {
     }
 
     /** Whether it is in a cave instead of a crack. The floor may be uneven. */
-    private static boolean hasRoomToMove(ServerLevel level, DinosaurEntity dinosaur) {
-        return level.noCollision(dinosaur, dinosaur.getBoundingBox().inflate(1.0, 0.0, 1.0).move(0.0, 1.0, 0.0));
+    private static boolean hasRoomToMove(ServerLevel level, Animal animal) {
+        return level.noCollision(animal, animal.getBoundingBox().inflate(1.0, 0.0, 1.0).move(0.0, 1.0, 0.0));
     }
 
     /** Whether there is ground or water at about this height from its head to its tail, and no trunk in the way. Leaves do not matter. */
-    private static boolean isLevel(ServerLevel level, DinosaurEntity dinosaur, int ground) {
-        Vec3 forward = dinosaur.forward();
-        Vec3 side = new Vec3(-forward.z, 0.0, forward.x).scale(dinosaur.getBbWidth() / 2.0);
-        double reach = dinosaur.bodyRadius();
+    private static boolean isLevel(ServerLevel level, Animal animal, int ground) {
+        Vec3 forward = Vec3.directionFromRotation(0.0F, animal.yBodyRot);
+        Vec3 side = new Vec3(-forward.z, 0.0, forward.x).scale(animal.getBbWidth() / 2.0);
+        double reach = ((Settler) animal).bodyRadius();
         int looks = 0;
         int bad = 0;
         for (double along = -reach; along <= reach; along += STEP) {
             for (int across = -1; across <= 1; across++) {
-                Vec3 point = dinosaur.position().add(forward.scale(along)).add(side.scale(across));
+                Vec3 point = animal.position().add(forward.scale(along)).add(side.scale(across));
                 int height = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(point.x), Mth.floor(point.z));
                 looks++;
                 if (Math.abs(height - ground) > UNEVEN) {
@@ -220,18 +221,18 @@ final class SpawnPlaces {
     }
 
     /** Whether every player is at least that many blocks away. */
-    static boolean isAway(ServerLevel level, DinosaurEntity dinosaur, double nearest) {
-        return level.players().stream().allMatch(player -> player.position().subtract(dinosaur.position()).horizontalDistance() >= nearest);
+    static boolean isAway(ServerLevel level, Animal animal, double nearest) {
+        return level.players().stream().allMatch(player -> player.position().subtract(animal.position()).horizontalDistance() >= nearest);
     }
 
     /** Whether nobody would see it appear: it is far away, behind everyone, or behind something. Never closer than {@code nearest} blocks. */
-    static boolean isHidden(ServerLevel level, DinosaurEntity dinosaur, double nearest) {
-        if (!isAway(level, dinosaur, nearest)) {
+    static boolean isHidden(ServerLevel level, Animal animal, double nearest) {
+        if (!isAway(level, animal, nearest)) {
             return false;
         }
-        int tracked = dinosaur.getType().clientTrackingRange() * 16;
-        Vec3 middle = dinosaur.position().add(0.0, dinosaur.getBbHeight() * 0.5, 0.0);
-        Vec3 top = dinosaur.position().add(0.0, Math.max(dinosaur.getBbHeight() * 1.2, dinosaur.getEyeHeight()), 0.0);
+        int tracked = animal.getType().clientTrackingRange() * 16;
+        Vec3 middle = animal.position().add(0.0, animal.getBbHeight() * 0.5, 0.0);
+        Vec3 top = animal.position().add(0.0, Math.max(animal.getBbHeight() * 1.2, animal.getEyeHeight()), 0.0);
         for (ServerPlayer player : level.players()) {
             Vec3 eye = player.getEyePosition();
             Vec3 way = middle.subtract(eye);

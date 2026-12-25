@@ -13,8 +13,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.axelwf.dinomod.DinoMod;
+import net.axelwf.dinomod.animal.AnimalSpecies;
+import net.axelwf.dinomod.animal.RemadeAnimal;
+import net.axelwf.dinomod.animation.Move;
 import net.axelwf.dinomod.config.DinoModConfig;
 import net.axelwf.dinomod.egg.DinosaurEgg;
 import net.axelwf.dinomod.egg.EggTraits;
@@ -46,7 +50,7 @@ import net.minecraft.world.item.ItemStack;
 /**
  * Tools for testing.
  * <ul>
- * <li>{@code /dinomod animate <targets> <action>} plays an action, to look at animations without a fight.
+ * <li>{@code /dinomod animate <targets> <action>} plays an action, to look at animations without a fight. Remade animals have moves of their own.
  * <li>{@code /dinomod torpor set <targets> <amount>} knocks dinosaurs out, wakes them up, or anything in between.
  * <li>{@code /dinomod torpor log <enabled>} turns the torpor and taming messages in the chat on or off.
  * <li>{@code /dinomod tame <targets>} makes dinosaurs yours right away.
@@ -77,6 +81,11 @@ public final class DinoModCommand {
         for (DinosaurAction action : DinosaurAction.values()) {
             if (action != DinosaurAction.NONE && !action.isInvoluntary()) {
                 targets.then(Commands.literal(nameOf(action)).executes(context -> animate(context, action)));
+            }
+        }
+        for (AnimalSpecies species : AnimalSpecies.all()) {
+            for (Move move : species.moves()) {
+                targets.then(Commands.literal(move.animation()).executes(context -> animate(context, move.animation())));
             }
         }
         RequiredArgumentBuilder<CommandSourceStack, Integer> region = Commands.argument(REGION, IntegerArgumentType.integer(1, ColorPalette.REGIONS));
@@ -235,9 +244,19 @@ public final class DinoModCommand {
     }
 
     private static int animate(CommandContext<CommandSourceStack> context, DinosaurAction action) throws CommandSyntaxException {
+        return animate(context, nameOf(action), entity -> entity instanceof DinosaurEntity dinosaur && dinosaur.animate(action));
+    }
+
+    /** The same for what a remade animal does. */
+    private static int animate(CommandContext<CommandSourceStack> context, String move) throws CommandSyntaxException {
+        return animate(context, move, entity -> entity instanceof RemadeAnimal animal && animal.body().ask(move));
+    }
+
+    /** @param start returns whether this one can do that */
+    private static int animate(CommandContext<CommandSourceStack> context, String name, Predicate<Entity> start) throws CommandSyntaxException {
         int started = 0;
         for (Entity entity : EntityArgument.getEntities(context, TARGETS)) {
-            if (entity instanceof DinosaurEntity dinosaur && dinosaur.animate(action)) {
+            if (start.test(entity)) {
                 started++;
             }
         }
@@ -246,7 +265,7 @@ public final class DinoModCommand {
             return 0;
         }
         int count = started;
-        context.getSource().sendSuccess(() -> Component.translatable("commands.dinomod.animate.success", nameOf(action), count), true);
+        context.getSource().sendSuccess(() -> Component.translatable("commands.dinomod.animate.success", name, count), true);
         return count;
     }
 }

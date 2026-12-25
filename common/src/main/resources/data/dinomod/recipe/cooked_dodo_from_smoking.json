@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "cookingtime": 100,
+  "experience": 0.35,
+  "ingredient": {
+    "item": "dinomod:raw_dodo"
+  },
+  "result": {
+    "id": "dinomod:cooked_dodo"
+  }
+}

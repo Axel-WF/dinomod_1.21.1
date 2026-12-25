@@ -6,7 +6,7 @@ The Overworld belongs to the dinosaurs. Our own spawner replaces vanilla's, with
 
 ## Decided by the owner
 
-- No vanilla mobs in the Overworld, villagers included. Prehistoric versions of cows, pigs, chickens and so on come later, see [ANIMALS.md](ANIMALS.md#remade-vanilla-animals).
+- No vanilla mobs in the Overworld, villagers included. The chicken is a [dodo](#remade-animals) already. Prehistoric versions of cows, pigs and so on come later, see [ANIMALS.md](ANIMALS.md#remade-vanilla-animals).
 - The Nether and the End stay as they are.
 - Species spawn by biome. Nests are structures of their own.
 - Around a nest live the two parents, and more of them for species in herds.
@@ -25,7 +25,7 @@ The game rule `dinomodVanillaMobs` turns them off, see the [README](../README.md
   - There is small prey. Hungry wild Tyrannosaurus, Utahraptor and Spinosaurus live on `Animal`s within 32 blocks (`HuntPreyGoal`), and a Tyrannosaurus eats about 4 the size of a cow per hour. Without any they stay hungry and attack every player they see.
 
 - `VanillaMobs` decides, and the mixins in `mixin/spawning` ask it. Almost all of them stop vanilla before it looks for a place, so what is off costs nothing.
-- Our spawner must not use vanilla's lists per biome (`BiomeModifications`), because nobody reads them with the rule off.
+- Our spawner must not use vanilla's lists per biome (`BiomeModifications`), because nobody reads them with the rule off. `Replacements` changes them only for the time when it is on.
 - Structures without a dinosaur in them stay empty. Only creatures of the mod get through.
 - Trial spawners sleep completely. To use them for our animals, `TrialSpawnerMixin` has to look at what is inside, like `BaseSpawnerMixin` does.
 
@@ -76,8 +76,17 @@ Each species costs points, and around each player is room for 48 on land, 18 in 
 - There can be a few more for a while, when a herd walks in from further away.
 - Two players next to each other share most of the room, but together they load more land, so there are up to one and a half times as many.
 - Tame ones and [carcasses](../README.md#loot) do not count, and families of a nest will not either.
-- The remade small animals get room of their own, or a herd of cows would keep the dinosaurs away.
+- [Remade animals](#remade-animals) have room of their own, or a herd of cows would keep the dinosaurs away.
 - **What they cost:** measured in a savanna, 10 dinosaurs add 1 to 2.5 ms per tick, 20 add 2 to 5, and 40 add 3 to 6.
+
+### Remade animals
+
+They take the place of vanilla's animals, and there is always exactly one way in which they come:
+
+- **Vanilla mobs on:** vanilla's way. `Replacements` puts the dodo wherever a biome lists the chicken, as often as that, in groups of 3 to 5, and also on beaches. A small zombie that brings a chicken to ride on gets a dodo (`ZombieMixin`). Vanilla's limits count.
+- **Vanilla mobs off:** nobody reads those lists, so the spawner brings them by their file in `data/dinomod/spawns`, with `"realm": "small"`. That is room for 24 points that they share with nobody, and a dodo costs 1. The spawner looks for them after it has looked for dinosaurs, so they never take a turn away from those. No more than three groups of a kind, like everybody else.
+- `Census` only counts those that came this way and have not got to know a player. A farm full of dodos keeps nobody away.
+- They leave like dinosaurs (`Visit`), but whoever was fed, led on a lead, lured with food, hurt by a player or got a name stays for good. Those that vanilla brings never leave.
 
 ### Coming and going
 
@@ -96,6 +105,7 @@ One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs
 | Pteranodon | Beaches, stony shores, windswept hills | 2 to 5 | 10 |
 | Utahraptor | Forests, savannas, badlands, jungles, taigas | 3 to 5 | 5 |
 | Compsognathus | Forests, jungles, redwood forests | 5 to 8 | 8 |
+| Dodo (`small`, only with vanilla mobs off) | Plains, savannas, forests, jungles, redwood forests, beaches | 3 to 5 | 10 |
 | Smilodon | Snowy plains, taigas, ice spikes, groves, slopes, peaks, windswept hills | 1 or 2, and a cub with every third pair | 6 |
 | Mammoth | Snowy plains, taigas, ice spikes, groves | 2 to 5, and 1 or 2 calves with every third herd | 6 |
 | Megaloceros | Snowy plains, all taigas and forests, redwood forests as well (as tags, so those of other mods as well) | 3 to 6 with one stag, from 5 on sometimes two, and 1 or 2 calves with every second herd | 6 |

@@ -100,11 +100,11 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 
 ## Remade vanilla animals
 
-With [vanilla mobs off](SPAWNING.md#vanilla-mobs) these take the place of the farm animals and fish. Decided by the owner: they match the look of the dinosaurs, realism does not matter, and the chicken becomes the dodo. The other animals are suggestions, and all sizes are still open.
+With [vanilla mobs off](SPAWNING.md#vanilla-mobs) these take the place of the farm animals and fish. Decided by the owner: they match the look of the dinosaurs, realism does not matter, and the chicken becomes the dodo. The other animals are suggestions, and their sizes are still open.
 
 | Instead of | Animal | Lived in | Gives |
 |---|---|---|---|
-| Chicken | Dodo | Until about 1660, on Mauritius | Feathers, eggs, meat. Waddles, is trusting and cannot fly |
+| Chicken | Dodo (in the mod), 1.3 blocks high | Until about 1660, on Mauritius | Feathers, eggs, meat. Waddles, trips, is afraid of nobody and cannot fly |
 | Cow | Aurochs, the wild ancestor of cows | Ice Age | Milk, leather, beef |
 | Pig | Lystrosaurus, a pig-sized plant eater with tusks | Early Triassic | Pork, digs up roots |
 | Sheep | Myotragus, a small goat-like animal, with thick wool here | Ice Age | Wool, mutton |
@@ -112,7 +112,8 @@ With [vanilla mobs off](SPAWNING.md#vanilla-mobs) these take the place of the fa
 | Squid | Belemnite | Jurassic to Cretaceous | Ink |
 
 - They stay simple mobs: no torpor, no color regions, no hit boxes per bone. So they cost as little as cows.
-- They can extend the vanilla animal they replace. Then breeding, milking and shearing work at once, and `FishGoal` finds the fish.
+- They extend the vanilla animal they replace. Then breeding, milking and shearing work at once, `FishGoal` finds the fish, and foxes and zombies find the dodo.
+- How to make the next one is in [CODE_GUIDE.md](CODE_GUIDE.md#the-next-remade-animal).
 - What else is missing without vanilla mobs is listed in [LOOT.md](LOOT.md#not-from-dinosaurs).
 
 ## Items

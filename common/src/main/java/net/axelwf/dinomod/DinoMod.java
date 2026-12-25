@@ -26,6 +26,7 @@ import net.axelwf.dinomod.registry.ModItems;
 import net.axelwf.dinomod.registry.ModMenus;
 import net.axelwf.dinomod.remains.Remains;
 import net.axelwf.dinomod.spawning.DinosaurSpawner;
+import net.axelwf.dinomod.spawning.Replacements;
 import net.axelwf.dinomod.world.FallingTrees;
 import net.minecraft.resources.ResourceLocation;
 
@@ -65,6 +66,7 @@ public final class DinoMod {
             NetworkManager.registerS2CPayloadType(HerdPayload.TYPE, HerdPayload.CODEC);
         });
         DinosaurSpawner.register();
+        Replacements.register();
         FallingTrees.register();
         CommandRegistrationEvent.EVENT.register((dispatcher, registry, selection) -> DinoModCommand.register(dispatcher));
     }

@@ -1,0 +1,20 @@
+{
+  "species": "dinomod:dodo",
+  "biomes": [
+    "#c:is_plains",
+    "#minecraft:is_savanna",
+    "#minecraft:is_forest",
+    "#minecraft:is_jungle",
+    "dinomod:redwood_forest",
+    "minecraft:beach"
+  ],
+  "weight": 10,
+  "group": {
+    "min": 3,
+    "max": 5,
+    "even": true
+  },
+  "points": 1.0,
+  "realm": "small",
+  "place": "land"
+}
