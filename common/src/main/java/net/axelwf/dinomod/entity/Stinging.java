@@ -83,6 +83,6 @@ public final class Stinging {
     /** Leaves its venom in somebody it has just hurt with the needle. */
     void inject(LivingEntity target, float share) {
         dinosaur.play(HIT);
-        Venom.inject(target, dinosaur, dinosaur.sting().dose() * share * dinosaur.growth().strength());
+        Venom.inject(target, dinosaur, dinosaur.sting().dose() * share * dinosaur.strength());
     }
 }

@@ -10,6 +10,7 @@ import java.util.Map;
 import net.axelwf.dinomod.animation.NewbornShape;
 import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
+import net.axelwf.dinomod.entity.Sexes.Look;
 import net.axelwf.dinomod.entity.ai.AttackOnSightGoal;
 import net.axelwf.dinomod.entity.ai.BurrowGoal;
 import net.axelwf.dinomod.entity.ai.FleeGoal;
@@ -60,7 +61,8 @@ public class PulmonoscorpiusEntity extends DinosaurEntity {
         new Physique(3.2F, 1.5F, 1.2F, 0.2F, 0.35F, 4.0F / SCALE, 0.7F / SCALE, 19.0F / 16.0F, 0.09F, 0.0F, 50, false, new Physique.Agility(10.0F, 3.5F, 0.06F, 0.1F)), sounds(),
         new Mount("body", new Vector3f(0.0F, 23.71F, -2.0F), 1.3F, RUN_SPEED,
             new Mount.BiteArea(0.4F / SCALE, 4.0F / SCALE, 3.2F / SCALE, 3.0F / SCALE, 1.5F / SCALE), LOW_BITE_HEIGHT, 3.2F, 6.5F / SCALE), Attacks.BITES,
-        null, null, null, null, false, hitRegions(), newborn());
+        null, null, null, null, false, hitRegions(), newborn(),
+        Sexes.of(Look.scaled(0.85), Look.SAME));
 
     /** Stands its prey in front of it and stings it twice. */
     private static final Hold HOLD = new Hold(1.0F / SCALE, 2.0F / SCALE, 3.25F, 10.0F, 60, List.of(24, 44), 7.0F, false);

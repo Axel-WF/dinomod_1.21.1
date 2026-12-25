@@ -38,7 +38,7 @@ import org.jetbrains.annotations.Nullable;
  * Who is inside an egg, or inside a mother that lays none. Decided when it is laid, so its shell can already show the colors of the baby.
  *
  * @param species a dinosaur
- * @param colors by color region, from 1. Only the ones its species uses
+ * @param colors by color region, from 1. Only the ones its species uses, and those of a female, because nobody knows yet what it will be
  * @param size compared to the model of the egg. Only the egg has it, not the baby
  */
 public record DinosaurEgg(EntityType<?> species, Map<Integer, DinosaurColor> colors, float size) {
@@ -82,13 +82,18 @@ public record DinosaurEgg(EntityType<?> species, Map<Integer, DinosaurColor> col
 
     /** The child of two dinosaurs of the same species. Each region has the color of one of them. */
     public static DinosaurEgg of(DinosaurEntity mother, DinosaurEntity father, RandomSource random) {
-        Map<Integer, DinosaurColor> colors = new HashMap<>();
-        for (int region = 1; region <= ColorPalette.REGIONS; region++) {
-            if (mother.palette().uses(region)) {
-                colors.put(region, (random.nextBoolean() ? mother : father).color(region));
+        Map<Integer, DinosaurColor> colors = new HashMap<>(genes(mother));
+        genes(father).forEach((region, color) -> {
+            if (random.nextBoolean()) {
+                colors.put(region, color);
             }
-        }
+        });
         return new DinosaurEgg(mother.getType(), colors, Mth.nextFloat(random, MIN_SIZE, MAX_SIZE));
+    }
+
+    /** What its colors would be on a female. */
+    private static Map<Integer, DinosaurColor> genes(DinosaurEntity parent) {
+        return parent.isFemale() ? parent.colors() : parent.palette().turned(parent.colors(), true);
     }
 
     /** The same egg, but one region has a color that its species never has there in the wild. Only bred ones get this. */
@@ -106,12 +111,12 @@ public record DinosaurEgg(EntityType<?> species, Map<Integer, DinosaurColor> col
 
     /** Of nobody in particular, with colors like in the wild. */
     public static DinosaurEgg natural(EntityType<?> species, RandomSource random) {
-        return painted(species, palette -> palette.randomColors(random), Mth.nextFloat(random, MIN_SIZE, MAX_SIZE));
+        return painted(species, palette -> palette.randomColors(random, true), Mth.nextFloat(random, MIN_SIZE, MAX_SIZE));
     }
 
     /** With the most common colors. */
     public static DinosaurEgg plain(EntityType<?> species) {
-        return painted(species, ColorPalette::defaultColors, 1.0F);
+        return painted(species, palette -> palette.defaultColors(true), 1.0F);
     }
 
     private static DinosaurEgg painted(EntityType<?> species, Function<ColorPalette, Map<Integer, DinosaurColor>> paint, float size) {
@@ -160,12 +165,12 @@ public record DinosaurEgg(EntityType<?> species, Map<Integer, DinosaurColor> col
             return null;
         }
         baby.moveTo(place.x, place.y, place.z, level.random.nextFloat() * 360.0F, 0.0F);
-        colors.forEach((region, color) -> {
+        baby.setFemale(female);
+        (female ? colors : baby.palette().turned(colors, false)).forEach((region, color) -> {
             if (baby.palette().uses(region)) {
                 baby.setColor(region, color);
             }
         });
-        baby.setFemale(female);
         reward(baby, care);
         baby.growth().set(0.0F);
         baby.setHealth(baby.getMaxHealth());

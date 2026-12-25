@@ -27,7 +27,7 @@ final class RegionLayer<T extends DinosaurEntity> extends RenderLayer<T, Dinosau
         if (entity.isInvisible()) {
             return;
         }
-        int color = FastColor.ARGB32.opaque(entity.shownColor(region.number()));
+        int color = FastColor.ARGB32.opaque(entity.color(region.number()).rgb());
         getParentModel().renderBones(region.bones(), pose, buffers.getBuffer(RenderType.entityCutoutNoCull(region.texture())), light,
             LivingEntityRenderer.getOverlayCoords(entity, 0.0F), color);
         int glow = Math.round(entity.glow(region.number(), partialTick) * 255.0F);

@@ -6,11 +6,13 @@ import static net.axelwf.dinomod.entity.DinosaurColor.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.animation.NewbornShape;
 import net.axelwf.dinomod.animation.Pose;
 import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
+import net.axelwf.dinomod.entity.Sexes.Look;
 import net.axelwf.dinomod.entity.ai.FleeGoal;
 import net.axelwf.dinomod.entity.ai.FollowGoal;
 import net.axelwf.dinomod.entity.ai.GrazeGoal;
@@ -72,7 +74,8 @@ public class StegosaurusEntity extends DinosaurEntity {
     public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("stegosaurus", 3.0F, 5.0F, 3.0F, 650.0F, 160.0F, 15.0F, 120, new EggTraits(EggTraits.Size.MEDIUM, 60, 40.0F), 20, naturalColors(),
         new Physique(2.4F, 1.0F, 4.9F, 0.35F, 0.35F, 10.0F, 1.0F, 68.0F / 16.0F, 0.1F, 0.0F, 200, true, new Physique.Agility(6.0F, 1.4F, 0.02F, 0.04F)), sounds(),
         new Mount("torso", new Vector3f(0.0F, 105.9F, 8.0F), 1.3F, RUN_SPEED, new Mount.BiteArea(1.0F, 9.5F, 9.0F, HIT_HEIGHT, 2.0F), HIT_HEIGHT, 3.5F, 13.0F),
-        Attacks.spins(new Mount.BiteArea(2.0F, 9.5F, 9.0F, HIT_HEIGHT, 2.0F)), null, null, null, null, true, hitRegions(), newborn());
+        Attacks.spins(new Mount.BiteArea(2.0F, 9.5F, 9.0F, HIT_HEIGHT, 2.0F)), null, null, null, null, true, hitRegions(), newborn(),
+        Sexes.of(Look.SAME, Look.scaled(0.93).sizes(smallPlates())));
 
     /** The two plates next to the rider, and how far they lean aside for him: in radians, on top of the animations. */
     private static final int FRONT_PLATE = SPECIES.skeleton().index("armor_plate_11");
@@ -98,6 +101,13 @@ public class StegosaurusEntity extends DinosaurEntity {
             sizes.put("armor_plate_" + plate, 0.45F);
         }
         return new NewbornShape.Parts(sizes, Map.of(), 0.8F);
+    }
+
+    /** Of a female. The plates run along the middle of its back, so their names say no side. */
+    private static Map<String, Float> smallPlates() {
+        Map<String, Float> sizes = new HashMap<>(Map.of("armor_spike_1", 0.85F, "armor_spike_2", 0.85F));
+        IntStream.rangeClosed(1, 17).forEach(plate -> sizes.put("armor_plate_" + plate, 0.78F));
+        return sizes;
     }
 
     private static DinosaurSounds sounds() {
@@ -127,7 +137,8 @@ public class StegosaurusEntity extends DinosaurEntity {
             // Eyes
             List.of(natural(AMBER, 10), natural(YELLOW, 5), natural(GREEN, 2)),
             // Beak, claws and spikes
-            List.of(natural(BONE, 10), natural(IVORY, 5), natural(CREAM, 4), natural(SLATE, 2))));
+            List.of(natural(BONE, 10), natural(IVORY, 5), natural(CREAM, 4), natural(SLATE, 2))))
+            .hers(4, CORAL, CHESTNUT, ORANGE, TAN, RED, BROWN, AMBER, SAND, CRIMSON, WALNUT, TEAL, SLATE, YELLOW, CREAM);
     }
 
     private static Map<String, HitRegion> hitRegions() {

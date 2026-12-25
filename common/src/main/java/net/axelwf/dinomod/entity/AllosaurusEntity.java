@@ -9,6 +9,7 @@ import java.util.Map;
 import net.axelwf.dinomod.animation.NewbornShape;
 import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
+import net.axelwf.dinomod.entity.Sexes.Look;
 import net.axelwf.dinomod.entity.ai.AttackOnSightGoal;
 import net.axelwf.dinomod.entity.ai.FleeGoal;
 import net.axelwf.dinomod.entity.ai.FollowGoal;
@@ -51,7 +52,8 @@ public class AllosaurusEntity extends DinosaurEntity {
         new Physique(1.0F, 1.1F, 2.4F, 0.45F, 0.45F, 10.0F, 1.0F, 68.0F / 16.0F, 0.12F, 0.0F, 140, true, new Physique.Agility(8.0F, 2.2F, 0.04F, 0.065F)), sounds(),
         new Mount("torso", new Vector3f(0.0F, 90.0F, -18.0F), 1.2F, RUN_SPEED,
             new Mount.BiteArea(1.2F, 9.8F, 6.0F, 6.5F, 2.0F), LOW_BITE_HEIGHT, 3.0F, 11.0F), Attacks.BITES, null, null, null, null, true, hitRegions(),
-        new NewbornShape.Parts(Map.of("head", 1.4F, "eye", 1.75F, "eyelid", 1.75F, "horn", 0.6F, "neck_lower", 0.85F, "thigh", 0.8F, "arm", 0.8F, "tail_1", 0.75F)));
+        new NewbornShape.Parts(Map.of("head", 1.4F, "eye", 1.75F, "eyelid", 1.75F, "horn", 0.6F, "neck_lower", 0.85F, "thigh", 0.8F, "arm", 0.8F, "tail_1", 0.75F)),
+        Sexes.of(Look.SAME, Look.scaled(0.95).sizes(Map.of("horn", 0.65F))));
 
     public AllosaurusEntity(EntityType<? extends AllosaurusEntity> type, Level level) {
         super(type, level, SPECIES);
@@ -83,7 +85,8 @@ public class AllosaurusEntity extends DinosaurEntity {
             // Eyes
             List.of(natural(AMBER, 10), natural(YELLOW, 6), natural(GREEN, 2), natural(RED, 1)),
             // Claws and teeth
-            List.of(natural(CHARCOAL, 10), natural(SLATE, 5), natural(BONE, 5), natural(IVORY, 3))));
+            List.of(natural(CHARCOAL, 10), natural(SLATE, 5), natural(BONE, 5), natural(IVORY, 3))))
+            .hers(4, RUST, BROWN, CRIMSON, WALNUT, ORANGE, TAN, UMBER, UMBER, TEAL, SLATE, GOLD, SAND);
     }
 
     private static Map<String, HitRegion> hitRegions() {

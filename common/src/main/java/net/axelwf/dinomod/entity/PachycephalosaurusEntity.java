@@ -11,6 +11,7 @@ import java.util.Set;
 import net.axelwf.dinomod.animation.NewbornShape;
 import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
+import net.axelwf.dinomod.entity.Sexes.Look;
 import net.axelwf.dinomod.entity.ai.ChargeGoal;
 import net.axelwf.dinomod.entity.ai.FleeGoal;
 import net.axelwf.dinomod.entity.ai.FollowGoal;
@@ -86,12 +87,10 @@ public class PachycephalosaurusEntity extends DinosaurEntity {
     private static final List<String> SPIKES = List.of("spike_armor_right_1", "spike_armor_right_2", "spike_armor_right_3", "spike_armor_right_4",
         "spike_armor_left_1", "spike_armor_left_2", "spike_armor_left_3", "spike_armor_left_4");
     private static final float SMALL_SPIKES = 0.55F;
-    private static final Sexes SEXES = new Sexes(
-        new Sexes.Look(Map.of(), 1.0F, List.of(), Map.of(), HEADBUTTS, true, null),
+    private static final Sexes SEXES = Sexes.of(Look.SAME,
         // Without the dome she does not run into anybody, but her skull is still hard enough.
-        new Sexes.Look(Map.of(Attributes.SCALE, FEMALE_SCALE, Attributes.MAX_HEALTH, 0.9, Attributes.ATTACK_DAMAGE, 0.85), 1.1F,
-            List.of("dome_male"), withSpikes(Map.of("head", 0.95F)), HEADBUTTS, false, null),
-        0.6F);
+        Look.scaled(FEMALE_SCALE).with(Attributes.MAX_HEALTH, 0.9).with(Attributes.ATTACK_DAMAGE, 0.85).lasting(1.1F).without("dome_male").sizes(withSpikes(Map.of("head", 0.95F))).fighting(HEADBUTTS))
+        .from(0.6F);
     public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("pachycephalosaurus", 2.5F, 6.6F, 2.0F, 240.0F, 180.0F, 8.0F, 45, new EggTraits(EggTraits.Size.SMALL, 30, 40.0F), 10, naturalColors(),
         new Physique(0.85F, 0.8F, 2.75F, 0.25F, 0.35F, 5.0F / SCALE, 1.1F / SCALE, 43.0F / 16.0F, 0.09F, 1.8F / SCALE, 70, false, new Physique.Agility(10.0F, 2.8F, 0.055F, 0.085F)), sounds(),
         new Mount("torso", new Vector3f(0.0F, 61.71F, -9.0F), 1.3F, RUN_SPEED,

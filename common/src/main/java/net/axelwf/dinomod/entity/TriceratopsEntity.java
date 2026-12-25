@@ -9,6 +9,7 @@ import java.util.Map;
 import net.axelwf.dinomod.animation.NewbornShape;
 import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
+import net.axelwf.dinomod.entity.Sexes.Look;
 import net.axelwf.dinomod.entity.ai.ChargeGoal;
 import net.axelwf.dinomod.entity.ai.FleeGoal;
 import net.axelwf.dinomod.entity.ai.FollowGoal;
@@ -51,7 +52,8 @@ public class TriceratopsEntity extends DinosaurEntity {
         new Charge(9.0F, 14.0F, 3.0F, 2.2F, 5.0F, 30.0F, 7.5F), true, hitRegions(),
         // His shoulders are lower than his hips, so his arms are a bit shorter than his legs to keep his back level.
         new NewbornShape.Parts(Map.of("head", 1.25F, "eye", 1.6F, "eyelid", 1.6F, "frill", 0.75F, "horn", 0.35F, "nose_horn", 0.5F,
-            "neck_lower", 0.85F, "thigh", 0.8F, "arm", 0.782F, "tail_1", 0.75F)));
+            "neck_lower", 0.85F, "thigh", 0.8F, "arm", 0.782F, "tail_1", 0.75F)),
+        Sexes.of(Look.SAME, Look.scaled(0.92).sizes(Map.of("horn", 0.65F, "nose_horn", 0.8F, "frill", 0.88F))));
 
     public TriceratopsEntity(EntityType<? extends TriceratopsEntity> type, Level level) {
         super(type, level, SPECIES);
@@ -83,7 +85,8 @@ public class TriceratopsEntity extends DinosaurEntity {
             // Eyes
             List.of(natural(AMBER, 10), natural(YELLOW, 5), natural(GREEN, 2), natural(RED, 1)),
             // Horns, beak and claws
-            List.of(natural(BONE, 10), natural(SLATE, 6), natural(CHARCOAL, 5), natural(UMBER, 3), natural(IVORY, 3))));
+            List.of(natural(BONE, 10), natural(SLATE, 6), natural(CHARCOAL, 5), natural(UMBER, 3), natural(IVORY, 3))))
+            .hers(4, RUST, TAN, ORANGE, SAND, AMBER, DUNE, CRIMSON, BROWN, TEAL, GREY, YELLOW, CREAM, RED, CHESTNUT, BLUE, SLATE);
     }
 
     private static Map<String, HitRegion> hitRegions() {

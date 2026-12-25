@@ -118,7 +118,7 @@ public record DinosaurSpecies(String name, float walkStride, float runStride, fl
             return null;
         }
         Sexes.Look look = sexes.look(female);
-        return new SexShape(skeleton, look.sizes(), look.hidden(), sexes.look(!female).hidden(), look.shed() == null ? List.of() : look.shed().bones());
+        return new SexShape(skeleton, look.sizes(), look.sunken(), look.hidden(), sexes.look(!female).hidden(), look.shed() == null ? List.of() : look.shed().bones());
     }
 
     /** Without having one of them. Null if this is not a dinosaur. All of them are known once their attributes are registered. */

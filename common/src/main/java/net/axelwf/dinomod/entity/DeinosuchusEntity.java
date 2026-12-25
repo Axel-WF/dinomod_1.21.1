@@ -11,6 +11,7 @@ import java.util.stream.IntStream;
 import net.axelwf.dinomod.animation.NewbornShape;
 import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
+import net.axelwf.dinomod.entity.Sexes.Look;
 import net.axelwf.dinomod.entity.ai.AmbushGoal;
 import net.axelwf.dinomod.entity.ai.AttackOnSightGoal;
 import net.axelwf.dinomod.entity.ai.BaskGoal;
@@ -88,7 +89,8 @@ public class DeinosuchusEntity extends DinosaurEntity {
         new Mount("torso", new Vector3f(0.0F, 56.5F, -8.0F), 1.15F, RIDDEN_SPEED,
             new Mount.BiteArea(4.5F, 10.0F, 5.0F, 5.0F, 1.5F), LOW_BITE_HEIGHT, 3.8F, 15.0F),
         Attacks.BITES, null, null,
-        new Dive(new FreeMotion(10.0F, 16.0F, 3.0F, 6.0F, 9.0F, 4.0F, 65.0F, 45.0F), 10.0F, 0.8F, 2.0F, 8.2F, 3.6F, 3.0F, 1.15F, false), null, false, hitRegions(), newborn());
+        new Dive(new FreeMotion(10.0F, 16.0F, 3.0F, 6.0F, 9.0F, 4.0F, 65.0F, 45.0F), 10.0F, 0.8F, 2.0F, 8.2F, 3.6F, 3.0F, 1.15F, false), null, false, hitRegions(), newborn(),
+        Sexes.of(Look.SAME, Look.scaled(0.87)));
 
     private static final Grasp GRASP = new Grasp(1.2F / SCALE, 2.25F / SCALE, 5.0F, null, null,
         new Grasp.Jaws("head", "jaw", new Vector3f(0.0F, -4.9F, -71.5F), new Mount.BiteArea(5.2F, 9.4F, 3.2F, 4.6F, 1.0F), 8.0F, 2.5F, 1.5F, 5.0F, 14.0F, 400,

@@ -20,7 +20,7 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 | Attacks | `Attacks`, see [below](#attacks) | Triceratops, Utahraptor |
 | Eggs and incubating | `EggTraits` in `load`, with one of three sizes, or a `Gestation` if it lays none. Color region 2 is the belly and 3 the pattern, because the egg shows them | Triceratops |
 | Growing | growth minutes and the shape of its babies in `load`, see [BABY_GUIDE.md](BABY_GUIDE.md) | Utahraptor |
-| Males and females | `Sexes`, if they differ in more than the symbol | Megaloceros |
+| Males and females | `Sexes.of(male, female)` as the last argument of `load`: scale, sizes of bones, what one of them does not have. Health and damage follow the scale. Colors of their own: `.hers(region, ...)` behind the palette, or `.his` if it lists those of females | Triceratops, Tyrannosaurus |
 | Young, breeding and mutations | `EggTraits` if it lays eggs. A mammal ends its `Mammal` with `new Gestation(minutes, twins)`: 30 minutes for a small one, 45 for a medium one, 60 for a giant. Others without eggs pass the `Gestation` to `load` instead of the eggs. Breeding, birth, colors, the inventory and the command then work by themselves | Utahraptor, Mammoth, Megalodon |
 | Taming: egg layer | 0 meals in `load`, so it only comes from eggs | Compsognathus |
 | Taming: mammal | a `Mammal` instead of eggs and meals, `LostGoal`, social, `HurtByTargetGoal` and `JoinPackGoal`, so the grown ones defend their young. [Fed by hand](PROGRESSION.md#hand-feeding) | Smilodon |
@@ -82,7 +82,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `Hiding` | Staying hidden until prey is close: in the ground with the `BurrowGoal`, sneaking up on it with the `StalkGoal`, or in the water with the `AmbushGoal` | `hide()`, with a `Burrow`, a `Stalk` or a `Lurk` | Pulmonoscorpius; Smilodon; Deinosuchus |
 | `Noticing` | How close somebody who treads softly has to come until a wild one notices him. All goals that look for players, prey or danger ask it | `quietness()` | Smilodon, Deinosuchus |
 | `HandFeeding`, `LostGoal` | Winning over the wild young of mammals, and how those behave without their parents. With `atAnyAge` it works for grown ones too | `Mammal` in `load`, or `handTaming()` | Smilodon, Mammoth, Megaloceros, Doedicurus; Dodo and all `SimpleAnimals` |
-| `Sexes`, `Dimorphism` | How males and females look, how strong they are and how they attack. `Dimorphism` is asked by growing, stamina, attacks, charging and hit boxes, so nobody else has to know about it | last argument of `load` | Megaloceros, Pachycephalosaurus, Quetzalcoatlus, Aurochs |
+| `Sexes`, `Dimorphism` | How males and females look, how strong they are and how they attack. `Dimorphism` is asked by growing, stamina, attacks, charging and hit boxes, so nobody else has to know about it | last argument of `load`, a `Look` for each. Ask `DinosaurEntity.strength()` and not `growth().strength()` for how strong one is | nearly everybody |
 | `Shedding` | Losing something and growing it back | `Shed` in a `Look` of `Sexes` | Megaloceros stag |
 | `Overlay` | A picture over the skin under a condition | in `DinoModClient` | Megaloceros: spots, velvet |
 | `RearguardGoal`, `DefendYoungGoal` | For a herd that runs: one covers it, and some fight for the young | when he is brave, how close is too close | Megaloceros |
@@ -121,7 +121,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `Bleeding` | Wounds that go on bleeding | called in `afterStrike` | Allosaurus, Smilodon |
 | `CuriousGoal`, `GawkGoal`, `StumbleGoal`, `NightRestGoal`, `SitDownGoal`, `PeckGoal`, `ComeForFoodGoal`, `CirclingPanicGoal` | What small peaceful ones do all day, see [the next remade animal](#the-next-remade-animal) | how fast, and how often | Dodo; `SimpleAnimals` the plain ones |
 | `SimpleAnimal`, `SimpleAnimalEntity` | A whole animal as data, see [the next remade animal](#the-next-remade-animal) | an entry in `SimpleAnimals` | Aurochs and ten small ones |
-| `ColorPalette` | Colors in the wild: each region on its own, in sets (`oneOf`), with other ones for males (`bySex`), or where it snows (`inSnow`) | in `load` | everybody; most; Aurochs; Nuralagus |
+| `ColorPalette` | Colors in the wild: each region on its own, in sets (`oneOf`), or where it snows (`inSnow`). `ColorPairs` knows what a color is on the other sex, and is only asked when an animal is made or its sex changes | in `load` | everybody; most; Nuralagus; those with `hers` or `his` |
 | `SwimRoute`, `ShoalGoal`, `RiverbedGoal`, `SipGoal` | Where a swimmer goes without a reason, swimming as one, resting on the bottom, and what small ones eat in the water | distances, water above and below | Megalodon; Leptolepis; Diplocaulus |
 | `ToolRecipe` | A recipe in which a tool stays in the grid and wears | `"type": "dinomod:shapeless_with_tool"` | String from wool |
 | `Breeding`, `Offspring`, `Delivery` | Finding a mate, then an egg (`Laying`) or a pregnancy (`Carrying`) | `EggTraits` or `Gestation` | everybody |
@@ -198,7 +198,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 ## Attacks
 
 - `Attacks` says what a species does on the ground, and both riders and `HuntGoal` use it. A new move is a new `DinosaurAction` with the ticks in which it hurts, plus one line in `Attacks`.
-- Young ones do not do everything. `DinosaurAction.from` has to know a new move that is not an attack, and fixed damage has to be multiplied with `growth().strength()`.
+- Young ones do not do everything. `DinosaurAction.from` has to know a new move that is not an attack, and fixed damage has to be multiplied with `might().damage()`, which knows its age, its sex and the config.
 - **New actions and colors go at the end of their enum.** Clients and servers exchange the position in the list.
 - `DinosaurAction.strikesWith` says which regions hurt during an attack: head and horns, only the front legs for a stomp, and only the tail for a whip. Add a line there for anything new.
 - A tail is too fast to check what it touches in every tick, so `Attacks.Whip` also has a box behind him, which counts with and without a rider.

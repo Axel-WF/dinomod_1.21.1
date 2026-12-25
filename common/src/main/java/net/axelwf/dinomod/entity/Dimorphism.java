@@ -7,25 +7,33 @@ import java.util.stream.Stream;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.animation.SexShape;
 import net.minecraft.core.Holder;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import org.jetbrains.annotations.Nullable;
 
 /** What being male or female changes about one dinosaur: its shape, its attributes and how it fights. Nothing for a species without {@link Sexes}. */
 public final class Dimorphism {
     private static final ResourceLocation MODIFIER = DinoMod.id("sex");
+    private static final String MOST_HEALTH_TAG = "MostHealth";
+    /** Vanilla's. */
+    private static final String HEALTH_TAG = "Health";
 
     private final DinosaurEntity dinosaur;
     private final @Nullable Sexes sexes;
     private final float @Nullable [] sizes;
+    private final float @Nullable [] sunken;
 
     Dimorphism(DinosaurEntity dinosaur, DinosaurSpecies species) {
         this.dinosaur = dinosaur;
         this.sexes = species.sexes();
         this.sizes = sexes == null ? null : new float[species.skeleton().bones().size()];
+        this.sunken = sexes == null ? null : new float[sizes.length];
     }
 
     /** Whether anybody can see what it is once it is grown. */
@@ -54,7 +62,7 @@ public final class Dimorphism {
 
     Attacks attacks(Attacks usual) {
         Sexes.Look look = look();
-        return look == null ? usual : isArmed() ? look.attacks() : look.shed().without();
+        return look == null ? usual : !isArmed() ? look.shed().without() : look.attacks() == null ? usual : look.attacks();
     }
 
     boolean charges() {
@@ -74,24 +82,54 @@ public final class Dimorphism {
             return null;
         }
         SexShape shape = dinosaur.isFemale() ? dinosaur.species().female() : dinosaur.species().male();
-        shape.fill(sizes, maturity(), dinosaur.shedding().size());
+        shape.fill(sizes, sunken, maturity(), dinosaur.shedding().size());
         return sizes;
     }
 
-    /** The young of both have the attributes of a female, and grow into their own. Runs on the server. */
+    /** By how many pixels each bone is lowered, or null. Filled by {@link #shape}. */
+    float @Nullable [] sunken() {
+        return sunken;
+    }
+
+    /** What it has of the strength of the stronger sex. */
+    float strength() {
+        return sexes == null ? 1.0F : (float) factor(Attributes.MAX_HEALTH);
+    }
+
+    /** The young of both have the attributes of a female, and grow into their own. */
+    private double factor(Holder<Attribute> attribute) {
+        return Mth.lerp(maturity(), sexes.female().attributes().getOrDefault(attribute, 1.0), look().attributes().getOrDefault(attribute, 1.0));
+    }
+
+    /** Runs on the server. */
     void apply() {
         if (sexes == null) {
             return;
         }
-        Map<Holder<Attribute>, Double> own = look().attributes();
-        Map<Holder<Attribute>, Double> young = sexes.female().attributes();
         Set<Holder<Attribute>> all = Stream.of(sexes.male(), sexes.female()).flatMap(look -> look.attributes().keySet().stream()).collect(Collectors.toSet());
         for (Holder<Attribute> attribute : all) {
             AttributeInstance instance = dinosaur.getAttribute(attribute);
             if (instance != null) {
-                double factor = Mth.lerp(maturity(), young.getOrDefault(attribute, 1.0), own.getOrDefault(attribute, 1.0));
-                instance.addOrUpdateTransientModifier(new AttributeModifier(MODIFIER, factor - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+                instance.addOrUpdateTransientModifier(new AttributeModifier(MODIFIER, factor(attribute) - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
             }
+        }
+    }
+
+    void save(CompoundTag tag) {
+        tag.putFloat(MOST_HEALTH_TAG, dinosaur.getMaxHealth());
+    }
+
+    /** Has to run once it has its size. It stays as hurt as it was, also when its species has got other numbers since. */
+    void load(CompoundTag tag) {
+        if (!tag.contains(HEALTH_TAG, Tag.TAG_ANY_NUMERIC)) {
+            return;
+        }
+        float health = tag.getFloat(HEALTH_TAG);
+        float most = dinosaur.getMaxHealth();
+        // Those from before this was saved had the health of the stronger sex.
+        float before = tag.contains(MOST_HEALTH_TAG) ? tag.getFloat(MOST_HEALTH_TAG) : health == most ? most : most / strength();
+        if (before != most) {
+            dinosaur.setHealth(health * most / before);
         }
     }
 }

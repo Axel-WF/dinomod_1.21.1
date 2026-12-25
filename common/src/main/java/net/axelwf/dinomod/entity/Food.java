@@ -94,7 +94,7 @@ public final class Food {
     }
 
     public float max() {
-        return base * dinosaur.growth().strength();
+        return base * dinosaur.strength();
     }
 
     /** From 0 for starving to 1. Known on every side. */

@@ -9,6 +9,7 @@ import java.util.Map;
 import net.axelwf.dinomod.animation.NewbornShape;
 import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
+import net.axelwf.dinomod.entity.Sexes.Look;
 import net.axelwf.dinomod.entity.ai.AlarmGoal;
 import net.axelwf.dinomod.entity.ai.FleeGoal;
 import net.axelwf.dinomod.entity.ai.FollowGoal;
@@ -59,7 +60,8 @@ public class ParasaurolophusEntity extends DinosaurEntity {
         Attacks.stomps(new Mount.BiteArea(1.5F / SCALE, 6.2F / SCALE, 5.0F / SCALE, 2.5F / SCALE, 1.5F / SCALE)), null, null, null, null, true, hitRegions(),
         // His shoulders are lower than his hips, so his arms are a bit shorter than his legs to keep his back level.
         new NewbornShape.Parts(Map.of("head", 1.4F, "eye", 1.75F, "eyelid", 1.75F, "crest_1", 1.2F, "crest_2", 1.0F, "crest_3", 0.55F,
-            "neck_lower", 0.85F, "thigh", 0.8F, "arm", 0.762F, "tail_1", 0.75F)));
+            "neck_lower", 0.85F, "thigh", 0.8F, "arm", 0.762F, "tail_1", 0.75F)),
+        Sexes.of(Look.SAME, Look.scaled(0.93).without("crest_4").sizes(Map.of("crest_3", 0.8F))));
 
     public ParasaurolophusEntity(EntityType<? extends ParasaurolophusEntity> type, Level level) {
         super(type, level, SPECIES);
@@ -92,7 +94,8 @@ public class ParasaurolophusEntity extends DinosaurEntity {
             // Eyes
             List.of(natural(AMBER, 10), natural(YELLOW, 6), natural(GREEN, 2), natural(RED, 1)),
             // Bill and hooves
-            List.of(natural(CHARCOAL, 10), natural(SLATE, 6), natural(UMBER, 5), natural(BONE, 2))));
+            List.of(natural(CHARCOAL, 10), natural(SLATE, 6), natural(UMBER, 5), natural(BONE, 2))))
+            .hers(4, ORANGE, CHESTNUT, RUST, WALNUT, RED, BROWN, GOLD, OLIVE, CRIMSON, UMBER, TEAL, SLATE, BLUE, GREY);
     }
 
     private static Map<String, HitRegion> hitRegions() {

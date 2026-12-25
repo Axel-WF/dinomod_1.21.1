@@ -9,6 +9,7 @@ import java.util.Map;
 import net.axelwf.dinomod.animation.NewbornShape;
 import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
+import net.axelwf.dinomod.entity.Sexes.Look;
 import net.axelwf.dinomod.entity.ai.AttackOnSightGoal;
 import net.axelwf.dinomod.entity.ai.FleeGoal;
 import net.axelwf.dinomod.entity.ai.FollowGoal;
@@ -43,7 +44,8 @@ public class TyrannosaurusEntity extends DinosaurEntity {
         new Physique(1.25F, 1.25F, 3.0F, 0.6F, 0.5F, 12.0F, 1.0F, 114.0F / 16.0F, 0.13F, 0.0F, 200, true, new Physique.Agility(6.0F, 1.5F, 0.025F, 0.05F)), sounds(),
         new Mount("torso", new Vector3f(0.0F, 138.93F, -26.0F), 1.2F, RUN_SPEED,
             new Mount.BiteArea(1.5F, 10.5F, 7.0F, 7.0F, 2.0F), LOW_BITE_HEIGHT, 3.5F, 14.0F), Attacks.BITES, null, null, null, null, false, hitRegions(),
-        new NewbornShape.Parts(Map.of("head", 1.4F, "neck_lower", 0.85F, "thigh", 0.8F, "arm", 0.8F, "tail_1", 0.75F)));
+        new NewbornShape.Parts(Map.of("head", 1.4F, "neck_lower", 0.85F, "thigh", 0.8F, "arm", 0.8F, "tail_1", 0.75F)),
+        Sexes.of(Look.scaled(0.9).sizes(Map.of("neck_lower", 0.95F, "head", 0.93F)), Look.SAME));
 
     public TyrannosaurusEntity(EntityType<? extends TyrannosaurusEntity> type, Level level) {
         super(type, level, SPECIES);
@@ -75,7 +77,9 @@ public class TyrannosaurusEntity extends DinosaurEntity {
             // Eyes
             List.of(natural(AMBER, 10), natural(YELLOW, 6), natural(GREEN, 3), natural(RED, 1), natural(BLUE, 1)),
             // Claws and teeth
-            List.of(natural(IVORY, 12), natural(BONE, 6), natural(GREY, 3), natural(CHARCOAL, 1))));
+            List.of(natural(IVORY, 12), natural(BONE, 6), natural(GREY, 3), natural(CHARCOAL, 1))))
+            .his(3, SOOT, RUST, UMBER, CHESTNUT, CHARCOAL, CRIMSON, RUST, ORANGE, FOREST, TEAL, ORANGE, AMBER, WHITE, WHITE)
+            .his(4, BONE, ORANGE, UMBER, RED, CHARCOAL, CORAL, RUST, AMBER, GOLD, YELLOW, RED, CRIMSON);
     }
 
     private static Map<String, HitRegion> hitRegions() {

@@ -2,11 +2,9 @@ package net.axelwf.dinomod.roster;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import net.axelwf.dinomod.egg.DinosaurEgg;
-import net.axelwf.dinomod.entity.ColorPalette;
 import net.axelwf.dinomod.entity.DinosaurColor;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.minecraft.core.UUIDUtil;
@@ -37,12 +35,6 @@ public record Member(UUID id, UUID owner, EntityType<?> species, Map<Integer, Di
 
     /** @param dinosaur a tame one */
     public static Member of(DinosaurEntity dinosaur) {
-        Map<Integer, DinosaurColor> colors = new HashMap<>();
-        for (int region = 1; region <= ColorPalette.REGIONS; region++) {
-            if (dinosaur.palette().uses(region)) {
-                colors.put(region, dinosaur.color(region));
-            }
-        }
-        return new Member(dinosaur.getUUID(), dinosaur.getOwnerUUID(), dinosaur.getType(), colors, dinosaur.growth().share(), dinosaur.isFemale(), dinosaur.getName());
+        return new Member(dinosaur.getUUID(), dinosaur.getOwnerUUID(), dinosaur.getType(), dinosaur.colors(), dinosaur.growth().share(), dinosaur.isFemale(), dinosaur.getName());
     }
 }

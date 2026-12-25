@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 import net.axelwf.dinomod.animation.NewbornShape;
 import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
+import net.axelwf.dinomod.entity.Sexes.Look;
 import net.axelwf.dinomod.entity.ai.HuntGoal;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -70,16 +71,18 @@ public final class SimpleAnimals {
             .young(new Gestation(45, 0.05F), 60, 0.34F / cow,
                 new NewbornShape.Parts(Map.of("head", 1.22F, "ear", 1.5F, "eye", 1.75F, "eyelid", 1.75F, "neck_lower", 0.86F, "horn_1", 0.22F, "thigh", 1.06F, "arm", 1.077F, "tail_1", 0.78F)))
             .trusts(5, 60)
-            // Coat, muzzle, dark parts, stripe on the back, eyes, hoofs. The cow's first.
-            .colors(ColorPalette.bySex(List.of(
-                natural(new ColorPalette.Pair(look(RUST, CREAM, UMBER, TAN, WALNUT, BASALT), look(CHARCOAL, ASH, BLACK, DUNE, WALNUT, BASALT)), 50),
-                natural(new ColorPalette.Pair(look(CHESTNUT, DUNE, UMBER, DUNE, WALNUT, BASALT), look(UMBER, DUNE, BLACK, FAWN, WALNUT, BASALT)), 30),
-                natural(new ColorPalette.Pair(look(FAWN, IVORY, BROWN, CREAM, WALNUT, BASALT), look(WALNUT, DUNE, BLACK, DUNE, WALNUT, BASALT)), 16),
-                natural(new ColorPalette.Pair(look(IVORY, UMBER, DUNE, IVORY, WALNUT, BASALT), look(WHITE, CHARCOAL, ASH, WHITE, WALNUT, BASALT)), 4))))
-            .sexes(new Sexes(
-                new Sexes.Look(Map.of(), 1.0F, List.of("udder"), Map.of(), Attacks.UPPERCUTS, false, null),
-                new Sexes.Look(Map.of(Attributes.SCALE, (double) (cow / scale), Attributes.MAX_HEALTH, 0.8, Attributes.ATTACK_DAMAGE, 0.7), 1.0F, List.of("hump"),
-                    Map.of("neck_lower", 0.92F, "head", 0.93F, "horn_1", 0.68F), Attacks.UPPERCUTS, false, null), 0.5F))
+            // Coat, muzzle, dark parts, stripe on the back, eyes, hoofs. Those of the cows, and what the bulls have instead.
+            .colors(ColorPalette.oneOf(List.of(
+                natural(look(RUST, CREAM, UMBER, TAN, WALNUT, BASALT), 50),
+                natural(look(CHESTNUT, DUNE, UMBER, DUNE, WALNUT, BASALT), 30),
+                natural(look(FAWN, IVORY, BROWN, CREAM, WALNUT, BASALT), 16),
+                natural(look(IVORY, UMBER, DUNE, IVORY, WALNUT, BASALT), 4)))
+                .his(1, RUST, CHARCOAL, CHESTNUT, UMBER, FAWN, WALNUT, IVORY, WHITE)
+                .his(2, CREAM, ASH, DUNE, DUNE, IVORY, CREAM, UMBER, CHARCOAL)
+                .his(3, UMBER, BLACK, BROWN, SOOT, DUNE, ASH)
+                .his(4, TAN, DUNE, DUNE, FAWN, CREAM, SAND, IVORY, WHITE))
+            .sexes(Sexes.of(Look.SAME.without("udder"),
+                Look.scaled(cow / scale).with(Attributes.MAX_HEALTH, 0.8).with(Attributes.ATTACK_DAMAGE, 0.7).without("hump").sizes(Map.of("neck_lower", 0.92F, "head", 0.93F, "horn_1", 0.68F))))
             .hits(HitRegion.HORN, "horn_*")
             .sounds(new DinosaurSounds(
                 new Sound(SoundEvents.COW_STEP, 0.3F, 0.8F),
@@ -158,7 +161,8 @@ public final class SimpleAnimals {
                 natural(look(GREEN, CREAM, FOREST, ORANGE, YELLOW), 45),
                 natural(look(MOSS, CREAM, SOOT, RUST, AMBER), 30),
                 natural(look(BROWN, TAN, UMBER, GOLD, AMBER), 20),
-                natural(look(TEAL, CREAM, NAVY, CORAL, ORANGE), 5))))
+                natural(look(TEAL, CREAM, NAVY, CORAL, ORANGE), 5))).hers(4, ORANGE, OLIVE, RUST, WALNUT, GOLD, TAN, CORAL, STEEL))
+            .sexes(Sexes.of(Look.SAME, Look.scaled(0.92).sizes(Map.of("crest", 0.55F))))
             .sounds(SoundEvents.CHICKEN_STEP, new SimpleAnimal.Voice(SoundEvents.TURTLE_AMBIENT_LAND, SoundEvents.TURTLE_HURT, SoundEvents.TURTLE_DEATH, 1.7F))
             .spawnEgg(0x3F7A2E, 0xC8602A)
             .build();
@@ -180,6 +184,7 @@ public final class SimpleAnimals {
                 natural(look(FAWN, IVORY, WALNUT, UMBER, AMBER), 30),
                 natural(look(RUST, DUNE, UMBER, CHARCOAL, HONEY), 20),
                 natural(look(GREY, ASH, CHARCOAL, CHARCOAL, RUST), 5))))
+            .sexes(Sexes.of(Look.SAME, Look.scaled(0.93).sizes(Map.of("tusk", 0.6F))))
             .hits(HitRegion.HEAD, "snout", "beak")
             .hits(HitRegion.HORN, "tusk")
             .fights(Attacks.uppercuts(0.15F), new SimpleAnimal.Fight(3.0, new HuntGoal.Reach(0.4F, 1.9F), 1.2F))
@@ -226,6 +231,7 @@ public final class SimpleAnimals {
                 natural(look(SLATE, WHITE, CHARCOAL, ASH, AMBER), 25),
                 natural(look(TAN, IVORY, WALNUT, IVORY, AMBER), 20),
                 natural(look(UMBER, TAN, BLACK, WALNUT, HONEY), 15))))
+            .sexes(Sexes.of(Look.SAME, Look.scaled(0.9).sizes(Map.of("horn", 0.6F))))
             .hits(HitRegion.HORN, "horn*")
             .gives(Harvest.ofWool(1, 3, 10 * 60 * 20, 4))
             .sounds(SoundEvents.GOAT_STEP, new SimpleAnimal.Voice(SoundEvents.GOAT_AMBIENT, SoundEvents.GOAT_HURT, SoundEvents.GOAT_DEATH, 1.1F))

@@ -323,6 +323,7 @@ public final class RosterScreen extends AbstractContainerScreen<RosterMenu> {
             if (!(member.species().create(level) instanceof DinosaurEntity dinosaur)) {
                 return new Picture(member, null);
             }
+            dinosaur.setFemale(member.female());
             member.colors().forEach(dinosaur::setColor);
             dinosaur.growth().set(member.grown());
             dinosaur.setYRot(YAW);

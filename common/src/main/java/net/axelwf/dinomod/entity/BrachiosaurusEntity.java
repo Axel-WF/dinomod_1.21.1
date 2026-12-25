@@ -11,6 +11,7 @@ import java.util.stream.IntStream;
 import net.axelwf.dinomod.animation.NewbornShape;
 import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
+import net.axelwf.dinomod.entity.Sexes.Look;
 import net.axelwf.dinomod.entity.ai.BlowGoal;
 import net.axelwf.dinomod.entity.ai.BrowseGoal;
 import net.axelwf.dinomod.entity.ai.FleeGoal;
@@ -58,7 +59,8 @@ public class BrachiosaurusEntity extends DinosaurEntity {
         new Mount("torso", List.of(seat(23, -28), seat(-23, -28), seat(23, -4), seat(-23, -4)), 1.15F, RUN_SPEED,
             new Mount.BiteArea(9.0F, 18.5F, 20.0F, 6.0F, 2.0F), BLOW_HEIGHT, 6.0F, 16.0F),
         new Attacks(DinosaurAction.NECK_SWEEP_LEFT, DinosaurAction.NECK_SWEEP_LEFT, DinosaurAction.NECK_SWEEP_LEFT, 0.0F, null), null, null, null, null, true, hitRegions(),
-        new NewbornShape.Parts(Map.of("head", 2.3F, "eye", 3.0F, "eyelid", 3.0F, "neck_lower", 0.62F, "thigh", 0.66F, "arm", 0.706F, "hand", 0.8F, "foot", 0.8F, "tail_1", 0.62F)));
+        new NewbornShape.Parts(Map.of("head", 2.3F, "eye", 3.0F, "eyelid", 3.0F, "neck_lower", 0.62F, "thigh", 0.66F, "arm", 0.706F, "hand", 0.8F, "foot", 0.8F, "tail_1", 0.62F)),
+        Sexes.of(Look.SAME, Look.scaled(0.95).sizes(Map.of("crest", 0.8F))));
 
     private static final Browse BROWSE = Browse.of(SPECIES, NECK, new Vector3f(0.0F, -8.0F, -42.0F), 10.0F, 5);
 
@@ -110,7 +112,8 @@ public class BrachiosaurusEntity extends DinosaurEntity {
             natural(look(BROWN, TAN, WALNUT, ORANGE, AMBER, BONE), 5),
             natural(look(SLATE, GREY, CHARCOAL, TEAL, AMBER, BONE), 4),
             natural(look(OLIVE, CREAM, BASALT, GOLD, AMBER, BONE), 4),
-            natural(look(DUNE, IVORY, TAN, TEAL, HONEY, CREAM), 1)));
+            natural(look(DUNE, IVORY, TAN, TEAL, HONEY, CREAM), 1)))
+            .hers(4, TEAL, BASALT, ORANGE, CHESTNUT, GOLD, SAND);
     }
 
     private static Map<String, HitRegion> hitRegions() {

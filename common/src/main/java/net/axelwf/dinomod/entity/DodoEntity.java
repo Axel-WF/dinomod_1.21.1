@@ -11,6 +11,7 @@ import java.util.stream.Stream;
 import net.axelwf.dinomod.animation.NewbornShape;
 import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
+import net.axelwf.dinomod.entity.Sexes.Look;
 import net.axelwf.dinomod.entity.ai.CirclingPanicGoal;
 import net.axelwf.dinomod.entity.ai.CuriousGoal;
 import net.axelwf.dinomod.entity.ai.ComeForFoodGoal;
@@ -69,7 +70,8 @@ public class DodoEntity extends DinosaurEntity {
     public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("dodo", 1.0F, 1.43F, 1.2F, 20.0F, 60.0F, 1.0F, 20, new EggTraits(EggTraits.Size.SMALL, 15, 45.0F, 0.7F), 0, naturalColors(),
         new Physique(0.21F, 0.35F, 0.92F, 0.15F, 0.4F, 0.0F, 0.35F / SCALE, 10.0F / 16.0F, 0.12F, 0.0F, 8, false, new Physique.Agility(14.0F, 5.0F, 0.1F, 0.15F)), sounds(),
         Mount.none("body", RUN_SPEED), Attacks.NONE, null, null, null, null, true, hitRegions(),
-        new NewbornShape.Parts(Map.of("head", 1.5F, "eye", 1.62F, "eyelid", 1.62F, "beak", 1.15F, "jaw", 1.15F, "neck_lower", 0.8F, "wing", 0.75F, "thigh", 0.8F, "tail", 0.5F)));
+        new NewbornShape.Parts(Map.of("head", 1.5F, "eye", 1.62F, "eyelid", 1.62F, "beak", 1.15F, "jaw", 1.15F, "neck_lower", 0.8F, "wing", 0.75F, "thigh", 0.8F, "tail", 0.5F)),
+        Sexes.of(Look.SAME, Look.scaled(0.92).sizes(Map.of("beak", 0.85F, "jaw", 0.85F, "tail", 0.75F))));
 
     private static final HandTaming HAND_TAMING = new HandTaming(3, 20 * 20, true, new Sound(SoundEvents.CHICKEN_AMBIENT, 0.8F, 1.1F));
     private static final FoodEggs FOOD_EGGS = new FoodEggs(ModItems.DODO_EGG, 5 * 60 * 20, 10 * 60 * 20, SoundEvents.CHICKEN_EGG);

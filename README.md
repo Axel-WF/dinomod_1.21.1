@@ -98,7 +98,7 @@ Sources live in `blockbench/` as Bedrock Entity projects.
   - `Charge`: how it runs things over, see [Charging](#charging). `null` if it does not.
   - `social`: whether it lives in packs or herds, which fight together.
   - `Mammal`: how its young are [won over by hand](#feeding-by-hand), instead of eggs.
-  - `Sexes`: how males and females differ, if more than a symbol tells them apart, like on a [Megaloceros](#giant-deer), a [Pachycephalosaurus](#hot-heads) or a [Quetzalcoatlus](#the-flying-truck).
+  - `Sexes`: how males and females differ, if more than a symbol tells them apart, see [below](#males-and-females).
 - What only some can do is a method of the entity class that returns their numbers, `null` for everybody else:
   - `hold()`: what it can [hold](#pouncing-and-packs), how long, and when that hurts (`Hold`, `Holding`).
   - `grasp()`: what it takes hold of and [carries](#carrying) (`Grasp`, `Grasping`).
@@ -146,7 +146,7 @@ Every dinosaur has up to six color regions. Paint the texture in full color, and
 - For the Pulmonoscorpius: 1 armor, 2 underside, 3 plates on the back, 4 bands and spikes, 5 eyes, 6 claws and needle. The same goes for its colors: night blue with teal, pale sand in about one of four, brown in one of seven, and seldom black with red. Region 3 glows in the dark.
 - For the Compsognathus: 1 coat, 2 face and belly, 3 mask, tip of the tail and fringe, 4 patch on flanks and arms, 5 eyes, 6 snout, legs and claws. Brown, grey or olive, each with the patches that stand out on it.
 - For the Dodo: 1 plumage, 2 belly, 3 pattern, 4 beak and legs, 5 eyes. Brown in six of ten, otherwise grey, and seldom white, always as a set.
-- For the other [small animals](#small-animals) the comment above their colors in `SimpleAnimals` says what each region is. Their colors come in sets as well. A bull of the Aurochs has other colors than a cow (`ColorPalette.bySex`): everybody has and inherits those of a cow, and the palette says what each of them looks like on a bull. Where it snows, the Nuralagus is white (`inSnow`).
+- For the other [small animals](#small-animals) the comment above their colors in `SimpleAnimals` says what each region is. Their colors come in sets as well. Where it snows, the Nuralagus is white (`inSnow`).
 - For the Smilodon: 1 coat, 2 belly, face and inner legs, 3 spots, 4 mane and tip of the tail, 5 eyes, 6 teeth and claws. Its colors come in sets as well: fawn in nearly half of them, grey in one of five, red-brown in one of six, sandy in one of ten, and seldom white or nearly black.
 - For the Deinosuchus: 1 upper coat, 2 belly, 3 bands, 4 plates, 5 eyes, 6 claws. Its colors come in sets: mud-brown in half of them, olive in one of five, green in one of eight, nearly black in one of eight, and seldom sand.
 - For the Mammoth: 1 long hair, 2 chin, inner legs and shorn skin, 3 dark strands, 4 mane, hump and crown, 5 eyes, 6 toenails. Brown in nearly half of them, red-brown in a quarter, dark in one of five and seldom blond, always as a set. The tusks belong to no region and stay ivory.
@@ -340,6 +340,32 @@ The Smilodon, the Mammoth, the Megaloceros, the Doedicurus and the Megalodon lay
 - Then she needs a break, half as long as she carried it.
 - `/gamerule dinomodHatchingSpeed <percent>` counts here as well, and `dinomodBreedingSpeed` for the break. `/dinomod pregnancy set <targets> <percent>` makes her pregnant, and 100 is birth.
 - Everything about finding a mate is in `Breeding`. What comes after that is a `Delivery`: `Laying` for eggs, `Carrying` for these. A species only gives a `Gestation(minutes, twins)`.
+
+## Males and females
+
+Every animal is one or the other, and most look different once they are grown. The difference starts to show when they are half grown, their colors from the start. The name of such a one ends with ♂ or ♀.
+
+| | The male | The female |
+|---|---|---|
+| Tyrannosaurus | A tenth smaller, with colored stripes and brows | The bigger and stronger one, dull stripes |
+| Megalodon, Chimerarachne, Pulmonoscorpius | Clearly smaller. The spider has thicker feelers | Bigger |
+| Pteranodon | Long crest in bright colors | A fifth smaller, with a stub |
+| Triceratops | Long horns, colored frill | Shorter horns, a smaller, pale frill |
+| Spinosaurus | High, colored sail | Low, brown sail |
+| Parasaurolophus, Geiseltaliellus, Brachiosaurus | Long or high crest in bright colors | Short, dull crest |
+| Stegosaurus | Big, colored plates | Smaller, brown plates |
+| Allosaurus | Red horns over the eyes | Small, brown ones |
+| Utahraptor | Bigger crest, bright feathers on head, arms and tail | In camouflage, just as big |
+| Compsognathus | Bright patch | Dull patch, a bit smaller |
+| Mammoth, Lystrosaurus, Myotragus, Smilodon | Long tusks, horns or sabers, a cheek ruff on the cat | Smaller, with short ones |
+| Ankylosaurus, Doedicurus | Big club | Smaller club |
+| Argentavis, Dodo, Deinosuchus | Bigger, with more mane or beak | A bit smaller |
+| [Megaloceros](#giant-deer), [Pachycephalosaurus](#hot-heads), [Quetzalcoatlus](#the-flying-truck), [Aurochs](#small-animals) | Antlers, dome, crest or hump | Without, and smaller |
+
+- **The bigger one is the stronger one:** the smaller sex has as much less health, damage, stomach and resistance to torpor as it is smaller, mostly a tenth. The numbers in this file are those of the bigger one.
+- **Colors come in pairs** (`ColorPalette.hers` and `his`). An animal gets those of its sex once, and keeps them as its own. A son who inherits the color of his mother gets the one that a male has instead, and the other way round. Mutated colors look the same on both.
+- `/dinomod sex <targets> male` or `female` changes everything, also the colors.
+- Animals from before this keep the colors they had.
 
 ## Growing
 

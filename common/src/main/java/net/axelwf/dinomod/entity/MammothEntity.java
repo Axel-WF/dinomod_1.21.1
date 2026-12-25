@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.stream.IntStream;
 import net.axelwf.dinomod.animation.NewbornShape;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
+import net.axelwf.dinomod.entity.Sexes.Look;
 import net.axelwf.dinomod.entity.ai.FleeGoal;
 import net.axelwf.dinomod.entity.ai.FollowGoal;
 import net.axelwf.dinomod.entity.ai.GrabGoal;
@@ -67,7 +68,8 @@ public class MammothEntity extends DinosaurEntity {
         new Mount("torso", List.of(new Vector3f(0.0F, 91.7F, -9.0F), new Vector3f(0.0F, 91.7F, 13.0F)), 1.35F, RUN_SPEED,
             new Mount.BiteArea(2.0F, 9.0F, 5.5F, 8.0F, 2.0F), LOW_ATTACK_HEIGHT, 3.2F, 14.0F), Attacks.UPPERCUTS, null, null, null, null, true, hitRegions(),
         new NewbornShape.Parts(Map.ofEntries(Map.entry("head", 1.55F), Map.entry("eye", 2.9F), Map.entry("eyelid", 2.9F), Map.entry("ear", 2.1F), Map.entry("neck_lower", 0.85F),
-            Map.entry("trunk_1", 0.85F), Map.entry("tusk_1", 0.3F), Map.entry("thigh", 0.74F), Map.entry("arm", 0.763F), Map.entry("tail_1", 0.65F), Map.entry("hair_belly", 0.75F))));
+            Map.entry("trunk_1", 0.85F), Map.entry("tusk_1", 0.3F), Map.entry("thigh", 0.74F), Map.entry("arm", 0.763F), Map.entry("tail_1", 0.65F), Map.entry("hair_belly", 0.75F))),
+        Sexes.of(Look.SAME, Look.scaled(0.87).sizes(Map.of("tusk_1", 0.6F))));
 
     private static final Grasp GRASP = new Grasp(1.0F, 2.0F, 2.0F, null,
         new Grasp.Trunk("trunk_6", new Vector3f(-7.1F, -6.0F, 2.5F), 5.0F, 1.0F, 20, 5 * 20, 12.0F, 1.2F, 0.7F));

@@ -203,7 +203,7 @@ public final class Striking {
         }
         dinosaur.setLastHurtMob(target);
         dinosaur.playSound(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 2.0F, 0.5F);
-        double weight = (1.0 - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)) * share * dinosaur.growth().strength();
+        double weight = (1.0 - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)) * share * dinosaur.strength();
         target.setDeltaMovement(target.getDeltaMovement().scale(0.5).add(way.scale(blow.push() * weight)).add(0.0, blow.lift() * weight, 0.0));
         target.hurtMarked = !(target instanceof Player player && player.getAbilities().flying);
         dinosaur.concuss(target, damage);

@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import net.axelwf.dinomod.animation.NewbornShape;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
+import net.axelwf.dinomod.entity.Sexes.Look;
 import net.axelwf.dinomod.entity.ai.AlarmGoal;
 import net.axelwf.dinomod.entity.ai.ChargeGoal;
 import net.axelwf.dinomod.entity.ai.DefendYoungGoal;
@@ -77,14 +78,12 @@ public class MegalocerosEntity extends DinosaurEntity {
     private static final Mammal MAMMAL = new Mammal(6, 2 * 60 * 20, 2, new Sound(SoundEvents.GOAT_AMBIENT, 1.2F, 1.3F), new Gestation(45, 0.05F));
     /** The hind and a stag without antlers rear up and kick with their front hoofs. */
     private static final Attacks KICKS = new Attacks(DinosaurAction.STOMP, DinosaurAction.STOMP, DinosaurAction.STOMP, 0.3F, null);
-    private static final Sexes SEXES = new Sexes(
-        new Sexes.Look(Map.of(), 1.0F, List.of(), Map.of(), Attacks.UPPERCUTS, true,
-            new Shed(List.of("antler_right_", "antler_left_"), 3 * GAME_DAY, GAME_DAY, () -> ModItems.MEGALOCEROS_ANTLER.get(),
-                List.of(new Vector3f(-30.0F, 6.0F, -52.0F), new Vector3f(30.0F, 5.0F, -65.0F)), KICKS)),
+    private static final Sexes SEXES = Sexes.of(
+        Look.SAME.shedding(new Shed(List.of("antler_right_", "antler_left_"), 3 * GAME_DAY, GAME_DAY, () -> ModItems.MEGALOCEROS_ANTLER.get(),
+            List.of(new Vector3f(-30.0F, 6.0F, -52.0F), new Vector3f(30.0F, 5.0F, -65.0F)), KICKS)),
         // Smaller, but a little faster and with more breath.
-        new Sexes.Look(Map.of(Attributes.SCALE, HIND_SCALE, Attributes.MAX_HEALTH, 0.85, Attributes.ATTACK_DAMAGE, 0.7, Attributes.MOVEMENT_SPEED, 1.015), 1.25F,
-            List.of("antler", "mane_"), Map.of("neck_lower", 0.96F, "neck_upper", 0.94F, "head", 0.92F, "ear", 1.16F, "eye", 1.08F, "eyelid", 1.08F), KICKS, false, null),
-        0.6F);
+        Look.scaled(HIND_SCALE).with(Attributes.MAX_HEALTH, 0.85).with(Attributes.ATTACK_DAMAGE, 0.7).with(Attributes.MOVEMENT_SPEED, 1.015).lasting(1.25F).without("antler", "mane_")
+            .sizes(Map.of("neck_lower", 0.96F, "neck_upper", 0.94F, "head", 0.92F, "ear", 1.16F, "eye", 1.08F, "eyelid", 1.08F)).fighting(KICKS)).from(0.6F);
     public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("megaloceros", 3.4F, 13.0F, 2.6F, 260.0F, 300.0F, 10.0F, 75, MAMMAL, naturalColors(),
         new Physique(1.7F, 1.0F, 1.8F, 0.25F, 0.6F, 4.0F / SCALE, 1.1F / SCALE, 62.0F / 16.0F, 0.09F, 3.1F / SCALE, 80, false, new Physique.Agility(9.0F, 2.6F, 0.05F, 0.075F)), sounds(),
         new Mount("torso", new Vector3f(0.0F, 69.8F, 10.0F), 1.3F, RUN_SPEED,
