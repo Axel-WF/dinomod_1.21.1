@@ -426,5 +426,7 @@
   "entity.dinomod.macropoma": "Macropoma",
   "item.dinomod.macropoma_spawn_egg": "Macropoma Spawn Egg",
   "entity.dinomod.anurognathus": "Anurognathus",
-  "item.dinomod.anurognathus_spawn_egg": "Anurognathus Spawn Egg"
+  "item.dinomod.anurognathus_spawn_egg": "Anurognathus Spawn Egg",
+  "entity.dinomod.titanomyrma": "Titanomyrma",
+  "item.dinomod.titanomyrma_spawn_egg": "Titanomyrma Spawn Egg"
 }

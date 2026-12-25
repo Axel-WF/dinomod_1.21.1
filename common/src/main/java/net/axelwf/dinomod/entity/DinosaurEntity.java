@@ -1308,7 +1308,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     /** Whether it goes where its owner goes: not when it is wild, told to stay, on a leash, at work or on its way home. */
     public boolean followsOwner() {
-        return isTame() && !unableToMoveToOwner() && !work.isEmployed() && !herding.isHomeBound();
+        return isTame() && !species.isTiny() && !unableToMoveToOwner() && !work.isEmployed() && !herding.isHomeBound();
     }
 
     public SimpleContainer inventory() {

@@ -75,8 +75,10 @@ public final class SimpleAnimals {
     private static final SimpleAnimal ANOMALOCARIS = anomalocaris();
     /** A coelacanth. It lives deep down and hangs in the water with its head to the ground. */
     private static final SimpleAnimal MACROPOMA = macropoma();
+    /** A giant ant. The workers walk in lines, and the few queens have wings. */
+    private static final SimpleAnimal TITANOMYRMA = titanomyrma();
 
-    public static final List<SimpleAnimal> ALL = List.of(AUROCHS, LEPTICTIDIUM, AILURAVUS, GEISELTALIELLUS, LYSTROSAURUS, CERATOGAULUS, MYOTRAGUS, NURALAGUS, PRIOSPHENODON, DIPLOCAULUS, LEPTOLEPIS, CEPHALASPIS, WALLISEROPS, MEGANEURA, KALLIGRAMMA, DACTYLIOCERAS, PASSALOTEUTHIS, EURYPTERUS, PROTOLUCIOLA, CONFUCIUSORNIS, STETHACANTHUS, ANUROGNATHUS, ANOMALOCARIS, MACROPOMA);
+    public static final List<SimpleAnimal> ALL = List.of(AUROCHS, LEPTICTIDIUM, AILURAVUS, GEISELTALIELLUS, LYSTROSAURUS, CERATOGAULUS, MYOTRAGUS, NURALAGUS, PRIOSPHENODON, DIPLOCAULUS, LEPTOLEPIS, CEPHALASPIS, WALLISEROPS, MEGANEURA, KALLIGRAMMA, DACTYLIOCERAS, PASSALOTEUTHIS, EURYPTERUS, PROTOLUCIOLA, CONFUCIUSORNIS, STETHACANTHUS, ANUROGNATHUS, ANOMALOCARIS, MACROPOMA, TITANOMYRMA);
     private static final Map<String, SimpleAnimal> BY_NAME = ALL.stream().collect(Collectors.toMap(SimpleAnimal::name, Function.identity()));
 
     private SimpleAnimals() {
@@ -669,6 +671,33 @@ public final class SimpleAnimals {
             .staysDeep()
             .sounds(SoundEvents.COD_FLOP, new SimpleAnimal.Voice(SoundEvents.COD_AMBIENT, SoundEvents.COD_HURT, SoundEvents.COD_DEATH, 0.6F))
             .spawnEgg(0x28386E, 0xD4F2FF)
+            .build();
+    }
+
+    private static SimpleAnimal titanomyrma() {
+        return new SimpleAnimal.Builder("titanomyrma", 0.4F)
+            .box(0.75F, 0.43F, 0.25F, 1.05F)
+            .strides(0.36F, 0.5F, 0.5F)
+            .moves(0.12, 2.0F, 24.0F)
+            .body(0.3F, 0.13F, 2.6F)
+            .tiny(6.0)
+            .young(new Gestation(5, 0.5F), 8, 0.5F,
+                new NewbornShape.Parts(Map.of("head", 1.2F, "tail_2", 0.75F)))
+            .trusts(2, 10)
+            // Head and thorax, abdomen, legs with feelers and rings, veins of the wings
+            .colors(ColorPalette.oneOf(List.of(
+                natural(look(RUST, UMBER, CHESTNUT, CARAMEL), 45),
+                natural(look(CHARCOAL, BLACK, BASALT, STEEL), 35),
+                natural(look(HONEY, CHESTNUT, BROWN, WHEAT), 20))))
+            // The workers are the males here, and the queens the females
+            .sexes(Sexes.of(Look.SAME.with(Attributes.MAX_HEALTH, 0.34).without("wing_1", "wing_2", "right_wing", "left_wing").sizes(Map.of("tail_2", 0.82F)),
+                Look.scaled(1.4).sizes(Map.of("tail_2", 1.18F, "head", 0.9F))))
+            .hits(HitRegion.HEAD, "tong")
+            .hits(HitRegion.LEG, "leg_*")
+            .fights(Attacks.uppercuts(0.02F), new SimpleAnimal.Fight(1.4, new HuntGoal.Reach(0.1F, 1.0F), 0.6F))
+            .marches()
+            .sounds(SoundEvents.SILVERFISH_STEP, new SimpleAnimal.Voice(SoundEvents.SILVERFISH_AMBIENT, SoundEvents.SILVERFISH_HURT, SoundEvents.SILVERFISH_DEATH, 1.7F))
+            .spawnEgg(0x96482A, 0x3A2620)
             .build();
     }
 }
