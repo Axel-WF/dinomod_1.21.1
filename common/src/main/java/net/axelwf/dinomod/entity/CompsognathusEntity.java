@@ -180,8 +180,8 @@ public class CompsognathusEntity extends DinosaurEntity {
 
     /** Two of them would not stop anybody. */
     @Override
-    public boolean huntsThievesTogether() {
-        return true;
+    public NestDefence nestDefence() {
+        return NestDefence.EVERYBODY;
     }
 
     /** They all run away instead. */

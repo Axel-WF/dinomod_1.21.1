@@ -12,7 +12,6 @@ import net.axelwf.dinomod.animation.Attitude;
 import net.axelwf.dinomod.animation.DinosaurAnimator;
 import net.axelwf.dinomod.animation.FootPlanter;
 import net.axelwf.dinomod.animation.Pose;
-import net.axelwf.dinomod.animation.Posed;
 import net.axelwf.dinomod.animation.Proportions;
 import net.axelwf.dinomod.config.DinoModConfig;
 import net.axelwf.dinomod.entity.ai.DinosaurMoveControl;
@@ -33,7 +32,6 @@ import net.axelwf.dinomod.inventory.DinosaurMenu;
 import net.axelwf.dinomod.mixin.EntityAccessor;
 import net.axelwf.dinomod.registry.ModItems;
 import net.axelwf.dinomod.remains.Remains;
-import net.axelwf.dinomod.spawning.Settler;
 import net.axelwf.dinomod.work.Job;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -98,7 +96,7 @@ import org.joml.Vector3f;
  * Base for every dinosaur. The entity's own box only handles movement and collision;
  * attacks, projectiles, potions and clicks land on its {@link DinosaurPart}s, which follow the animation.
  */
-public abstract class DinosaurEntity extends TamableAnimal implements HasCustomInventoryScreen, Posed, Settler {
+public abstract class DinosaurEntity extends TamableAnimal implements HasCustomInventoryScreen {
     public static final int INVENTORY_SIZE = 27;
     private static final List<String> NECK_BONES = List.of("neck_lower", "neck_upper", "head");
     private static final EntityDataAccessor<Byte> ACTION = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BYTE);
@@ -182,6 +180,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** How long a hit by a player's dinosaur counts as one by the player. The same as vanilla's for players. */
     private static final int PLAYER_CREDIT_TICKS = 100;
     private static final int ROAR_SOUND_TICK = 11;
+    /** What is left of its falling speed after each tick for those that flutter down. The same as for a chicken. */
+    private static final double FLUTTERING = 0.6;
     /** Torpor from one narcotic. For a Tyrannosaurus that is one more minute of sleep. */
     private static final float NARCOTIC_DOSE = 90.0F;
     /** How close a player has to be to any part of the body to use the inventory. */
@@ -262,6 +262,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private final Visit visit = new Visit(this);
     private final Nesting nesting = new Nesting(this);
     private final Breeding breeding;
+    private final Laying laying = new Laying(this);
     private final Attitude attitude = new Attitude();
     private final int rootBone;
     /** Its whole body tilts around the joint of this one. */
@@ -300,7 +301,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         this.stations = new Stations(this, saddleStations());
         this.food = new Food(this, species.maxFood(), species.diet());
         this.taming = new Taming(this, species.diet());
-        this.handFeeding = new HandFeeding(this, species.mammal());
+        this.handFeeding = new HandFeeding(this, handTaming());
         this.pouncing = new Pouncing(this, species.pounce());
         this.flying = new Flying(this, species.flight());
         this.grasping = new Grasping(this, grasp());
@@ -436,6 +437,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         visit.save(tag);
         nesting.save(tag);
         breeding.save(tag);
+        laying.save(tag);
         hiding.save(tag);
         harvesting.save(tag);
         stealing.save(tag);
@@ -467,6 +469,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         visit.load(tag);
         nesting.load(tag);
         breeding.load(tag);
+        laying.load(tag);
         hiding.load(tag);
         harvesting.load(tag);
         stealing.load(tag);
@@ -512,7 +515,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return false;
     }
 
-    @Override
+    /** From its center to the farther end of its body, in blocks. */
     public float bodyRadius() {
         return species.hitboxes().radius() * BLOCKS_PER_PIXEL * getScale();
     }
@@ -1128,6 +1131,12 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return taming;
     }
 
+    /** How it is won over by hand, or null if nobody can. Mammals have this from their {@link Mammal}. */
+    protected @Nullable HandTaming handTaming() {
+        Mammal mammal = species.mammal();
+        return mammal == null ? null : new HandTaming(mammal.meals(), mammal.pause(), false, mammal.whimper());
+    }
+
     public HandFeeding handFeeding() {
         return handFeeding;
     }
@@ -1216,7 +1225,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
                 forceFeed(stack.copyWithCount(1));
                 stack.consume(1, player);
             } else if (!canUseInventory(player)) {
-                player.displayClientMessage(Component.translatable("taming.dinomod." + (species.mammal() == null ? "only_eggs" : "only_by_hand"), getName()), true);
+                player.displayClientMessage(Component.translatable("taming.dinomod." + (handTaming() == null ? "only_eggs" : handTaming().atAnyAge() ? "by_hand" : "only_by_hand"), getName()), true);
             } else if (!isKnockedOut() && !player.isSecondaryUseActive() && harvesting.use(player, hand)) {
                 return InteractionResult.CONSUME;
             } else if (isKnockedOut() || player.isSecondaryUseActive()) {
@@ -1527,19 +1536,13 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     }
 
     /** Whether it came by itself and will leave again. */
-    @Override
     public Visit visit() {
         return visit;
     }
 
-    @Override
-    public void arriveYoung(float grown) {
-        growth.set(grown);
-    }
-
-    /** Whether its whole family goes after a thief, instead of only the parents. */
-    public boolean huntsThievesTogether() {
-        return false;
+    /** What its family does about whoever comes to their nest. */
+    public NestDefence nestDefence() {
+        return NestDefence.PARENTS;
     }
 
     /** The wild nest it belongs to. */
@@ -1549,6 +1552,15 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     public Breeding breeding() {
         return breeding;
+    }
+
+    /** The eggs to eat that it lays without a mate, or null if it does not. */
+    public @Nullable FoodEggs foodEggs() {
+        return null;
+    }
+
+    public Laying laying() {
+        return laying;
     }
 
     void becomeCarcass() {
@@ -1651,7 +1663,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     @Override
     public boolean canAttack(LivingEntity target) {
-        return threat == null && !isTimid() && herding.allows(target) && hiding.notices(target) && super.canAttack(target);
+        return threat == null && !attacks().isNone() && !isTimid() && herding.allows(target) && hiding.notices(target) && super.canAttack(target);
     }
 
     void passOut() {
@@ -1970,6 +1982,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             work.tick();
             herding.tick();
             breeding.tick();
+            laying.tick();
             entityData.set(MAY_BREAK_TREES, DinoModConfig.get().world().breakTrees() && level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING));
             trees.tick();
             if (isActing()) {
@@ -2290,6 +2303,9 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         }
         if (!moving || !isRooted() || action().keepsMomentum()) {
             boolean falling = !onGround();
+            if (moving && falling && getDeltaMovement().y < 0.0 && !isKnockedOut() && animator.flutters()) {
+                setDeltaMovement(getDeltaMovement().multiply(1.0, FLUTTERING, 1.0));
+            }
             super.travel(input);
             if (canJump() && falling && onGround()) {
                 // The air took less of its speed than the ground would have. Without this, landing would push it forward.
@@ -2380,7 +2396,6 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     }
 
     /** Fills {@code pose} for drawing, with the feet on the ground. */
-    @Override
     public void poseForRender(Pose pose, AnimationSet animations, float partialTick, float headYaw, float headPitch) {
         animator.pose(pose, animations, idleAge(), partialTick, headYaw, nod(headPitch, partialTick));
         browsing.bend(pose, partialTick);

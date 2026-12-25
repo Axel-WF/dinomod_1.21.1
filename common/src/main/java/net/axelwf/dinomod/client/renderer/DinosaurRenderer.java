@@ -41,8 +41,10 @@ public class DinosaurRenderer<T extends DinosaurEntity> extends MobRenderer<T, D
             addLayer(new OverlayLayer<>(this, species, overlay));
         }
         addLayer(new WoundLayer<>(this, WoundTextures.load(context.getResourceManager(), species, geometry)));
-        addLayer(new SaddleLayer<>(this, BedrockGeometry.bake(read(context.getResourceManager(), DinosaurSpecies.saddleGeometryPath(species.name()))),
-            DinoMod.id(DinosaurSpecies.saddleTexturePath(species.name())), findIfThere(context.getResourceManager(), DinosaurSpecies.saddleGlowPath(species.name()))));
+        if (species.wearsSaddle()) {
+            addLayer(new SaddleLayer<>(this, BedrockGeometry.bake(read(context.getResourceManager(), DinosaurSpecies.saddleGeometryPath(species.name()))),
+                DinoMod.id(DinosaurSpecies.saddleTexturePath(species.name())), findIfThere(context.getResourceManager(), DinosaurSpecies.saddleGlowPath(species.name()))));
+        }
         addLayer(new MouthLayer<>(this, context.getItemInHandRenderer()));
         addLayer(new HaulLayer<>(this, context.getBlockRenderDispatcher()));
         addLayer(new JawsLayer<>(this, context.getEntityRenderDispatcher()));

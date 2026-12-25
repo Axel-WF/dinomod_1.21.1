@@ -117,6 +117,11 @@ public record DinosaurSpecies(String name, float walkStride, float runStride, fl
         return mammal != null ? mammal.herdPoints() : eggs != null ? eggs.size().ordinal() + 1 : MOST_HERD_POINTS;
     }
 
+    /** Whether there is a saddle or a basket for it. */
+    public boolean wearsSaddle() {
+        return DinosaurSpecies.class.getResource("/assets/" + DinoMod.MOD_ID + "/" + saddleGeometryPath(name)) != null;
+    }
+
     public boolean hasLegs() {
         return walkStride > 0.0F;
     }
@@ -158,7 +163,7 @@ public record DinosaurSpecies(String name, float walkStride, float runStride, fl
         return texturePath(name + "_saddle_glow");
     }
 
-    public static JsonObject readBundled(String asset) {
+    private static JsonObject readBundled(String asset) {
         String path = "/assets/" + DinoMod.MOD_ID + "/" + asset;
         try (InputStream stream = DinosaurSpecies.class.getResourceAsStream(path)) {
             if (stream == null) {

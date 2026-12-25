@@ -134,6 +134,12 @@ public final class DinosaurMenu extends AbstractContainerMenu {
         return BuiltInRegistries.ENTITY_TYPE.getKey(BuiltInRegistries.ENTITY_TYPE.byId(data.get(SPECIES_DATA))).getPath();
     }
 
+    /** Whether it is tame and there is a saddle or a basket for its species. */
+    public boolean takesSaddle() {
+        DinosaurSpecies species = DinosaurSpecies.of(BuiltInRegistries.ENTITY_TYPE.byId(data.get(SPECIES_DATA)));
+        return isTame() && (species == null || species.wearsSaddle());
+    }
+
     public boolean isRideable() {
         DinosaurSpecies species = DinosaurSpecies.of(BuiltInRegistries.ENTITY_TYPE.byId(data.get(SPECIES_DATA)));
         return species == null || !species.mount().seats().isEmpty();
@@ -286,7 +292,7 @@ public final class DinosaurMenu extends AbstractContainerMenu {
 
         @Override
         public boolean isActive() {
-            return isTame();
+            return takesSaddle();
         }
     }
 }

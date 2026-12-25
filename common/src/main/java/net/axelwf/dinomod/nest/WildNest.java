@@ -8,6 +8,7 @@ import java.util.UUID;
 import net.axelwf.dinomod.config.DinoModConfig;
 import net.axelwf.dinomod.egg.DinosaurEgg;
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.NestDefence;
 import net.axelwf.dinomod.entity.Visit;
 import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
 import net.axelwf.dinomod.spawning.SpawnPlaces;
@@ -215,7 +216,7 @@ public final class WildNest {
     void robbed(ServerLevel level, Player thief) {
         for (UUID id : members.keySet()) {
             DinosaurEntity member = find(level, id);
-            if (member != null && member.growth().isAdult() && (isParent(id) || member.huntsThievesTogether()) && member.closerThan(thief, HEARS_THIEF)) {
+            if (member != null && member.growth().isAdult() && (isParent(id) || member.nestDefence() != NestDefence.PARENTS) && member.closerThan(thief, HEARS_THIEF)) {
                 member.nesting().chase(thief);
             }
         }

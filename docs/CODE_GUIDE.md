@@ -46,15 +46,15 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 
 ## The next remade animal
 
-For those that replace one of vanilla's, like the Aurochs. They are no `DinosaurEntity`: no torpor, colors, boxes per bone or saddle. `DodoEntity` is the example, everything else in the package `animal` is shared.
+For small peaceful ones that replace one of vanilla's, like the Aurochs. They are dinosaurs like all others, so the checklist above is theirs as well. `DodoEntity` is the example. On top of the checklist:
 
-- `animal/<Species>Entity.java` extends vanilla's animal and implements `RemadeAnimal`. It has an `AnimalSpecies` (strides, young, coats, moves), an `AnimalBody`, two synced bytes for that, and hands over in `defineSynchedData`, `onSyncedDataUpdated`, `aiStep`, saving, `finalizeSpawn`, `getBreedOffspring`, `getAgeScale` and `getDefaultDimensions`. Copy those lines.
-- Goals: do not call `super.registerGoals()`. Ready to use: `MoveGoal` (a move now and then), `SleepGoal`, `ShowMoveGoal` (for `/dinomod animate`), and for silly ones `CuriousGoal`, `GawkGoal`, `DanceForFoodGoal`, `StumbleGoal` and `CirclingPanicGoal`. A goal starts a move with `body().play` and always ends it in `stop`.
-- Animations: `idle`, `walk`, `run` and `flap` (falling) play by themselves, everything else is a `Move`. One that ends with the name of the young, like `sit_chick`, is played by them instead.
-- One line in `Replacements`: which animal of vanilla, how many come together, more biomes. That covers everything while vanilla's mobs are on. `data/dinomod/spawns/<species>.json` with `"realm": "small"` covers the rest. Vanilla code that makes the old one without asking the biome needs a mixin with `Replacements.insteadOf`, like `ZombieMixin`.
-- `ModEntityTypes` (type and attributes, not `dinosaurs()`), `ModItems`, `DinoModClient` (`AnimalRenderer`), `en_us.json`, loot table, recipes with advancements, tags: its meat next to that of the old animal in all `<species>_foods` and `minecraft:meat`, and `dinomod:easy_prey` if even a Compsognathus dares to attack it.
-- What the old one has that is hard coded, like the egg of the chicken, is done right before vanilla would do it, see `DodoEntity.aiStep`.
-- Tests, run with `dodo_run.py`: `HitTest_dodo.java` (`ONLY` picks cases) while building, `HitTest_dodo_land.java` (new land with vanilla's mobs on and off) and `HitTest_dodo_cost.java` [at the end](#testing).
+- **Peaceful:** `Attacks.NONE`, `Mount.none` and no saddle files. Then it never attacks, nobody rides it, and its inventory has no slot for a saddle.
+- **Hands instead of torpor:** `handTaming()` with `atAnyAge`, and 0 meals in `load`.
+- **One line each** in `registerGoals`: `CuriousGoal`, `GawkGoal`, `StumbleGoal`, `NightRestGoal`, `SitDownGoal`, `PeckGoal`, `DanceForFoodGoal`, and `CirclingPanicGoal` instead of the `FleeGoal`. The comment of each says which animation it needs. Those come after what is more important: a hunter before a walk, sleeping before a hunter.
+- **Food eggs:** `foodEggs()` with an item. `FoodEggItem` makes it one that can be thrown. **Nest:** `nestDefence()`.
+- **Spawner:** `"realm": "small"`, see [SPAWNING.md](SPAWNING.md#small-animals).
+- **The old animal goes:** one more entry in `ReplacedAnimals`, and vanilla code that makes one without asking the biome needs a mixin like `ZombieMixin`.
+- **Tags and recipes:** its meat next to that of the old animal in all `<species>_foods` and `minecraft:meat`, and a second recipe for whatever takes a product of the old one, with its advancement.
 
 ## Shared systems: who uses what
 
@@ -67,7 +67,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `Stinging`, `Venom` | A needle: torpor for dinosaurs, effects for everybody else | `sting()` | Pulmonoscorpius |
 | `Hiding` | Staying hidden until prey is close: in the ground with the `BurrowGoal`, sneaking up on it with the `StalkGoal`, or in the water with the `AmbushGoal` | `hide()`, with a `Burrow`, a `Stalk` or a `Lurk` | Pulmonoscorpius; Smilodon; Deinosuchus |
 | `Noticing` | How close somebody who treads softly has to come until a wild one notices him. All goals that look for players, prey or danger ask it | `quietness()` | Smilodon, Deinosuchus |
-| `HandFeeding`, `LostGoal` | Winning over the wild young of mammals, and how those behave without their parents | `Mammal` in `load` | Smilodon, Mammoth, Megaloceros |
+| `HandFeeding`, `LostGoal` | Winning over the wild young of mammals, and how those behave without their parents. With `atAnyAge` it works for grown ones too | `Mammal` in `load`, or `handTaming()` | Smilodon, Mammoth, Megaloceros; Dodo |
 | `Sexes`, `Dimorphism` | How males and females look, how strong they are and how they attack. `Dimorphism` is asked by growing, stamina, attacks, charging and hit boxes, so nobody else has to know about it | last argument of `load` | Megaloceros |
 | `Shedding` | Losing something and growing it back | `Shed` in a `Look` of `Sexes` | Megaloceros stag |
 | `Overlay` | A picture over the skin under a condition | in `DinoModClient` | Megaloceros: spots, velvet |
@@ -96,8 +96,10 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `SaddleLayer` | What shines on a saddle, also at night | a picture `<species>_saddle_glow.png` next to its texture, and `saddleEmbers()` for bones that only glow while the furnace burns | Brachiosaurus |
 | `Charging` | Running things over | `Charge` in `load` | Triceratops, Megaloceros stag |
 | `Bleeding` | Wounds that go on bleeding | called in `afterStrike` | Allosaurus, Smilodon |
-| `AnimalBody`, `AnimalSpecies`, `AnimalAnimator` | Everything a [remade animal](#the-next-remade-animal) has on top of vanilla's: moves, coats, leaving by itself, drawing | `AnimalSpecies.load` | Dodo |
-| `Replacements` | Who comes instead of vanilla's animals | one line each | Dodo |
+| `CuriousGoal`, `GawkGoal`, `StumbleGoal`, `NightRestGoal`, `SitDownGoal`, `PeckGoal`, `DanceForFoodGoal`, `CirclingPanicGoal` | What small peaceful ones do all day, see [the next remade animal](#the-next-remade-animal) | how fast, and how often | Dodo |
+| `Laying` | Eggs to eat, without a mate | `foodEggs()` | Dodo |
+| `NestDefence` | Who goes after an egg thief: the parents, everybody, or nobody | `nestDefence()` | everybody; Compsognathus; Dodo |
+| `ReplacedAnimals` | Which animals of vanilla no longer appear in the Overworld | one entry each | Dodo for the chicken |
 | `Flying`, `Diving`, `Stranding` | Air, water, and out of it | `Flight`, `Dive` in `load` | Pteranodon, Argentavis; Spinosaurus, Megalodon, Deinosuchus; Megalodon |
 
 - What the strikes of `Holding` do besides hurting goes into `afterStrike`, with `action()` as `PIN`. A snarl or a jerk in between that does not hurt goes into `onActionTick`.
@@ -105,7 +107,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 - **A new goal that notices somebody from a distance** asks `Noticing.slipsPast` with its own distance. Without that, riding quietly is worth nothing there.
 - **What an animal costs in a herd** is `DinosaurSpecies.herdPoints`: the size of its eggs, or what its `Mammal` says.
 - How fast a target moves is measured by `Quarry`. Players do not report their speed to the server.
-- `isTimid()` is true for whoever runs instead of fighting: newborns, and wild young mammals.
+- `isTimid()` is true for whoever runs instead of fighting: newborns, wild young mammals, and wild ones that trust at any age.
 - How long reaching out takes is up to the length of `seize`. Only the claws always close at 0.40 s, like the jaws in a bite.
 - A species whose paw or claws hurt instead of its head overrides `strikesWith`, and can ask the part for its `bone()`. If they come in lower than its head, it also overrides `placeToStrike` with `placeToStrikeLow`, or it goes for the head or the chest of a giant, ends up right under it and hits nothing. The Mammoth does the same for his tusks.
 - The next small pet for a shoulder: a `Perch`, the animations `shoulder` and `shoulder_call`, and an `AlarmGoal` if it warns. The key, saving, and coming down are all in `Perching`.

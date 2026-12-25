@@ -3,6 +3,7 @@ package net.axelwf.dinomod.entity.ai;
 import java.util.EnumSet;
 import net.axelwf.dinomod.entity.DinosaurAction;
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.NestDefence;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.ai.goal.target.TargetGoal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
@@ -41,6 +42,9 @@ public final class GuardNestGoal extends TargetGoal {
 
     @Override
     public boolean canUse() {
+        if (dinosaur.nestDefence() == NestDefence.STARE) {
+            return false;
+        }
         if (dinosaur.nesting().thief() != null) {
             Player thief = dinosaur.nesting().thief();
             dinosaur.nesting().forgetThief();

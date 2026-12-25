@@ -4,9 +4,9 @@ import dev.architectury.core.item.ArchitecturySpawnEggItem;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.axelwf.dinomod.DinoMod;
-import net.axelwf.dinomod.animal.DodoEggItem;
 import net.axelwf.dinomod.egg.EggItem;
 import net.axelwf.dinomod.item.DinosaurSaddleItem;
+import net.axelwf.dinomod.item.FoodEggItem;
 import net.axelwf.dinomod.item.TranquilizerArrowItem;
 import net.axelwf.dinomod.remains.RemainsItem;
 import net.minecraft.core.registries.Registries;
@@ -277,7 +277,7 @@ public final class ModItems {
             new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
     public static final RegistrySupplier<Item> DODO_EGG = ITEMS.register(
-        "dodo_egg", () -> new DodoEggItem(new Item.Properties().stacksTo(16).arch$tab(ModCreativeTabs.MAIN)));
+        "dodo_egg", () -> new FoodEggItem(new Item.Properties().stacksTo(16).arch$tab(ModCreativeTabs.MAIN)));
 
     public static final RegistrySupplier<Item> RAW_DODO = ITEMS.register(
         "raw_dodo", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.3F).build()).arch$tab(ModCreativeTabs.MAIN)));

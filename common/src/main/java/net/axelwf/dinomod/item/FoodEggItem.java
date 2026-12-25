@@ -1,5 +1,6 @@
-package net.axelwf.dinomod.animal;
+package net.axelwf.dinomod.item;
 
+import net.axelwf.dinomod.entity.projectile.ThrownFoodEgg;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
 import net.minecraft.sounds.SoundEvents;
@@ -13,12 +14,12 @@ import net.minecraft.world.item.EggItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-/** Can be thrown like vanilla's, also by dispensers. */
-public class DodoEggItem extends EggItem {
+/** An egg to eat, see {@link net.axelwf.dinomod.entity.FoodEggs}. Can be thrown like the one of a chicken, also by dispensers. */
+public class FoodEggItem extends EggItem {
     private static final float SPEED = 1.5F;
     private static final float SPREAD = 1.0F;
 
-    public DodoEggItem(Properties properties) {
+    public FoodEggItem(Properties properties) {
         super(properties);
     }
 
@@ -27,7 +28,7 @@ public class DodoEggItem extends EggItem {
         ItemStack stack = player.getItemInHand(hand);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.EGG_THROW, SoundSource.PLAYERS, 0.5F, 0.35F / (level.getRandom().nextFloat() * 0.4F + 0.8F));
         if (!level.isClientSide) {
-            DodoEgg egg = new DodoEgg(level, player);
+            ThrownFoodEgg egg = new ThrownFoodEgg(level, player);
             egg.setItem(stack);
             egg.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, SPEED, SPREAD);
             level.addFreshEntity(egg);
@@ -39,7 +40,7 @@ public class DodoEggItem extends EggItem {
 
     @Override
     public Projectile asProjectile(Level level, Position place, ItemStack stack, Direction direction) {
-        DodoEgg egg = new DodoEgg(level, place.x(), place.y(), place.z());
+        ThrownFoodEgg egg = new ThrownFoodEgg(level, place.x(), place.y(), place.z());
         egg.setItem(stack);
         return egg;
     }

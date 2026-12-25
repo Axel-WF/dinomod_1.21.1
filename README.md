@@ -28,7 +28,7 @@ Choose the world type **DinoMod** when you create a world: large continents and 
 The game rule `dinomodVanillaMobs` decides whether vanilla mobs still appear by themselves in the Overworld. It is on for now, because hungry hunters need the small animals, and some things only come from vanilla mobs. See [docs/SPAWNING.md](docs/SPAWNING.md#vanilla-mobs).
 
 - Turn it off under **More > Game Rules** while creating a world, or with `/gamerule dinomodVanillaMobs false`. Mobs that already live in a world stay.
-- [Dodos](#dodos) come either way.
+- Chickens never appear by themselves, with the rule on or off: [dodos](#dodos) have taken their place.
 - Off means no animals, monsters, fish, villagers, patrols, traders or bee nests, nothing from vanilla mobs in spawners, and sleeping trial spawners. Mobs of other mods that spawn in the same ways stay away too.
 - Spawn eggs, `/summon`, breeding, and golems and withers built by players still work. The Nether, the End and dimensions of other mods do not change.
 
@@ -48,7 +48,7 @@ The game rule `dinomodVanillaMobs` decides whether vanilla mobs still appear by 
 | `fighting.wild_health`, `wild_damage` | Health and damage of wild ones | Health 0.1 to 100, damage 0 to 100 |
 | `fighting.tame_health`, `tame_damage` | The same for tame ones | |
 | `work.speed` | How often dinosaurs at a [work antenna](#work-antennas) find something | 0.1 to 100 |
-| `world.dinosaurs` | How many wild ones there are. 0 means no new ones. With vanilla mobs off, dodos count as well | 0 to 100 |
+| `world.dinosaurs` | How many wild ones there are. 0 means no new ones | 0 to 100 |
 | `world.break_trees` | Whether the big ones break trees. The game rule `mobGriefing` has to be on as well | true or false |
 
 - Numbers are factors: 1 is normal, 2 is twice as much, 0.5 is half.
@@ -116,8 +116,11 @@ Sources live in `blockbench/` as Bedrock Entity projects.
   - `newbornSize()`: how big its babies are, compared to an adult.
   - `perch()`: where it sits on [your shoulder](#little-thieves) (`Perch`, `Perching`).
   - `quietness()`: from how far away others [notice](#ambushers) it, compared to anybody else (`Noticing`).
+  - `handTaming()`: how even grown ones are won over [by hand](#feeding-by-hand) (`HandTaming`, `HandFeeding`).
+  - `foodEggs()`: which eggs to eat a female lays without a mate, and how often (`FoodEggs`, `Laying`).
+  - `nestDefence()`: whether the parents, the whole family or nobody attacks a thief (`NestDefence`).
   - `slotsWithoutSaddle()` and `saddleLoad()`: for those that need their saddle to carry more, and what of it only shows while it is full.
-- Lengths there are in blocks at scale 1, and the game multiplies them by the dinosaur's `scale` attribute. The normal scale of the Utahraptor, the Parasaurolophus, the Argentavis, the Chimerarachne, the Pulmonoscorpius, the Smilodon and the Megaloceros is 0.7 (that of its hinds 0.62), that of the Compsognathus 0.5 and that of the Deinosuchus 1.2, set in `createAttributes`, so their real lengths are divided by it in their entity classes. Speeds and step height are not scaled.
+- Lengths there are in blocks at scale 1, and the game multiplies them by the dinosaur's `scale` attribute. The normal scale of the Utahraptor, the Parasaurolophus, the Argentavis, the Chimerarachne, the Pulmonoscorpius, the Smilodon and the Megaloceros is 0.7 (that of its hinds 0.62), that of the Dodo as well, that of the Compsognathus 0.5 and that of the Deinosuchus 1.2, set in `createAttributes`, so their real lengths are divided by it in their entity classes. Speeds and step height are not scaled.
 
 ## Colors
 
@@ -140,6 +143,7 @@ Every dinosaur has up to six color regions. Paint the texture in full color, and
 - For the Chimerarachne: 1 armor, 2 underside, 3 pattern and joints, 4 bands, 5 eyes, 6 fangs and claws. Its wild colors only come in sets (`ColorPalette.oneOf`): dark grey, blue-green in one of four, and seldom amber.
 - For the Pulmonoscorpius: 1 armor, 2 underside, 3 plates on the back, 4 bands and spikes, 5 eyes, 6 claws and needle. The same goes for its colors: night blue with teal, pale sand in about one of four, brown in one of seven, and seldom black with red. Region 3 glows in the dark.
 - For the Compsognathus: 1 coat, 2 face and belly, 3 mask, tip of the tail and fringe, 4 patch on flanks and arms, 5 eyes, 6 snout, legs and claws. Brown, grey or olive, each with the patches that stand out on it.
+- For the Dodo: 1 plumage, 2 belly, 3 pattern, 4 beak and legs, 5 eyes. Brown in six of ten, otherwise grey, and seldom white, always as a set.
 - For the Smilodon: 1 coat, 2 belly, face and inner legs, 3 spots, 4 mane and tip of the tail, 5 eyes, 6 teeth and claws. Its colors come in sets as well: fawn in nearly half of them, grey in one of five, red-brown in one of six, sandy in one of ten, and seldom white or nearly black.
 - For the Deinosuchus: 1 upper coat, 2 belly, 3 bands, 4 plates, 5 eyes, 6 claws. Its colors come in sets: mud-brown in half of them, olive in one of five, green in one of eight, nearly black in one of eight, and seldom sand.
 - For the Mammoth: 1 long hair, 2 chin, inner legs and shorn skin, 3 dark strands, 4 mane, hump and crown, 5 eyes, 6 toenails. Brown in nearly half of them, red-brown in a quarter, dark in one of five and seldom blond, always as a set. The tusks belong to no region and stay ivory.
@@ -176,7 +180,7 @@ Animate in the same Blockbench project, then export with **Animation > Export An
 - `stir` is added on top of `sleep` when he is about to wake up, and `groggy` on top of standing and walking when he is about to pass out.
 - In `pounce` the feet leave the ground at 0.40 seconds, and the flying pose has to last until the end. The game moves the body and cuts the animation off when it lands. `land` and `pin` start in that flying pose. In `pin` of the Utahraptor the prey lies 1.2 blocks in front of the centre (at scale 1, like the model), and the jaws shut at 0.70, 1.50 and 2.30. That of the Pulmonoscorpius stands 3.25 blocks away and is stung at 1.20 and 2.20. That of the Smilodon lies 2.6 blocks away and is bitten at 2.30. The numbers are in `Hold`.
 - `swim` and `swim_idle` replace the whole pose while the water carries him, `swim_idle` when he drifts. The species' `swimStride` says how many blocks one beat of the tail covers, to one side and back.
-- The water has to reach the same height in both: `swimDepth` in `Physique`, measured from the feet of the standing model (114 pixels for the Tyrannosaurus, 41 for the Utahraptor, 23 for the Pteranodon, 117 for the Spinosaurus, 72 for the Megalodon, 82 for the Triceratops, 60 for the Parasaurolophus, 58 for the Ankylosaurus, 68 for the Stegosaurus and the Allosaurus, 26 for the Argentavis, 20 for the Chimerarachne, 19 for the Pulmonoscorpius, 14 for the Compsognathus, 46 for the Smilodon, 78 for the Mammoth, 62 for the Megaloceros, 56 for the Deinosuchus, 182 for the Brachiosaurus). In water less deep than that he stands and walks.
+- The water has to reach the same height in both: `swimDepth` in `Physique`, measured from the feet of the standing model (114 pixels for the Tyrannosaurus, 41 for the Utahraptor, 23 for the Pteranodon, 117 for the Spinosaurus, 72 for the Megalodon, 82 for the Triceratops, 60 for the Parasaurolophus, 58 for the Ankylosaurus, 68 for the Stegosaurus and the Allosaurus, 26 for the Argentavis, 20 for the Chimerarachne, 19 for the Pulmonoscorpius, 14 for the Compsognathus, 10 for the Dodo, 46 for the Smilodon, 78 for the Mammoth, 62 for the Megaloceros, 56 for the Deinosuchus, 182 for the Brachiosaurus). In water less deep than that he stands and walks.
 - `dive` and `dive_idle` take their place under water, so all four start in the same phase, and `dive` is as long as `swim`. How far one beat takes it there is the `stride` in `Dive`. `bite_swim` plays on top of them, like `bite_run`.
 - Species that jump also need `jump` and `jump_land`. `jump` is not played but picked by vertical speed: its start is leaving the ground, its middle the highest point, and its end coming down. It replaces the whole pose, also when falling off a ledge. `jump_land` is added on top after touching down.
 - In the air and under water the game tilts the whole body along its way and into its curves (`Attitude`), so `fly`, `glide` and `dive` keep it level. `hover` has its own angle.
@@ -185,13 +189,14 @@ Animate in the same Blockbench project, then export with **Animation > Export An
 - Wing hitboxes cover the bones on the ground and the skin in the air. The skin is a bone with a single flat cube, right under the bone that spreads it.
 - Eyelids (`left_eyelid`, `right_eyelid`) hide inside the head. To close them, move them 0.7 outwards and 4 down, 1.25 down on the Utahraptor, 1 outwards and 3.5 down on the Spinosaurus, 1 outwards and 4.5 down on the Triceratops, 1 outwards and 1.5 down on the Parasaurolophus, 1 outwards and 2.4 down on the Ankylosaurus and the Stegosaurus, or 1 outwards and 4 down on the Allosaurus. On the Pteranodon it is 0.7 outwards, and on the Argentavis 0.8 outwards and 2.85 down. The Megalodon's are the white skin over his eyes: 2.9 outwards. The Pulmonoscorpius only has some on the first pair of eyes: 1 outwards, nothing down. On the Compsognathus it is 0.9 outwards, 0.1 up and 1 forward, on the Smilodon 1 down and 1.3 forward, on the Mammoth 1.25 outwards, 3 down and 1.25 forward, and on the Megaloceros 1.2 outwards. On the Deinosuchus it is 1.05 outwards and 0.6 down. On the Brachiosaurus it is 1.25 outwards and 0.4 down.
 - `eat` only moves the jaw, because it plays both standing and lying down.
+- For small peaceful ones: `flutter` is an endless one that plays by itself while it falls. Whoever has it also falls slowly. `stare`, `trip`, `dance`, `sit` and `roost` (sleeping at night, `sleep` is for those that are knocked out) each have a goal, see [the shared systems](docs/CODE_GUIDE.md#shared-systems-who-uses-what). `dance`, `sit` and `roost` are endless.
 - F3+T reloads animations for looks. Hitboxes and lunges need a restart.
 
 Watch one in-game with `/dinomod animate @e[type=dinomod:tyrannosaurus,limit=1,sort=nearest] roar` (or `bite`, `bite_low`, `bite_run`, and for the Utahraptor `pounce`, `land` and `pin`).
 
 ## Knocking out
 
-- Torpor is hidden. Tranquilizer arrows add 30, strong ones and the sting of a [Pulmonoscorpius](#scorpions) 60, doubled on the head and halved on the tail, and less when the bow is not fully drawn. At 1600 the Brachiosaurus passes out, at 1100 the Megalodon and the Deinosuchus, at 900 the Tyrannosaurus, at 850 the Spinosaurus and the Mammoth, at 800 the Triceratops, at 700 the Ankylosaurus, at 650 the Stegosaurus, at 450 the Allosaurus, at 300 the Argentavis and the Smilodon, at 260 the Megaloceros, at 250 the Utahraptor, at 220 the Pulmonoscorpius, at 200 the Parasaurolophus, at 180 the Chimerarachne, at 170 the Pteranodon, and at 25 the Compsognathus. Wings, horns, the frill and the crest of the Parasaurolophus count like the tail.
+- Torpor is hidden. Tranquilizer arrows add 30, strong ones and the sting of a [Pulmonoscorpius](#scorpions) 60, doubled on the head and halved on the tail, and less when the bow is not fully drawn. At 1600 the Brachiosaurus passes out, at 1100 the Megalodon and the Deinosuchus, at 900 the Tyrannosaurus, at 850 the Spinosaurus and the Mammoth, at 800 the Triceratops, at 700 the Ankylosaurus, at 650 the Stegosaurus, at 450 the Allosaurus, at 300 the Argentavis and the Smilodon, at 260 the Megaloceros, at 250 the Utahraptor, at 220 the Pulmonoscorpius, at 200 the Parasaurolophus, at 180 the Chimerarachne, at 170 the Pteranodon, at 25 the Compsognathus, and at 20 the Dodo. Wings, horns, the frill and the crest of the Parasaurolophus count like the tail.
 - Awake, it drains 2 per second, starting 5 seconds after the last dose. Knocked out, he sleeps for 10 minutes if nothing keeps him under.
 - From 70% he runs from whoever drugs him, unless they are close enough to bite. He also runs when something he cannot reach keeps shooting him (`FleeGoal`).
 - Knocked out in the air, he drops with his rider, and both take fall damage. Half way there he flies slower and sways.
@@ -207,12 +212,12 @@ Watch one in-game with `/dinomod animate @e[type=dinomod:tyrannosaurus,limit=1,s
 - Hurting him sets the taming back, and waking up undoes it. He goes to the player who last fed him or opened his inventory.
 - Once tame, right-click switches between staying and following, and sneaking + right-click opens his inventory. With a saddle on, right-click gets on him instead. He fights for his owner, and eats from his inventory when he is [hungry](#food) or hurt. He never teleports to his owner, because looking after him is part of the game. Only those in [your herd](#your-herd) do, when they are lost.
 - Following, he keeps a distance that fits his size, counted from the end of his body: 4 to 7 blocks of room between him and you. He runs as fast as you ride, a bit faster to catch up, and heads for where you are going. Several of them spread out around you, each in a place of its own, and stroll without walking over you. Stand under one for more than a second or two and he steps aside. He waits longer while you look at him, and stays while you use his inventory (`FollowGoal`, `Company`).
-- The Pulmonoscorpius and the Compsognathus cannot be tamed like this, only by hatching their [eggs](docs/EGGS.md). Knocked out such a one eats nothing and shows nobody its inventory, but narcotics still keep it asleep. The same goes for the Smilodon, the Mammoth and the Megaloceros, whose young are won over [by hand](#feeding-by-hand).
+- The Pulmonoscorpius and the Compsognathus cannot be tamed like this, only by hatching their [eggs](docs/EGGS.md). Knocked out such a one eats nothing and shows nobody its inventory, but narcotics still keep it asleep. The same goes for the Smilodon, the Mammoth and the Megaloceros, whose young are won over [by hand](#feeding-by-hand), and for the Dodo, who trusts you at any age.
 - `/dinomod tame <targets>` tames dinosaurs right away.
 
 ### Feeding by hand
 
-Mammals lay no eggs, and nobody ever tames a grown one. Their young learn to trust you (`HandFeeding`). So far those are the Smilodon, the Mammoth and the Megaloceros.
+Mammals lay no eggs, and nobody ever tames a grown one. Their young learn to trust you (`HandFeeding`). So far those are the Smilodon, the Mammoth and the Megaloceros. A [Dodo](#dodos) is much easier: he is no mammal, but he eats from your hand at any age, also with others around.
 
 - Find one that is less than half grown. About every third pair of Smilodons has a cub, every third herd of Mammoths one or two calves, and every second herd of Megaloceros as well.
 - **It only eats while no grown one of its kind is awake within 24 blocks.** Lure them away, put them to sleep with arrows, or fight them.
@@ -220,7 +225,7 @@ Mammals lay no eggs, and nobody ever tames a grown one. Their young learn to tru
 - Right-click it with its favorite food. A Smilodon wants beef, porkchop, mutton, raw meat or raw prime meat, 5 meals in all, a Mammoth hay, wheat, sweet berries or apples, 8 meals, and a Megaloceros apples, sweet berries, wheat or carrots, 6 meals. All of them chew for 2 minutes after each. Hearts and a message show how much it trusts you.
 - Every hit by a player costs a meal. After a day without food it forgets one, and then another one every quarter of a day.
 - Once it trusts somebody it may get older than half grown. With several players it goes to whoever fed it the most. After the last meal it follows, and grows up like any other baby.
-- `Mammal` in `DinosaurSpecies.load` has the numbers of a species, and `taming.speed` in the [settings](#settings) counts here as well.
+- `Mammal` in `DinosaurSpecies.load`, or `handTaming()` for everybody else, has the numbers of a species, and `taming.speed` in the [settings](#settings) counts here as well.
 
 ## Food
 
@@ -231,13 +236,14 @@ Mammals lay no eggs, and nobody ever tames a grown one. Their young learn to tru
   - **From the ground.** Throw a steak and it comes from up to 16 blocks away. One that was told to stay only takes what it can reach.
   - **Whatever it kills**, for meat eaters. A cow is 2.5 meals. Monsters and golems give nothing. A pack shares it.
   - **Grass**, for the Triceratops, the Parasaurolophus, the Ankylosaurus, the Stegosaurus, the Mammoth and the Megaloceros. The last two also find it under snow. They graze for about 5 minutes until they are full, and then rest for about 12. Each mouthful is only 1% and turns the grass block to dirt, so a herd needs space. Tall grass and ferns go first. They also graze when told to stay, as far as the head reaches. With the game rule `mobGriefing` off the grass stays, but still feeds them.
+  - **Whatever he pecks up**, for the Dodo. That leaves the grass as it is.
   - **Leaves**, for the Brachiosaurus, see [The walking base](#the-walking-base). He grazes as well where there is no tree.
-- A full stomach holds this many whole meals: Brachiosaurus 30, Megalodon 25, Tyrannosaurus and Deinosuchus 20, Spinosaurus and Mammoth 18, Triceratops and Ankylosaurus 16, Stegosaurus 15, Allosaurus 12, Parasaurolophus and Megaloceros 10, Argentavis and Smilodon 8, Utahraptor 6, Pteranodon, Chimerarachne and Pulmonoscorpius 5, Compsognathus 1.
-- Who is not [tamed while knocked out](#taming) has its food tags as well. A Pulmonoscorpius eats like a Chimerarachne, but no spider eyes. A Compsognathus likes raw chicken, raw dodo, dodo eggs, rabbit and spider eyes best, and takes other meat, cod, salmon, sweet berries and melon slices for half a meal. Besides what [wins it over](#feeding-by-hand), a tame Smilodon takes chicken, rabbit and cooked meat for half a meal, a Mammoth carrots, potatoes, beetroots, melon slices, pumpkins, melons and glow berries, and a Megaloceros hay bales, potatoes, beetroots, melon slices, pumpkins, glow berries and mushrooms.
+- A full stomach holds this many whole meals: Brachiosaurus 30, Megalodon 25, Tyrannosaurus and Deinosuchus 20, Spinosaurus and Mammoth 18, Triceratops and Ankylosaurus 16, Stegosaurus 15, Allosaurus 12, Parasaurolophus and Megaloceros 10, Argentavis and Smilodon 8, Utahraptor 6, Pteranodon, Chimerarachne and Pulmonoscorpius 5, Compsognathus and Dodo 1.
+- Who is not [tamed while knocked out](#taming) has its food tags as well. A Pulmonoscorpius eats like a Chimerarachne, but no spider eyes. A Compsognathus likes raw chicken, raw dodo, dodo eggs, rabbit and spider eyes best, and takes other meat, cod, salmon, sweet berries and melon slices for half a meal. Besides what [wins it over](#feeding-by-hand), a tame Smilodon takes chicken, rabbit and cooked meat for half a meal, a Mammoth carrots, potatoes, beetroots, melon slices, pumpkins, melons and glow berries, and a Megaloceros hay bales, potatoes, beetroots, melon slices, pumpkins, glow berries and mushrooms. A Dodo takes wheat, beetroots, melon slices, sweet berries and glow berries for half a meal.
 - Below 25% it gets slower and weaker bit by bit, down to 70% of its speed and half its damage. Its owner gets a message, and another one when the stomach is empty.
 - A tame one with an empty stomach loses a sixtieth of its health every minute, so it dies after an hour. Not on peaceful. While its stomach is empty it also [grows](#growing) at half the speed. Wild ones get hungry as well, but always find enough to not get weak.
 - `/dinomod food set <targets> <percent>` makes dinosaurs hungry or full. 0 is starving, 100 is full.
-- `maxFood` in `DinosaurSpecies.load` is the stomach of a species, and `Food` does the rest. A species with a `graze` animation eats grass and needs the `GrazeGoal`. `DinosaurEntity.hunger()` goes from 0 for full to 1 for starving.
+- `maxFood` in `DinosaurSpecies.load` is the stomach of a species, and `Food` does the rest. A species with a `graze` animation eats grass and needs the `GrazeGoal`, or the `PeckGoal` if it is small and leaves the grass alone. `DinosaurEntity.hunger()` goes from 0 for full to 1 for starving.
 
 ## Loot
 
@@ -315,7 +321,7 @@ Babies hatch from [eggs](docs/EGGS.md): place one 2 blocks from a campfire, cove
 - `/dinomod nest <place> <species> <eggs>` builds a [nest](docs/SPAWNING.md#the-block) with eggs of that species in it.
 - `/dinomod growth set <targets> <percent>` makes dinosaurs younger or older. 0 is a newborn, 100 an adult.
 - A spawn egg used on an adult gives a newborn.
-- They grow up by themselves while they are loaded: the Brachiosaurus in 3 hours, the Tyrannosaurus, the Spinosaurus, the Triceratops, the Ankylosaurus, the Stegosaurus, the Megalodon, the Mammoth and the Deinosuchus in 2 hours, the Allosaurus in 1 and a half, the Argentavis and the Megaloceros in 1 and a quarter, the Smilodon in 1, the Utahraptor, the Pteranodon, the Parasaurolophus, the Chimerarachne and the Pulmonoscorpius in 45 minutes, the Compsognathus in 30. The steps are too small to see.
+- They grow up by themselves while they are loaded: the Brachiosaurus in 3 hours, the Tyrannosaurus, the Spinosaurus, the Triceratops, the Ankylosaurus, the Stegosaurus, the Megalodon, the Mammoth and the Deinosuchus in 2 hours, the Allosaurus in 1 and a half, the Argentavis and the Megaloceros in 1 and a quarter, the Smilodon in 1, the Utahraptor, the Pteranodon, the Parasaurolophus, the Chimerarachne and the Pulmonoscorpius in 45 minutes, the Compsognathus in 30, the Dodo in 20. The steps are too small to see.
 - `/gamerule dinomodGrowthSpeed <percent>` changes how fast. 100 is normal, 200 is twice as fast, and 0 stops growing.
 - The inventory says how far it has grown. Point at it to see the stage and how long it still takes. The owner also gets a message for every new stage.
 - It needs room for its body: it steps away from walls, and stops growing where it does not fit. Then the number in the inventory is red. Head and tail do not count.
@@ -574,7 +580,7 @@ For another one that does this: `Grasp.Jaws` with a `DeathRoll`, the animations 
 - The Tyrannosaurus attacks players he sees within 20 blocks of his centre, or 16 if they sneak, and anything that hits him. He gives up beyond 64 blocks, or 10 seconds after losing sight. For the Utahraptor, the Allosaurus and the Smilodon it is 24 and 19 blocks, and they give up beyond 48, the Allosaurus beyond 56. The Spinosaurus notices players within 16 blocks, or 28 if they are in the water or right next to it. The Deinosuchus does the same, but only close to the water.
 - That goes for hungry ones. A full one of these leaves players alone who stay more than 8 blocks away from its body.
 - Wild hunters go hunting when their [food](#food) drops below 60%, and stop when they are full (`HuntPreyGoal`). After that they are peaceful for about 40 minutes. They look for animals and other dinosaurs within 32 blocks, **also for tame dinosaurs**, but not for dogs, cats and horses that belong to somebody, or for villagers.
-- They only pick a fight they can win: the prey may have up to 80% of the hunter's health, and only a third if it is a dinosaur that fights back. That is all of them except the Parasaurolophus, the Megaloceros and the Compsognathus. Raptors add up the health of their pack. Prey that defends its herd counts its mates within 32 blocks as well, so a Tyrannosaurus only goes for a Triceratops when it is less than a quarter grown and alone.
+- They only pick a fight they can win: the prey may have up to 80% of the hunter's health, and only a third if it is a dinosaur that fights back. That is all of them except the Parasaurolophus, the Megaloceros, the Compsognathus and the Dodo. Raptors add up the health of their pack. Prey that defends its herd counts its mates within 32 blocks as well, so a Tyrannosaurus only goes for a Triceratops when it is less than a quarter grown and alone.
 - A wild hunter eats animals whole, so they drop nothing. Dinosaurs that belong to somebody still drop their inventory. When it cannot reach its prey for 30 seconds it gives up.
 - `HuntGoal` charges in a straight line at where the target is heading and bites on the run. Targets that stand still get the lunging bites. A species whose attack comes in lower than its head, like the paw of the Smilodon, says what it aims for in `placeToStrike`.
 - The Utahraptor jumps onto ledges up to 2 blocks high, and over fences and walls, when they are in his way (`Footing`, `DinosaurMoveControl`).
@@ -594,13 +600,17 @@ For another one that does this: `Grasp.Jaws` with a `DeathRoll`, the animations 
 
 ## Dodos
 
-The dodo takes the place of the chicken (`DodoEntity`). In the Overworld every chicken that vanilla would bring by itself is a dodo, also the one a small zombie rides on. Chickens that are there already, and those from spawn eggs and commands, stay chickens.
+The dodo takes the place of the chicken (`DodoEntity`). In the Overworld chickens no longer appear by themselves, and small zombies walk instead of riding on one. Chickens that are there already, and those from spawn eggs and commands, stay.
 
-- He lives in groups of 3 to 5 in plains, savannas, forests, jungles and on beaches. With [vanilla mobs](#vanilla-mobs) off he still comes, see [SPAWNING.md](docs/SPAWNING.md#remade-animals).
+He is small and harmless, but a dinosaur of the mod like all others: wild nests, eggs to incubate, colors from both parents, growing, hunger, torpor, wounds, your herd and its commands. Only nobody rides him.
+
+- He lives in groups of 4 to 7 in plains, savannas, forests, jungles and on beaches, and there are nearly always some around, see [SPAWNING.md](docs/SPAWNING.md#small-animals).
+- **Taming:** hold out seeds. He comes and dances for you. Right-click him with them, 3 times in all, and wait 20 seconds in between while he chews. That works with grown ones too.
+- **Two kinds of eggs.** Every grown female lays a dodo egg every 5 to 10 minutes, wild or tame, without a mate. That one is for cakes and pumpkin pies, or to throw, and nothing ever hatches from it. Eggs with a chick inside come from [breeding](#breeding) and from [wild nests](#wild-nests).
+- **Nobody defends the nest.** Take an egg, and the whole family comes and stares at you.
 - **He is afraid of nobody.** He comes up to you and follows you for a while. Once you stand still or walk slowly, he stands in front of you and stares. In front of a big meat eater he does the same, until it eats him. Only when he is hurt does he run, and then in circles.
 - He trips over his own feet about every two and a half minutes, and more often when he runs. That does not hurt him. He falls slowly and never gets hurt by it.
-- Hold seeds and he dances for you. Two of them that have been fed have a chick, with the coat of one of its parents: brown, grey or, seldom, white.
-- At night he sleeps with his head under his wing, and only a blow wakes him.
-- He gives feathers and dodo meat, and lays a dodo egg every 5 to 10 minutes. They work like those of chickens: you can throw them, one in eight hatches, and cakes and pumpkin pies can be made with them. Meat eaters eat his meat like that of a chicken.
+- At night he sleeps with his head under his wing, and only a blow wakes him. A tame one gets up when you leave.
+- He carries 9 stacks, and gives feathers and dodo meat. Meat eaters eat that like chicken.
 - All hunters take him, even the Compsognathus (entity type tag `dinomod:easy_prey`).
-- To try it: `/summon dinomod:dodo ~ ~ ~ {Variant:"white"}` (`brown`, `grey`), and `/dinomod animate @e[type=dinomod:dodo] trip` (`stare`, `peck`, `dance`, `sit`, `sleep`).
+- To try it: `/dinomod animate @e[type=dinomod:dodo] trip` (`stare`, `graze`, `dance`, `sit`, `roost`), and `/dinomod nest find dodo`.

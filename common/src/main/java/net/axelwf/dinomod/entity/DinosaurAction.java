@@ -136,7 +136,16 @@ public enum DinosaurAction {
     /** Like {@link #GRAZE}, for those whose animation of that name is for treetops. */
     GRAZE_LOW("graze_low", true),
     /** Tearing leaves out of a treetop, see {@link Browsing}. */
-    BROWSE("graze", true);
+    BROWSE("graze", true),
+    /** Looking at somebody with its head to one side, see {@link net.axelwf.dinomod.entity.ai.CuriousGoal}. */
+    STARE("stare", true),
+    /** Falling over its own feet and getting up again, see {@link net.axelwf.dinomod.entity.ai.StumbleGoal}. */
+    TRIP("trip", true),
+    /** Hopping from one foot to the other for food. */
+    DANCE("dance", true),
+    SIT("sit", true),
+    /** Sleeping at night. {@link #FALL} and what follows it are for those that are knocked out. */
+    ROOST("roost", true);
 
     /** When the body hits the ground while passing out. */
     public static final int FALL_IMPACT_TICK = 31;
@@ -179,7 +188,7 @@ public enum DinosaurAction {
 
     /** Whether it goes on until something else happens. */
     public boolean isEndless() {
-        return this == TUMBLE || this == BURIED || this == SPAR || this == DEATH_ROLL || this == SUNBATHE;
+        return this == TUMBLE || this == BURIED || this == SPAR || this == DEATH_ROLL || this == SUNBATHE || this == DANCE || this == SIT || this == ROOST;
     }
 
     /** Whether another one follows that starts in its last pose. */
@@ -194,7 +203,8 @@ public enum DinosaurAction {
 
     /** Whether it stops doing this for anything else. */
     public boolean isIdle() {
-        return this == GRAZE || this == SHED || this == LEAP || this == SPAR_START || this == SPAR || this == SPAR_END || this == SUNBATHE || this == GRAZE_LOW || this == BROWSE;
+        return this == GRAZE || this == SHED || this == LEAP || this == SPAR_START || this == SPAR || this == SPAR_END || this == SUNBATHE || this == GRAZE_LOW || this == BROWSE
+            || this == STARE || this == DANCE || this == SIT || this == ROOST;
     }
 
     /** Whether it turns its body around its own length. */

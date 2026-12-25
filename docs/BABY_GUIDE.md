@@ -170,6 +170,7 @@ They are in `tools\baby_<species>`.
 | Chimerarachne | 1.4 | 1.9 | | `leg_1` to `leg_4` 0.85 | | 0.6 | No neck. Fangs 0.75, feelers 0.8, abdomen 1.1 |
 | Pulmonoscorpius | 1.75 | 2.4 | | `leg_1` to `leg_4` 0.7 | 1, `claw` 1.3 | 0.5 | No neck. Head raised by 4 and claws by 7. Stinger 0.6, spikes on the claws 0.5 and 0.4 |
 | Compsognathus | 1.6 | 2.1 | 0.8 | 0.75 | 0.8 | 0.6 | |
+| Dodo | 1.5 | 1.62 | 0.8 | 0.8 | 0.75 (wings) | 0.5 | `newbornSize` 0.45, or nobody would see it in the grass. Beak and jaw 1.15. Its yellow down is an `Overlay` until it is half grown |
 | Smilodon | 1.6 | 2.1 | 0.85 | 0.72, `foot` 1.1 | 0.675, `hand` 1.1 | 0.65 | Sabers 0.8 |
 | Mammoth | 1.55 | 2.9 | 0.85 | 0.74 | 0.763 | 0.65 | Ears 2.1, trunk 0.85, tusks 0.3, `hair_belly` 0.75. The long trunk makes it hold its head up |
 | Megaloceros | 1.5 | 2.7 | 0.84 | 1 | 1 | 0.8 | Ears 2.4. Long legs on purpose |

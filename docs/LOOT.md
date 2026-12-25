@@ -41,7 +41,7 @@ For an adult. Trophies only drop when a player or his dinosaur made the kill.
 | Megaloceros | 5 to 8 | | | 2 to 4 | 2 to 4 leather | 2 antlers, only from a stag that has them. He also [sheds](../README.md#giant-deer) them |
 | Deinosuchus | 11 to 15 | 2 to 4 | 5 to 7 | 4 to 6 | 3 to 5 leather | 1 to 2 scutes |
 
-The [dodo](../README.md#dodos) gives 1 to 2 raw dodo and 1 to 3 feathers, chicks give nothing.
+The [dodo](../README.md#dodos) gives 1 to 2 raw dodo and 1 to 3 feathers, and nothing before he is half grown. He has no trophy: his meat and his egg are already only his.
 
 ## How it works
 

@@ -145,7 +145,7 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
             Component hint = menu.isTame() && mouseX < leftPos + FOOD_X ? Component.translatable("container.dinomod.health.hint")
                 : Component.translatable("container.dinomod." + (menu.isTame() ? "food" : "taming") + ".hint", ComponentUtils.formatList(favorites(), Component.literal(", ")));
             graphics.renderTooltip(font, font.split(hint, BAR_WIDTH), mouseX, mouseY);
-        } else if (menu.isTame() && !menu.hasSaddle() && menu.getCarried().isEmpty() && isHovering(DinosaurMenu.SADDLE_X, DinosaurMenu.SADDLE_Y, 16, 16, mouseX, mouseY)) {
+        } else if (menu.takesSaddle() && !menu.hasSaddle() && menu.getCarried().isEmpty() && isHovering(DinosaurMenu.SADDLE_X, DinosaurMenu.SADDLE_Y, 16, 16, mouseX, mouseY)) {
             graphics.renderTooltip(font, menu.isRideable() ? Component.translatable("container.dinomod.saddle.hint")
                 : Component.translatable("container.dinomod.basket.hint", DinosaurEntity.INVENTORY_SIZE - menu.openSlots()), mouseX, mouseY);
         } else if (menu.grown() < 1.0F && isHovering(growthX(), titleLabelY, font.width(growth()), font.lineHeight, mouseX, mouseY)) {
@@ -188,9 +188,11 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         graphics.blit(BACKGROUND, leftPos, topPos, 0, 0, imageWidth, imageHeight);
         coverClosedSlots(graphics);
-        if (menu.isTame()) {
+        if (menu.takesSaddle()) {
             graphics.blit(BACKGROUND, leftPos + DinosaurMenu.SADDLE_X - 1, topPos + DinosaurMenu.SADDLE_Y - 1,
                 menu.hasSaddle() ? SLOT_U : SLOT_U + SLOT_SIZE, 0, SLOT_SIZE, SLOT_SIZE);
+        }
+        if (menu.isTame()) {
             graphics.blit(BACKGROUND, leftPos + BAR_X + HALF_WIDTH, topPos + BAR_Y - 1, DIVIDER_U, 0, DIVIDER_WIDTH, BAR_HEIGHT + 2);
             drawBar(graphics, BAR_X, HALF_WIDTH, HEALTH_BAR_V, "health", menu.share());
             drawBar(graphics, FOOD_X, HALF_WIDTH, FOOD_BAR_V, "food", menu.food());

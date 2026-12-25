@@ -6,7 +6,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.animal.Animal;
 
 /** A herd, a pack or a loner that is just appearing, one after the other. */
 final class ArrivingGroup {
@@ -26,7 +25,7 @@ final class ArrivingGroup {
 
     private final ServerLevel level;
     private final SpawnRule rule;
-    private final Animal first;
+    private final DinosaurEntity first;
     /** How many there are without the young ones of its rule, and with them. */
     private final int grown;
     private final int size;
@@ -39,7 +38,7 @@ final class ArrivingGroup {
      * @param first already where it will stand
      * @param settled whether they live in land that was not there a moment ago, so nobody can notice that they were not either
      */
-    ArrivingGroup(ServerLevel level, SpawnRule rule, Animal first, int size, boolean settled) {
+    ArrivingGroup(ServerLevel level, SpawnRule rule, DinosaurEntity first, int size, boolean settled) {
         this.level = level;
         this.rule = rule;
         this.first = first;
@@ -54,7 +53,7 @@ final class ArrivingGroup {
         if (placed == 0) {
             add(first);
             chooseSex(first);
-        } else if (rule.species().create(level) instanceof Animal next && settle(next)) {
+        } else if (rule.species().create(level) instanceof DinosaurEntity next && settle(next)) {
             add(next);
             chooseSex(next);
             if (rule.young().isPresent()) {
@@ -62,7 +61,7 @@ final class ArrivingGroup {
                 if (placed >= grown) {
                     grow(next, young.youngest(), young.oldest());
                 } else if (placed == 1 && males < 0) {
-                    pair(first, next);
+                    next.setFemale(!first.isFemale());
                 }
             } else if (placed >= FAMILY - 1 && level.random.nextFloat() < YOUNG_CHANCE) {
                 // The first two are the parents.
@@ -72,44 +71,35 @@ final class ArrivingGroup {
         return ++placed < size;
     }
 
-    private void chooseSex(Animal animal) {
-        if (males >= 0 && placed < grown && animal instanceof DinosaurEntity dinosaur) {
+    private void chooseSex(DinosaurEntity dinosaur) {
+        if (males >= 0 && placed < grown) {
             dinosaur.setFemale(placed >= males);
         }
     }
 
-    /** One of each. Remade animals are neither. */
-    private static void pair(Animal first, Animal second) {
-        if (first instanceof DinosaurEntity one && second instanceof DinosaurEntity other) {
-            other.setFemale(!one.isFemale());
-        }
+    private void grow(DinosaurEntity young, float youngest, float oldest) {
+        young.growth().set(Mth.nextFloat(level.random, youngest, oldest));
     }
 
-    private void grow(Animal young, float youngest, float oldest) {
-        ((Settler) young).arriveYoung(Mth.nextFloat(level.random, youngest, oldest));
-    }
-
-    private boolean settle(Animal animal) {
+    private boolean settle(DinosaurEntity dinosaur) {
         for (int i = 0; i < (rule.place() == SpawnRule.Place.OPEN ? GIANT_TRIES : TRIES); i++) {
             double angle = level.random.nextDouble() * Math.PI * 2.0;
             double distance = rule.place() == SpawnRule.Place.OPEN ? GIANT_SPREAD + MORE_GIANT_SPREAD * level.random.nextDouble()
-                : animal.getBbWidth() * (SPREAD + MORE_SPREAD * placed * level.random.nextDouble());
+                : dinosaur.getBbWidth() * (SPREAD + MORE_SPREAD * placed * level.random.nextDouble());
             BlockPos place = BlockPos.containing(first.getX() + Math.cos(angle) * distance, first.getY(), first.getZ() + Math.sin(angle) * distance);
             double nearest = rule.place().nearest();
-            if (SpawnPlaces.settle(level, animal, rule.place(), place) && (settled ? SpawnPlaces.isAway(level, animal, nearest) : SpawnPlaces.isHidden(level, animal, nearest))) {
+            if (SpawnPlaces.settle(level, dinosaur, rule.place(), place) && (settled ? SpawnPlaces.isAway(level, dinosaur, nearest) : SpawnPlaces.isHidden(level, dinosaur, nearest))) {
                 return true;
             }
         }
         return false;
     }
 
-    private void add(Animal animal) {
-        animal.finalizeSpawn(level, level.getCurrentDifficultyAt(animal.blockPosition()), MobSpawnType.NATURAL, null);
-        ((Settler) animal).visit().start();
-        level.addFreshEntity(animal);
-        if (animal instanceof DinosaurEntity dinosaur) {
-            // Where nothing moves yet it would not be counted.
-            ((DinosaurTracker) level).dinomod$dinosaurs().add(dinosaur);
-        }
+    private void add(DinosaurEntity dinosaur) {
+        dinosaur.finalizeSpawn(level, level.getCurrentDifficultyAt(dinosaur.blockPosition()), MobSpawnType.NATURAL, null);
+        dinosaur.visit().start();
+        level.addFreshEntity(dinosaur);
+        // Where nothing moves yet it would not be counted.
+        ((DinosaurTracker) level).dinomod$dinosaurs().add(dinosaur);
     }
 }

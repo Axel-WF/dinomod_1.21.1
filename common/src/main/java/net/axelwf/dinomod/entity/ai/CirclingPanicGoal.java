@@ -1,11 +1,11 @@
-package net.axelwf.dinomod.animal.ai;
+package net.axelwf.dinomod.entity.ai;
 
+import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.phys.Vec3;
 
-/** Runs in circles when it is hurt, which does not get it anywhere. When it burns it looks for water, like all animals. */
+/** Runs in circles when it is hurt, which does not get it anywhere. When it burns it looks for water, like vanilla's animals. Takes the place of the {@link FleeGoal}. */
 public final class CirclingPanicGoal extends PanicGoal {
     private static final double RADIUS = 2.5;
     /** From one place on the circle to the next, in radians. */
@@ -16,13 +16,20 @@ public final class CirclingPanicGoal extends PanicGoal {
     private static final int LEAST_TICKS = 100;
     private static final int MOST_TICKS = 160;
 
+    private final DinosaurEntity dinosaur;
     private Vec3 middle = Vec3.ZERO;
     private float angle;
     private float step;
     private int end;
 
-    public CirclingPanicGoal(PathfinderMob mob, double speed) {
-        super(mob, speed);
+    public CirclingPanicGoal(DinosaurEntity dinosaur, double speed) {
+        super(dinosaur, speed);
+        this.dinosaur = dinosaur;
+    }
+
+    @Override
+    protected boolean shouldPanic() {
+        return dinosaur.threat() != null || super.shouldPanic();
     }
 
     @Override
@@ -47,6 +54,7 @@ public final class CirclingPanicGoal extends PanicGoal {
 
     @Override
     public void start() {
+        dinosaur.stopIdling();
         super.start();
         end = mob.tickCount + mob.getRandom().nextIntBetweenInclusive(LEAST_TICKS, MOST_TICKS);
     }
@@ -74,5 +82,9 @@ public final class CirclingPanicGoal extends PanicGoal {
     public void stop() {
         super.stop();
         mob.getNavigation().stop();
+        if (mob.tickCount >= end) {
+            // Otherwise it goes on once it is back on its feet.
+            dinosaur.calmDown();
+        }
     }
 }

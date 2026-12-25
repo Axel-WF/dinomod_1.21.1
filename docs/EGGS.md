@@ -23,8 +23,11 @@
 | Utahraptor | small | 30 | 25 to 55 |
 | Pulmonoscorpius | small | 30 | 25 to 55 |
 | Compsognathus | small, drawn at 0.55 of that | 20 | 45 to 75 |
+| Dodo | small, drawn at 0.7 of that | 15 | 45 to 75 |
 | Chimerarachne | small | 30 | 45 to 75 |
 | Pteranodon | small | 30 | 60 to 90 |
+
+A dodo egg to eat is an item of its own (`dodo_egg`), and cannot be incubated. See [Dodos](../README.md#dodos).
 
 These numbers are in `EggTraits` of each species, and the rest in `EggCare` and `EggBlockEntity`. Only eggs in loaded chunks change.
 
@@ -62,7 +65,7 @@ Plains with a campfire 2 blocks away: 30 by day, 22 at night, 27 at night with s
 
 ## Moisture
 
-- Most species like 40 to 70%. The Spinosaurus, the Deinosuchus, the Pteranodon, the Chimerarachne and the Compsognathus like it wetter, the Utahraptor and the Pulmonoscorpius drier.
+- Most species like 40 to 70%. The Spinosaurus, the Deinosuchus, the Pteranodon, the Chimerarachne, the Compsognathus and the Dodo like it wetter, the Utahraptor and the Pulmonoscorpius drier.
 - With that campfire an egg that takes an hour loses 1.5% per minute and one that takes half an hour 3%. Without a fire it is a third of that. The shorter an egg takes, the faster it dries: small eggs have more shell for what is inside.
 - A water bottle gives 25%, a bit less than the range, so there is time to water the egg without making it too wet. Rain without a roof gives 5% per minute.
 

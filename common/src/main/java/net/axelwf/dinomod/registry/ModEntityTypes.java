@@ -6,8 +6,6 @@ import dev.architectury.registry.registries.RegistrySupplier;
 import java.util.List;
 import java.util.function.Supplier;
 import net.axelwf.dinomod.DinoMod;
-import net.axelwf.dinomod.animal.DodoEgg;
-import net.axelwf.dinomod.animal.DodoEntity;
 import net.axelwf.dinomod.entity.AllosaurusEntity;
 import net.axelwf.dinomod.entity.AnkylosaurusEntity;
 import net.axelwf.dinomod.entity.ArgentavisEntity;
@@ -16,6 +14,7 @@ import net.axelwf.dinomod.entity.ChimerarachneEntity;
 import net.axelwf.dinomod.entity.CompsognathusEntity;
 import net.axelwf.dinomod.entity.DeinosuchusEntity;
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.DodoEntity;
 import net.axelwf.dinomod.entity.FallingTreeEntity;
 import net.axelwf.dinomod.entity.MammothEntity;
 import net.axelwf.dinomod.entity.MegalocerosEntity;
@@ -30,11 +29,11 @@ import net.axelwf.dinomod.entity.TriceratopsEntity;
 import net.axelwf.dinomod.entity.TyrannosaurusEntity;
 import net.axelwf.dinomod.entity.UtahraptorEntity;
 import net.axelwf.dinomod.entity.projectile.SilkBall;
+import net.axelwf.dinomod.entity.projectile.ThrownFoodEgg;
 import net.axelwf.dinomod.entity.projectile.TranquilizerArrow;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.phys.Vec3;
 
 public final class ModEntityTypes {
     private static final DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(DinoMod.MOD_ID, Registries.ENTITY_TYPE);
@@ -231,25 +230,23 @@ public final class ModEntityTypes {
             .updateInterval(Integer.MAX_VALUE)
             .build("falling_tree"));
 
-    /** At scale 1. Its normal scale makes it 0.7 blocks wide and 1.3 high. Whoever rides it sits behind the neck. */
+    /** At scale 1. Its normal scale makes it 0.7 blocks wide and 1.3 high. */
     public static final RegistrySupplier<EntityType<DodoEntity>> DODO = ENTITY_TYPES.register(
         "dodo", () -> EntityType.Builder.of(DodoEntity::new, MobCategory.CREATURE)
             .sized(1.0F, 1.86F)
             .eyeHeight(1.64F)
-            .passengerAttachments(new Vec3(0.0, 1.15, -0.15))
-            .spawnDimensionsScale(0.7F)
             .clientTrackingRange(8)
             .build("dodo"));
 
-    public static final RegistrySupplier<EntityType<DodoEgg>> DODO_EGG = ENTITY_TYPES.register(
-        "dodo_egg", () -> EntityType.Builder.<DodoEgg>of(DodoEgg::new, MobCategory.MISC)
+    public static final RegistrySupplier<EntityType<ThrownFoodEgg>> FOOD_EGG = ENTITY_TYPES.register(
+        "food_egg", () -> EntityType.Builder.<ThrownFoodEgg>of(ThrownFoodEgg::new, MobCategory.MISC)
             .sized(0.25F, 0.25F)
             .clientTrackingRange(4)
             .updateInterval(10)
-            .build("dodo_egg"));
+            .build("food_egg"));
 
     public static List<Supplier<? extends EntityType<? extends DinosaurEntity>>> dinosaurs() {
-        return List.of(TYRANNOSAURUS, UTAHRAPTOR, PTERANODON, SPINOSAURUS, MEGALODON, TRICERATOPS, PARASAUROLOPHUS, ANKYLOSAURUS, STEGOSAURUS, ALLOSAURUS, ARGENTAVIS, CHIMERARACHNE, PULMONOSCORPIUS, COMPSOGNATHUS, SMILODON, MAMMOTH, MEGALOCEROS, DEINOSUCHUS, BRACHIOSAURUS);
+        return List.of(TYRANNOSAURUS, UTAHRAPTOR, PTERANODON, SPINOSAURUS, MEGALODON, TRICERATOPS, PARASAUROLOPHUS, ANKYLOSAURUS, STEGOSAURUS, ALLOSAURUS, ARGENTAVIS, CHIMERARACHNE, PULMONOSCORPIUS, COMPSOGNATHUS, SMILODON, MAMMOTH, MEGALOCEROS, DEINOSUCHUS, BRACHIOSAURUS, DODO);
     }
 
     private ModEntityTypes() {

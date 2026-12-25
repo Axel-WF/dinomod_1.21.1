@@ -67,6 +67,10 @@
       "weight": 3
     },
     {
+      "structure": "dinomod:nest_dodo",
+      "weight": 8
+    },
+    {
       "structure": "dinomod:nest_compsognathus",
       "weight": 7
     },

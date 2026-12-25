@@ -16,6 +16,13 @@ public record Attacks(DinosaurAction high, DinosaurAction low, DinosaurAction ru
     /** One sweep from the ground to above the head, so it hits big and small targets alike. */
     public static final Attacks UPPERCUTS = new Attacks(DinosaurAction.UPPERCUT, DinosaurAction.UPPERCUT, DinosaurAction.UPPERCUT_RUN, 0.6F, null);
 
+    /** It never attacks anybody. */
+    public static final Attacks NONE = new Attacks(DinosaurAction.NONE, DinosaurAction.NONE, DinosaurAction.NONE, 0.0F, null);
+
+    public boolean isNone() {
+        return this == NONE;
+    }
+
     /** It rears up and kicks. That takes standing still, so on the run it only has its tail. */
     public static Attacks stomps(Mount.BiteArea behind) {
         return new Attacks(DinosaurAction.STOMP, DinosaurAction.STOMP, DinosaurAction.STOMP, 0.3F, new Whip(behind));
