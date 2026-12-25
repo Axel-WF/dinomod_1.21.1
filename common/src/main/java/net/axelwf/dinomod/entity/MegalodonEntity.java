@@ -9,6 +9,7 @@ import java.util.Map;
 import net.axelwf.dinomod.config.DinoModConfig;
 import net.axelwf.dinomod.animation.NewbornShape;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
+import net.axelwf.dinomod.entity.Sexes.Look;
 import net.axelwf.dinomod.entity.ai.AttackOnSightGoal;
 import net.axelwf.dinomod.entity.ai.CruiseGoal;
 import net.axelwf.dinomod.entity.ai.FloatInPlaceGoal;
@@ -30,7 +31,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
-import net.minecraft.world.entity.animal.AbstractFish;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -53,7 +53,8 @@ public class MegalodonEntity extends DinosaurEntity {
         new Mount("chest_top", new Vector3f(0.0F, 85.3F, -46.0F), 0.0F, 0.0F, new Mount.BiteArea(3.0F, 15.0F, 8.0F, 6.0F, 2.0F), 0.0F, 4.0F, 19.0F), Attacks.BITES, null, null,
         new Dive(new FreeMotion(9.0F, 15.0F, 1.5F, 5.0F, 8.0F, 2.5F, 50.0F, 45.0F), 15.0F, 0.0F, 3.1F, 10.6F, 8.2F, 0.0F, 1.0F, true), null, false, hitRegions(),
         // Shark pups look a lot like their parents. The end of the trunk grows with the head, or there would be a step behind it.
-        new NewbornShape.Parts(Map.of("neck_upper", 1.12F, "head", 1.25F, "eye", 1.7F, "eyelid", 1.7F, "dorsal_fin", 0.8F, "pectoral", 0.85F, "tail_1", 0.85F)));
+        new NewbornShape.Parts(Map.of("neck_upper", 1.12F, "head", 1.25F, "eye", 1.7F, "eyelid", 1.7F, "dorsal_fin", 0.8F, "pectoral", 0.85F, "tail_1", 0.85F)),
+        Sexes.of(Look.scaled(0.85), Look.SAME));
 
     private boolean feeding;
 
@@ -152,7 +153,7 @@ public class MegalodonEntity extends DinosaurEntity {
     @Override
     public boolean killedEntity(ServerLevel level, LivingEntity victim) {
         heal(getMaxHealth() * HEALING);
-        if (!(victim instanceof AbstractFish)) {
+        if (!Food.isFish(victim)) {
             feeding = true;
         } else if (!isTame()) {
             chew(new ItemStack(Items.COD));

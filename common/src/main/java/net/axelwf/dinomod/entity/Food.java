@@ -5,6 +5,7 @@ import java.util.List;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.config.DinoModConfig;
 import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
+import net.axelwf.dinomod.registry.ModTags;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -93,7 +94,7 @@ public final class Food {
     }
 
     public float max() {
-        return base * dinosaur.growth().strength();
+        return base * dinosaur.strength();
     }
 
     /** From 0 for starving to 1. Known on every side. */
@@ -253,9 +254,13 @@ public final class Food {
         }
     }
 
+    public static boolean isFish(LivingEntity prey) {
+        return prey instanceof AbstractFish || prey.getType().is(ModTags.FISH);
+    }
+
     /** Whether a wild one gulps down a fish that it has killed, so that nothing of it is left. */
     boolean swallows(LivingEntity victim) {
-        if (dinosaur.isTame() || !(victim instanceof AbstractFish)) {
+        if (dinosaur.isTame() || !isFish(victim)) {
             return false;
         }
         dinosaur.chew(new ItemStack(Items.COD));

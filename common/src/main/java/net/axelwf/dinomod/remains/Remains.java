@@ -4,11 +4,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.architectury.event.EventResult;
 import dev.architectury.event.events.common.EntityEvent;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import net.axelwf.dinomod.egg.DinosaurEgg;
-import net.axelwf.dinomod.entity.ColorPalette;
 import net.axelwf.dinomod.entity.DinosaurColor;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.registry.ModBlocks;
@@ -66,13 +64,7 @@ public record Remains(EntityType<?> species, Map<Integer, DinosaurColor> colors,
     }
 
     public static Remains of(DinosaurEntity dinosaur) {
-        Map<Integer, DinosaurColor> colors = new HashMap<>();
-        for (int region = 1; region <= ColorPalette.REGIONS; region++) {
-            if (dinosaur.palette().uses(region)) {
-                colors.put(region, dinosaur.color(region));
-            }
-        }
-        return new Remains(dinosaur.getType(), colors, dinosaur.isFemale(), DinosaurEgg.careOf(dinosaur), Optional.ofNullable(dinosaur.getCustomName()));
+        return new Remains(dinosaur.getType(), dinosaur.colors(), dinosaur.isFemale(), DinosaurEgg.careOf(dinosaur), Optional.ofNullable(dinosaur.getCustomName()));
     }
 
     /** What is in this item, or null if there are none. */

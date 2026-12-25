@@ -1,0 +1,15 @@
+{
+  "species": "dinomod:leptictidium",
+  "biomes": [
+    "#minecraft:is_jungle",
+    "#minecraft:is_forest"
+  ],
+  "weight": 7,
+  "group": {
+    "min": 4,
+    "max": 7,
+    "even": true
+  },
+  "realm": "small",
+  "place": "land"
+}

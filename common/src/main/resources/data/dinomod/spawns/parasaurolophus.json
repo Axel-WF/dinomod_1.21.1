@@ -16,7 +16,6 @@
     "min": 4,
     "max": 8
   },
-  "points": 1.0,
-  "realm": "land",
+  "realm": "medium",
   "place": "land"
 }

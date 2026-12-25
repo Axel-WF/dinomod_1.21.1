@@ -14,7 +14,7 @@ Find a nest, steal an egg, hatch it, raise the baby. Knocking out no longer tame
 - Parents hunt an egg thief very far, without a short leash. Stealing has to be dangerous.
 - Neglected babies can die for good. Neglected adults starve too, and can die of it.
 - Starving ones look thin and pale, with ribs and hip bones showing. The look is approved from a preview.
-- Vanilla's cows, pigs and so on will probably go, and prehistoric ones take their place, like the Dodo for the chicken. The limit for animals will probably go up.
+- Vanilla's farm animals and fish are gone from the Overworld, and [prehistoric ones](../README.md#small-animals) have taken their place. They trust you at any age, after 2 to 5 meals from your hand.
 
 ## Nests
 
@@ -68,7 +68,7 @@ Still to come:
 ## Male and female
 
 - Every dinosaur is one or the other from the start. Its inventory, the lists and eggs show it.
-- **Visible from outside: built** (`Sexes`), so far for the Megaloceros, the Pachycephalosaurus and the Quetzalcoatlus. A species says for each sex which bones it does not have, how big others are, how big, strong and fast it is, and how it attacks. Next could be a bigger crest, frill or sail and brighter colors for males.
+- **Visible from outside: built** (`Sexes`), for nearly every species, see the [README](../README.md#males-and-females). A species says for each sex which bones it does not have, how big others are, how big, strong and fast it is, and how it attacks.
 - For breeding, ask `isFemale()`.
 - Known at hatching, or before that in the incubator.
 

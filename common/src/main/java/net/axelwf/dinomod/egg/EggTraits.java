@@ -34,6 +34,11 @@ public record EggTraits(Size size, int hatchMinutes, float driest, float scale) 
     }
 
     @Override
+    public int herdPoints() {
+        return size.ordinal() + 1;
+    }
+
+    @Override
     public Delivery delivery(DinosaurEntity mother) {
         return new Laying(mother);
     }

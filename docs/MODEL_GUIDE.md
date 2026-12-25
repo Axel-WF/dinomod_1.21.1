@@ -167,6 +167,7 @@ What replaces an animal of vanilla is small and simple, like the Dodo with 43 cu
 | Quetzalcoatlus | 154, wings 322 wide | 127 | 244 | 512 x 512 | 1024 x 1024 |
 | Doedicurus | 94 (shown at scale 0.7) | 98 | 183 | 256 x 512 | 512 x 1024 |
 | Dodo | 32 (shown at scale 0.7) | 38 | 43 | 128 x 64 | 256 x 128 |
+| The ten [small animals](../README.md#small-animals) | 16 to 37 (shown at 0.4 to 0.6) | 16 to 47 | 12 to 45 | 32 x 32 to 128 x 64 | 64 x 64 to 256 x 128 |
 
 More cubes are fine where they carry shape: body, limbs, head. Save them on large flat parts.
 
@@ -301,6 +302,18 @@ A platform that players walk on is seen from one block away, and so are the part
 - Look at it from every seat, standing in the aisle and from the ground at 12 and 30 blocks, in the light of the game.
 - **Seats and stations are bones with fixed names:** `seat_1` (the driver) to `seat_4`, `station_chest`, `station_crafting`, `station_furnace`, `station_bed`.
 - **What shines in the dark** goes into a second picture, `<name>_saddle_glow.png`: only those pixels and their warm shine.
+
+## Skeleton
+
+**Every species also gets a skeleton,** once its shape is final. The museum stand shows it, which comes with the zoo. The tools are in `C:\Users\Axt_e\Documents\Blockbench-models\skeletons`, with a README and one short script per species. Copy the one that is built like yours.
+
+- **Files:** `geo/entity/<species>_skeleton.geo.json` and `textures/entity/<species>_skeleton.png`. No animations, region map, wounds or saddle.
+- **All bones of the living model are in it, with the same names, parents, pivots and resting rotation,** so every animation of the animal works as a pose. Tilted pieces hang on added bones called `<bone>_part_<n>`. If you change a bone of the living model, build the skeleton again.
+- **The tool makes the body:** spine, ribs, hips, shoulders, legs, feet and the paint. All share one warm bone color.
+- **By hand:** the skull with real openings and a jaw of its own, and what people recognize him by, like horns, plates, crest, sail or club. Compare it with a photo of a mounted skeleton.
+- **Males and females:** what the game hides or scales for one sex stays on the bones with those names, and below it the skull is complete.
+- **The Megalodon has only his jaws,** because a shark leaves little else. Scorpion and spider are the empty shell they shed.
+- **Checks:** the script goes through his animations and looks for flicker, open joints, pieces under 1 px and feet off the ground. Then look at the picture beside the living one.
 
 ## Items and blocks
 

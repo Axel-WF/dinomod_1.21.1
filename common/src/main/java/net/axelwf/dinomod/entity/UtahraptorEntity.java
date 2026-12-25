@@ -9,6 +9,7 @@ import java.util.Map;
 import net.axelwf.dinomod.animation.NewbornShape;
 import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
+import net.axelwf.dinomod.entity.Sexes.Look;
 import net.axelwf.dinomod.entity.ai.AttackOnSightGoal;
 import net.axelwf.dinomod.entity.ai.FleeGoal;
 import net.axelwf.dinomod.entity.ai.FollowGoal;
@@ -50,7 +51,8 @@ public class UtahraptorEntity extends DinosaurEntity {
             new Mount.BiteArea(0.6F / SCALE, 5.6F / SCALE, 4.0F / SCALE, 3.5F / SCALE, 1.5F / SCALE), LOW_BITE_HEIGHT, 2.0F, 6.5F / SCALE), Attacks.BITES,
         new Pounce(4.0F / SCALE, 10.0F / SCALE, 3.1F / SCALE, 4.0F, 1.2F), null, null, null, true, hitRegions(),
         new NewbornShape.Parts(Map.of("head", 1.4F, "eye", 1.75F, "eyelid", 1.75F, "crest", 0.7F, "neck_lower", 0.85F, "thigh", 0.8F, "arm", 0.8F, "wing", 0.5F,
-            "wing_hand", 0.5F, "tail_1", 0.75F)));
+            "wing_hand", 0.5F, "tail_1", 0.75F)),
+        Sexes.of(Look.SAME.sizes(Map.of("crest", 1.3F, "mane_upper", 1.2F, "mane_lower", 1.15F, "tail_fan", 1.2F)), Look.SAME));
 
     /** Lets its prey lie under its feet, and bites it three times. */
     private static final Hold HOLD = new Hold(1.41F / SCALE, 2.21F / SCALE, 1.2F, 8.0F, 60, List.of(14, 30, 46), 2.0F, true);
@@ -85,7 +87,8 @@ public class UtahraptorEntity extends DinosaurEntity {
             // Eyes
             List.of(natural(AMBER, 10), natural(YELLOW, 7), natural(GREEN, 2), natural(RED, 1)),
             // Claws and teeth
-            List.of(natural(CHARCOAL, 8), natural(BONE, 8), natural(IVORY, 6), natural(GREY, 4))));
+            List.of(natural(CHARCOAL, 8), natural(BONE, 8), natural(IVORY, 6), natural(GREY, 4))))
+            .his(4, CHARCOAL, TEAL, UMBER, ORANGE, MOSS, GOLD, SOOT, BLUE, RUST, CORAL, WHITE, YELLOW, RED, CRIMSON);
     }
 
     private static Map<String, HitRegion> hitRegions() {

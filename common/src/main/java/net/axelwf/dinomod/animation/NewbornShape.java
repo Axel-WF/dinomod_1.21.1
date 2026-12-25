@@ -41,11 +41,7 @@ public final class NewbornShape {
         this.skeleton = skeleton;
         List<Skeleton.Bone> bones = skeleton.bones();
         sizes = spread(skeleton, parts.sizes());
-        checkNames(skeleton, parts.sunken().keySet());
-        sunken = new float[sizes.length];
-        for (int i = 0; i < sizes.length; i++) {
-            sunken[i] = parts.sunken().getOrDefault(withoutSide(bones.get(i).name()), 0.0F);
-        }
+        sunken = sink(skeleton, parts.sunken());
         Matrix4f[] frames = skeleton.createFrames();
         skeleton.apply(new Pose(skeleton), frames);
         int[] tips = find(i -> TIPS.contains(withoutSide(bones.get(i).name())));
@@ -73,6 +69,16 @@ public final class NewbornShape {
             Skeleton.Bone bone = skeleton.bones().get(i);
             Float size = sizes.get(withoutSide(bone.name()));
             all[i] = size != null ? size : bone.parent() < 0 ? 1.0F : all[bone.parent()];
+        }
+        return all;
+    }
+
+    /** How far each bone is lowered into the one it hangs on, in pixels. By name like above, but only the listed ones. */
+    static float[] sink(Skeleton skeleton, Map<String, Float> sunken) {
+        checkNames(skeleton, sunken.keySet());
+        float[] all = new float[skeleton.bones().size()];
+        for (int i = 0; i < all.length; i++) {
+            all[i] = sunken.getOrDefault(withoutSide(skeleton.bones().get(i).name()), 0.0F);
         }
         return all;
     }

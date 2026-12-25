@@ -121,7 +121,7 @@ public final class Holding {
             dinosaur.start(DinosaurAction.PIN);
         }
         LivingEntity prey = dinosaur.prey();
-        if (prey == null || !isActive() || pain >= dinosaur.hold().grip() * dinosaur.growth().strength() || !isCaught(prey)) {
+        if (prey == null || !isActive() || pain >= dinosaur.hold().grip() * dinosaur.strength() || !isCaught(prey)) {
             release();
         } else if (dinosaur.action() == DinosaurAction.PIN && dinosaur.hold().strikes().contains(dinosaur.actionTicks())) {
             dinosaur.playBiteSound();

@@ -14,7 +14,12 @@ import org.jetbrains.annotations.Nullable;
 public record Attacks(DinosaurAction high, DinosaurAction low, DinosaurAction running, float lift, @Nullable Whip whip) {
     public static final Attacks BITES = new Attacks(DinosaurAction.BITE, DinosaurAction.BITE_LOW, DinosaurAction.BITE_RUN, 0.0F, null);
     /** One sweep from the ground to above the head, so it hits big and small targets alike. */
-    public static final Attacks UPPERCUTS = new Attacks(DinosaurAction.UPPERCUT, DinosaurAction.UPPERCUT, DinosaurAction.UPPERCUT_RUN, 0.6F, null);
+    public static final Attacks UPPERCUTS = uppercuts(0.6F);
+
+    /** The same for smaller ones, who do not throw anybody that high. */
+    public static Attacks uppercuts(float lift) {
+        return new Attacks(DinosaurAction.UPPERCUT, DinosaurAction.UPPERCUT, DinosaurAction.UPPERCUT_RUN, lift, null);
+    }
 
     /** It hits with its head, down to small ones and up to the chest of big ones. */
     public static Attacks headbutts(float lift) {

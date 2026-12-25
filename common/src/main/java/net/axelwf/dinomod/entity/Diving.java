@@ -166,14 +166,23 @@ public final class Diving {
         }
     }
 
-    /** Heads for a place, for this tick only, with the middle of its body. For goals. */
+    /** Heads for a place, for this tick only, with the middle of its body, and slows down when it is almost there. For goals. */
     public void swimTowards(Vec3 place, float blocksPerSecond) {
+        swim(wayFinder.course(wayTo(place), blocksPerSecond, CHOSEN_PITCH), 0.0);
+    }
+
+    /** The same without slowing down. */
+    public void swimThrough(Vec3 place, float blocksPerSecond) {
+        swim(wayFinder.courseThrough(wayTo(place), blocksPerSecond, CHOSEN_PITCH), 0.0);
+    }
+
+    private Vec3 wayTo(Vec3 place) {
         if (dive.aquatic()) {
             // The rest of its body has to fit over the bottom there as well.
             double room = dive.middle() * dinosaur.getScale() + LEDGE_SPEED;
             place = place.add(0.0, room - roomBelow(place, room), 0.0);
         }
-        swim(wayFinder.course(place.subtract(center()), blocksPerSecond, CHOSEN_PITCH), 0.0);
+        return place.subtract(center());
     }
 
     /** Comes up on its way to a place, if no goal has other plans for this tick. */

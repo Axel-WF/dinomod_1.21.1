@@ -10,6 +10,7 @@ import java.util.Map;
 import net.axelwf.dinomod.animation.NewbornShape;
 import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
+import net.axelwf.dinomod.entity.Sexes.Look;
 import net.axelwf.dinomod.entity.ai.FleeGoal;
 import net.axelwf.dinomod.entity.ai.FlyAfterOwnerGoal;
 import net.axelwf.dinomod.entity.ai.FlyAwayGoal;
@@ -64,10 +65,8 @@ public class QuetzalcoatlusEntity extends DinosaurEntity {
     private static final float MUCH_BIGGER = 1.5F;
     private static final int RATTLE_TICK = 5;
     /** The male has a tall red crest. The female is smaller. */
-    private static final Sexes SEXES = new Sexes(
-        new Sexes.Look(Map.of(), 1.0F, List.of("hen_"), Map.of(), Attacks.BITES, false, null),
-        new Sexes.Look(Map.of(Attributes.SCALE, 0.9, Attributes.MAX_HEALTH, 0.9, Attributes.ATTACK_DAMAGE, 0.9), 1.1F, List.of("crest"), Map.of("neck_lower", 0.97F, "head", 0.95F), Attacks.BITES, false, null),
-        0.5F);
+    private static final Sexes SEXES = Sexes.of(Look.SAME.without("hen_"),
+        Look.scaled(0.9).lasting(1.1F).without("crest").sizes(Map.of("neck_lower", 0.97F, "head", 0.95F)));
     public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("quetzalcoatlus", 3.75F, 8.0F, 2.4F, 900.0F, 400.0F, 14.0F, 100, new EggTraits(EggTraits.Size.LARGE, 60, 40.0F), 25, naturalColors(),
         new Physique(1.7F, 1.0F, 2.2F, 0.25F, 0.5F, 4.5F, 1.5F, 56.0F / 16.0F, 0.13F, 0.0F, 90, false, new Physique.Agility(6.0F, 1.6F, 0.03F, 0.06F)), sounds(),
         new Mount("chest", List.of(new Vector3f(0.0F, 64.06F, -32.5F), new Vector3f(0.0F, 65.04F, -15.34F), new Vector3f(0.0F, 63.62F, 0.08F)), 1.25F, RUN_SPEED,

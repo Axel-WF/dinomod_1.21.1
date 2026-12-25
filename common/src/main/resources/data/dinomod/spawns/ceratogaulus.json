@@ -1,0 +1,26 @@
+{
+  "species": "dinomod:ceratogaulus",
+  "biomes": [
+    "#c:is_plains",
+    "#minecraft:is_savanna",
+    "minecraft:meadow",
+    "minecraft:cherry_grove",
+    "minecraft:grove",
+    "minecraft:snowy_slopes",
+    "minecraft:jagged_peaks",
+    "minecraft:frozen_peaks",
+    "minecraft:stony_peaks",
+    "minecraft:windswept_hills",
+    "minecraft:windswept_gravelly_hills",
+    "minecraft:windswept_forest",
+    "minecraft:stony_shore"
+  ],
+  "weight": 6,
+  "group": {
+    "min": 3,
+    "max": 6,
+    "even": true
+  },
+  "realm": "small",
+  "place": "land"
+}

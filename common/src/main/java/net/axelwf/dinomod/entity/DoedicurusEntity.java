@@ -10,6 +10,7 @@ import java.util.Map;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.animation.NewbornShape;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
+import net.axelwf.dinomod.entity.Sexes.Look;
 import net.axelwf.dinomod.entity.ai.FleeGoal;
 import net.axelwf.dinomod.entity.ai.FollowGoal;
 import net.axelwf.dinomod.entity.ai.GrazeGoal;
@@ -67,7 +68,8 @@ public class DoedicurusEntity extends DinosaurEntity {
         new Physique(0.75F, 0.7F, 2.1F, 0.2F, 0.3F, 4.0F / SCALE, 0.7F, 16.0F / 16.0F, 0.11F, 0.0F, 40, false, new Physique.Agility(11.0F, 3.0F, 0.04F, 0.06F)), sounds(),
         new Mount("shell", new Vector3f(0.0F, 39.17F, 4.5F), 1.07F, RUN_SPEED, new Mount.BiteArea(0.6F, 4.2F, 4.0F, HIT_HEIGHT, 1.2F), HIT_HEIGHT, 1.8F, 5.5F / SCALE),
         Attacks.spins(new Mount.BiteArea(0.8F, 4.2F, 4.0F, HIT_HEIGHT, 1.2F)), null, null, null, null, true, hitRegions(),
-        newborn());
+        newborn(),
+        Sexes.of(Look.SAME, Look.scaled(0.93).sizes(Map.of("tail_club", 0.75F))));
 
     /** From its middle to where the club hits somebody beside it. */
     private static final Mount.BiteArea BESIDE = new Mount.BiteArea(0.6F, 3.4F, 4.6F, HIT_HEIGHT, 1.2F);

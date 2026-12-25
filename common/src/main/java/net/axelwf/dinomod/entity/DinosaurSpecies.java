@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.IntStream;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.animation.AnimationSet;
 import net.axelwf.dinomod.animation.NewbornShape;
@@ -47,11 +48,12 @@ import org.jetbrains.annotations.Nullable;
  * @param social whether it lives in packs or herds, which fight together
  * @param newborn how its babies differ from the model
  * @param sexes how males and females differ, or null if only a symbol tells them apart. Then so are the next two, which are their shapes
+ * @param coat the bones of its long wool, which is gone after it has been shorn. All those whose names begin with {@code hair_}
  */
 public record DinosaurSpecies(String name, float walkStride, float runStride, float swimStride, float maxTorpor, float maxStamina, float maxFood, int growthMinutes, @Nullable Offspring offspring, @Nullable Mammal mammal, Diet diet, ColorPalette palette,
                               Physique physique, DinosaurSounds sounds, Mount mount, Attacks attacks,
                               @Nullable Pounce pounce, @Nullable Flight flight, @Nullable Dive dive, @Nullable Charge charge, boolean social,
-                              Skeleton skeleton, NewbornShape newborn, @Nullable Sexes sexes, @Nullable SexShape male, @Nullable SexShape female, HitboxRig hitboxes, AnimationSet animations) {
+                              Skeleton skeleton, NewbornShape newborn, @Nullable Sexes sexes, @Nullable SexShape male, @Nullable SexShape female, HitboxRig hitboxes, AnimationSet animations, int[] coat) {
     private static final Map<String, DinosaurSpecies> KNOWN = new ConcurrentHashMap<>();
     /** What a giant costs in a herd, and everybody who neither lays eggs nor is a mammal. */
     public static final int MOST_HERD_POINTS = 3;
@@ -69,11 +71,11 @@ public record DinosaurSpecies(String name, float walkStride, float runStride, fl
     }
 
     /** The same for one whose males and females look different. */
-    public static DinosaurSpecies load(String name, float walkStride, float runStride, float swimStride, float maxTorpor, float maxStamina, float maxFood, int growthMinutes, @Nullable EggTraits eggs, int mealsToTame, ColorPalette palette,
+    public static DinosaurSpecies load(String name, float walkStride, float runStride, float swimStride, float maxTorpor, float maxStamina, float maxFood, int growthMinutes, @Nullable Offspring offspring, int mealsToTame, ColorPalette palette,
                                        Physique physique, DinosaurSounds sounds, Mount mount, Attacks attacks,
                                        @Nullable Pounce pounce, @Nullable Flight flight, @Nullable Dive dive, @Nullable Charge charge,
                                        boolean social, Map<String, HitRegion> regions, NewbornShape.Parts newborn, @Nullable Sexes sexes) {
-        return load(name, walkStride, runStride, swimStride, maxTorpor, maxStamina, maxFood, growthMinutes, eggs, null, mealsToTame, palette, physique, sounds, mount, attacks, pounce, flight, dive, charge, social, regions, newborn, sexes);
+        return load(name, walkStride, runStride, swimStride, maxTorpor, maxStamina, maxFood, growthMinutes, offspring, null, mealsToTame, palette, physique, sounds, mount, attacks, pounce, flight, dive, charge, social, regions, newborn, sexes);
     }
 
     /** The same for a mammal, which has neither eggs nor meals that tame it while it is knocked out. */
@@ -96,14 +98,19 @@ public record DinosaurSpecies(String name, float walkStride, float runStride, fl
                                         ColorPalette palette, Physique physique, DinosaurSounds sounds, Mount mount, Attacks attacks,
                                         @Nullable Pounce pounce, @Nullable Flight flight, @Nullable Dive dive, @Nullable Charge charge,
                                         boolean social, Map<String, HitRegion> regions, NewbornShape.Parts newborn, @Nullable Sexes sexes) {
-        Skeleton skeleton = Skeleton.read(readBundled(geometryPath(name)));
+        Skeleton skeleton = readSkeleton(name);
         AnimationSet animations = AnimationSet.read(readBundled(animationPath(name)), skeleton);
         String free = flight != null ? "glide" : dive != null ? "dive" : null;
         HitboxRig hitboxes = new HitboxRig(skeleton, animations.firstPose("sleep", skeleton), free == null ? null : animations.firstPose(free, skeleton), regions);
         DinosaurSpecies species = new DinosaurSpecies(name, walkStride, runStride, swimStride, maxTorpor, maxStamina, maxFood, growthMinutes, offspring, mammal, Diet.of(name, mealsToTame, animations.has("graze")), palette, physique, sounds, mount, attacks,
-            pounce, flight, dive, charge, social, skeleton, new NewbornShape(skeleton, newborn), sexes, shape(skeleton, sexes, false), shape(skeleton, sexes, true), hitboxes, animations);
+            pounce, flight, dive, charge, social, skeleton, new NewbornShape(skeleton, newborn), sexes, shape(skeleton, sexes, false), shape(skeleton, sexes, true), hitboxes, animations,
+            IntStream.range(0, skeleton.bones().size()).filter(bone -> skeleton.bones().get(bone).name().startsWith("hair_")).toArray());
         KNOWN.put(name, species);
         return species;
+    }
+
+    static Skeleton readSkeleton(String name) {
+        return Skeleton.read(readBundled(geometryPath(name)));
     }
 
     private static @Nullable SexShape shape(Skeleton skeleton, @Nullable Sexes sexes, boolean female) {
@@ -111,7 +118,7 @@ public record DinosaurSpecies(String name, float walkStride, float runStride, fl
             return null;
         }
         Sexes.Look look = sexes.look(female);
-        return new SexShape(skeleton, look.sizes(), look.hidden(), sexes.look(!female).hidden(), look.shed() == null ? List.of() : look.shed().bones());
+        return new SexShape(skeleton, look.sizes(), look.sunken(), look.hidden(), sexes.look(!female).hidden(), look.shed() == null ? List.of() : look.shed().bones());
     }
 
     /** Without having one of them. Null if this is not a dinosaur. All of them are known once their attributes are registered. */
@@ -127,7 +134,7 @@ public record DinosaurSpecies(String name, float walkStride, float runStride, fl
 
     /** What one of them costs in a herd: small ones 1, medium ones 2 and giants 3. */
     public int herdPoints() {
-        return mammal != null ? mammal.herdPoints() : eggs() != null ? eggs().size().ordinal() + 1 : MOST_HERD_POINTS;
+        return mammal != null ? mammal.herdPoints() : offspring != null ? offspring.herdPoints() : MOST_HERD_POINTS;
     }
 
     /** Whether there is a saddle or a basket for it. */

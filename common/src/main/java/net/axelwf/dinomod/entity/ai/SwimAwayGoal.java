@@ -23,13 +23,13 @@ public final class SwimAwayGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        return dinosaur.threat() != null;
+        return dinosaur.threat() != null && (dinosaur.diving().isAquatic() || dinosaur.diving().isSwimming());
     }
 
     @Override
     public boolean canContinueToUse() {
         LivingEntity threat = dinosaur.threat();
-        return threat != null && threat.isAlive() && dinosaur.tickCount < endAt && !FleeGoal.isSafe(dinosaur, threat);
+        return threat != null && threat.isAlive() && (dinosaur.diving().isAquatic() || dinosaur.diving().isSwimming()) && dinosaur.tickCount < endAt && !FleeGoal.isSafe(dinosaur, threat);
     }
 
     @Override

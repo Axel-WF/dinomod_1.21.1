@@ -1,0 +1,16 @@
+{
+  "species": "dinomod:geiseltaliellus",
+  "biomes": [
+    "#minecraft:is_jungle",
+    "#c:is_swamp",
+    "minecraft:river"
+  ],
+  "weight": 7,
+  "group": {
+    "min": 4,
+    "max": 7,
+    "even": true
+  },
+  "realm": "small",
+  "place": "land"
+}

@@ -9,6 +9,7 @@ import java.util.Map;
 import net.axelwf.dinomod.animation.NewbornShape;
 import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
+import net.axelwf.dinomod.entity.Sexes.Look;
 import net.axelwf.dinomod.entity.ai.FleeGoal;
 import net.axelwf.dinomod.entity.ai.FollowGoal;
 import net.axelwf.dinomod.entity.ai.GrazeGoal;
@@ -56,7 +57,8 @@ public class AnkylosaurusEntity extends DinosaurEntity {
     public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("ankylosaurus", 2.75F, 5.0F, 3.0F, 700.0F, 160.0F, 16.0F, 120, new EggTraits(EggTraits.Size.MEDIUM, 60, 40.0F), 20, naturalColors(),
         new Physique(2.7F, 1.0F, 3.3F, 0.45F, 0.35F, 9.0F, 1.0F, 58.0F / 16.0F, 0.09F, 0.0F, 180, true, new Physique.Agility(10.0F, 2.0F, 0.02F, 0.04F)), sounds(),
         new Mount("torso", new Vector3f(0.0F, 80.0F, 0.0F), 1.3F, RUN_SPEED, new Mount.BiteArea(1.0F, 9.5F, 8.0F, HIT_HEIGHT, 2.0F), HIT_HEIGHT, 3.5F, 11.0F),
-        Attacks.spins(new Mount.BiteArea(2.0F, 9.5F, 8.0F, HIT_HEIGHT, 2.0F)), null, null, null, null, false, hitRegions(), newborn());
+        Attacks.spins(new Mount.BiteArea(2.0F, 9.5F, 8.0F, HIT_HEIGHT, 2.0F)), null, null, null, null, false, hitRegions(), newborn(),
+        Sexes.of(Look.SAME, Look.scaled(0.93).sizes(Map.of("tail_club", 0.72F))));
 
     private final int club = SPECIES.skeleton().index("tail_club");
 

@@ -37,7 +37,7 @@ public final class Harvesting {
     boolean use(Player player, InteractionHand hand) {
         Harvest harvest = dinosaur.harvest();
         ItemStack stack = player.getItemInHand(hand);
-        if (harvest == null || !stack.is(harvest.tool())) {
+        if (harvest == null || !stack.is(harvest.tool()) || harvest.onlyFemales() && !dinosaur.isFemale()) {
             return false;
         }
         if (!isReady()) {
@@ -48,7 +48,7 @@ public final class Harvesting {
         setPause(harvest.pause());
         dinosaur.playSound(harvest.sound(), 1.0F, 1.0F);
         dinosaur.animate(DinosaurAction.SHAKE);
-        ItemStack yield = harvest.yield().get();
+        ItemStack yield = harvest.yield().apply(dinosaur);
         if (stack.isDamageableItem()) {
             stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
             player.getInventory().placeItemBackInInventory(yield);

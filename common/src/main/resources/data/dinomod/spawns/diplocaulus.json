@@ -1,0 +1,15 @@
+{
+  "species": "dinomod:diplocaulus",
+  "biomes": [
+    "#c:is_swamp",
+    "minecraft:river"
+  ],
+  "weight": 8,
+  "group": {
+    "min": 3,
+    "max": 6,
+    "even": true
+  },
+  "realm": "small",
+  "place": "shallows"
+}

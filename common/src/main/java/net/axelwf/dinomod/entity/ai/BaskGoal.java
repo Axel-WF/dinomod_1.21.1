@@ -7,25 +7,30 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
 
-/** Lies on its belly in the sun, on the shore and by day. One with a nest lies down next to that. For wild ones with the animation {@code sunbathe}. */
+/** Lies on its belly in the sun, by day, and if it lives at the water on the shore. One with a nest lies down next to that. For wild ones with the animation {@code sunbathe}. */
 public final class BaskGoal extends Goal {
-    /** How long it takes until it lies down, on average, and how long it stays, in ticks. */
-    private static final int REST_TICKS = 200;
+    /** How long it stays, in ticks. */
     private static final int SHORTEST = 1200;
     private static final int LONGER = 1800;
-    /** How close the water has to be, in blocks. */
-    private static final double SHORE = 12.0;
     /** Room between the middle of its nest and its body, in blocks, and how long it tries to get there. */
     private static final double ROOM = 7.0;
     private static final double ARRIVAL_DISTANCE = 3.0;
     private static final int WALK_TICKS = 300;
 
     private final DinosaurEntity dinosaur;
+    private final int rest;
+    private final double shore;
     private int endAt;
     private int walkUntil;
 
-    public BaskGoal(DinosaurEntity dinosaur) {
+    /**
+     * @param rest how long it takes until it lies down, on average, in ticks
+     * @param shore how close the water has to be, in blocks, or 0 if that does not matter
+     */
+    public BaskGoal(DinosaurEntity dinosaur, int rest, double shore) {
         this.dinosaur = dinosaur;
+        this.rest = rest;
+        this.shore = shore;
         setFlags(EnumSet.of(Flag.MOVE));
     }
 
@@ -39,7 +44,7 @@ public final class BaskGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        return isPossible() && dinosaur.getRandom().nextInt(reducedTickDelay(REST_TICKS)) == 0 && Shore.isNear(dinosaur.level(), dinosaur.position(), SHORE);
+        return isPossible() && dinosaur.getRandom().nextInt(reducedTickDelay(rest)) == 0 && (shore == 0.0 || Shore.isNear(dinosaur.level(), dinosaur.position(), shore));
     }
 
     @Override

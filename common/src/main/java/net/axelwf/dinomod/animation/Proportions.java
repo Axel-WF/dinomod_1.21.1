@@ -19,6 +19,8 @@ public final class Proportions {
     private Matrix4f @Nullable [] frames;
     /** Size of each bone compared to the model, apart from its age. Null if it looks like that. */
     private float @Nullable [] own;
+    /** By how many pixels its sex lowers each bone. Null together with that. */
+    private float @Nullable [] sunken;
 
     public Proportions(NewbornShape newborn) {
         this.newborn = newborn;
@@ -28,10 +30,12 @@ public final class Proportions {
     /**
      * @param grown from 0 for a newborn to 1 for an adult
      * @param own what its sex changes, see {@link SexShape}, or null
+     * @param sunken the same
      */
-    public void set(float grown, float @Nullable [] own) {
+    public void set(float grown, float @Nullable [] own, float @Nullable [] sunken) {
         this.grown = grown;
         this.own = own;
+        this.sunken = sunken;
         if (grown == 1.0F) {
             frames = null;
         } else if (frames == null) {
@@ -89,7 +93,7 @@ public final class Proportions {
             int parent = skeleton.bones().get(i).parent();
             float whole = parent < 0 ? 1.0F : size(parent);
             pose.resize(i, whole == 0.0F ? 0.0F : size(i) / whole);
-            pose.raise(i, -newborn.sunken[i] * (1.0F - grown));
+            pose.raise(i, -newborn.sunken[i] * (1.0F - grown) - (sunken == null ? 0.0F : sunken[i]));
         }
     }
 

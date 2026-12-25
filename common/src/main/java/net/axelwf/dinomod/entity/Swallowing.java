@@ -40,7 +40,7 @@ public final class Swallowing {
     }
 
     private boolean isSmall(LivingEntity target) {
-        return size(target) <= gulp.size() * dinosaur.growth().strength();
+        return size(target) <= gulp.size() * dinosaur.strength();
     }
 
     /** Where small prey is in its mouth, or null if this one is held like everybody else. Known on every side. */

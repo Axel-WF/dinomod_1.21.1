@@ -79,6 +79,18 @@
       "weight": 8
     },
     {
+      "structure": "dinomod:nest_geiseltaliellus",
+      "weight": 6
+    },
+    {
+      "structure": "dinomod:nest_priosphenodon",
+      "weight": 6
+    },
+    {
+      "structure": "dinomod:nest_diplocaulus",
+      "weight": 5
+    },
+    {
       "structure": "dinomod:nest_compsognathus",
       "weight": 7
     },

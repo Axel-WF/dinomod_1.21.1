@@ -34,12 +34,12 @@ final class Might {
 
     /** What a hit of an adult is multiplied with. Its bite does not need this, that goes by {@link Attributes#ATTACK_DAMAGE}. */
     float damage() {
-        return dinosaur.growth().strength() * DinoModConfig.get().fighting().damage(dinosaur.isTame());
+        return dinosaur.strength() * DinoModConfig.get().fighting().damage(dinosaur.isTame());
     }
 
     /** The most health it would have without the config. */
     float naturalHealth() {
-        return (float) dinosaur.getAttributeBaseValue(Attributes.MAX_HEALTH) * dinosaur.growth().strength();
+        return (float) dinosaur.getAttributeBaseValue(Attributes.MAX_HEALTH) * dinosaur.strength();
     }
 
     /** Returns whether that changed anything. */

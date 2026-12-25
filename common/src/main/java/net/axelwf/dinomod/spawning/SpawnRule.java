@@ -22,15 +22,14 @@ import net.minecraft.world.level.biome.Biome;
  * ground as well as in caves has one for both.
  *
  * @param biomes names, or tags with a # in front
- * @param weight how common it is. Out of {@link DinosaurSpawner#RARITY} when there is not much else in a biome. 0 turns it off
+ * @param weight how common it is. Out of {@link Realm#rarity} when there is not much else of that size in a biome. 0 turns it off
  * @param group how many appear together
  * @param males how many of the grown ones are male, or nothing if that is up to chance
  * @param young who comes with a pair, or nothing for herds in which now and then one is young
- * @param points how much of the room around a player each of them takes
- * @param realm which room that is
+ * @param realm how big it is, or that it lives in caves. That decides how many of them there are
  * @param place what it needs around it
  */
-public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLocation> biomes, int weight, Group group, Optional<Males> males, Optional<Young> young, float points, Realm realm, Place place) {
+public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLocation> biomes, int weight, Group group, Optional<Males> males, Optional<Young> young, Realm realm, Place place) {
     public static final Codec<SpawnRule> CODEC = RecordCodecBuilder.create(rule -> rule.group(
         BuiltInRegistries.ENTITY_TYPE.byNameCodec().validate(type -> DinosaurSpecies.of(type) == null ? DataResult.error(() -> type + " is no dinosaur") : DataResult.success(type))
             .fieldOf("species").forGetter(SpawnRule::species),
@@ -39,7 +38,6 @@ public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLoca
         Group.CODEC.fieldOf("group").forGetter(SpawnRule::group),
         Males.CODEC.optionalFieldOf("males").forGetter(SpawnRule::males),
         Young.CODEC.optionalFieldOf("young").forGetter(SpawnRule::young),
-        ExtraCodecs.POSITIVE_FLOAT.fieldOf("points").forGetter(SpawnRule::points),
         StringRepresentable.fromEnum(Realm::values).fieldOf("realm").forGetter(SpawnRule::realm),
         StringRepresentable.fromEnum(Place::values).fieldOf("place").forGetter(SpawnRule::place)
     ).apply(rule, SpawnRule::new));
@@ -104,24 +102,67 @@ public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLoca
         }
     }
 
-    /** They do not take each other's room, or a herd on the beach would keep the sea empty. */
+    /**
+     * The size of a species. Each has room of its own around a player, so there are always about 20 small ones for 5 of medium size and a large one,
+     * whoever lives there. Everybody counts as one. A species that comes later only has to say which of them it is.
+     */
     public enum Realm implements StringRepresentable {
-        LAND(48.0F),
-        SEA(18.0F),
-        AIR(18.0F),
-        CAVES(6.0F),
-        /** Peaceful animals that are not bigger than a sheep. They come as often as all others together, or nobody would see any between the giants. */
-        SMALL(24.0F);
+        /** Up to a sheep, and cattle. */
+        SMALL(120, 5, 0.8F, 0.5F, 20, 30),
+        /** Up to a horse, or not much more than that. */
+        MEDIUM(28, 3, 0.35F, 0.25F, 20, 0),
+        /** Whoever makes everybody else look up. */
+        LARGE(6, 1, 0.12F, 0.02F, 8, 0),
+        /** Whoever lives in the dark below, whatever its size. */
+        CAVES(6, 100, 0.0F, 0.3F, 20, 0);
 
-        private final float room;
+        private final int room;
+        private final int groups;
+        private final float settled;
+        private final float chance;
+        private final int rarity;
+        private final int near;
 
-        Realm(float room) {
+        /**
+         * @param room how many there may be around a player
+         * @param groups how many whole groups of the same kind. More, and the rare ones would pile up where nobody else lives. In caves there is
+         *               rock between them, so a few of them somewhere do not mean that anybody ever meets one
+         * @param settled how many groups live in a new square of land, on average
+         * @param chance that a group comes with a look, as long as less than half of the room is taken
+         * @param rarity together with nobody else, a species with this weight comes at the first opportunity. Rarer ones take longer
+         * @param near how many there are at least within {@link Census#NEAR} blocks of a player who stays in one place, or 0 if that is up to chance
+         */
+        Realm(int room, int groups, float settled, float chance, int rarity, int near) {
             this.room = room;
+            this.groups = groups;
+            this.settled = settled;
+            this.chance = chance;
+            this.rarity = rarity;
+            this.near = near;
         }
 
-        /** Points of all wild ones around a player together. */
-        public float room() {
+        public int room() {
             return room;
+        }
+
+        int groups() {
+            return groups;
+        }
+
+        float settled() {
+            return settled;
+        }
+
+        float chance() {
+            return chance;
+        }
+
+        int rarity() {
+            return rarity;
+        }
+
+        int near() {
+            return near;
         }
 
         @Override
@@ -146,6 +187,11 @@ public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLoca
         /** Closer to a player than this nobody appears, in blocks. Rock hides more than a hill does, and nobody gets far in a cave. */
         double nearest() {
             return this == CAVE ? 24.0 : this == OPEN ? 64.0 : 48.0;
+        }
+
+        /** How many places in a square of land are worth a try. Next to water that is a lot, because in a jungle only 2 of 100 fit. */
+        int tries() {
+            return this == SHORE ? 40 : 12;
         }
 
         @Override

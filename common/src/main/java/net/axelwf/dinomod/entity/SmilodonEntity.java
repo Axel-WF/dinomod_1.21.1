@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import net.axelwf.dinomod.animation.NewbornShape;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
+import net.axelwf.dinomod.entity.Sexes.Look;
 import net.axelwf.dinomod.entity.ai.AttackOnSightGoal;
 import net.axelwf.dinomod.entity.ai.FleeGoal;
 import net.axelwf.dinomod.entity.ai.FollowGoal;
@@ -68,7 +69,8 @@ public class SmilodonEntity extends DinosaurEntity {
             new Mount.BiteArea(0.6F / SCALE, 4.2F / SCALE, 3.6F / SCALE, 3.0F / SCALE, 1.5F / SCALE), LOW_SWIPE_HEIGHT, 2.0F, 6.5F / SCALE), Attacks.BITES,
         new Pounce(3.5F / SCALE, 9.0F / SCALE, 3.1F / SCALE, 4.0F, 2.6F), null, null, null, true, hitRegions(),
         // All head and paws. The arms are a bit shorter than the legs, because the paws make up for it.
-        new NewbornShape.Parts(Map.of("head", 1.6F, "eye", 2.1F, "eyelid", 2.1F, "saber", 0.8F, "neck_lower", 0.85F, "thigh", 0.72F, "foot", 1.1F, "arm", 0.675F, "hand", 1.1F, "tail_1", 0.65F)));
+        new NewbornShape.Parts(Map.of("head", 1.6F, "eye", 2.1F, "eyelid", 2.1F, "saber", 0.8F, "neck_lower", 0.85F, "thigh", 0.72F, "foot", 1.1F, "arm", 0.675F, "hand", 1.1F, "tail_1", 0.65F)),
+        Sexes.of(Look.SAME, Look.scaled(0.9).sizes(Map.of("neck_lower", 0.96F, "head", 0.94F, "ruff", 0.72F, "saber", 0.8F))));
 
     private static final Hold HOLD = new Hold(1.41F / SCALE, 2.21F / SCALE, 2.6F, 10.0F, 60, List.of(BITE), 10.0F, true);
     private static final Hide HIDE = new Hide(6.5, null, new Hide.Stalk(100, 2.5F));

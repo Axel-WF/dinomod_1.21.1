@@ -1,0 +1,28 @@
+{
+  "species": "dinomod:myotragus",
+  "biomes": [
+    "minecraft:meadow",
+    "minecraft:cherry_grove",
+    "minecraft:grove",
+    "minecraft:snowy_slopes",
+    "minecraft:jagged_peaks",
+    "minecraft:frozen_peaks",
+    "minecraft:stony_peaks",
+    "minecraft:windswept_hills",
+    "minecraft:windswept_gravelly_hills",
+    "minecraft:windswept_forest",
+    "minecraft:snowy_plains",
+    "minecraft:ice_spikes",
+    "#minecraft:is_taiga",
+    "minecraft:stony_shore",
+    "dinomod:araucaria_highlands"
+  ],
+  "weight": 7,
+  "group": {
+    "min": 5,
+    "max": 9,
+    "even": true
+  },
+  "realm": "small",
+  "place": "land"
+}

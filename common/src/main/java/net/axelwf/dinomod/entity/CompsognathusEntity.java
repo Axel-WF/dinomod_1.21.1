@@ -10,6 +10,7 @@ import java.util.Set;
 import net.axelwf.dinomod.animation.NewbornShape;
 import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
+import net.axelwf.dinomod.entity.Sexes.Look;
 import net.axelwf.dinomod.entity.ai.AlarmGoal;
 import net.axelwf.dinomod.entity.ai.AttackOnSightGoal;
 import net.axelwf.dinomod.entity.ai.CollectGoal;
@@ -68,7 +69,8 @@ public class CompsognathusEntity extends DinosaurEntity {
         new Physique(0.15F, 0.35F, 0.46F, 0.15F, 0.4F, 2.0F / SCALE, 0.3F / SCALE, 14.0F / 16.0F, 0.12F, 1.4F / SCALE, 8, false, new Physique.Agility(18.0F, 6.0F, 0.1F, 0.15F)), sounds(),
         new Mount("torso", List.of(), 1.2F, RUN_SPEED, new Mount.BiteArea(0.0F, 2.3F, 1.5F, 1.5F, 0.5F), LOW_BITE_HEIGHT, 1.0F, 4.0F / SCALE), Attacks.BITES,
         new Pounce(1.0F / SCALE, 4.0F / SCALE, 1.5F / SCALE, 2.0F, 1.3F), null, null, null, true, hitRegions(),
-        new NewbornShape.Parts(Map.of("head", 1.6F, "eye", 2.1F, "eyelid", 2.1F, "neck_lower", 0.8F, "thigh", 0.75F, "arm", 0.8F, "tail_1", 0.6F)));
+        new NewbornShape.Parts(Map.of("head", 1.6F, "eye", 2.1F, "eyelid", 2.1F, "neck_lower", 0.8F, "thigh", 0.75F, "arm", 0.8F, "tail_1", 0.6F)),
+        Sexes.of(Look.SAME, Look.scaled(0.92)));
 
     private static final Steal STEAL = new Steal(COMPANY, 4, 45 * 20, 30 * 20, new Vector3f(0.0F, -2.5F, -14.5F), new Vector3f(84.0F, 0.0F, 40.0F), 0.55F / SCALE);
     private static final Perch PERCH = new Perch(0.447, 1.4375, 0.031, 0.11);
@@ -100,7 +102,8 @@ public class CompsognathusEntity extends DinosaurEntity {
             natural(look(List.of(natural(GREY, 6), natural(SLATE, 4)),
                 List.of(natural(ORANGE, 6), natural(RUST, 5), natural(TEAL, 2), natural(GOLD, 1))), 22),
             natural(look(List.of(natural(OLIVE, 5), natural(SAND, 4)),
-                List.of(natural(RUST, 8), natural(ORANGE, 4), natural(TEAL, 1))), 18)));
+                List.of(natural(RUST, 8), natural(ORANGE, 4), natural(TEAL, 1))), 18)))
+            .hers(4, ORANGE, CHESTNUT, GOLD, SAND, TEAL, SLATE, RUST, WALNUT);
     }
 
     private static ColorPalette look(List<WeightedEntry.Wrapper<DinosaurColor>> coat, List<WeightedEntry.Wrapper<DinosaurColor>> patch) {

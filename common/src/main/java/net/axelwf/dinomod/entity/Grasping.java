@@ -271,7 +271,7 @@ public final class Grasping {
         prey.resetFallDistance();
         heldTicks++;
         int longest = dinosaur.riding().rider() == null ? trunk.ticks() : trunk.riderTicks();
-        if (!prey.isAlive() || !prey.canBeSeenAsEnemy() || pain >= trunk.grip() * dinosaur.growth().strength() || dinosaur.isAfloat() || heldTicks > longest + PATIENCE) {
+        if (!prey.isAlive() || !prey.canBeSeenAsEnemy() || pain >= trunk.grip() * dinosaur.strength() || dinosaur.isAfloat() || heldTicks > longest + PATIENCE) {
             release(prey, Vec3.ZERO);
         } else if (dinosaur.action() == DinosaurAction.THROW) {
             if (tick >= HURL_TICK) {
@@ -304,7 +304,7 @@ public final class Grasping {
         prey.resetFallDistance();
         // What died in its mouth stays there until it is gone.
         boolean lost = prey.isAlive() ? !prey.canBeSeenAsEnemy() || prey instanceof Player && dinosaur.level().getDifficulty() == Difficulty.PEACEFUL : prey instanceof Player;
-        if (lost || pain >= jaws.grip() * dinosaur.growth().strength() || !dinosaur.isAlive() || dinosaur.threat() != null || ++heldTicks > jaws.ticks()) {
+        if (lost || pain >= jaws.grip() * dinosaur.strength() || !dinosaur.isAlive() || dinosaur.threat() != null || ++heldTicks > jaws.ticks()) {
             letGo(prey);
             dinosaur.perform(DinosaurAction.DROP);
         } else if (dinosaur.action() == DinosaurAction.DROP && dinosaur.actionTicks() >= RELEASE_TICK) {

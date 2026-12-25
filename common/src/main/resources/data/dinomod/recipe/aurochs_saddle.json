@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LLL",
+    "WIW",
+    " B "
+  ],
+  "key": {
+    "L": {
+      "tag": "dinomod:saddle_leather"
+    },
+    "W": {
+      "item": "minecraft:wheat"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "B": {
+      "item": "minecraft:bucket"
+    }
+  },
+  "result": {
+    "id": "dinomod:aurochs_saddle",
+    "count": 1
+  }
+}

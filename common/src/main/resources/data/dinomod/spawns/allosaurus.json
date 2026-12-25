@@ -3,6 +3,7 @@
   "biomes": [
     "#minecraft:is_savanna",
     "#minecraft:is_forest",
+    "#minecraft:is_jungle",
     "#minecraft:is_badlands",
     "minecraft:old_growth_pine_taiga",
     "minecraft:old_growth_spruce_taiga",
@@ -16,7 +17,6 @@
     "min": 2,
     "max": 3
   },
-  "points": 2.0,
-  "realm": "land",
+  "realm": "large",
   "place": "land"
 }

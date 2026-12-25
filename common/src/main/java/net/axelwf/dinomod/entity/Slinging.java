@@ -143,9 +143,9 @@ public final class Slinging {
             return false;
         }
         int taken = 0;
-        float room = sling.capacity() * dinosaur.growth().strength();
+        float room = sling.capacity() * dinosaur.strength();
         for (DinosaurEntity other : near) {
-            if (taken < sling.most() && size(other) <= sling.size() * dinosaur.growth().strength() && bulk(other) <= room && take(other)) {
+            if (taken < sling.most() && size(other) <= sling.size() * dinosaur.strength() && bulk(other) <= room && take(other)) {
                 room -= bulk(other);
                 taken++;
             }
@@ -328,7 +328,7 @@ public final class Slinging {
 
     private void changed() {
         if (sling != null) {
-            load = (float) cargo.keySet().stream().mapToDouble(Slinging::bulk).sum() / (sling.capacity() * dinosaur.growth().strength());
+            load = (float) cargo.keySet().stream().mapToDouble(Slinging::bulk).sum() / (sling.capacity() * dinosaur.strength());
             dinosaur.refreshPace();
         }
     }

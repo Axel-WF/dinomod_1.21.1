@@ -5,6 +5,7 @@ import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.egg.EggItem;
+import net.axelwf.dinomod.entity.SimpleAnimals;
 import net.axelwf.dinomod.item.DinosaurSaddleItem;
 import net.axelwf.dinomod.item.FoodEggItem;
 import net.axelwf.dinomod.item.TranquilizerArrowItem;
@@ -336,6 +337,14 @@ public final class ModItems {
 
     public static final RegistrySupplier<Item> COOKED_DODO = ITEMS.register(
         "cooked_dodo", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.6F).build()).arch$tab(ModCreativeTabs.MAIN)));
+
+    static {
+        SimpleAnimals.ALL.forEach(animal -> ITEMS.register(animal.name() + "_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.of(animal), animal.spawnEgg().shell(), animal.spawnEgg().spots(),
+            new Item.Properties().arch$tab(ModCreativeTabs.MAIN))));
+    }
+
+    public static final RegistrySupplier<Item> AUROCHS_SADDLE = ITEMS.register(
+        "aurochs_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.of(SimpleAnimals.AUROCHS), new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
 
     private ModItems() {
     }

@@ -44,7 +44,7 @@ For an adult. Trophies only drop when a player or his dinosaur made the kill.
 | Doedicurus | 3 to 5 | | 1 to 3 | 2 to 3 | | 1 to 2 spikes from his club |
 | Deinosuchus | 11 to 15 | 2 to 4 | 5 to 7 | 4 to 6 | 3 to 5 leather | 1 to 2 scutes |
 
-The [dodo](../README.md#dodos) gives 1 to 2 raw dodo and 1 to 3 feathers, and nothing before he is half grown. He has no trophy: his meat and his egg are already only his.
+The [dodo](../README.md#dodos) gives 1 to 2 raw dodo and 1 to 3 feathers, and nothing before he is half grown. He has no trophy: his meat and his egg are already only his. What the other [small animals](../README.md#small-animals) give is in their table: vanilla's items where they fit, and no trophies.
 
 ## How it works
 
@@ -65,18 +65,19 @@ The [dodo](../README.md#dodos) gives 1 to 2 raw dodo and 1 to 3 feathers, and no
 
 ## Not from dinosaurs
 
-With [vanilla mobs off](SPAWNING.md#vanilla-mobs) these have no good source in the Overworld yet. Ideas, all open:
+With [vanilla mobs off](SPAWNING.md#vanilla-mobs) these have to come from somewhere else in the Overworld. Still open are ink, gunpowder, phantom membrane and honey:
 
 | Item | Needed for | Could come from |
 |---|---|---|
-| String | Bows, wool, most saddles | Insects or spiders |
-| Wool | Every saddle, beds | **Done:** Mammoth, 8 to 12 from a tame one with shears |
-| Leather | Books, armor, item frames | **Done:** Smilodon, Mammoth, Megaloceros and Deinosuchus. Saddles already take thick hide |
+| String | Bows, wool, most saddles | **Done:** the Chimerarachne, and one wool of any color with a sword or an axe makes 4 |
+| Wool | Every saddle, beds | **Done:** Mammoth, 8 to 12 from a tame one with shears, and Myotragus, 1 to 3 in the color of its coat |
+| Leather | Books, armor, item frames | **Done:** Aurochs, Smilodon, Mammoth, Megaloceros, Deinosuchus, Quetzalcoatlus and seldom the Ailuravus. Saddles already take thick hide |
 | Eggs | Cake, pumpkin pie | **Done:** the dodo, one every 5 to 10 minutes. It is in the tag `c:eggs`, and vanilla's recipes have a second one with it |
-| Milk | Cake | Remade cows |
-| Fish | Pteranodon, Spinosaurus and Megalodon | Remade fish. Fishing still works |
+| Milk | Cake | **Done:** tame cows of the Aurochs, with a bucket |
+| Fish | Pteranodon, Spinosaurus and Megalodon | **Done:** the Leptolepis gives cod. Salmon, tropical fish and pufferfish come from fishing |
 | Ink | Books | Belemnites |
-| Slime balls | Leads, sticky pistons | Beelzebufo, the giant frog |
+| Slime balls | Leads, sticky pistons | **Done:** Diplocaulus, 0 to 2. Later also Beelzebufo, the giant frog |
+| Rabbit hide and foot | Leather, potion of leaping | **Done:** Nuralagus |
 | Spider eyes | Potions | **Done:** Pulmonoscorpius and Chimerarachne |
 | Gunpowder | Rockets, TNT | Ghasts in the Nether for now |
 | Phantom membrane | Repairing elytra | Open |
@@ -84,8 +85,6 @@ With [vanilla mobs off](SPAWNING.md#vanilla-mobs) these have no good source in t
 | Totems, tridents, trial keys, maces, trading | | **Gone in the Overworld.** Open whether that matters |
 
 Rotten flesh is not needed, because narcotics also work with a brown mushroom. Ender pearls and blaze rods still come from the Nether, so the dragon can be reached.
-
-**So vanilla mobs should stay on by default until string has a better source than a cave.** So far it only comes from the Chimerarachne, and wool from the snow, so somebody who starts in a desert could not make a saddle.
 
 ## Later
 

@@ -37,6 +37,7 @@ import net.axelwf.dinomod.entity.ParasaurolophusEntity;
 import net.axelwf.dinomod.entity.PteranodonEntity;
 import net.axelwf.dinomod.entity.PulmonoscorpiusEntity;
 import net.axelwf.dinomod.entity.QuetzalcoatlusEntity;
+import net.axelwf.dinomod.entity.SimpleAnimals;
 import net.axelwf.dinomod.entity.SmilodonEntity;
 import net.axelwf.dinomod.entity.SpinosaurusEntity;
 import net.axelwf.dinomod.entity.StegosaurusEntity;
@@ -90,6 +91,7 @@ public final class DinoModClient {
         EntityRendererRegistry.register(ModEntityTypes.DOEDICURUS, context -> new DinosaurRenderer<>(context, DoedicurusEntity.SPECIES, 1.4F));
         EntityRendererRegistry.register(ModEntityTypes.DODO, context -> new DinosaurRenderer<>(context, DodoEntity.SPECIES, 0.5F,
             new Overlay("chick", "", dinosaur -> !dinosaur.growth().hasReached(GrowthStage.ADOLESCENT))));
+        SimpleAnimals.ALL.forEach(animal -> EntityRendererRegistry.register(ModEntityTypes.of(animal), context -> new DinosaurRenderer<>(context, animal.species(), animal.box().width() * animal.box().scale() * 0.7F)));
         EntityRendererRegistry.register(ModEntityTypes.FOOD_EGG, ThrownItemRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.TRANQUILIZER_ARROW, TranquilizerArrowRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.SILK_BALL, ThrownItemRenderer::new);

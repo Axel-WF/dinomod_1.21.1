@@ -4,8 +4,8 @@ import net.axelwf.dinomod.entity.DinosaurAction;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
 
-/** Comes to whoever holds its favorite food, like vanilla's animals, and hops up and down in front of him. Needs the animation {@code dance}. */
-public final class DanceForFoodGoal extends TemptGoal {
+/** Comes to whoever holds its favorite food, like vanilla's animals. Those with the animation {@code dance} hop up and down in front of him. */
+public final class ComeForFoodGoal extends TemptGoal {
     private static final double CLOSE = 2.8;
     private static final int MOST_ROUNDS = 2;
     /** Longest break between two dances, in ticks. */
@@ -15,7 +15,7 @@ public final class DanceForFoodGoal extends TemptGoal {
     private int danceUntil;
     private int nextDance;
 
-    public DanceForFoodGoal(DinosaurEntity dinosaur, double speed) {
+    public ComeForFoodGoal(DinosaurEntity dinosaur, double speed) {
         super(dinosaur, speed, stack -> dinosaur.food().isFavorite(stack), false);
         this.dinosaur = dinosaur;
     }

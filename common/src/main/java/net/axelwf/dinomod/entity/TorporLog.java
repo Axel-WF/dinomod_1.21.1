@@ -9,7 +9,7 @@ import net.minecraft.world.entity.player.Player;
 public final class TorporLog {
     private static final double DISTANCE = 64.0;
 
-    private static boolean enabled = true;
+    private static boolean enabled;
 
     private TorporLog() {
     }

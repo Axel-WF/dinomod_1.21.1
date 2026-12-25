@@ -9,6 +9,7 @@ import java.util.Map;
 import net.axelwf.dinomod.animation.NewbornShape;
 import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
+import net.axelwf.dinomod.entity.Sexes.Look;
 import net.axelwf.dinomod.entity.ai.FleeGoal;
 import net.axelwf.dinomod.entity.ai.FlyAfterOwnerGoal;
 import net.axelwf.dinomod.entity.ai.FlyAwayGoal;
@@ -51,7 +52,8 @@ public class ArgentavisEntity extends DinosaurEntity {
             new Mount.BiteArea(0.6F / SCALE, 5.0F / SCALE, 4.0F / SCALE, 3.5F / SCALE, 1.5F / SCALE), LOW_BITE_HEIGHT, 2.2F, 9.0F / SCALE), Attacks.BITES,
         null, new Flight(new FreeMotion(16.0F, 26.0F, 4.0F, 12.0F, 18.0F, 5.0F, 95.0F, 80.0F), 45.0F,
             new Flight.Slam(8.0F, 26.0F, 3.0F), new Sound(SoundEvents.PHANTOM_FLAP, 1.4F, 0.5F)), null, null, false, hitRegions(),
-        new NewbornShape.Parts(Map.of("head", 1.4F, "eye", 1.6F, "eyelid", 1.6F, "neck_lower", 0.85F, "thigh", 0.85F, "arm", 0.7F, "tail_1", 0.6F)));
+        new NewbornShape.Parts(Map.of("head", 1.4F, "eye", 1.6F, "eyelid", 1.6F, "neck_lower", 0.85F, "thigh", 0.85F, "arm", 0.7F, "tail_1", 0.6F)),
+        Sexes.of(Look.SAME, Look.scaled(0.92).sizes(Map.of("mane", 0.8F))));
 
     private static final Grasp GRASP = new Grasp(1.7F, 2.9F, 2.0F, new Grasp.Claws(2.07F, 0.63F), null);
 

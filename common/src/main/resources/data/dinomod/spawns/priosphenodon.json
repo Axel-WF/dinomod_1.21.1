@@ -1,0 +1,17 @@
+{
+  "species": "dinomod:priosphenodon",
+  "biomes": [
+    "#c:is_desert",
+    "#minecraft:is_badlands",
+    "dinomod:volcanic_land",
+    "minecraft:beach"
+  ],
+  "weight": 8,
+  "group": {
+    "min": 4,
+    "max": 7,
+    "even": true
+  },
+  "realm": "small",
+  "place": "land"
+}

@@ -1,0 +1,18 @@
+{
+  "species": "dinomod:lystrosaurus",
+  "biomes": [
+    "#c:is_plains",
+    "#minecraft:is_savanna",
+    "#minecraft:is_badlands",
+    "#c:is_desert",
+    "dinomod:volcanic_land"
+  ],
+  "weight": 7,
+  "group": {
+    "min": 5,
+    "max": 8,
+    "even": true
+  },
+  "realm": "small",
+  "place": "land"
+}

@@ -4,9 +4,12 @@ import dev.architectury.registry.menu.MenuRegistry;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import net.axelwf.dinomod.animation.Animation;
 import net.axelwf.dinomod.animation.AnimationSet;
 import net.axelwf.dinomod.animation.Attitude;
@@ -101,6 +104,16 @@ import org.joml.Vector3f;
  */
 public abstract class DinosaurEntity extends TamableAnimal implements HasCustomInventoryScreen {
     public static final int INVENTORY_SIZE = 27;
+    /** Ticks between two full poses of a calm one on the server, with a player within that many blocks and without, and how far it may turn until then, in degrees. */
+    private static final int CALM_POSE_INTERVAL = 4;
+    private static final int LONELY_POSE_INTERVAL = 20;
+    private static final double LONELY_DISTANCE = 32.0;
+    private static final float CALM_TURN = 5.0F;
+    /** Odd, because vanilla looks for new goals only in every second tick of the server. */
+    private static final int UNSEEN_PACE = 15;
+    /** Ticks after which one that somebody has seen finds out that nobody does any more. The other way round it is at once, that many blocks before they do. */
+    private static final int UNSEEN_LOOK_INTERVAL = 20;
+    private static final double UNSEEN_MARGIN = 24.0;
     private static final List<String> NECK_BONES = List.of("neck_lower", "neck_upper", "head");
     private static final EntityDataAccessor<Byte> ACTION = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> KNOCKED_OUT = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
@@ -294,6 +307,12 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private float partsGrown = 1.0F;
     private boolean partsLying;
     private boolean partsFree;
+    /** Where it was and which way it faced when its parts got their places. */
+    private Vec3 partsPosition = Vec3.ZERO;
+    private float partsYaw;
+    private int nextPose;
+    private boolean unseen;
+    private int skipped;
     /** Where its body faced when it started its action, in degrees. */
     private float actionYaw;
 
@@ -428,7 +447,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     /** Something about the size of its bones has changed. */
     private void reshape() {
-        proportions.set(grownShare(), dimorphism.shape());
+        proportions.set(grownShare(), dimorphism.shape(), dimorphism.sunken());
         if (dimorphism.isVisible()) {
             ownParts = parts.stream().filter(part -> boneSize(part.bone()) > 0.0F).toList();
             // The boxes follow in the next tick.
@@ -440,6 +459,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         growth.save(tag);
+        dimorphism.save(tag);
         shedding.save(tag);
         torpor.save(tag);
         stamina.save(tag);
@@ -472,6 +492,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         // Those from before there were females get one or the other for good.
         entityData.set(FEMALE, tag.contains(FEMALE_TAG) ? tag.getBoolean(FEMALE_TAG) : (getUUID().getLeastSignificantBits() & 1L) == 0L);
         growth.load(tag);
+        dimorphism.load(tag);
         shedding.load(tag);
         torpor.load(tag);
         stamina.load(tag);
@@ -681,6 +702,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     public Growth growth() {
         return growth;
+    }
+
+    /** What it has of the health, damage, stomach and resistance to torpor of the stronger sex of its species, once that is grown up. */
+    float strength() {
+        return growth.strength() * dimorphism.strength();
     }
 
     /** What it has of an adult's size when it hatches. Less than usual for giants, or their babies would be bigger than their eggs and everybody else. */
@@ -1159,7 +1185,12 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** @param region from 1 */
     public DinosaurColor color(int region) {
         int index = (int) (entityData.get(COLORS) >> colorShift(region) & 0xFF);
-        return index == 0 || index > ALL_COLORS.length ? palette().defaultColor(region) : ALL_COLORS[index - 1];
+        return index == 0 || index > ALL_COLORS.length ? palette().defaultColor(region, isFemale()) : ALL_COLORS[index - 1];
+    }
+
+    /** All of them, by region. */
+    public Map<Integer, DinosaurColor> colors() {
+        return IntStream.rangeClosed(1, ColorPalette.REGIONS).filter(palette()::uses).boxed().collect(Collectors.toMap(region -> region, this::color));
     }
 
     public void setColor(int region, DinosaurColor color) {
@@ -1175,28 +1206,25 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return entityData.get(FEMALE);
     }
 
-    /** It stays as hurt as it was. */
+    /** It stays as hurt, drugged and hungry as it was, and its colors turn into those of that sex. */
     public void setFemale(boolean female) {
-        float health = getHealth() / getMaxHealth();
-        entityData.set(FEMALE, female);
-        if (dimorphism.isVisible()) {
-            dimorphism.apply();
-            setHealth(health * getMaxHealth());
+        if (female != isFemale()) {
+            palette().turned(colors(), female).forEach(this::setColor);
         }
+        growth.keepShares(() -> {
+            entityData.set(FEMALE, female);
+            dimorphism.apply();
+        });
     }
 
     /** Gives it a coat like one from the wild. */
     public void randomizeColors() {
-        palette().randomColors(random).forEach(this::setColor);
+        palette().randomColors(random, isFemale(), level(), blockPosition()).forEach(this::setColor);
     }
 
     private void saveColors(CompoundTag tag) {
         CompoundTag colors = new CompoundTag();
-        for (int region = 1; region <= ColorPalette.REGIONS; region++) {
-            if (palette().uses(region)) {
-                colors.putString(Integer.toString(region), color(region).getSerializedName());
-            }
-        }
+        colors().forEach((region, color) -> colors.putString(Integer.toString(region), color.getSerializedName()));
         tag.put(COLORS_TAG, colors);
     }
 
@@ -1234,9 +1262,9 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return handFeeding;
     }
 
-    /** Whether it runs instead of fighting: newborns, and wild ones that can still be won over by hand. */
+    /** Whether it runs instead of fighting: newborns, those that never fight, and wild young ones that can still be won over by hand. */
     public boolean isTimid() {
-        return !growth.hasReached(GrowthStage.JUVENILE) || handFeeding.isPossible();
+        return !growth.hasReached(GrowthStage.JUVENILE) || attacks().isNone() || handFeeding.isPossible() && !handTaming().atAnyAge();
     }
 
     public Work work() {
@@ -1804,7 +1832,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     /** Drops the fight and runs. A tame one only drops the fight, unless it is a baby. */
     public void fleeFrom(LivingEntity threat) {
-        if (isTame() && growth.hasReached(GrowthStage.JUVENILE)) {
+        if (isTame() && !isTimid()) {
             setTarget(null);
             return;
         }
@@ -2110,6 +2138,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     @Override
     public void tick() {
+        if (skipsTick()) {
+            // Its own time stands still, so that nothing in it misses its turn.
+            tickCount--;
+            return;
+        }
         super.tick();
         perching.follow();
         // With a rider the server gets the new position before the tick, so its own old position is already the new one.
@@ -2390,8 +2423,13 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return 0.0F;
     }
 
-    /** For what only one species does with its body on top of the animations. */
+    /** For what only one species does with its body on top of the animations. By itself that is only to show whether it has been shorn. */
     protected void adjust(Pose pose, float partialTick) {
+        if (harvesting.isEmpty()) {
+            for (int bone : species.coat()) {
+                pose.resize(bone, 0.0F);
+            }
+        }
     }
 
     /** An arrow bounced off. */
@@ -2632,6 +2670,43 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return Mth.PI - yBodyRot * Mth.DEG_TO_RAD;
     }
 
+    /**
+     * Whether its hit boxes may just move along with it on the server. Working out the whole pose is most of what a calm one costs, so it only does
+     * that every few ticks. Whoever fights, runs, acts, flies or carries somebody has it right in every tick.
+     */
+    private boolean mayGuessPose() {
+        return !level().isClientSide && partBounds != null && tickCount < nextPose && !isActing() && isCalm() && Mth.degreesDifferenceAbs(yBodyRot, partsYaw) < CALM_TURN;
+    }
+
+    /** Whether nothing goes on with it that has to be exact. */
+    private boolean isCalm() {
+        return getTarget() == null && threat() == null && hurtTime == 0 && isAlive() && !isKnockedOut() && !isAirborne() && !isVehicle() && !isPassenger();
+    }
+
+    /** For calm wild ones that no player gets to see, time runs {@link #UNSEEN_PACE} times slower. There may be a hundred of them around him. */
+    private boolean skipsTick() {
+        if (level().isClientSide) {
+            return false;
+        }
+        if (unseen || tickCount % UNSEEN_LOOK_INTERVAL == 0) {
+            unseen = !isTame() && isCalm() && nobodySees();
+        }
+        skipped = unseen ? (skipped + 1) % UNSEEN_PACE : 0;
+        return skipped != 0;
+    }
+
+    private boolean nobodySees() {
+        double sight = Math.min(getType().clientTrackingRange(), level().getServer().getPlayerList().getViewDistance()) * 16.0 + UNSEEN_MARGIN;
+        for (Player player : level().players()) {
+            double x = player.getX() - getX();
+            double z = player.getZ() - getZ();
+            if (x * x + z * z < sight * sight) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private void updateParts() {
         float scale = getScale();
         boolean free = isFree() && !isLyingDown();
@@ -2641,6 +2716,20 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             partsLying = isLyingDown();
             partsFree = free;
             parts.forEach(DinosaurPart::refreshDimensions);
+        } else if (mayGuessPose()) {
+            Vec3 way = position().subtract(partsPosition);
+            partsPosition = position();
+            for (DinosaurPart part : parts) {
+                part.setOldPosAndRot();
+                part.setPos(part.position().add(way));
+            }
+            partBounds = partBounds.move(way);
+            return;
+        }
+        partsPosition = position();
+        partsYaw = yBodyRot;
+        if (!level().isClientSide && tickCount >= nextPose) {
+            nextPose = tickCount + (level().hasNearbyAlivePlayer(getX(), getY(), getZ(), LONELY_DISTANCE) ? CALM_POSE_INTERVAL : LONELY_POSE_INTERVAL);
         }
         animator.pose(pose, species.animations(), idleAge(), 1.0F,
             Mth.wrapDegrees(yHeadRot - yBodyRot) * Mth.DEG_TO_RAD, nod(getXRot() * Mth.DEG_TO_RAD, 1.0F));

@@ -9,6 +9,7 @@ import java.util.Map;
 import net.axelwf.dinomod.animation.NewbornShape;
 import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
+import net.axelwf.dinomod.entity.Sexes.Look;
 import net.axelwf.dinomod.entity.ai.FleeGoal;
 import net.axelwf.dinomod.entity.ai.FlyAfterOwnerGoal;
 import net.axelwf.dinomod.entity.ai.FlyAwayGoal;
@@ -50,7 +51,8 @@ public class PteranodonEntity extends DinosaurEntity {
         null, new Flight(new FreeMotion(14.0F, 24.0F, 4.0F, 14.0F, 20.0F, 8.0F, 130.0F, 110.0F), 40.0F,
             new Flight.Slam(6.0F, 20.0F, 3.0F), new Sound(SoundEvents.PHANTOM_FLAP, 1.0F, 0.75F)), null, null, false, hitRegions(),
         // He walks on his wings as well. They are longer than his legs, so they shrink less to keep his back level.
-        new NewbornShape.Parts(Map.of("head", 1.4F, "eye", 1.75F, "eyelid", 1.75F, "crest", 0.5F, "neck_lower", 0.85F, "thigh", 0.8F, "arm", 0.844F, "tail_1", 0.75F)));
+        new NewbornShape.Parts(Map.of("head", 1.4F, "eye", 1.75F, "eyelid", 1.75F, "crest", 0.5F, "neck_lower", 0.85F, "thigh", 0.8F, "arm", 0.844F, "tail_1", 0.75F)),
+        Sexes.of(Look.scaled(1.05), Look.scaled(0.85).without("crest_tip").sizes(Map.of("crest", 0.6F))));
 
     public PteranodonEntity(EntityType<? extends PteranodonEntity> type, Level level) {
         super(type, level, SPECIES);
@@ -82,7 +84,8 @@ public class PteranodonEntity extends DinosaurEntity {
             // Eyes
             List.of(natural(AMBER, 10), natural(YELLOW, 7), natural(RED, 2), natural(BLUE, 1)),
             // Crest
-            List.of(natural(ORANGE, 10), natural(RED, 6), natural(GOLD, 6), natural(RUST, 5), natural(BLUE, 1))));
+            List.of(natural(ORANGE, 10), natural(RED, 6), natural(GOLD, 6), natural(RUST, 5), natural(BLUE, 1))))
+            .hers(6, ORANGE, CHESTNUT, RED, WALNUT, GOLD, TAN, RUST, UMBER, BLUE, SLATE);
     }
 
     private static Map<String, HitRegion> hitRegions() {
