@@ -420,5 +420,11 @@
   "entity.dinomod.protoluciola": "Protoluciola",
   "item.dinomod.protoluciola_spawn_egg": "Protoluciola Spawn Egg",
   "entity.dinomod.stethacanthus": "Stethacanthus",
-  "item.dinomod.stethacanthus_spawn_egg": "Stethacanthus Spawn Egg"
+  "item.dinomod.stethacanthus_spawn_egg": "Stethacanthus Spawn Egg",
+  "entity.dinomod.anomalocaris": "Anomalocaris",
+  "item.dinomod.anomalocaris_spawn_egg": "Anomalocaris Spawn Egg",
+  "entity.dinomod.macropoma": "Macropoma",
+  "item.dinomod.macropoma_spawn_egg": "Macropoma Spawn Egg",
+  "entity.dinomod.anurognathus": "Anurognathus",
+  "item.dinomod.anurognathus_spawn_egg": "Anurognathus Spawn Egg"
 }

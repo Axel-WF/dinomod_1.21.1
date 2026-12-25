@@ -1,0 +1,17 @@
+{
+  "species": "dinomod:anurognathus",
+  "biomes": [
+    "#minecraft:is_forest",
+    "#c:is_swamp",
+    "minecraft:river",
+    "dinomod:hot_springs"
+  ],
+  "weight": 7,
+  "group": {
+    "min": 3,
+    "max": 6,
+    "even": true
+  },
+  "realm": "tiny",
+  "place": "land"
+}

@@ -1,0 +1,14 @@
+{
+  "species": "dinomod:anomalocaris",
+  "biomes": [
+    "#minecraft:is_ocean"
+  ],
+  "weight": 4,
+  "group": {
+    "min": 1,
+    "max": 2,
+    "even": true
+  },
+  "realm": "small",
+  "place": "shallows"
+}

@@ -19,6 +19,9 @@ public final class ShoalGoal extends Goal {
     private static final double ARRIVAL_DISTANCE = 1.5;
     /** Gives up getting somewhere after this. */
     private static final int PATIENCE = 200;
+    /** Those close to the ground hang in the water now and then, for this many ticks. */
+    private static final int SHORTEST_REST = 100;
+    private static final int LONGER_REST = 200;
     /** Share of its normal speed when nothing hurries it. */
     private static final float CALM = 0.6F;
     /** How far to the side and up its place in the shoal may be, in blocks. */
@@ -32,16 +35,19 @@ public final class ShoalGoal extends Goal {
 
     private final DinosaurEntity dinosaur;
     private final SwimRoute route;
+    private final boolean deep;
     /** Its place in the shoal, seen from the first one. */
     private final Vec3 offset;
     private @Nullable DinosaurEntity leader;
     private @Nullable Vec3 place;
     private int nextLook;
     private int until;
+    private int restUntil;
 
     /** @param deep whether it stays close to the ground */
     public ShoalGoal(DinosaurEntity dinosaur, boolean deep) {
         this.dinosaur = dinosaur;
+        this.deep = deep;
         this.route = deep ? DEEP : ANYWHERE;
         RandomSource random = dinosaur.getRandom();
         this.offset = new Vec3(random.nextGaussian() * WIDTH * 0.5, (random.nextDouble() - 0.5) * 2.0 * HEIGHT, random.nextGaussian() * WIDTH * 0.5);
@@ -75,6 +81,14 @@ public final class ShoalGoal extends Goal {
             Vec3 wanted = leader.diving().center().add(offset);
             double behind = wanted.subtract(dinosaur.diving().center()).dot(forward);
             dinosaur.diving().swimThrough(wanted.add(forward.scale(AHEAD)), motion.speed() * (float) Math.clamp(CALM + behind * CATCH_UP, CALM * 0.5, MAX_PACE));
+            return;
+        }
+        if (dinosaur.tickCount < restUntil) {
+            return;
+        }
+        if (place != null && deep && place.distanceTo(dinosaur.diving().center()) < ARRIVAL_DISTANCE && dinosaur.getRandom().nextBoolean()) {
+            restUntil = dinosaur.tickCount + SHORTEST_REST + dinosaur.getRandom().nextInt(LONGER_REST);
+            place = null;
             return;
         }
         if (place == null || dinosaur.tickCount >= until || place.distanceTo(dinosaur.diving().center()) < ARRIVAL_DISTANCE) {

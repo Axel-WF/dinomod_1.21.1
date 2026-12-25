@@ -62,6 +62,7 @@ public final class FlitGoal extends Goal {
     private int until;
     private int nextLook;
     private int restAt;
+    private int landAt;
     private int fleeUntil;
     /** Whether it has sat in a tree for long enough, and goes back to the ground. */
     private boolean descends;
@@ -92,7 +93,7 @@ public final class FlitGoal extends Goal {
         if (dinosaur.getRandom().nextInt(reducedTickDelay(LOOK_INTERVAL * 2)) != 0 || !dinosaur.onGround()) {
             return false;
         }
-        return dinosaur.pack().mates(SIGHT).stream().anyMatch(DinosaurEntity::isAirborne) || dinosaur.getRandom().nextInt(WALK) == 0;
+        return dinosaur.pack().mates(SIGHT).stream().anyMatch(mate -> mate.flitting().hasJustTakenOff()) || dinosaur.getRandom().nextInt(WALK) == 0;
     }
 
     /** Whoever lives on the ground is done as soon as it stands there again. */
@@ -114,6 +115,7 @@ public final class FlitGoal extends Goal {
         descends = false;
         restAt = flit().walks() ? 0 : dinosaur.tickCount + seconds(flit().air());
         if (flit().walks()) {
+            landAt = dinosaur.tickCount + seconds(flit().air());
             flitting().takeOff();
         }
     }
@@ -181,6 +183,7 @@ public final class FlitGoal extends Goal {
     }
 
     private void flee() {
+        landAt = dinosaur.tickCount + seconds(flit().air());
         if (place == null || flitting().wasBlocked() || hasArrived()) {
             Vec3 away = dinosaur.position().subtract(danger.position()).multiply(1.0, 0.0, 1.0);
             away = away.lengthSqr() < 0.01 ? dinosaur.forward() : away.normalize();
@@ -272,8 +275,9 @@ public final class FlitGoal extends Goal {
             && level.clip(new ClipContext(dinosaur.position().add(0.0, dinosaur.getBbHeight() * 0.5, 0.0), there.add(0.0, dinosaur.getBbHeight() * 0.5, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, dinosaur)).getType() == HitResult.Type.MISS;
     }
 
-    /** Heads for a seat, or goes on flying until it finds one. */
+    /** Heads for a seat, or goes on flying until it finds one. Without a tree around, a bird goes back to the ground. */
     private void rest() {
+        descends |= flit().walks() && dinosaur.tickCount >= landAt;
         if (seat != null && (dinosaur.tickCount >= until || flitting().wasBlocked() && dinosaur.position().distanceToSqr(seat.place) > 1.0)) {
             seat = null;
         }
@@ -352,7 +356,8 @@ public final class FlitGoal extends Goal {
             BlockState state = level.getBlockState(next);
             if (state.is(BlockTags.LOGS)) {
                 Vec3 place = Vec3.atBottomCenterOf(pos).add(Vec3.atLowerCornerOf(way.getNormal()).scale(0.5 - dinosaur.getBbWidth() / 2.0 - 0.01)).add(0.0, 0.2, 0.0);
-                return new Seat(place, way.toYRot(), Flit.Spot.TRUNK, next, state);
+                // It hangs there with its belly to the bark and its head down.
+                return new Seat(place, way.getOpposite().toYRot(), Flit.Spot.TRUNK, next, state);
             }
             pos = next;
         }

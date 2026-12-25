@@ -69,8 +69,14 @@ public final class SimpleAnimals {
     private static final SimpleAnimal CONFUCIUSORNIS = confuciusornis();
     /** A small shark. The males have an anvil full of teeth on their backs. */
     private static final SimpleAnimal STETHACANTHUS = stethacanthus();
+    /** A fluffy pterosaur as small as a bat. It hunts insects by night and hangs on trunks by day. */
+    private static final SimpleAnimal ANUROGNATHUS = anurognathus();
+    /** The hunter of the first seas, with two spiny arms and a row of flaps that wave. */
+    private static final SimpleAnimal ANOMALOCARIS = anomalocaris();
+    /** A coelacanth. It lives deep down and hangs in the water with its head to the ground. */
+    private static final SimpleAnimal MACROPOMA = macropoma();
 
-    public static final List<SimpleAnimal> ALL = List.of(AUROCHS, LEPTICTIDIUM, AILURAVUS, GEISELTALIELLUS, LYSTROSAURUS, CERATOGAULUS, MYOTRAGUS, NURALAGUS, PRIOSPHENODON, DIPLOCAULUS, LEPTOLEPIS, CEPHALASPIS, WALLISEROPS, MEGANEURA, KALLIGRAMMA, DACTYLIOCERAS, PASSALOTEUTHIS, EURYPTERUS, PROTOLUCIOLA, CONFUCIUSORNIS, STETHACANTHUS);
+    public static final List<SimpleAnimal> ALL = List.of(AUROCHS, LEPTICTIDIUM, AILURAVUS, GEISELTALIELLUS, LYSTROSAURUS, CERATOGAULUS, MYOTRAGUS, NURALAGUS, PRIOSPHENODON, DIPLOCAULUS, LEPTOLEPIS, CEPHALASPIS, WALLISEROPS, MEGANEURA, KALLIGRAMMA, DACTYLIOCERAS, PASSALOTEUTHIS, EURYPTERUS, PROTOLUCIOLA, CONFUCIUSORNIS, STETHACANTHUS, ANUROGNATHUS, ANOMALOCARIS, MACROPOMA);
     private static final Map<String, SimpleAnimal> BY_NAME = ALL.stream().collect(Collectors.toMap(SimpleAnimal::name, Function.identity()));
 
     private SimpleAnimals() {
@@ -592,6 +598,77 @@ public final class SimpleAnimals {
             .fights(Attacks.NIPS, new SimpleAnimal.Fight(3.0, new HuntGoal.Reach(0.5F, 1.6F), 0.4F))
             .sounds(SoundEvents.COD_FLOP, new SimpleAnimal.Voice(SoundEvents.SALMON_AMBIENT, SoundEvents.SALMON_HURT, SoundEvents.SALMON_DEATH, 0.6F))
             .spawnEgg(0x8E9FB0, 0xF26C4E)
+            .build();
+    }
+
+    private static SimpleAnimal anurognathus() {
+        return new SimpleAnimal.Builder("anurognathus", 0.4F)
+            .box(0.75F, 0.75F, 0.45F, 1.2F)
+            .strides(0.24F, 0.38F, 0.6F)
+            .moves(0.11, 1.6F, 20.0F)
+            .body(0.16F, 0.5F, 4.2F)
+            .tiny(3.0)
+            .young(new Gestation(10, 0.5F), 10, 0.45F,
+                new NewbornShape.Parts(Map.of("head", 1.35F, "eye", 1.2F, "eyelid", 1.2F, "wing", 0.75F, "thigh", 0.9F)))
+            .trusts(2, 15)
+            // Fluff, face and belly, skin of the wings, mask with fingers and feet, eyes
+            .colors(ColorPalette.oneOf(List.of(
+                natural(look(FAWN, IVORY, BROWN, WALNUT, AMBER), 40),
+                natural(look(GREY, WHITE, SLATE, CHARCOAL, YELLOW), 28),
+                natural(look(CHESTNUT, CREAM, UMBER, SOOT, GOLD), 25),
+                natural(look(WHITE, WHITE, DUNE, TAN, CORAL), 7))))
+            .hits(HitRegion.WING, "wing", "wing_tip")
+            // Fast, with sharp turns
+            .flits(new Flit(new FreeMotion(4.0F, 7.0F, 1.0F, 12.0F, 12.0F, 4.0F, 380.0F, 260.0F), 1.5, 6.0, 9.0, 0, 10.0F, 60, 15, true, Set.of(Flit.Spot.TRUNK), ModTags.WATERSIDE, false))
+            .sounds(SoundEvents.CHICKEN_STEP, new SimpleAnimal.Voice(SoundEvents.BAT_AMBIENT, SoundEvents.BAT_HURT, SoundEvents.BAT_DEATH, 0.8F))
+            .spawnEgg(0xCC9C60, 0x5E4234)
+            .build();
+    }
+
+    private static SimpleAnimal anomalocaris() {
+        return new SimpleAnimal.Builder("anomalocaris", 0.4F)
+            .box(1.5F, 0.65F, 0.4F, 1.2F)
+            .strides(0.0F, 0.0F, 1.7F)
+            .moves(0.14, 1.0F, 14.0F)
+            .body(0.0F, 0.6F, 7.0F)
+            .life(10.0, 25.0F, 1.0F)
+            .young(new Gestation(15, 0.3F), 25, 0.4F,
+                new NewbornShape.Parts(Map.of("head", 1.2F, "eye", 1.3F, "claw_1", 0.85F, "tail_3", 0.85F)))
+            .trusts(3, 20)
+            // Back, belly and mouth, bands and gills, flaps and fan, eyes, arms
+            .colors(ColorPalette.oneOf(List.of(
+                natural(look(RUST, WHEAT, UMBER, CORAL, YELLOW, CRIMSON), 38),
+                natural(look(ABYSS, ICE, NAVY, TEAL, GOLD, ORANGE), 30),
+                natural(look(CARAMEL, IVORY, WALNUT, OCHRE, YELLOW, CHESTNUT), 27),
+                natural(look(VIOLET, ROSE, NAVY, PINK, GOLD, GOLD), 5))))
+            .hits(HitRegion.HEAD, "claw_*", "stalk", "eye")
+            .dives(new Dive(new FreeMotion(0.7F, 2.2F, 0.3F, 4.0F, 3.0F, 1.2F, 130.0F, 90.0F), 1.7F, 0.17F, 0.32F, 1.5F, 0.42F, 0.0F, 1.0F, true))
+            .fights(Attacks.NIPS, new SimpleAnimal.Fight(3.0, new HuntGoal.Reach(0.4F, 1.9F), 1.2F))
+            .sounds(SoundEvents.COD_FLOP, new SimpleAnimal.Voice(SoundEvents.GENERIC_SWIM, SoundEvents.TURTLE_HURT, SoundEvents.TURTLE_DEATH, 1.3F))
+            .spawnEgg(0x96482A, 0xF26C4E)
+            .build();
+    }
+
+    private static SimpleAnimal macropoma() {
+        return new SimpleAnimal.Builder("macropoma", 0.55F)
+            .box(1.0F, 0.75F, 0.45F, 1.2F)
+            .strides(0.0F, 0.0F, 1.2F)
+            .moves(0.11, 1.2F, 10.0F)
+            .body(0.0F, 0.3F, 8.4F)
+            .life(7.0, 18.0F, 1.5F)
+            .young(new Gestation(20, 0.5F), 25, 0.45F,
+                new NewbornShape.Parts(Map.of("head", 1.15F, "eye", 1.4F, "tail_4", 0.8F)))
+            .trusts(3, 20)
+            // Body, flecks, head, fins, eyes
+            .colors(ColorPalette.oneOf(List.of(
+                natural(look(NAVY, ICE, NAVY, STEEL, YELLOW), 55),
+                natural(look(UMBER, BONE, WALNUT, CHESTNUT, AMBER), 30),
+                natural(look(ABYSS, IVORY, TEAL, FERN, GOLD), 15))))
+            .hits(HitRegion.TAIL, "dorsal", "anal")
+            .dives(new Dive(new FreeMotion(0.6F, 2.5F, 0.3F, 3.0F, 3.0F, 2.0F, 100.0F, 80.0F), 1.2F, 0.21F, 0.43F, 0.63F, 0.86F, 0.0F, 1.0F, true))
+            .staysDeep()
+            .sounds(SoundEvents.COD_FLOP, new SimpleAnimal.Voice(SoundEvents.COD_AMBIENT, SoundEvents.COD_HURT, SoundEvents.COD_DEATH, 0.6F))
+            .spawnEgg(0x28386E, 0xD4F2FF)
             .build();
     }
 }
