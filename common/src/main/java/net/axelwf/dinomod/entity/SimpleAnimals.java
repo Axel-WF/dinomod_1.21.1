@@ -731,7 +731,7 @@ public final class SimpleAnimals {
                 natural(look(RUST, CREAM, BLACK, ORANGE, YELLOW), 5))))
             .sexes(Sexes.of(Look.scaled(0.9), Look.SAME))
             .hits(HitRegion.HEAD, "tongue", "throat", "horn")
-            .fights(Attacks.NIPS, new SimpleAnimal.Fight(3.0, new HuntGoal.Reach(0.3F, 1.5F), 0.7F))
+            .fights(Attacks.NIPS, new SimpleAnimal.Fight(3.0, new HuntGoal.Reach(0.2F, 0.75F), 0.7F))
             .sounds(SoundEvents.FROG_STEP, new SimpleAnimal.Voice(SoundEvents.FROG_AMBIENT, SoundEvents.FROG_HURT, SoundEvents.FROG_DEATH, 0.55F))
             .spawnEgg(0x6E7A3C, 0xD6B03C)
             .build();
@@ -846,7 +846,7 @@ public final class SimpleAnimals {
                 natural(look(RUST, CREAM, UMBER, TAN, BLACK, PINK), 20),
                 natural(look(CREAM, WHITE, TAN, DUNE, CRIMSON, PINK), 7))))
             .hits(HitRegion.HEAD, "ear", "tooth")
-            .fights(Attacks.NIPS, new SimpleAnimal.Fight(2.5, new HuntGoal.Reach(0.35F, 1.5F), 0.6F))
+            .fights(Attacks.NIPS, new SimpleAnimal.Fight(2.5, new HuntGoal.Reach(0.35F, 1.3F), 0.6F))
             .sounds(SoundEvents.WOLF_STEP, new SimpleAnimal.Voice(SoundEvents.FOX_SNIFF, SoundEvents.FOX_HURT, SoundEvents.FOX_DEATH, 1.3F))
             .spawnEgg(0x8A6040, 0xE080A8)
             .build();

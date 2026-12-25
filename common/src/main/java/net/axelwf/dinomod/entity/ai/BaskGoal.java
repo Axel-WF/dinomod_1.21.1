@@ -68,7 +68,6 @@ public final class BaskGoal extends Goal {
         if (haunt == null || !dinosaur.diving().isSwimming() || !isCalm() || !dinosaur.level().isDay()) {
             return null;
         }
-        haunt.lookAround();
         if (haunt.water() == null || haunt.shore() == null) {
             return null;
         }
@@ -89,6 +88,9 @@ public final class BaskGoal extends Goal {
 
     @Override
     public boolean canUse() {
+        if (haunt != null && dinosaur.diving().isSwimming()) {
+            haunt.lookAround();
+        }
         if (!isTime()) {
             return false;
         }

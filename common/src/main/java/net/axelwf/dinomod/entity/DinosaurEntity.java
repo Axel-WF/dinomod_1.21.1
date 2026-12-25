@@ -359,7 +359,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         this.seatBones = species.mount().seatBones().stream().mapToInt(species.skeleton()::index).toArray();
         this.riding = new Riding(this, species.mount(), Arrays.stream(seatBones).mapToObj(bone -> frames[bone]).toList());
         this.seats = species.mount().seats().stream().map(place -> new Vector3f()).toList();
-        this.footPlanter = level.isClientSide && species.hasLegs() && (species.skeleton().has("left_thigh") || species.skeleton().has("left_leg_4")) ? new FootPlanter(species.skeleton(), species.physique().footReach()) : null;
+        this.footPlanter = level.isClientSide && species.hasLegs() && (species.skeleton().has("left_thigh") || species.skeleton().has("left_leg_4_foot")) ? new FootPlanter(species.skeleton(), species.physique().footReach()) : null;
         this.moveControl = new DinosaurMoveControl(this);
         this.parts = species.hitboxes().boxes().stream()
             .map(box -> new DinosaurPart(this, box.region(), box.bone(), dimensions(box.standing()), dimensions(box.lying()), dimensions(box.free().size())))
