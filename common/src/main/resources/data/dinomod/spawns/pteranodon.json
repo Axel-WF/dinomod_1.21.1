@@ -4,7 +4,10 @@
     "#minecraft:is_beach",
     "minecraft:stony_shore",
     "minecraft:windswept_hills",
-    "minecraft:windswept_gravelly_hills"
+    "minecraft:windswept_gravelly_hills",
+    "dinomod:floodplain",
+    "dinomod:misty_valley",
+    "dinomod:volcanic_land"
   ],
   "weight": 10,
   "group": {

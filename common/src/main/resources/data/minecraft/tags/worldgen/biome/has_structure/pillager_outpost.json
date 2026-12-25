@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "dinomod:plains",
+    "dinomod:savanna",
+    "dinomod:fern_prairie",
+    "dinomod:araucaria_highlands",
+    "dinomod:hot_springs",
+    "dinomod:tar_pits",
+    "dinomod:bone_desert"
+  ]
+}

@@ -6,6 +6,8 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.function.Supplier;
 import net.axelwf.dinomod.DinoMod;
+import net.axelwf.dinomod.block.GeyserBlock;
+import net.axelwf.dinomod.block.TarBlock;
 import net.axelwf.dinomod.egg.EggBlock;
 import net.axelwf.dinomod.egg.EggBlockEntity;
 import net.axelwf.dinomod.egg.EggTraits;
@@ -53,6 +55,12 @@ public final class ModBlocks {
     /** No explosion and no piston takes it from its owner. */
     public static final RegistrySupplier<RemainsBlock> REMAINS = BLOCKS.register("remains", () -> new RemainsBlock(BlockBehaviour.Properties.of()
         .mapColor(MapColor.SAND).strength(1.0F, 1200.0F).sound(SoundType.BONE_BLOCK).noOcclusion().forceSolidOn().pushReaction(PushReaction.BLOCK)));
+
+    public static final RegistrySupplier<TarBlock> TAR = BLOCKS.register("tar", () -> new TarBlock(BlockBehaviour.Properties.of()
+        .mapColor(MapColor.COLOR_BLACK).strength(1.5F).sound(SoundType.HONEY_BLOCK).isViewBlocking((state, level, pos) -> true).isSuffocating((state, level, pos) -> false)));
+
+    public static final RegistrySupplier<GeyserBlock> GEYSER = BLOCKS.register("geyser", () -> new GeyserBlock(BlockBehaviour.Properties.of()
+        .mapColor(MapColor.TERRACOTTA_WHITE).strength(1.5F).requiresCorrectToolForDrops().sound(SoundType.CALCITE).randomTicks()));
 
     public static final RegistrySupplier<BlockEntityType<EggBlockEntity>> EGG_ENTITY = ENTITIES.register("egg",
         () -> BlockEntityType.Builder.of(EggBlockEntity::new, EGG.get()).build(null));

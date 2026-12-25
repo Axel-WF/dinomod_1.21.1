@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "dinomod:block/geyser_top",
+    "bottom": "dinomod:block/geyser_side",
+    "side": "dinomod:block/geyser_side"
+  }
+}

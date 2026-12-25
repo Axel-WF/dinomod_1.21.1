@@ -102,8 +102,9 @@ One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs
 | Tyrannosaurus | Forests, taigas, plains | 1, seldom 2 | 2, and 4 in redwood forests (a second file, weights add up) |
 
 - Small groups are more likely than big ones.
+- Who lives in the new biomes of our land is in [WORLD.md](WORLD.md#new). `HitTest_biomes.java` measures for every biome how often each species finds a place there.
 - **The redwood forests (old growth taigas in vanilla's world types) are the most prehistoric place,** so they have as many species as a forest. The snowy taiga only has the Tyrannosaurus.
-- **Jungles are nearly empty.** They are too dense for the Spinosaurus, who only finds room at rivers in there. They need small animals.
+- **Jungles are quiet.** They are too dense for the Spinosaurus, who only finds room at rivers in there. They need small animals.
 - To try it: `/dinomod wildlife` counts them. `HitTest_forest.java` measures how far they walk in forests. `HitTest_spawner.java` visits 13 biomes, `HitTest_caves.java` three caves, `HitTest_visit.java` tests the limits and the leaving, and `HitTest_trip.java` the trip and the cost. All but the one for the limits need `DINO_LEVEL=normal`.
 
 Deserts, snow and mushroom islands have nobody yet. Without monsters nights are safe, so the Velociraptor (night packs) should be among the next animals.

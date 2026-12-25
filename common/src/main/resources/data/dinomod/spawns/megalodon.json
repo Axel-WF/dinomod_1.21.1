@@ -1,7 +1,8 @@
 {
   "species": "dinomod:megalodon",
   "biomes": [
-    "#minecraft:is_deep_ocean"
+    "#minecraft:is_deep_ocean",
+    "dinomod:shallow_sea"
   ],
   "weight": 3,
   "group": {

@@ -1,0 +1,30 @@
+{
+  "type": "dinomod:pool",
+  "config": {
+    "liquid": {
+      "Name": "minecraft:lava",
+      "Properties": {
+        "level": "0"
+      }
+    },
+    "floor": [
+      {
+        "Name": "minecraft:magma_block"
+      }
+    ],
+    "rim": [
+      {
+        "Name": "minecraft:magma_block"
+      },
+      {
+        "Name": "minecraft:blackstone"
+      },
+      {
+        "Name": "minecraft:basalt"
+      }
+    ],
+    "smallest": 2,
+    "largest": 5,
+    "depth": 3
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "dinomod:mangrove_swamp",
+    "dinomod:tar_pits",
+    "dinomod:bone_desert",
+    "dinomod:shallow_sea"
+  ]
+}

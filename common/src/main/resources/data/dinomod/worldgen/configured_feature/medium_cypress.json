@@ -1,0 +1,24 @@
+{
+  "type": "dinomod:giant_tree",
+  "config": {
+    "shape": "cypress",
+    "log": {
+      "Name": "minecraft:mangrove_log",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "leaves": {
+      "Name": "minecraft:mangrove_leaves",
+      "Properties": {
+        "distance": "7",
+        "persistent": "false",
+        "waterlogged": "false"
+      }
+    },
+    "lowest": 16,
+    "highest": 21,
+    "apart": 9,
+    "water": 4
+  }
+}

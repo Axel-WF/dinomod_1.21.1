@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:random_selector",
+  "config": {
+    "features": [
+      {
+        "chance": 0.3,
+        "feature": {
+          "feature": "dinomod:prismatic_spring",
+          "placement": []
+        }
+      },
+      {
+        "chance": 0.45,
+        "feature": {
+          "feature": "dinomod:geyser_spring",
+          "placement": []
+        }
+      }
+    ],
+    "default": {
+      "feature": "dinomod:small_spring",
+      "placement": []
+    }
+  }
+}

@@ -1,6 +1,10 @@
 {
   "replace": false,
   "values": [
-    "dinomod:redwood_forest"
+    "dinomod:redwood_forest",
+    "dinomod:old_growth_birch_forest",
+    "dinomod:jungle",
+    "dinomod:hot_springs",
+    "dinomod:misty_valley"
   ]
 }

@@ -10,6 +10,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -19,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /** A tree of many blocks, put together in memory before any of it gets into the world. Places count from the middle of its foot. */
-final class GiantTree {
+public final class GiantTree {
     /** Leaves further away from a log than this would decay, counted from side to side. */
     private static final int LEAF_REACH = 6;
     /** How far its foot goes down where the ground falls away. */
@@ -27,11 +28,10 @@ final class GiantTree {
     /** How much higher one side of its foot may be than the other. */
     private static final int UNEVEN = 7;
     private static final int FOOT = 5;
-    /** No other giant this close, in blocks. */
-    private static final int APART = 12;
     /** Where other trunks are looked for: above their roots, and below all leaves. */
-    private static final int TRUNK_HEIGHT = 6;
-    private static final int TRUNKS_OF_SMALL_TREES = 4;
+    private static final int TRUNK_HEIGHT = 5;
+    /** Only a limb that ends this close to the middle has upright logs. That is how a falling tree knows trunks from branches. */
+    private static final int TRUNK_REACH = 3;
     private static final int UPDATE_FLAGS = 19;
 
     private final Long2ObjectMap<Direction.Axis> logs = new Long2ObjectOpenHashMap<>();
@@ -51,10 +51,13 @@ final class GiantTree {
 
     /** One layer of the trunk. */
     void disc(int y, double radius) {
-        int reach = Mth.ceil(radius);
-        for (int x = -reach; x <= reach; x++) {
-            for (int z = -reach; z <= reach; z++) {
-                if (x * x + z * z <= radius * radius) {
+        disc(y, radius, 0.0, 0.0);
+    }
+
+    void disc(int y, double radius, double middleX, double middleZ) {
+        for (int x = Mth.floor(middleX - radius); x <= Mth.ceil(middleX + radius); x++) {
+            for (int z = Mth.floor(middleZ - radius); z <= Mth.ceil(middleZ + radius); z++) {
+                if (Mth.square(x - middleX) + Mth.square(z - middleZ) <= radius * radius) {
                     log(x, y, z, Direction.Axis.Y);
                 }
             }
@@ -63,13 +66,68 @@ final class GiantTree {
 
     /** @param bend how far its middle hangs above the straight line, or below it, in blocks */
     void branch(Vec3 from, Vec3 to, double bend) {
+        limb(from, to, 0.0, bend);
+    }
+
+    /** A thick branch. */
+    void limb(Vec3 from, Vec3 to, double radius, double bend) {
         Vec3 way = to.subtract(from);
-        Direction.Axis axis = Direction.getNearest(way.x, way.y, way.z).getAxis();
+        boolean steep = Math.abs(way.y) > Math.max(Math.abs(way.x), Math.abs(way.z)) && to.horizontalDistance() <= TRUNK_REACH;
+        Direction.Axis axis = steep ? Direction.Axis.Y : Math.abs(way.x) > Math.abs(way.z) ? Direction.Axis.X : Direction.Axis.Z;
         int steps = Math.max(Mth.ceil(Math.max(Math.abs(way.x), Math.max(Math.abs(way.y), Math.abs(way.z))) * 1.6), 1);
+        int reach = Mth.floor(radius);
         for (int i = 0; i <= steps; i++) {
-            double share = (double) i / steps;
-            Vec3 point = from.add(way.scale(share));
-            log(point.x, point.y + bend * 4.0 * share * (1.0 - share), point.z, axis);
+            Vec3 point = along(from, to, bend, (double) i / steps);
+            for (BlockPos near : BlockPos.betweenClosed(-reach, -reach, -reach, reach, reach, reach)) {
+                if (near.distSqr(BlockPos.ZERO) <= radius * radius) {
+                    log(point.x + near.getX(), point.y + near.getY(), point.z + near.getZ(), axis);
+                }
+            }
+        }
+    }
+
+    /** @param share how far along a limb, from 0 to 1 */
+    static Vec3 along(Vec3 from, Vec3 to, double bend, double share) {
+        return from.lerp(to, share).add(0.0, bend * 4.0 * share * (1.0 - share), 0.0);
+    }
+
+    /**
+     * Long leaves around the end of a small trunk, with gaps between them: four straight ones with hanging tips, and four across.
+     *
+     * @param arms how long the wood in the straight ones is, in blocks, so that their tips are not too far away from it
+     */
+    void crown(BlockPos middle, int arms, int straight, int across) {
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            for (int out = 1; out <= straight; out++) {
+                BlockPos pos = middle.relative(side, out);
+                if (out <= arms) {
+                    log(pos.getX(), pos.getY(), pos.getZ(), side.getAxis());
+                } else {
+                    leaf(pos);
+                }
+            }
+            BlockPos tip = middle.relative(side, straight).below();
+            leaf(tip);
+            leaf(tip.relative(side));
+            BlockPos pos = middle;
+            for (int out = 1; out <= across; out++) {
+                pos = pos.relative(side);
+                leaf(pos);
+                pos = pos.relative(side.getClockWise());
+                leaf(pos);
+            }
+        }
+        leaf(middle.above());
+    }
+
+    private void leaf(BlockPos pos) {
+        leaves.putIfAbsent(pos.asLong(), 0);
+    }
+
+    /** Leaves that hang down. */
+    void hang(Vec3 from, int length) {
+        for (int i = 0; i < length; i++) {
+            leaves.putIfAbsent(BlockPos.asLong((int) Math.round(from.x), (int) Math.round(from.y) - i, (int) Math.round(from.z)), 0);
         }
     }
 
@@ -124,7 +182,7 @@ final class GiantTree {
         for (Long2ObjectMap.Entry<Direction.Axis> entry : logs.long2ObjectEntrySet()) {
             BlockState there = level.getBlockState(move(pos, foot, entry.getLongKey()));
             if (isFree(there) || there.is(BlockTags.DIRT) || overLogs && there.is(BlockTags.LOGS)) {
-                level.setBlock(pos, log.setValue(RotatedPillarBlock.AXIS, entry.getValue()), UPDATE_FLAGS);
+                level.setBlock(pos, log.trySetValue(RotatedPillarBlock.AXIS, entry.getValue()), UPDATE_FLAGS);
             }
             if (BlockPos.getY(entry.getLongKey()) == 0) {
                 for (int depth = 1; depth <= DEEPEST_ROOT && isFree(level.getBlockState(pos.move(Direction.DOWN))); depth++) {
@@ -142,9 +200,14 @@ final class GiantTree {
         return state.isAir() || state.is(BlockTags.REPLACEABLE_BY_TREES);
     }
 
-    /** Where its foot would be, or null if the ground is too steep, no soil, or another giant stands too close. */
-    static @Nullable BlockPos findFoot(WorldGenLevel level, BlockPos origin, Heightmap.Types ground) {
-        if (!level.getBlockState(origin.below()).is(BlockTags.DIRT) || !level.getFluidState(origin).isEmpty()) {
+    /**
+     * Where its foot would be, or null if the ground is too steep, or another giant stands too close.
+     *
+     * @param apart how much room it needs to other giants, in blocks
+     * @param deepestWater how deep the water may be that it stands in
+     */
+    static @Nullable BlockPos findFoot(WorldGenLevel level, BlockPos origin, Heightmap.Types ground, int apart, int deepestWater) {
+        if (!level.getFluidState(origin.above(deepestWater)).isEmpty()) {
             return null;
         }
         int low = origin.getY();
@@ -160,14 +223,26 @@ final class GiantTree {
             return null;
         }
         BlockPos foot = origin.atY(sum / 9);
-        int trunks = 0;
-        for (int x = -APART; x <= APART; x += 2) {
-            for (int z = -APART; z <= APART; z += 2) {
-                if (level.getBlockState(foot.offset(x, TRUNK_HEIGHT, z)).is(BlockTags.LOGS) && ++trunks > TRUNKS_OF_SMALL_TREES) {
+        for (int x = -apart; x <= apart; x += 2) {
+            for (int z = -apart; z <= apart; z += 2) {
+                if (isThick(level, foot.offset(x, TRUNK_HEIGHT, z))) {
                     return null;
                 }
             }
         }
         return foot;
+    }
+
+    /** Whether this is a log with logs on all eight sides. Only giants have that, and no wall or tree of vanilla. */
+    public static boolean isThick(BlockGetter level, BlockPos log) {
+        if (!level.getBlockState(log).is(BlockTags.OVERWORLD_NATURAL_LOGS)) {
+            return false;
+        }
+        for (BlockPos pos : BlockPos.betweenClosed(log.offset(-1, 0, -1), log.offset(1, 0, 1))) {
+            if (!level.getBlockState(pos).is(BlockTags.OVERWORLD_NATURAL_LOGS)) {
+                return false;
+            }
+        }
+        return true;
     }
 }

@@ -1,0 +1,33 @@
+{
+  "type": "dinomod:pool",
+  "config": {
+    "liquid": {
+      "Name": "dinomod:tar"
+    },
+    "floor": [
+      {
+        "Name": "minecraft:bone_block"
+      },
+      {
+        "Name": "minecraft:packed_mud"
+      },
+      {
+        "Name": "minecraft:packed_mud"
+      }
+    ],
+    "rim": [
+      {
+        "Name": "minecraft:mud"
+      },
+      {
+        "Name": "minecraft:packed_mud"
+      },
+      {
+        "Name": "minecraft:coarse_dirt"
+      }
+    ],
+    "smallest": 4,
+    "largest": 9,
+    "depth": 4
+  }
+}

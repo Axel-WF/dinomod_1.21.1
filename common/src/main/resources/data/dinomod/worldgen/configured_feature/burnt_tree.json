@@ -1,0 +1,24 @@
+{
+  "type": "dinomod:giant_tree",
+  "config": {
+    "shape": "burnt",
+    "log": {
+      "Name": "minecraft:basalt",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "leaves": {
+      "Name": "minecraft:oak_leaves",
+      "Properties": {
+        "distance": "7",
+        "persistent": "false",
+        "waterlogged": "false"
+      }
+    },
+    "lowest": 6,
+    "highest": 20,
+    "apart": 5,
+    "ground": "dinomod:burnt_trees_stand_on"
+  }
+}

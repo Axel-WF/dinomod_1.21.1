@@ -1,0 +1,24 @@
+{
+  "type": "dinomod:giant_tree",
+  "config": {
+    "shape": "jungle",
+    "log": {
+      "Name": "minecraft:jungle_log",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "leaves": {
+      "Name": "minecraft:jungle_leaves",
+      "Properties": {
+        "distance": "7",
+        "persistent": "false",
+        "waterlogged": "false"
+      }
+    },
+    "lowest": 44,
+    "highest": 58,
+    "apart": 14,
+    "water": 0
+  }
+}

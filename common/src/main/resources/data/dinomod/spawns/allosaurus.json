@@ -6,7 +6,10 @@
     "#minecraft:is_badlands",
     "minecraft:old_growth_pine_taiga",
     "minecraft:old_growth_spruce_taiga",
-    "dinomod:redwood_forest"
+    "dinomod:redwood_forest",
+    "dinomod:hot_springs",
+    "dinomod:tar_pits",
+    "dinomod:bone_desert"
   ],
   "weight": 3,
   "group": {

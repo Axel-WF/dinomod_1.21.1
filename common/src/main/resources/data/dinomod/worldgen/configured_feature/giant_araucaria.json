@@ -1,0 +1,24 @@
+{
+  "type": "dinomod:giant_tree",
+  "config": {
+    "shape": "araucaria",
+    "log": {
+      "Name": "minecraft:acacia_log",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "leaves": {
+      "Name": "minecraft:acacia_leaves",
+      "Properties": {
+        "distance": "7",
+        "persistent": "false",
+        "waterlogged": "false"
+      }
+    },
+    "lowest": 31,
+    "highest": 40,
+    "apart": 14,
+    "water": 0
+  }
+}

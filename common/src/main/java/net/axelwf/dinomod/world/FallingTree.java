@@ -62,7 +62,7 @@ final class FallingTree {
     private static final int WIDEST_TRUNK = 11;
     /** Upright logs further away from the middle belong to other trees. */
     private static final int TRUNK_REACH = 7;
-    private static final int BRANCH_REACH = 11;
+    private static final int BRANCH_REACH = 16;
     /** Fewer leaves are no tree, but maybe a bush next to somebody's walls. */
     private static final int MIN_LEAVES = 32;
     /** The ground it lands on may be this much higher or lower than the cut. */
@@ -221,23 +221,33 @@ final class FallingTree {
     /** The trunk with its branches, but without the stump and the trees next to it. */
     private static LongSet findLogs(ServerLevel level, LongSet trunk, BlockPos middle, Block wood) {
         LongSet logs = new LongOpenHashSet(trunk);
+        LongSet others = new LongOpenHashSet();
         LongArrayFIFOQueue open = new LongArrayFIFOQueue(trunk.size());
         trunk.forEach(open::enqueue);
         while (!open.isEmpty()) {
             BlockPos log = BlockPos.of(open.dequeueLong());
             for (BlockPos pos : BlockPos.betweenClosed(log.offset(-1, -1, -1), log.offset(1, 1, 1))) {
                 double distance = Math.hypot(pos.getX() - middle.getX(), pos.getZ() - middle.getZ());
-                if (pos.getY() <= middle.getY() + RAGGED || distance > BRANCH_REACH || logs.contains(pos.asLong())) {
+                if (pos.getY() <= middle.getY() || distance > BRANCH_REACH || logs.contains(pos.asLong())) {
                     continue;
                 }
                 BlockState state = level.getBlockState(pos);
                 if (state.is(wood) && (distance <= TRUNK_REACH || !isUpright(state, wood))) {
                     logs.add(pos.asLong());
                     open.enqueue(pos.asLong());
+                } else if (state.is(wood)) {
+                    others.add(BlockPos.asLong(pos.getX(), 0, pos.getZ()));
                 }
             }
         }
+        // Where their branches touch, each keeps those that are closer to its own trunk.
+        logs.removeIf(log -> !trunk.contains(log) && others.longStream().anyMatch(other -> across(log, other) < across(log, middle.asLong())));
         return logs;
+    }
+
+    /** From side to side, without the height. */
+    private static double across(long one, long other) {
+        return Math.hypot(BlockPos.getX(one) - BlockPos.getX(other), BlockPos.getZ(one) - BlockPos.getZ(other));
     }
 
     /** Leaves that no other log is closer to. */

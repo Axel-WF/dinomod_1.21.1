@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "dinomod:savanna",
+    "dinomod:savanna_plateau",
+    "dinomod:windswept_savanna",
+    "dinomod:araucaria_highlands"
+  ]
+}

@@ -7,7 +7,9 @@
     "minecraft:old_growth_pine_taiga",
     "minecraft:old_growth_spruce_taiga",
     "dinomod:redwood_forest",
-    "minecraft:taiga"
+    "minecraft:taiga",
+    "dinomod:hot_springs",
+    "dinomod:misty_valley"
   ],
   "weight": 10,
   "group": {

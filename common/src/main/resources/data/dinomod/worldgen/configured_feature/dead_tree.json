@@ -1,0 +1,23 @@
+{
+  "type": "dinomod:giant_tree",
+  "config": {
+    "shape": "burnt",
+    "log": {
+      "Name": "minecraft:dark_oak_log",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "leaves": {
+      "Name": "minecraft:oak_leaves",
+      "Properties": {
+        "distance": "7",
+        "persistent": "false",
+        "waterlogged": "false"
+      }
+    },
+    "lowest": 5,
+    "highest": 11,
+    "apart": 5
+  }
+}

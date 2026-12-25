@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "dinomod:jungle",
+    "dinomod:sparse_jungle",
+    "dinomod:bamboo_jungle",
+    "dinomod:misty_valley"
+  ]
+}

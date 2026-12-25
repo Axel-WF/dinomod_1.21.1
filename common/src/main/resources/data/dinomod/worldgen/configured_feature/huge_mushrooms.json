@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:random_selector",
+  "config": {
+    "features": [
+      {
+        "chance": 0.5,
+        "feature": {
+          "feature": "dinomod:huge_brown",
+          "placement": []
+        }
+      }
+    ],
+    "default": {
+      "feature": "dinomod:huge_red",
+      "placement": []
+    }
+  }
+}
