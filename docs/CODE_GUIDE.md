@@ -20,6 +20,7 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 | Attacks | `Attacks`, see [below](#attacks) | Triceratops, Utahraptor |
 | Eggs and incubating | `EggTraits` in `load`, with one of three sizes, or a `Gestation` if it lays none. Color region 2 is the belly and 3 the pattern, because the egg shows them | Triceratops |
 | Growing | growth minutes and the shape of its babies in `load`, see [BABY_GUIDE.md](BABY_GUIDE.md) | Utahraptor |
+| Skeleton for the museum stand | `<species>_skeleton` model and texture, see [MODEL_GUIDE.md](MODEL_GUIDE.md#skeleton) | all |
 | Males and females | `Sexes`, if they differ in more than the symbol | Megaloceros |
 | Young, breeding and mutations | `EggTraits` if it lays eggs. A mammal ends its `Mammal` with `new Gestation(minutes, twins)`: 30 minutes for a small one, 45 for a medium one, 60 for a giant. Others without eggs pass the `Gestation` to `load` instead of the eggs. Breeding, birth, colors, the inventory and the command then work by themselves | Utahraptor, Mammoth, Megalodon |
 | Taming: egg layer | 0 meals in `load`, so it only comes from eggs | Compsognathus |
