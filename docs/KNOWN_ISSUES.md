@@ -4,7 +4,7 @@
 
 **Status:** open. Affects every dinosaur.
 
-**What happens:** the movement box (the white one in F3+B) is 2.5 x 10 blocks for the Tyrannosaurus 1 x 2.1 for the Utahraptor and 1.6 x 2.5 for the Pteranodon, and as big as the Tyrannosaurus' for the Spinosaurus, whose sail is 2 blocks higher, just wide enough to reach the middle of each foot. That keeps dinosaurs from floating at ledges, but the body, head and tail reach past it and clip through walls and hills. Trees are only cleared while he hunts, flees, runs with a rider or is stuck, so a calm dinosaur still clips through leaves. The Utahraptor never clears them: it finds its way between trunks, but its head and tail brush through. In the air the Pteranodon's wings pass through trees and walls next to it. The Megalodon's box is 3.4 x 5.9 blocks and he is 25 long, so his head and tail go into cliffs and beaches.
+**What happens:** the movement box (the white one in F3+B) is 2.5 x 10 blocks for the Tyrannosaurus, 1 x 2.1 for the Utahraptor and 1.6 x 2.5 for the Pteranodon, and as big as the Tyrannosaurus' for the Spinosaurus, whose sail is 2 blocks higher, just wide enough to reach the middle of each foot. That keeps dinosaurs from floating at ledges, but the body, head and tail reach past it and clip through walls and hills. Trees are only cleared while he hunts, flees, runs with a rider or is stuck, so a calm dinosaur still clips through leaves. Only the Brachiosaurus walks small trees down all the time. Smaller ones like the Utahraptor never clear them: they find their way between trunks, but head and tail brush through. In the air the Pteranodon's wings pass through trees and walls next to it. The Megalodon's box is 3.4 x 5.9 blocks and he is 25 long, so his head and tail go into cliffs and beaches.
 
 **What we want:** dinosaurs only fit where their whole body fits.
 
@@ -24,7 +24,7 @@ The Brachiosaurus has no such gap: his stomp hits what stands between the neck a
 
 ## 3. Deep water is safe from most dinosaurs
 
-**Status:** by design. Only the Spinosaurus and the Deinosuchus follow a player into a lake, and dive after them, and only the Megalodon lives there. The others do not enter water more than 1 block deep by choice.
+**Status:** by design. Only the Spinosaurus and the Deinosuchus follow a player into a lake, and dive after them, and the Megalodon lives in the sea. The others only wade by choice: about 1 block deep at most, the Brachiosaurus 4.
 
 ## 4. A sleeping dinosaur ignores the shape of the ground
 
@@ -45,7 +45,7 @@ The Brachiosaurus has no such gap: his stomp hits what stands between the neck a
 
 **Status:** open, found by the owner while riding with Triceratops. For later: larger and flatter biomes come first, and then this.
 
-- **Rivers:** they stop at the bank, because only the Spinosaurus enters water more than 1 block deep, see issue 3. They only turn up after about 10 seconds, once their owner stands on land.
+- **Rivers:** they stop at the bank, because most of them only wade, see issue 3. They only turn up after about 10 seconds, once their owner stands on land.
 - **Forests:** they get stuck between the trees, turn up near their owner, and get stuck again. A calm one only breaks trees after being stuck for 3 seconds (`FollowGoal`), while the one that is ridden runs right through them.
 
 **What we want:** they swim after their owner, at least across a river, and keep up in a forest.
@@ -59,3 +59,11 @@ The Brachiosaurus has no such gap: his stomp hits what stands between the neck a
 **What happens:** the server does not accept the way up that the rider's game took and puts the raptor back for up to a second. The log then says `moved wrongly!`. That happened 3 times in 20 minutes of riding.
 
 **Not known yet:** why. Probably the two sides disagree about whether he stands on the ground right after a jump, and only then he steps up. To find out, let a client jump against steps of different heights and compare both sides.
+
+## 8. The firelight on the Brachiosaurus always glows
+
+**Status:** open, small.
+
+**What happens:** the light painted on the deck of its saddle next to the furnace also glows while the furnace is cold.
+
+**How:** it belongs to the bone `torso` of the saddle model. With a bone of its own it can join `station_furnace` in `saddleEmbers()`.

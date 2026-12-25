@@ -12,8 +12,9 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 | 50 to 80 cm | 4x |
 | Under 50 cm | 5x or more, picked by hand so it ends up around 1 to 2.5 blocks |
 
-- Lengths run from nose to tail. Flying animals use their wingspan and the mammoth its shoulder height.
-- There are four exceptions. The Utahraptor's 1.3x was picked by eye in the game. The Doedicurus is only almost as high as a player, because he is an early helper. The Parasaurolophus is only 10 blocks long, so he stays handy as a first mount. The Megalodon keeps its real size, taken from the largest estimate, because it would be 46 blocks long at 1.9x.
+- Lengths run from nose to tail. Flying animals use their wingspan, the mammoth and the Megaloceros their shoulder height.
+- The size in game is the real size times the scale. Built models can differ a little, their measured lengths are in [GROWING.md](GROWING.md#numbers).
+- There are exceptions. The Utahraptor's 1.3x was picked by eye in the game. The Doedicurus is only almost as high as a player, because he is an early helper. The Parasaurolophus is only 10 blocks long, so he stays handy as a first mount. The Megalodon keeps its real size, taken from the largest estimate, because it would be 46 blocks long at 1.9x. The Brachiosaurus (1.5x), the Deinosuchus (2.2x), the Compsognathus and the Megaloceros (both 1.6x) and the Smilodon (2.6x) have a factor of their own as well.
 - Real sizes are rounded estimates for a large adult.
 - Decide the size before modeling. Changing it later means rebuilding the model to keep the skin's pixels right.
 - Roles are ideas, not final.
@@ -61,7 +62,7 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 | 27 | Woolly mammoth (in the mod) | Ice Age | 3 m shoulder height | 1.9x | **5.7 blocks** shoulder height | Snow herds that shield their calves, trunk that grabs and throws, two riders, wood and wool |
 | 28 | Smilodon (in the mod) | Ice Age | 1.75 m | 2.6x | **4.6 blocks** | Snow and mountain ambusher, silent mount, its cubs are tamed by hand |
 | 29 | Doedicurus | Ice Age | 3.6 m | 1.1x | **4.0 blocks** | First miner, for stone. Curls up when hurt |
-| 51 | Megaloceros (in the mod) | Ice Age | 2.1 m shoulder height, antlers 3.6 m wide | 1.6x | **3.3 blocks** shoulder height | Giant deer, best mount for long ways. Stags with antlers they shed, shy herds |
+| 53 | Megaloceros (in the mod) | Ice Age | 2.1 m shoulder height, antlers 3.6 m wide | 1.6x | **3.3 blocks** shoulder height | Giant deer, best mount for long ways. Stags with antlers they shed, shy herds |
 | 30 | Megatherium | Ice Age | 6 m | 1.9x | **11.4 blocks** | Giant sloth, strips trees |
 | 31 | Paraceratherium | Oligocene | 7.4 m | 1.9x | **14.1 blocks** | Caravan animal with a platform |
 
@@ -78,10 +79,11 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 | 38 | Ichthyosaurus | Early Jurassic | 3 m | 1.9x | **5.7 blocks** | First sea mount |
 | 39 | Leedsichthys | Middle Jurassic | 16.5 m | 1.9x | **31.4 blocks** | Gentle giant fish, huge food source |
 | 40 | Archelon | Late Cretaceous | 4.6 m | 1.9x | **8.7 blocks** | Giant turtle, armored sea mount |
-| 41 | Sarcosuchus | Early Cretaceous | 9.5 m | 1.9x | **18.1 blocks** | River ambush, drags prey under |
+| 41 | Sarcosuchus | Early Cretaceous | 9.5 m | 1.9x | **18.1 blocks** | Apex, smaller and more common than the Deinosuchus. River ambush, drags prey under |
+| 52 | Deinosuchus (in the mod) | Late Cretaceous | 11 m | 2.2x | **24.2 blocks** | Apex, rarer than the Sarcosuchus. Lurks in rivers and swamps, drags its prey in and rolls with it. Fights the Spinosaurus in the swamp, fastest swimming mount |
 | 42 | Beelzebufo | Late Cretaceous | 23 cm | 10x | **2.3 blocks** | Giant frog, jumping swamp mount |
 | 51 | Argentavis (in the mod) | Miocene | 8 m wingspan | 1.9x | **15.2 blocks** wingspan | Majestic bird of prey, dives and carries its prey away, long gliding mount |
-| 52 | Deinosuchus (in the mod) | Late Cretaceous | 11 m | 2.2x | **24.2 blocks** | Lurks in rivers and swamps, drags its prey in and rolls with it. Rival of the Spinosaurus, fastest swimming mount |
+| 54 | Archaeopteryx | Late Jurassic | 70 cm wingspan, 50 cm long | 4x | **2.8 blocks** wingspan, 2 long | Small feathered climber, glides from tree to tree |
 
 ## Bugs
 
@@ -98,11 +100,11 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 
 ## Remade vanilla animals
 
-With [vanilla mobs off](SPAWNING.md#vanilla-mobs) these take the place of the farm animals and fish. Decided by the owner: they match the look of the dinosaurs, and realism does not matter. The animals themselves are suggestions, and their sizes are still open.
+With [vanilla mobs off](SPAWNING.md#vanilla-mobs) these take the place of the farm animals and fish. Decided by the owner: they match the look of the dinosaurs, realism does not matter, and the chicken becomes the dodo. The other animals are suggestions, and all sizes are still open.
 
-| Instead of | Suggestion | Lived in | Gives |
+| Instead of | Animal | Lived in | Gives |
 |---|---|---|---|
-| Chicken | Archaeopteryx (idea of the owner) | Late Jurassic | Feathers, eggs, meat. Glides down from trees |
+| Chicken | Dodo | Until about 1660, on Mauritius | Feathers, eggs, meat. Waddles, is trusting and cannot fly |
 | Cow | Aurochs, the wild ancestor of cows | Ice Age | Milk, leather, beef |
 | Pig | Lystrosaurus, a pig-sized plant eater with tusks | Early Triassic | Pork, digs up roots |
 | Sheep | Myotragus, a small goat-like animal, with thick wool here | Ice Age | Wool, mutton |
@@ -114,6 +116,8 @@ With [vanilla mobs off](SPAWNING.md#vanilla-mobs) these take the place of the fa
 - What else is missing without vanilla mobs is listed in [LOOT.md](LOOT.md#not-from-dinosaurs).
 
 ## Items
+
+Planned, not in the mod yet. What the animals in the mod drop is in [LOOT.md](LOOT.md).
 
 | Item | What it is | How to get it | Use |
 |---|---|---|---|

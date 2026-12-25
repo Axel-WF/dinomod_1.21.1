@@ -1,6 +1,6 @@
 # Progression
 
-**Status:** planned with the owner. The [work antenna](#work-antenna) works, with the Parasaurolophus as the first helper, tame dinosaurs leave their [remains](#remains-and-cloning), and players lead a [herd](../README.md#your-herd). Young mammals are tamed by [hand feeding](#hand-feeding). Nothing else is built yet.
+**Status:** planned with the owner. The [work antenna](#work-antenna) works, with the Parasaurolophus, the Compsognathus and the Mammoth as helpers, tame dinosaurs leave their [remains](#remains-and-cloning), and players lead a [herd](../README.md#your-herd). Young mammals are tamed by [hand feeding](#hand-feeding). Nothing else is built yet.
 
 From the first night to the Great Hunt: which dinosaur a player gets when, what it is good for, and what all the breeding is for. **Every dinosaur should help to get the next one.**
 
@@ -42,6 +42,7 @@ An antenna that a player sticks onto a container. His dinosaurs work around it a
 
 - **Placing:** sneak and right-click the top or any side of a container. It works with chests, barrels, hoppers and everything from other mods that takes items from pipes. When the container goes, the antenna drops.
 - **Sending them to work:** right-click the antenna and choose, see [below](#choosing-dinosaurs). It has 4 places.
+- **Who works:** the [Parasaurolophus](#parasaurolophus) gathers, the [Compsognathus](../README.md#little-thieves) picks up what lies around and the [Mammoth](../README.md#mammoths) brings wood.
 - **Its light:** green when somebody works, yellow when nobody does, red when the container is full.
 - **Price:** 3 copper ingots and a smooth stone slab, so that it already fits stage 1.
 - **The screen** also says what everybody is doing, for example when the container is full or there is no way to it.
@@ -112,7 +113,7 @@ For the next mammal, first values:
 
 ## New helpers
 
-Stegosaurus, Allosaurus, Chimerarachne, Argentavis, Pulmonoscorpius and Compsognathus are done. The next models, in this order:
+Apart from the remade farm animals, these are the only ones in the [stages](#stages) without a model. The next models, in this order:
 
 | Animal | Size | Job |
 |---|---|---|
@@ -170,7 +171,7 @@ The offering decides who comes. Most trophies have no other use yet, see [LOOT.m
 | Predators | Teeth, sickle claw | Utahraptors, then Tyrannosaurus | Now |
 | Herbivores | Horns, tail club | A stampede that does not run away this time | Now |
 | Mammals | Saber teeth, tusks, antlers | Mammoths, Smilodons, Megaloceros and others | Now |
-| Insects | Stinger, silk | Swarms, out of the ground | Needs more than the Chimerarachne |
+| Insects | Stinger, silk | Swarms, out of the ground | Needs more than the Chimerarachne and the Pulmonoscorpius |
 | Mixed | One of each | Everybody. The finale | Last |
 
 - Three sizes each: small for stage 2 and 3, medium for stage 4, large for bred dinosaurs only.

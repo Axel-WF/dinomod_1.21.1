@@ -1,6 +1,6 @@
 # Growing dinosaurs
 
-**Status:** size, strength, speed and the shapes of all six species work, with `/dinomod growth set`, every stage behaves its age, and they grow up by themselves. Only the ways to get a baby are missing.
+**Status:** size, strength, speed and the shapes of every species work, with `/dinomod growth set`, every stage behaves its age, and they grow up by themselves. Babies hatch from [eggs](EGGS.md), and young mammals live in the wild. Still missing are nests in the world and breeding.
 
 Babies like in ARK: a big head on a small body, slowly growing into the full animal. How to get one is in [TAMING.md](TAMING.md). That builds on this, so this comes first.
 
@@ -74,7 +74,7 @@ Big head and eyes, short neck, legs and tail, and hardly any crest, horns or sai
 - It stores the share, not the remaining time. Changing the game rule never makes anyone younger.
 - **Do not use vanilla's age for growing.** Its clients only know baby or not, and it would be a second truth. Override `isBaby()` (share below 1), `setBaby(baby)` (sets it to 0 or 1), and `getAgeScale()` (always 1, or vanilla halves the box and the shadow again). Vanilla's age stays free for the breeding pause.
 - `AgeableMob.finalizeSpawn` turns some animals of a natural group into babies with `setAge`. Pass a group with `new AgeableMobGroupData(false)`, so that only nests and herds decide this.
-- `getBreedOffspring` returns a new dinosaur of the same type, once in `DinosaurEntity` instead of in all six species. Then a spawn egg used on an adult gives a baby, like for cows.
+- `getBreedOffspring` returns a new dinosaur of the same type, once in `DinosaurEntity` for all species. Then a spawn egg used on an adult gives a baby, like for cows.
 - `load` has to run before those of torpor, stamina and food, because they clamp to the maximum.
 - The game rule needs two small `@Invoker` mixins (`GameRules.register` and `IntegerValue.create`). Both are not public, and Architectury has nothing for it.
 
@@ -84,7 +84,7 @@ Big head and eyes, short neck, legs and tail, and hardly any crest, horns or sai
 
 | Value | Factor |
 |---|---|
-| `SCALE` | 0.25 to 1. Model, hitboxes, reach, camera, seat and shadow follow already |
+| `SCALE` | 0.25 to 1, or from `newbornSize`. Model, hitboxes, reach, camera, seat and shadow follow already |
 | `MAX_HEALTH`, `ATTACK_DAMAGE`, `ATTACK_KNOCKBACK`, `KNOCKBACK_RESISTANCE` | 0.1 to 1 |
 | `MOVEMENT_SPEED` | Fourth root of scale times leg size |
 | `STEP_HEIGHT` | Scale, but never under 1 block, or it could not follow anyone uphill |
@@ -158,7 +158,7 @@ Those bites are for juveniles and older, whose heads are smaller already. Asleep
 
 1. ✓ **Size and strength:** `Growth`, attributes, saving, sending, and `/dinomod growth set <targets> <percent>`. Now it can be tried without breeding.
 2. ✓ **Shape** on the Tyrannosaurus, with feet, head and steps. **Show it to the owner at 0, 10, 50 and 100% before going on.**
-3. ✓ **The other five**, and the speeds in `Flight` and `Dive`.
+3. ✓ **All other species**, and the speeds in `Flight` and `Dive`.
 4. ✓ **Behavior** per stage, sounds, following.
 5. ✓ **Time:** growing by itself, the game rule, walls.
 6. ✓ README.

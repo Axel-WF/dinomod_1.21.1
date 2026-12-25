@@ -39,7 +39,7 @@ Built, in `spawning/`. It has two parts: new land already has dinosaurs when a p
 - In 3 of 10 new squares lives a group, as long as there is [room](#how-many) around the player, picked by the weights of the biome in its middle. Rare ones stay rare, because there is only one pick.
 - It appears as soon as the whole square is loaded. With a view distance of 12 that is further away than dinosaurs can be seen. With less it looks for a hidden place first, and otherwise takes any that is 48 blocks away, because the land was not there a moment before either.
 - Not during world generation like cows: that only sees a few chunks at a time, which is too small for a herd of giants.
-- On a trip of 2 km nobody was within 128 blocks about 8% of the time. Before this it was half of the time.
+- On a trip of 2 km nobody was within 128 blocks about 8% of the time.
 
 ### More of them
 
@@ -52,8 +52,8 @@ One look every 2 seconds per player, instead of vanilla's look into every chunk 
 5. **Does it fit?** Natural ground (`dinomod:dinosaurs_appear_on`), no light from torches, room for its movement box, and even ground from head to tail (`SpawnPlaces`). Water that is deep enough for swimmers, and water close by for those at the shore. `shallows` is for those that live in rivers and swamps: at least 2 blocks of water at any depth, and nothing but water or a low bank from head to tail. `open` is for giants: natural ground from head to tail that slopes by a few blocks at most, no giant tree, water or building there, nobody else that close, and never closer than 64 blocks to a player. Small trees do not matter, they fall as soon as he is there. The members of such a herd stand 22 to 38 blocks from the first one.
 6. **Place the group,** one animal per tick, so that a herd never causes a stutter (`ArrivingGroup`). From the third on, one in four is young, unless the rule says who comes with a [pair](#who-lives-where).
 
-- **Out of sight** means more than 160 blocks away (192 for the Argentavis), because the game does not show our dinosaurs any further, or outside of the view, or behind something. Never closer than 48 blocks.
-- **Only beyond sight ahead of a traveller.** At first they only appeared where he could not see them, so behind him, and on a trip of 2 km nobody was around half of the time.
+- **Out of sight** means more than 160 blocks away (192 for the Argentavis and the Brachiosaurus, 96 for the Compsognathus), because the game does not show our dinosaurs any further, or outside of the view, or behind something. Never closer than 48 blocks.
+- **Only beyond sight ahead of a traveller.** Where he cannot see them alone would mostly be behind him, and then on a trip of 2 km nobody is around half of the time.
 - **Caves have a search of their own,** for as long as the player is somewhere without any daylight. Every second look goes there, with 60 tries instead of 12, because only 2 to 7 of 100 places in a cave fit: 24 to 72 blocks away, up to 24 higher or lower than him, completely dark, a natural floor (`dinomod:cave_dinosaurs_appear_on`), and a block of room on all sides. The other half keeps the land above alive.
 - It respects `doMobSpawning`, and works the same with the vanilla mobs on or off.
 
@@ -96,11 +96,11 @@ One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs
 | Pteranodon | Beaches, stony shores, windswept hills | 2 to 5 | 10 |
 | Utahraptor | Forests, savannas, badlands, jungles | 3 to 5 | 5 |
 | Compsognathus | Forests, jungles | 5 to 8 | 8 |
-| Smilodon | Snowy plains and taigas, groves, slopes, peaks, windswept hills | 1 or 2, and a cub with every third pair | 6 |
+| Smilodon | Snowy plains and taigas, ice spikes, groves, slopes, peaks, windswept hills | 1 or 2, and a cub with every third pair | 6 |
 | Mammoth | Snowy plains and taigas, ice spikes, groves | 2 to 5, and 1 or 2 calves with every third herd | 6 |
 | Megaloceros | Snowy plains, all taigas and forests (as tags, so those of other mods as well) | 3 to 6 with one stag, from 5 on sometimes two, and 1 or 2 calves with every second herd | 6 |
 | Stegosaurus | Plains, forests, savannas | 2 to 4 | 5 |
-| Ankylosaurus | Savannas, badlands, stony hills | 1 | 5 |
+| Ankylosaurus | Savannas, badlands, windswept hills, stony shores | 1 | 5 |
 | Pulmonoscorpius | Deserts, badlands | 1 | 8 |
 | Chimerarachne | Caves in every biome, only in the dark | 1 | 5 |
 | Allosaurus | Savannas, forests, badlands | 2 to 3 | 3 |
@@ -119,7 +119,7 @@ One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs
 - **Jungles are nearly empty.** They are too dense for the Spinosaurus, who only finds room at rivers in there. The Compsognathus is the first small one there. They need more.
 - To try it: `/dinomod wildlife` counts them. `HitTest_forest.java` measures how far they walk in forests. `HitTest_spawner.java` visits 13 biomes, `HitTest_caves.java` three caves, `HitTest_visit.java` tests the limits and the leaving, and `HitTest_trip.java` the trip and the cost. All but the one for the limits need `DINO_LEVEL=normal`.
 
-Mushroom islands have nobody yet, and in the snow there are only the Smilodon, the Mammoth and the Megaloceros. Deserts look empty by day, because the only ones who live there are [buried](../README.md#scorpions). Without monsters nights are safe, so the Velociraptor (night packs) should be among the next animals.
+Mushroom islands have nobody yet, and in snowy plains there are only the Smilodon, the Mammoth and the Megaloceros. Deserts look empty by day, because the only ones who live there are [buried](../README.md#scorpions). Without monsters nights are safe, so the Velociraptor (night packs) should be among the next animals.
 
 ## Nests
 
@@ -128,7 +128,7 @@ Mushroom islands have nobody yet, and in the snow there are only the Smilodon, t
 | | Width | Eggs | For |
 |---|---|---|---|
 | `nest_small` | 2.7 blocks | 10 pixels high | Utahraptor, Pteranodon, Chimerarachne, Pulmonoscorpius, Compsognathus, later the Velociraptor |
-| `nest_medium` | 4.6 blocks | 15 pixels | Parasaurolophus, Triceratops, Ankylosaurus, Stegosaurus, Allosaurus, later the Carnotaurus |
+| `nest_medium` | 4.6 blocks | 15 pixels | Parasaurolophus, Triceratops, Ankylosaurus, Stegosaurus, Allosaurus, Argentavis, later the Carnotaurus |
 | `nest_large` | 7 blocks | 22 pixels | Tyrannosaurus, Spinosaurus, Deinosuchus, Brachiosaurus, later the Giganotosaurus |
 
 - Each is a model of its own (`geo/block`, `textures/block`), made by `build_nest.py` in the tools folder. Scaling one model would make the pixels bigger or smaller than those of the dinosaurs.
@@ -187,8 +187,6 @@ Mushroom islands have nobody yet, and in the snow there are only the Smilodon, t
 4. Stealing, the hunt for the thief and hatching, see [TAMING.md](TAMING.md).
 
 [Loot](LOOT.md) and [growing](GROWING.md) are built.
-
-The work is split between two sessions: this one does the nest, the spawner, the family, laying, guarding and the hunt for the thief. The other one does the egg itself: item, block, warmth, hatching and breeding. Both use one record for what is in an egg.
 
 ## Checks
 

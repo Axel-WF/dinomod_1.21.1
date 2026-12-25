@@ -48,6 +48,13 @@ They live in `C:\Users\Axt_e\Documents\Blockbench-models\tools`, outside the rep
 | `scorp_rig.py` | Curves, poses, legs, claws, tail and the seated player. |
 | `scorp_tail.py` | Solves the tail so that it clears the rider. |
 | `scorp_film.py` | Reads the animation file back, checks it, draws contact sheets and GIFs. |
+| `build_`, `paint_`, `animate_megaloceros.py`, `build_`, `paint_megaloceros_saddle.py`, `paint_images_megaloceros.py` | A deer with antlers: two sexes from one model, calf spots and velvet as layers. |
+| `build_`, `paint_`, `animate_brachiosaurus.py`, `build_`, `paint_brachiosaurus_saddle.py` | A giant with a long neck that follows late, and a platform with seats and stations. |
+| `build_`, `paint_`, `animate_deinosuchus.py`, `build_`, `paint_deinosuchus_saddle.py` | Sprawling legs, long jaws with prey, a death roll and a water line. |
+| `mega_joints.py` | Lists every leg joint of a deer that bends the wrong way. |
+| `mega_anim_gaps.py` | Looks for holes and flicker in the middle of the animations. |
+| `saddle_canvas.py` | Paints every side of every box as a picture of its own, with materials and the shadows of the other boxes. For what players see from one block away. |
+| `debug_view.py` | Gives every cube its own color, to find the one that sticks out. Set up for the Brachiosaurus. |
 | `baby_test.py` | Checks and photographs the babies of any species in the game, see [BABY_GUIDE.md](BABY_GUIDE.md). |
 | `paint_wounds.py` | Paints the wound map of a species from its finished model and skin. Nothing to change for a new one except its colors in `LOOKS`, unless it needs [wounds of its own](#wounds). |
 | `preview_tex.py` | Draws a model from any side, in any pose, tinted like in the game. |
@@ -58,7 +65,7 @@ They live in `C:\Users\Axt_e\Documents\Blockbench-models\tools`, outside the rep
 
 The older build, paint and animate scripts write straight into the repo. In a copy, change the species name in every path first. With `images` as argument they also draw previews. A full run takes 30 to 60 seconds.
 
-**Do not run those of the Pulmonoscorpius, Compsognathus, Smilodon and mammoth from the tools folder:** with the kit files there they would write into the repo or a wrong folder. Put a copy into a folder `<name> previews\scripts` with an `assets` folder next to it, together with the other scripts and `.json` files it imports. Take the kit files (`build_spinosaurus.py`, `build_utahraptor.py`, `paint_spinosaurus.py`, `raptor_rig.py`, `preview_tex.py`) from the animal's own scripts folder, not from tools: theirs point into `assets`, and `preview_tex.py` knows the newer colors.
+**Do not run the scripts of the Pulmonoscorpius, Compsognathus, Smilodon, mammoth, Megaloceros, Brachiosaurus and Deinosuchus from the tools folder:** with the kit files there they would write into the repo or a wrong folder. Put a copy into a folder `<name> previews\scripts` with an `assets` folder next to it, together with the other scripts and `.json` files it imports. Take the kit files (`build_spinosaurus.py`, `build_utahraptor.py`, `paint_spinosaurus.py`, `raptor_rig.py`, `preview_tex.py`) from the animal's own scripts folder, not from tools: theirs point into `assets`, and `preview_tex.py` knows the newer colors.
 
 For Blockbench there is an MCP server at `http://localhost:3000/bb-mcp` while the app is open. Send pictures as `data:image/png;base64,...`, because a file path makes Blockbench ask for permission. Create the new texture before you delete the old one, so the model is never without a skin.
 
@@ -81,9 +88,10 @@ For Blockbench there is an MCP server at `http://localhost:3000/bb-mcp` while th
 ### Rules
 
 - Whole numbers for cube sizes, box UV, rotate bones and never single cubes. `right_` bones are mirrored to `left_`.
-- **Teeth are flat planes** cut out by transparency. No 3D tooth cubes, also not in front. Feathers, sails and fins are flat or thin and cut out the same way.
+- **Teeth are flat planes** cut out by transparency. No 3D tooth cubes, also not in front. Only in a giant jaw may the few largest be thin blades, tapering in two steps. Short and long ones take turns, an even row looks like a comb. Feathers, sails and fins are flat or thin and cut out the same way.
 - Eyelids are separate cubes that hide inside the head and slide over the eye. Without them he cannot sleep.
 - **A long mouth needs a cheek membrane:** a flat red plane per side in the bone `jaw`, inside the skull while the mouth is shut, stretched across the corner when it opens. Without it you look straight through the head.
+- **A plant-eating mammal opens only the tip of the mouth.** The owner on the deer: "its opening as a dino/reptile, while a deer opens only the tip." The slit is the front third of the snout, behind it is closed cheek on `head`. `jaw` is only lower lip and chin, its joint hidden in the cheek. Chewing is 5 to 8 degrees with 1 px sideways, calling at most 18. No upper front teeth (`examples/mega_mouth.png`). Check every `eat` you copy: the one of the Smilodon opens wide.
 - The seat: a flat place on the back, at least as wide as a player, in front of or away from sails and feathers. Test it with a player-sized dummy and remove the dummy before showing the model.
 - **Whatever has to reach over the rider is solved with that dummy before you refine anything.** For the sting of the scorpion that meant tail length, body tilt and lunge together.
 - **Tiny animals** are shown at scale 0.5 with finer pixels. Give them a bigger head than the skeleton has, and few clear shapes.
@@ -97,6 +105,25 @@ For Blockbench there is an MCP server at `http://localhost:3000/bb-mcp` while th
 - No gaps at neck, hips and tail when they bend.
 - **Whatever sticks out of the head decides how far the neck can bend.** Turn the head into every pose he will need, with the back and a seated rider in place, before you paint. The Triceratops' build script does that for his frill and horns.
 - On four legs: elbows point backwards and knees forward, the hip joints sit a bit higher than the shoulders, and all four soles are at y = 0. Low, wide and with a belly made of nested boxes reads as heavy.
+
+### Two sexes in one model
+
+The game hides and scales bones. See `examples/mega_sexes.png`.
+
+- **What only the male has sits in bones with a common name** (`antler*`, `mane_*`). Without them the head and neck are complete, with no stumps or holes.
+- The female also gets sizes for single bones (slimmer neck, smaller head, bigger ears and eyes) and a smaller scale. A size is passed on to the children of a bone, see [BABY_GUIDE.md](BABY_GUIDE.md).
+- What falls off leaves a base behind (`antler_base`). Growing back is scaling the first bone of each antler.
+- **What only some have is a see-through texture over the skin,** not part of it: the spots of a calf, the velvet on growing antlers.
+- Show stag, shed stag, hind and calf side by side, and check saddle, wounds and animations on each.
+
+### Giants
+
+- **The texture sets the limit.** The Brachiosaurus has 1024 x 1024 UV and one texture pixel per unit, so his skin pixels are as big as those of the others. Build the trunk from few large boxes that hide little of each other.
+- **A plain body is one dull wall from far away.** Lighten the default coat, shade clearly from a dark back to a pale belly, and add large soft blotches in two sizes that show from 40 blocks.
+- **Wrinkles are long, curved, branching lines** with a light edge below, few of them, dense only at the joints. Short ones look like dashed lines.
+- **A long neck has many bones.** The game turns only three of them unless the species lists more (`neckBones()`).
+- **The flank is one deep barrel:** the rib faces at one angle with even overlaps, shoulder and thigh with two or three steps at the top. Separate slabs look like armor plates, and a small square on a bigger one like a target.
+- **Two rivals have to look equal.** Put them next to each other before teeth and paint. The Deinosuchus got a wider body, a longer head than in the drawing and scale 1.2 to stand up to the Spinosaurus (`examples/deino_paint_light.png`). A scale changes every number in blocks.
 
 ### How big the finished ones are
 
@@ -140,6 +167,7 @@ Side, front, top, three quarters from front and back, close-ups of head, arms an
 - **Fur is long locks,** each in one flat tone and running over all boxes, neighbours one step apart, with a few dark gap lines as long as a lock. Many small dashes look like tree bark, short equal lines like cuts. The mammoth took three rounds (`examples/mam_painted_rounds.png`).
 - **Spots are irregular blotches of 2 to 5 pixels in loose diagonal rows,** never bars in a row or single squares. White paws and masks need an uneven edge, or they look like socks and caps.
 - **A sheen or glow needs big areas,** one per plate. Along edges it falls apart into dots.
+- **Scales and plates in an even grid look like a brick wall.** Shift the rows, vary the widths, round the corners and let them get smaller towards belly and legs. Belly plates are wide bands with seams between the rows.
 - Nostrils sit on the sides of the snout. Dark ones on top look like a second pair of eyes.
 - Face: an iris of only a few skin pixels in a dark rim, slit pupil, one glint. Dark nostril, pale lip line, dark red mouth, pink tongue. **Everything on the center line is exactly mirrored,** front teeth above all.
 
@@ -165,7 +193,7 @@ Every species needs a wound map, see the [README](../README.md#wounds). Run `pai
 - A dark rim around every wound keeps it visible on red coats.
 - None on feet and on the tip of the tail, and both flanks get their share. Left and right limbs share their skin, so a wound there shows on both.
 
-Some need wounds of their own: armor chips, cracks and bleeds blue-green (Pulmonoscorpius), a tiny animal gets 5 to 7 wounds set by hand (Compsognathus), and what can be shorn needs every wound on the hair and on the skin below (mammoth). They and those of the Smilodon are in that animal's scripts folder, as `wounds_<name>.py` or in its own `paint_wounds.py`. Run them there: the shared `paint_wounds.py` does not know them.
+Some need wounds of their own: armor chips, cracks and bleeds blue-green (Pulmonoscorpius), a tiny animal gets 5 to 7 wounds set by hand (Compsognathus), and what can be shorn needs every wound on the hair and on the skin below (mammoth). Set them by hand too where the shared script makes square patches (Deinosuchus) or a saddle hides the back (Brachiosaurus). These and the ones of the Smilodon and Megaloceros are in that animal's scripts folder, as `wounds_<name>.py` or in its own `paint_wounds.py`. Run them there: the shared `paint_wounds.py` does not know them.
 
 ### Rounds
 
@@ -185,7 +213,7 @@ Names, lengths and key moments are fixed, because all species share the code. Th
 | `fall` | Body hits the ground at 1.55 s, ends in the first pose of `sleep` |
 | `wake` | Starts in the first pose of `sleep`, ends standing |
 
-- **Plant eaters do not bite.** Attack plays a move of their own that uses what makes them special: the Triceratops an uppercut with his horns, the Parasaurolophus a kick with his front feet and a tail whip, the Brachiosaurus a whip with his neck, the Ankylosaurus a spin that ends in a tail whip. They have no `bite`, `bite_low` and `bite_run`.
+- **Plant eaters do not bite.** Attack plays a move of their own that uses what makes them special: the Triceratops and the stag of the Megaloceros an uppercut, the hind a kick with her front hoofs, the Parasaurolophus a kick and a tail whip, the Brachiosaurus a sweep of his neck, a tail whip and a stomp, the Ankylosaurus a spin that ends in a tail whip. They have no `bite`, `bite_low` and `bite_run`.
 - **For everything that moves, draw a reference of the real motion next to yours, phase by phase.** For the gallop of the Smilodon that was a running cheetah (`examples/smilo_anim_run_ref.png`).
 - **Head and neck work with every step,** forward and back as well: the snout moves about half to two thirds as much as the shoulder, 0.05 s later. Draw the paths of both as lines. A head at one height looks nailed to the air. Only while sneaking it stays locked on the target.
 - **A gallop has six phases.** Left and right are never in the same place, there are two moments in the air, the back bends, and in the flight all legs are nearly level.
@@ -208,12 +236,16 @@ Names, lengths and key moments are fixed, because all species share the code. Th
 - **What is long and heavy trails behind.** In a `spin` the body turns first, the tail drags behind it, up to 60 degrees and more, and only cracks past when the body brakes. If it runs ahead, it looks unnatural. The hit counts from 0.50 to 0.65 s in a `spin`, later than in the other attacks.
 - **One big readable motion beats several small ones.** The uppercut goes down first, then all the way up with the front feet off the ground, and hits small and big targets alike. It is the owner's favorite.
 - On four legs all four feet are solved, not only the hind ones. When the front of the body goes up, the hind feet have to carry it.
+- **Prey in the mouth hangs rigid on `head`,** in the same place in every animation. Hold it across the jaws so that head and an arm stick out on one side and the legs on the other: everybody should see who it caught. Give the jaw angle for a player and for something as thick as a cow.
+- **A roll turns `body` around z, never `root`,** with the joint on the long axis of the animal. Look at eight angles. It goes one way, and its parts (start, loop, end) meet at whole turns.
+- **One water line for every animation in the water.** An animal that lurks shows only eyes, nostrils and a few plates.
+- **Two animals that move together** (stags locking antlers) play the same animation facing each other. Give the exact distance between them at the start, while locked and at the end, and how far to the side.
 
 ## Saddle
 
 - A model of its own with bones named like the dinosaur's. Straps go around the body, follow its steps and never float.
 - Its own character: the Spinosaurus has rope, shells, a bone handle and a river-blue blanket.
-- **Never repeat a theme.** Taken so far: war (Triceratops), mining (Ankylosaurus), travel (Parasaurolophus, Argentavis), cave riding (Chimerarachne), hunting (Allosaurus), archery (Stegosaurus), poison brewing (Pulmonoscorpius), a thief's basket (Compsognathus), mountain climbing (Smilodon, `examples/smilo_saddle_close.png`), a lumberjack's bench for two (mammoth) and a swamp fisher's seat with a lantern (Deinosuchus).
+- **Never repeat a theme.** Taken so far: war (Triceratops), mining (Ankylosaurus), travel (Parasaurolophus, Argentavis), cave riding (Chimerarachne), hunting (Allosaurus), archery (Stegosaurus), poison brewing (Pulmonoscorpius), a thief's basket (Compsognathus), mountain climbing (Smilodon, `examples/smilo_saddle_close.png`), a lumberjack's bench for two (mammoth), a swamp fisher's seat with a lantern (Deinosuchus), a royal caparison with silver bells (Megaloceros) and a travelling camp for four (Brachiosaurus).
 - A sloping back needs a wedge under a level seat. If there is hair that can be shorn, test the saddle with and without it.
 - It must stand out on light and dark coats. Its item icon shows the same colors.
 - **Let the shape come from what he does.** The Triceratops charges, so he has a war saddle: a high backrest, horns to hold on to, footrests, shields and a roll of hay.
@@ -223,6 +255,19 @@ Names, lengths and key moments are fixed, because all species share the code. Th
 - **Count a pattern out before you paint it.** Center it and make a whole number of repeats fit, or the last one is cut off. Look at what lies on top as well: the front buckle covers one of his golden horns.
 - **Under about 12 pixels a face turns into a smiley.** His head on the shield did. Show one feature instead: now it is just three horns.
 - Test the saddle in every pose he can be ridden in, not only standing: nothing floats, nothing goes through legs or frill, and the rider does not sink in.
+
+### Saddles to live on
+
+A platform that players walk on is seen from one block away. The owner said of the first paint of the Brachiosaurus': it "lacks details". What made it good (`examples/brachio_saddle_before_after.png`, `saddle_canvas.py`):
+
+- **Materials apart in lightness and hue,** each with 5 to 7 tones, cool shadows and warm lights. All wood in one brown is one blob.
+- **Shadows painted in** under seats, chests and railing, and light top edges.
+- Every plank has its own tone, length and grain, with joints and nails. Calm like the planks of the game, no noise.
+- Patterns run on over the borders of cubes. Each box has its own skin, so left and right differ.
+- **Small things that tell a story** (a rug, sacks, a mug, a map, pennants), outside of the seats, the stations and the driver's view.
+- Look at it from every seat, standing in the aisle and from the ground at 12 and 30 blocks, in the light of the game.
+- **Seats and stations are bones with fixed names:** `seat_1` (the driver) to `seat_4`, `station_chest`, `station_crafting`, `station_furnace`, `station_bed`.
+- **What shines in the dark** goes into a second picture, `<name>_saddle_glow.png`: only those pixels and their warm shine.
 
 ## Items and blocks
 
@@ -238,7 +283,7 @@ The owner's reference is Blockbench's [Minecraft Style Guide](https://blockbench
 ## Handing over
 
 - Files go to the repo as the README says. Also save the Blockbench file, texture and region map to `C:\Users\Axt_e\Documents\Blockbench-models` with `dino_tools.py bbmodel <name>`. Never overwrite a file there that you did not make.
-- **Write a handover file** with all numbers for the code: strides in blocks per cycle, water line, seat point, height when lying down, where the feet stand, and for every attack how far in front of the center and how high it hits, and when. Good examples are `scorp_handover.md`, `compy_handover.md`, `smilo_handover.md` and `mam_handover.md`, each in its `<name> previews` folder.
+- **Write a handover file** with all numbers for the code: files and sizes, strides in blocks per cycle, water line, seat points, height when lying down, where the feet stand, every animation with its key moments, for every attack how far in front of the center and how high it hits and when, hit regions, a proposal for the baby and the egg, and what you have not tested. If the animal has them: what each sex hides and scales, the boxes of the stations and where a player stands, where prey or cargo sits, the distances of a pair and footfalls for dust and shaking. Good examples are `mega_handover.md` (sexes), `brachio_handover.md` (platform) and `deino_handover.md` (hunt), each in its `<name> previews` folder.
 - Suggest wild colors with weights for each region, the default first.
 
 ## The Triceratops as an example
@@ -259,6 +304,5 @@ The owner picks. These were suggested, and much of what they need is there alrea
 |---|---|
 | Carnotaurus | `Charge`, with a lighter body and quicker turns |
 | Baryonyx | The swimming and fishing of the Spinosaurus |
-| Brachiosaurus | `Attacks`, with the neck whip from [Animations](#animations). It hits with something other than the head, see [CODE_GUIDE.md](CODE_GUIDE.md#attacks) |
 
-Every species also has babies. They use the same model with other proportions, which takes no modeling, only a few numbers: [BABY_GUIDE.md](BABY_GUIDE.md). It helps if eyes and eyelids are bones of their own, and if a crest or horn is one chain of bones. Later dinosaurs also grow and spawn in the world on their own. Neither does yet.
+Every species also has babies. They use the same model with other proportions, which takes no modeling, only a few numbers: [BABY_GUIDE.md](BABY_GUIDE.md). It helps if eyes and eyelids are bones of their own, and if a crest or horn is one chain of bones.

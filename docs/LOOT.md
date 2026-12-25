@@ -34,7 +34,7 @@ For an adult. Trophies only drop when a player or his dinosaur made the kill.
 | Pteranodon | 1 to 3 | | | 1 to 2 | | 1 to 2 wing skins |
 | Chimerarachne | 1 to 3 | | | | 4 to 8 string, 1 to 2 spider eyes | 1 to 2 fangs |
 | Pulmonoscorpius | 1 to 3 | | | | 1 to 2 spider eyes, 1 venom | 1 stinger |
-| Compsognathus | 0 to 1 | | | | 0 to 2 feathers | quill, 33% |
+| Compsognathus | 0 to 1 | | | | 0 to 2 feathers | Quill, 1 in 3 |
 | Smilodon | 3 to 5 | | | 1 to 3 | 1 to 3 leather | 1 to 2 saber teeth |
 | Brachiosaurus | 24 to 32 | 5 to 7 | 9 to 12 | 10 to 14 | | 1 crest |
 | Mammoth | 12 to 16 | 2 to 3 | 3 to 5 | 4 to 6 | 4 to 6 leather, 3 to 6 brown wool | 1 to 2 tusks |
@@ -66,8 +66,8 @@ With [vanilla mobs off](SPAWNING.md#vanilla-mobs) these have no good source in t
 |---|---|---|
 | String | Bows, wool, most saddles | Insects or spiders |
 | Wool | Every saddle, beds | **Done:** Mammoth, 8 to 12 from a tame one with shears |
-| Leather | Books, armor, item frames | **Done:** Smilodon, Mammoth and Megaloceros. Saddles already take thick hide |
-| Eggs, milk | Cake | Remade chickens and cows |
+| Leather | Books, armor, item frames | **Done:** Smilodon, Mammoth, Megaloceros and Deinosuchus. Saddles already take thick hide |
+| Eggs, milk | Cake | The dodo and remade cows |
 | Fish | Pteranodon, Spinosaurus and Megalodon | Remade fish. Fishing still works |
 | Ink | Books | Belemnites |
 | Slime balls | Leads, sticky pistons | Beelzebufo, the giant frog |
@@ -77,7 +77,7 @@ With [vanilla mobs off](SPAWNING.md#vanilla-mobs) these have no good source in t
 | Honey | | Open |
 | Totems, tridents, trial keys, maces, trading | | **Gone in the Overworld.** Open whether that matters |
 
-Rotten flesh is no longer needed, because narcotics also work with a brown mushroom. Ender pearls and blaze rods still come from the Nether, so the dragon can be reached.
+Rotten flesh is not needed, because narcotics also work with a brown mushroom. Ender pearls and blaze rods still come from the Nether, so the dragon can be reached.
 
 **So vanilla mobs should stay on by default until string has a better source than a cave.** So far it only comes from the Chimerarachne, and wool from the snow, so somebody who starts in a desert could not make a saddle.
 
