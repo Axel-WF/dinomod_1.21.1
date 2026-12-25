@@ -78,7 +78,8 @@ public final class GrabGoal extends HuntGoal {
         if (distance > grab.max()) {
             charge(target, point);
         } else if (distance < grab.min()) {
-            corner(target, point);
+            // Whoever does not bite him has to step back until it can reach him, however wide he is.
+            corner(target, gentle ? place : point);
         } else {
             navigation().stop();
             if (dinosaur.turnTowards(place) <= MAX_ANGLE && dinosaur.grasping().reachOut()) {
