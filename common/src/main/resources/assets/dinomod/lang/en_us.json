@@ -432,5 +432,9 @@
   "entity.dinomod.arthropleura": "Arthropleura",
   "item.dinomod.arthropleura_spawn_egg": "Arthropleura Spawn Egg",
   "entity.dinomod.beelzebufo": "Beelzebufo",
-  "item.dinomod.beelzebufo_spawn_egg": "Beelzebufo Spawn Egg"
+  "item.dinomod.beelzebufo_spawn_egg": "Beelzebufo Spawn Egg",
+  "entity.dinomod.keichousaurus": "Keichousaurus",
+  "item.dinomod.keichousaurus_spawn_egg": "Keichousaurus Spawn Egg",
+  "entity.dinomod.proganochelys": "Proganochelys",
+  "item.dinomod.proganochelys_spawn_egg": "Proganochelys Spawn Egg"
 }

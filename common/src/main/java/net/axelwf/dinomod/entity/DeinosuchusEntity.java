@@ -187,7 +187,7 @@ public class DeinosuchusEntity extends DinosaurEntity {
         goalSelector.addGoal(7, new ScavengeGoal(this, 1.3, BITE, false));
         goalSelector.addGoal(8, new SwimAfterOwnerGoal(this));
         goalSelector.addGoal(9, new FollowGoal(this));
-        goalSelector.addGoal(10, new BaskGoal(this, 200, 12.0));
+        goalSelector.addGoal(10, new BaskGoal(this, 200, 12.0, null));
         goalSelector.addGoal(11, new HauntWaterGoal(this, haunt));
         goalSelector.addGoal(12, new ShoreStrollGoal(this, 1.0, haunt));
         goalSelector.addGoal(13, new LookAtPlayerGoal(this, Player.class, 24.0F));

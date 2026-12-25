@@ -6,8 +6,9 @@ import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
-/** Lies on its belly in the sun, by day, and if it lives at the water on the shore. One with a nest lies down next to that. For wild ones with the animation {@code sunbathe}. */
+/** Lies on its belly in the sun, by day, and if it lives at the water on the shore. One with a nest lies down next to that. Small ones come out of the water for it, and when one lies there, the others follow. For wild ones with the animation {@code sunbathe}. */
 public final class BaskGoal extends Goal {
     /** How long it stays, in ticks. */
     private static final int SHORTEST = 1200;
@@ -16,46 +17,100 @@ public final class BaskGoal extends Goal {
     private static final double ROOM = 7.0;
     private static final double ARRIVAL_DISTANCE = 3.0;
     private static final int WALK_TICKS = 300;
+    /** How far they swim to the shore for it, and how far they go up on it, in blocks. */
+    private static final double WAY = 24.0;
+    private static final double INLAND = 2.5;
+    /** Those within this distance follow, each after this many ticks on average. */
+    private static final double SIGHT = 16.0;
+    private static final int FOLLOWING = 200;
+    private static final int CHECK = 20;
 
     private final DinosaurEntity dinosaur;
     private final int rest;
     private final double shore;
+    private final @Nullable Haunt haunt;
+    private @Nullable Vec3 ashore;
+    private int nextCheck;
     private int endAt;
     private int walkUntil;
 
     /**
      * @param rest how long it takes until it lies down, on average, in ticks
      * @param shore how close the water has to be, in blocks, or 0 if that does not matter
+     * @param haunt its water, if it comes out of that to lie down, or null
      */
-    public BaskGoal(DinosaurEntity dinosaur, int rest, double shore) {
+    public BaskGoal(DinosaurEntity dinosaur, int rest, double shore, @Nullable Haunt haunt) {
         this.dinosaur = dinosaur;
         this.rest = rest;
         this.shore = shore;
+        this.haunt = haunt;
         setFlags(EnumSet.of(Flag.MOVE));
     }
 
-    private boolean isSunny() {
-        return dinosaur.level().isDay() && !dinosaur.level().isRaining() && dinosaur.level().canSeeSky(BlockPos.containing(dinosaur.getEyePosition()));
+    private boolean isSunny(Vec3 place) {
+        return dinosaur.level().isDay() && !dinosaur.level().isRaining() && dinosaur.level().canSeeSky(BlockPos.containing(place));
+    }
+
+    private boolean isCalm() {
+        return !dinosaur.isTame() && dinosaur.getTarget() == null && dinosaur.threat() == null;
     }
 
     private boolean isPossible() {
-        return !dinosaur.isTame() && dinosaur.getTarget() == null && dinosaur.threat() == null && dinosaur.onGround() && !dinosaur.isInDeepWater() && isSunny();
+        return isCalm() && dinosaur.onGround() && !dinosaur.isInDeepWater() && isSunny(dinosaur.getEyePosition());
+    }
+
+    private boolean isComingAshore() {
+        return haunt != null && dinosaur.tickCount < walkUntil && !dinosaur.getNavigation().isDone();
+    }
+
+    /** A place on the shore that is near enough and in the sun, or null. */
+    private @Nullable Vec3 findShore() {
+        if (haunt == null || !dinosaur.diving().isSwimming() || !isCalm() || !dinosaur.level().isDay()) {
+            return null;
+        }
+        haunt.lookAround();
+        if (haunt.water() == null || haunt.shore() == null) {
+            return null;
+        }
+        Vec3 edge = haunt.shore().place();
+        Vec3 place = edge.add(edge.subtract(haunt.water().place()).multiply(1.0, 0.0, 1.0).normalize().scale(INLAND));
+        return edge.subtract(dinosaur.position()).horizontalDistance() < WAY && isSunny(edge) ? place : null;
+    }
+
+    private boolean isTime() {
+        if (haunt != null && dinosaur.tickCount >= nextCheck) {
+            nextCheck = dinosaur.tickCount + CHECK;
+            if (dinosaur.getRandom().nextInt(FOLLOWING / CHECK) == 0 && dinosaur.pack().mates(SIGHT).stream().anyMatch(mate -> mate.action() == DinosaurAction.SUNBATHE)) {
+                return true;
+            }
+        }
+        return dinosaur.getRandom().nextInt(reducedTickDelay(rest)) == 0;
     }
 
     @Override
     public boolean canUse() {
-        return isPossible() && dinosaur.getRandom().nextInt(reducedTickDelay(rest)) == 0 && (shore == 0.0 || Shore.isNear(dinosaur.level(), dinosaur.position(), shore));
+        if (!isTime()) {
+            return false;
+        }
+        ashore = findShore();
+        return ashore != null || isPossible() && (shore == 0.0 || Shore.isNear(dinosaur.level(), dinosaur.position(), shore));
     }
 
     @Override
     public boolean canContinueToUse() {
-        return dinosaur.tickCount < endAt && isPossible();
+        return dinosaur.tickCount < endAt && (isComingAshore() ? isCalm() : isPossible());
     }
 
     @Override
     public void start() {
         endAt = dinosaur.tickCount + SHORTEST + dinosaur.getRandom().nextInt(LONGER);
         walkUntil = 0;
+        if (ashore != null) {
+            if (dinosaur.getNavigation().moveTo(ashore.x, ashore.y, ashore.z, 1.0)) {
+                walkUntil = dinosaur.tickCount + WALK_TICKS;
+            }
+            return;
+        }
         if (dinosaur.hasRestriction()) {
             Vec3 nest = Vec3.atBottomCenterOf(dinosaur.getRestrictCenter());
             Vec3 away = dinosaur.position().subtract(nest).multiply(1.0, 0.0, 1.0);

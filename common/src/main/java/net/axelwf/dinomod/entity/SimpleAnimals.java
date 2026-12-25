@@ -81,8 +81,12 @@ public final class SimpleAnimals {
     private static final SimpleAnimal BEELZEBUFO = beelzebufo();
     /** A millipede as long as a wolf and a half. It rolls up when something hurts it. */
     private static final SimpleAnimal ARTHROPLEURA = arthropleura();
+    /** A turtle with a spiny neck. It pulls everything into its shell when something hurts it. */
+    private static final SimpleAnimal PROGANOCHELYS = proganochelys();
+    /** A small swimmer with a long neck. Groups of them lie on the beach in the sun. */
+    private static final SimpleAnimal KEICHOUSAURUS = keichousaurus();
 
-    public static final List<SimpleAnimal> ALL = List.of(AUROCHS, LEPTICTIDIUM, AILURAVUS, GEISELTALIELLUS, LYSTROSAURUS, CERATOGAULUS, MYOTRAGUS, NURALAGUS, PRIOSPHENODON, DIPLOCAULUS, LEPTOLEPIS, CEPHALASPIS, WALLISEROPS, MEGANEURA, KALLIGRAMMA, DACTYLIOCERAS, PASSALOTEUTHIS, EURYPTERUS, PROTOLUCIOLA, CONFUCIUSORNIS, STETHACANTHUS, ANUROGNATHUS, ANOMALOCARIS, MACROPOMA, TITANOMYRMA, BEELZEBUFO, ARTHROPLEURA);
+    public static final List<SimpleAnimal> ALL = List.of(AUROCHS, LEPTICTIDIUM, AILURAVUS, GEISELTALIELLUS, LYSTROSAURUS, CERATOGAULUS, MYOTRAGUS, NURALAGUS, PRIOSPHENODON, DIPLOCAULUS, LEPTOLEPIS, CEPHALASPIS, WALLISEROPS, MEGANEURA, KALLIGRAMMA, DACTYLIOCERAS, PASSALOTEUTHIS, EURYPTERUS, PROTOLUCIOLA, CONFUCIUSORNIS, STETHACANTHUS, ANUROGNATHUS, ANOMALOCARIS, MACROPOMA, TITANOMYRMA, BEELZEBUFO, ARTHROPLEURA, PROGANOCHELYS, KEICHOUSAURUS);
     private static final Map<String, SimpleAnimal> BY_NAME = ALL.stream().collect(Collectors.toMap(SimpleAnimal::name, Function.identity()));
 
     private SimpleAnimals() {
@@ -749,6 +753,52 @@ public final class SimpleAnimals {
             .winds()
             .sounds(SoundEvents.SPIDER_STEP, new SimpleAnimal.Voice(SoundEvents.SILVERFISH_AMBIENT, SoundEvents.SPIDER_HURT, SoundEvents.SPIDER_DEATH, 0.6F))
             .spawnEgg(0x7A3A22, 0xD09860)
+            .build();
+    }
+
+    private static SimpleAnimal proganochelys() {
+        return new SimpleAnimal.Builder("proganochelys", 0.5F)
+            .box(1.3F, 0.75F, 0.48F, 2.1F)
+            .strides(0.42F, 0.58F, 0.8F)
+            .moves(0.07, 1.4F, 7.0F)
+            .body(0.47F, 0.61F, 6.6F)
+            .life(16.0, 28.0F, 1.0F)
+            .young(new EggTraits(EggTraits.Size.SMALL, 25, 70.0F, 0.6F), 30, 0.45F,
+                new NewbornShape.Parts(Map.of("head", 1.4F, "eye", 1.4F, "eyelid", 1.4F, "neck_lower", 0.95F, "tail_1", 0.8F, "thigh", 0.95F, "arm", 0.95F)))
+            .trusts(4, 25)
+            // Shell, belly, seams of the shell, skin, eyes, beak with points and claws
+            .colors(ColorPalette.oneOf(List.of(
+                natural(look(OLIVE, CREAM, SOOT, BASALT, AMBER, BONE), 42),
+                natural(look(SAND, IVORY, WALNUT, FAWN, AMBER, IVORY), 30),
+                natural(look(CHESTNUT, DUNE, UMBER, WALNUT, GOLD, DUNE), 22),
+                natural(look(FOREST, CREAM, BLACK, SLATE, YELLOW, BONE), 6))))
+            .hits(HitRegion.SHELL, "shell", "spike_*")
+            .shelters()
+            .sounds(SoundEvents.TURTLE_SHAMBLE, new SimpleAnimal.Voice(SoundEvents.TURTLE_AMBIENT_LAND, SoundEvents.TURTLE_HURT, SoundEvents.TURTLE_DEATH, 0.7F))
+            .spawnEgg(0x6B5E3C, 0xD8C8A0)
+            .build();
+    }
+
+    private static SimpleAnimal keichousaurus() {
+        return new SimpleAnimal.Builder("keichousaurus", 0.45F)
+            .box(0.9F, 0.55F, 0.42F, 1.0F)
+            .strides(0.34F, 0.57F, 1.6F)
+            .moves(0.13, 1.5F, 16.0F)
+            .body(0.31F, 0.2F, 3.6F)
+            .life(5.0, 12.0F, 1.0F)
+            .young(new Gestation(12, 0.5F), 15, 0.4F,
+                new NewbornShape.Parts(Map.of("head", 1.35F, "eye", 1.2F, "eyelid", 1.2F, "neck_lower", 0.9F, "tail_1", 0.85F)))
+            .trusts(3, 15)
+            // Back, belly, bands, stripe, eyes
+            .colors(ColorPalette.oneOf(List.of(
+                natural(look(FERN, CREAM, FOREST, OCHRE, AMBER), 45),
+                natural(look(FAWN, IVORY, WALNUT, RUST, GOLD), 35),
+                natural(look(STEEL, WHITE, NAVY, YELLOW, ORANGE), 20))))
+            .dives(new Dive(new FreeMotion(1.4F, 3.5F, 0.4F, 5.0F, 5.0F, 2.0F, 170.0F, 130.0F), 1.6F, 0.03F, 0.14F, 0.82F, 0.3F, 1.5F, 1.0F, false))
+            .staysDeep()
+            .basks()
+            .sounds(SoundEvents.FROG_STEP, new SimpleAnimal.Voice(SoundEvents.TURTLE_AMBIENT_LAND, SoundEvents.TURTLE_HURT_BABY, SoundEvents.TURTLE_DEATH_BABY, 1.4F))
+            .spawnEgg(0x91B749, 0x425C40)
             .build();
     }
 }

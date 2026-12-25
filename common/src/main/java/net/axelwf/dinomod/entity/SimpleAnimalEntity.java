@@ -4,6 +4,7 @@ import java.util.stream.IntStream;
 import net.axelwf.dinomod.animation.Pose;
 import net.axelwf.dinomod.animation.Skeleton;
 import net.axelwf.dinomod.animation.Winding;
+import net.axelwf.dinomod.entity.SimpleAnimal.Habit;
 import net.axelwf.dinomod.entity.ai.AlarmGoal;
 import net.axelwf.dinomod.entity.ai.BaskGoal;
 import net.axelwf.dinomod.entity.ai.ComeForFoodGoal;
@@ -80,7 +81,7 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
         super(type, level, SimpleAnimals.of(type).species());
         Skeleton skeleton = kind().species().skeleton();
         int[] segments = IntStream.range(0, skeleton.bones().size()).filter(bone -> skeleton.bones().get(bone).name().matches("tail_\\d")).toArray();
-        winding = habits().winds() ? new Winding(segments, SEGMENT) : null;
+        winding = habits().has(Habit.WINDS) ? new Winding(segments, SEGMENT) : null;
     }
 
     private SimpleAnimal kind() {
@@ -108,7 +109,7 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
         }
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new LeaveWaterGoal(this, run));
-        goalSelector.addGoal(2, habits().shelters() ? new TakeCoverGoal(this, true) : new FleeGoal(this, run, true));
+        goalSelector.addGoal(2, habits().has(Habit.SHELTERS) ? new TakeCoverGoal(this, true) : new FleeGoal(this, run, true));
         SimpleAnimal.Fight fight = kind().fight();
         if (fight != null) {
             goalSelector.addGoal(3, new HuntGoal(this, run, fight.reach(), fight.reach(), fight.height(), fight.height()));
@@ -124,12 +125,12 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
             goalSelector.addGoal(8, new PlayGoal(this, DinosaurAction.LEAP));
         }
         if (kind().species().animations().has(DinosaurAction.SUNBATHE.animation())) {
-            goalSelector.addGoal(8, new BaskGoal(this, BASKING_PAUSE, 0.0));
+            goalSelector.addGoal(8, new BaskGoal(this, BASKING_PAUSE, 0.0, null));
         }
         if (!kind().species().isTiny()) {
             goalSelector.addGoal(8, new PeckGoal(this, GRAZING_PAUSE));
         }
-        goalSelector.addGoal(9, habits().marches() ? new LineGoal(this) : new HerdGoal(this, 1.0));
+        goalSelector.addGoal(9, habits().has(Habit.MARCHES) ? new LineGoal(this) : new HerdGoal(this, 1.0));
         goalSelector.addGoal(10, new StrollGoal(this, 1.0));
         goalSelector.addGoal(11, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(12, new RandomLookAroundGoal(this));
@@ -137,7 +138,7 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
 
     /** @param aquatic whether it never leaves the water */
     private void addWaterGoals(float run, boolean aquatic) {
-        goalSelector.addGoal(1, habits().shelters() ? new TakeCoverGoal(this, true) : new SwimAwayGoal(this));
+        goalSelector.addGoal(1, habits().has(Habit.SHELTERS) ? new TakeCoverGoal(this, true) : new SwimAwayGoal(this));
         SimpleAnimal.Fight fight = kind().fight();
         if (fight != null) {
             goalSelector.addGoal(2, new SwimHuntGoal(this, run, fight.reach(), fight.reach(), fight.reach(), fight.height(), fight.height()));
@@ -147,7 +148,7 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
         goalSelector.addGoal(5, new SwimAfterOwnerGoal(this));
         goalSelector.addGoal(8, new SipGoal(this, GRAZING_PAUSE));
         if (aquatic) {
-            goalSelector.addGoal(9, crawls() ? new CrawlGoal(this) : new ShoalGoal(this, habits().deep()));
+            goalSelector.addGoal(9, crawls() ? new CrawlGoal(this) : new ShoalGoal(this, habits().has(Habit.STAYS_DEEP)));
             return;
         }
         goalSelector.addGoal(1, new FloatGoal(this));
@@ -155,8 +156,16 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
         goalSelector.addGoal(4, new SitWhenOrderedToGoal(this));
         goalSelector.addGoal(6, new ComeForFoodGoal(this, HURRY));
         goalSelector.addGoal(7, new FollowGoal(this));
-        goalSelector.addGoal(8, new RiverbedGoal(this));
-        goalSelector.addGoal(9, new ReturnToWaterGoal(this, new Haunt(this), run, crawls() ? ASHORE : INLAND));
+        Haunt haunt = new Haunt(this);
+        if (habits().has(Habit.BASKS)) {
+            // On land it is safe nowhere but in the water, so that comes before running.
+            goalSelector.addGoal(1, new ReturnToWaterGoal(this, haunt, run, INLAND));
+            goalSelector.addGoal(8, new BaskGoal(this, BASKING_PAUSE, INLAND, haunt));
+            goalSelector.addGoal(9, new ShoalGoal(this, habits().has(Habit.STAYS_DEEP)));
+        } else {
+            goalSelector.addGoal(8, new RiverbedGoal(this));
+            goalSelector.addGoal(9, new ReturnToWaterGoal(this, haunt, run, crawls() ? ASHORE : INLAND));
+        }
         goalSelector.addGoal(10, crawls() ? new CrawlGoal(this) : new StrollGoal(this, 1.0));
         goalSelector.addGoal(11, new LookAtPlayerGoal(this, Player.class, 8.0F));
     }
@@ -177,12 +186,12 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
 
     @Override
     public boolean crawls() {
-        return habits().crawls();
+        return habits().has(Habit.CRAWLS);
     }
 
     @Override
     public boolean isTooBig(LivingEntity other) {
-        return habits().shelters();
+        return habits().has(Habit.SHELTERS);
     }
 
     @Override
@@ -194,7 +203,7 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
     /** Whoever has a shell stays where it is. */
     @Override
     public void fleeFrom(LivingEntity threat) {
-        if (!habits().shelters()) {
+        if (!habits().has(Habit.SHELTERS)) {
             super.fleeFrom(threat);
         }
     }
@@ -226,7 +235,7 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         boolean hurt = super.hurt(source, amount);
-        if (hurt && habits().inks() && isInWater() && level() instanceof ServerLevel level) {
+        if (hurt && habits().has(Habit.INKS) && isInWater() && level() instanceof ServerLevel level) {
             leaveInk(level);
         }
         if (hurt && attacks().isNone() && !isTame() && !isKnockedOut() && isAlive() && source.getEntity() instanceof LivingEntity attacker) {
