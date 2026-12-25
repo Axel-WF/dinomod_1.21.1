@@ -185,7 +185,7 @@ public final class DinosaurMenu extends AbstractContainerMenu {
 
     /** Whether it is tame and awake, so it can be told to stay or follow. */
     public boolean takesOrders() {
-        return isTame() && data.get(KNOCKED_OUT_DATA) == 0;
+        return isTame() && data.get(KNOCKED_OUT_DATA) == 0 && !DinosaurSpecies.of(BuiltInRegistries.ENTITY_TYPE.byId(data.get(SPECIES_DATA))).isTiny();
     }
 
     public boolean isStaying() {

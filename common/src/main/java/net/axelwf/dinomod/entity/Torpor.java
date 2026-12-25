@@ -46,11 +46,17 @@ public final class Torpor {
     }
 
     public void set(float amount) {
+        if (dinosaur.species().isTiny()) {
+            return;
+        }
         this.amount = Mth.clamp(amount, 0.0F, max());
         dinosaur.syncTorpor(this.amount / max());
     }
 
     public void add(float dose) {
+        if (dinosaur.species().isTiny()) {
+            return;
+        }
         set(amount + dose);
         drainFrom = dinosaur.tickCount + DOSE_TICKS;
         TorporLog.report(dinosaur, "dose", Math.round(dose));

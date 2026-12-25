@@ -55,7 +55,7 @@ final class Stranding {
             return;
         }
         int air = dinosaur.getAirSupply();
-        if (dinosaur.isInDeepWater()) {
+        if (dinosaur.isInDeepWater() || dinosaur.crawls() && dinosaur.isInWater()) {
             dinosaur.setAirSupply(Math.min(air + RECOVERY, dinosaur.getMaxAirSupply()));
         } else if (air > 0) {
             dinosaur.setAirSupply(air - 1);

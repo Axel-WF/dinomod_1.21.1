@@ -30,6 +30,7 @@ import net.minecraft.world.level.biome.Biome;
  * @param place what it needs around it
  */
 public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLocation> biomes, int weight, Group group, Optional<Males> males, Optional<Young> young, Realm realm, Place place) {
+    private static final double TINY_NEAREST = 24.0;
     public static final Codec<SpawnRule> CODEC = RecordCodecBuilder.create(rule -> rule.group(
         BuiltInRegistries.ENTITY_TYPE.byNameCodec().validate(type -> DinosaurSpecies.of(type) == null ? DataResult.error(() -> type + " is no dinosaur") : DataResult.success(type))
             .fieldOf("species").forGetter(SpawnRule::species),
@@ -44,6 +45,11 @@ public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLoca
 
     public boolean livesIn(Holder<Biome> biome) {
         return biomes.stream().anyMatch(name -> name.tag() ? biome.is(TagKey.create(Registries.BIOME, name.id())) : biome.is(name.id()));
+    }
+
+    /** Closer to a player than this nobody appears, in blocks. */
+    double nearest() {
+        return realm == Realm.TINY ? TINY_NEAREST : place.nearest();
     }
 
     /** @param even whether every size is as likely as the others. Otherwise small ones come more often */
@@ -104,17 +110,20 @@ public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLoca
 
     /**
      * The size of a species. Each has room of its own around a player, so there are always about 20 small ones for 5 of medium size and a large one,
-     * whoever lives there. Everybody counts as one. A species that comes later only has to say which of them it is.
+     * whoever lives there. Everybody counts as one. A species that comes later only has to say which of them it is. Those that appear in the water
+     * have room of their own as well, so at a coast nobody takes the place of the others.
      */
     public enum Realm implements StringRepresentable {
+        /** Insects, and whoever is hardly bigger. Nobody sees them from far away, so they come closer. */
+        TINY(40, 3, 0.4F, 0.2F, 20, 12, 48.0),
         /** Up to a sheep, and cattle. */
-        SMALL(120, 5, 0.8F, 0.5F, 20, 30),
+        SMALL(120, 5, 0.8F, 0.5F, 20, 30, 96.0),
         /** Up to a horse, or not much more than that. */
-        MEDIUM(28, 3, 0.35F, 0.25F, 20, 0),
+        MEDIUM(28, 3, 0.35F, 0.25F, 20, 0, 96.0),
         /** Whoever makes everybody else look up. */
-        LARGE(6, 1, 0.12F, 0.02F, 8, 0),
+        LARGE(6, 1, 0.12F, 0.02F, 8, 0, 96.0),
         /** Whoever lives in the dark below, whatever its size. */
-        CAVES(6, 100, 0.0F, 0.3F, 20, 0);
+        CAVES(6, 100, 0.0F, 0.3F, 20, 0, 96.0);
 
         private final int room;
         private final int groups;
@@ -122,6 +131,7 @@ public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLoca
         private final float chance;
         private final int rarity;
         private final int near;
+        private final double surroundings;
 
         /**
          * @param room how many there may be around a player
@@ -130,15 +140,17 @@ public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLoca
          * @param settled how many groups live in a new square of land, on average
          * @param chance that a group comes with a look, as long as less than half of the room is taken
          * @param rarity together with nobody else, a species with this weight comes at the first opportunity. Rarer ones take longer
-         * @param near how many there are at least within {@link Census#NEAR} blocks of a player who stays in one place, or 0 if that is up to chance
+         * @param near how many there are at least close to a player who stays in one place, or 0 if that is up to chance
+         * @param surroundings what counts as close for that, in blocks
          */
-        Realm(int room, int groups, float settled, float chance, int rarity, int near) {
+        Realm(int room, int groups, float settled, float chance, int rarity, int near, double surroundings) {
             this.room = room;
             this.groups = groups;
             this.settled = settled;
             this.chance = chance;
             this.rarity = rarity;
             this.near = near;
+            this.surroundings = surroundings;
         }
 
         public int room() {
@@ -165,6 +177,10 @@ public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLoca
             return near;
         }
 
+        double surroundings() {
+            return surroundings;
+        }
+
         @Override
         public String getSerializedName() {
             return name().toLowerCase(Locale.ROOT);
@@ -184,7 +200,12 @@ public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLoca
         /** The dark below the surface. Only while a player is down there as well. */
         CAVE;
 
-        /** Closer to a player than this nobody appears, in blocks. Rock hides more than a hill does, and nobody gets far in a cave. */
+        /** Whether that is in the water. */
+        boolean isWater() {
+            return this == WATER || this == SHALLOWS;
+        }
+
+        /** See {@link SpawnRule#nearest}. Rock hides more than a hill does, and nobody gets far in a cave. */
         double nearest() {
             return this == CAVE ? 24.0 : this == OPEN ? 64.0 : 48.0;
         }

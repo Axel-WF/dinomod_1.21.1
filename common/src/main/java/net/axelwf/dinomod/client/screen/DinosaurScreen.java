@@ -89,6 +89,7 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
     /** One button: feeds a dinosaur that is out, or tells a tame one what to do. */
     private void updateOrder() {
         order.setMessage(Component.translatable("container.dinomod." + (!menu.takesOrders() ? "force_feed" : menu.isStaying() ? "follow" : "stay")));
+        order.visible = menu.takesOrders() || !menu.isTame();
         order.active = menu.takesOrders() || menu.canForceFeed();
         order.setWidth(!menu.isTame() ? BAR_WIDTH : breed.visible ? BUTTON_WIDTH - HEART_BUTTON_WIDTH - BUTTON_GAP : BUTTON_WIDTH);
     }

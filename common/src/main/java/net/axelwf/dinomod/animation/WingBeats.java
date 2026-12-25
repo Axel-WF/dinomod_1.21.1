@@ -106,8 +106,11 @@ final class WingBeats {
             Animation effort = set.get("fly_carry");
             effort.replace(pose, beat * effort.length(), strain);
         }
-        Animation glide = set.get("glide");
-        glide.replace(pose, (float) (time % glide.length()), smooth(1.0F - Mth.lerp(partialTick, workO, work)));
+        // Small ones never stop beating their wings.
+        if (set.has("glide")) {
+            Animation glide = set.get("glide");
+            glide.replace(pose, (float) (time % glide.length()), smooth(1.0F - Mth.lerp(partialTick, workO, work)));
+        }
         // Both cycles start with the wings in the same place, so they can be mixed at any point.
         Animation hovering = set.get("hover");
         hovering.replace(pose, beat * hovering.length(), smooth(Mth.lerp(partialTick, hoverO, hover)));
@@ -115,8 +118,10 @@ final class WingBeats {
             Animation effort = set.get("hover_carry");
             effort.replace(pose, beat * effort.length(), smooth(Mth.lerp(partialTick, hoverO, hover)) * strain);
         }
-        Animation diving = set.get("dive");
-        diving.replace(pose, (float) (time % diving.length()), smooth(Mth.lerp(partialTick, diveO, dive)));
+        if (set.has("dive")) {
+            Animation diving = set.get("dive");
+            diving.replace(pose, (float) (time % diving.length()), smooth(Mth.lerp(partialTick, diveO, dive)));
+        }
     }
 
     private static float smooth(float weight) {

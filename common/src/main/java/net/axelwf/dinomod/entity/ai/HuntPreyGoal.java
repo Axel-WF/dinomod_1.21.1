@@ -22,6 +22,8 @@ public final class HuntPreyGoal extends NearestAttackableTargetGoal<LivingEntity
     private static final float PREY_STRENGTH = 0.8F;
     /** The same for dinosaurs that fight back. A half-grown Triceratops already kills a Tyrannosaurus. */
     private static final float FIGHTER_STRENGTH = 0.33F;
+    /** Whoever has more health than this does not run after insects. */
+    private static final float SMALL = 20.0F;
 
     private final DinosaurEntity dinosaur;
     /** Its own and its pack's, added up before each look. */
@@ -84,7 +86,7 @@ public final class HuntPreyGoal extends NearestAttackableTargetGoal<LivingEntity
             return false;
         }
         if (target instanceof DinosaurEntity other) {
-            return strength(other) <= strength * (other.defendsMates() ? FIGHTER_STRENGTH : PREY_STRENGTH);
+            return (!other.species().isTiny() || dinosaur.getMaxHealth() <= SMALL) && strength(other) <= strength * (other.defendsMates() ? FIGHTER_STRENGTH : PREY_STRENGTH);
         }
         return !isPet(target) && target.getMaxHealth() <= strength * PREY_STRENGTH;
     }

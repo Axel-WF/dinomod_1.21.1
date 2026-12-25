@@ -16,14 +16,23 @@ import org.jetbrains.annotations.Nullable;
  * @param offBottom water it needs under the middle of its body
  * @param offSurface the same above it
  * @param surfaceChance how often it goes to the surface instead
+ * @param above how far above the lowest place it goes at most
  */
-record SwimRoute(double nearest, double furthest, double offBottom, double offSurface, float surfaceChance) {
+record SwimRoute(double nearest, double furthest, double offBottom, double offSurface, float surfaceChance, double above) {
     /** Tries straight ahead first, then further and further to the sides. */
     private static final int TRIES = 12;
     private static final float SPREAD = 45.0F;
     private static final float MORE_SPREAD = 12.0F;
     /** How far up and down it looks for the surface and the bottom, in blocks. */
     private static final int LOOK_HEIGHT = 40;
+
+    SwimRoute(double nearest, double furthest, double offBottom, double offSurface, float surfaceChance) {
+        this(nearest, furthest, offBottom, offSurface, surfaceChance, Double.POSITIVE_INFINITY);
+    }
+
+    SwimRoute upTo(double above) {
+        return new SwimRoute(nearest, furthest, offBottom, offSurface, surfaceChance, above);
+    }
 
     /** Null if there is not enough water in any direction. */
     @Nullable Vec3 next(DinosaurEntity dinosaur) {
@@ -52,7 +61,7 @@ record SwimRoute(double nearest, double furthest, double offBottom, double offSu
         // With its back out, the middle of its body is this far under the surface.
         double back = dinosaur.swimDepth() - (dinosaur.diving().center().y - dinosaur.getY());
         boolean up = dinosaur.getRandom().nextFloat() < surfaceChance;
-        return new Vec3(near.x, up ? surface - back : Mth.lerp(dinosaur.getRandom().nextDouble(), lowest, surface - offSurface), near.z);
+        return new Vec3(near.x, up ? surface - back : Mth.lerp(dinosaur.getRandom().nextDouble(), lowest, Math.min(surface - offSurface, lowest + above)), near.z);
     }
 
     static double surface(DinosaurEntity dinosaur, Vec3 from) {

@@ -109,7 +109,7 @@ public final class Breeding {
         if (dinosaur.food().isHungry()) {
             return Status.HUNGRY;
         }
-        boolean busy = dinosaur.isKnockedOut() || dinosaur.isFree() && !dinosaur.diving().isAquatic() || dinosaur.isVehicle() || dinosaur.isPassenger() || dinosaur.getTarget() != null || dinosaur.threat() != null;
+        boolean busy = dinosaur.isKnockedOut() || dinosaur.isFree() && !dinosaur.diving().isAquatic() && !dinosaur.flitting().canFly() || dinosaur.isVehicle() || dinosaur.isPassenger() || dinosaur.getTarget() != null || dinosaur.threat() != null;
         return busy ? Status.BUSY : null;
     }
 

@@ -19,14 +19,16 @@ public final class Census {
     /** How far that goes, in blocks. Height does not matter. It covers all that is loaded, or herds would walk out of it, make room for others, and come back. */
     static final double AREA = 192.0;
 
-    /** What counts as near, and from where on nobody notices that one leaves, in blocks. */
-    static final double NEAR = 96.0;
-    private static final double FAR = 128.0;
+    /** So much further away than its {@link SpawnRule.Realm#surroundings} nobody notices that one leaves, in blocks. */
+    private static final double UNNOTICED = 32.0;
+    /** Room in the water compared to that on land, where more species live. */
+    private static final float WATER_ROOM = 0.5F;
 
     private final Object2IntMap<EntityType<?>> counts = new Object2IntOpenHashMap<>();
     /** The same by rule, because some species live above the ground as well as in caves. */
     private final Object2IntMap<SpawnRule> residents = new Object2IntOpenHashMap<>();
-    private final Object2IntMap<SpawnRule.Realm> sizes = new Object2IntOpenHashMap<>();
+    private final Object2IntMap<SpawnRule.Realm> onLand = new Object2IntOpenHashMap<>();
+    private final Object2IntMap<SpawnRule.Realm> inWater = new Object2IntOpenHashMap<>();
     private final Object2IntMap<SpawnRule.Realm> near = new Object2IntOpenHashMap<>();
 
     private Census() {
@@ -40,8 +42,8 @@ public final class Census {
                 SpawnRule home = home(level, dinosaur);
                 if (home != null) {
                     census.residents.mergeInt(home, 1, Integer::sum);
-                    census.sizes.mergeInt(home.realm(), 1, Integer::sum);
-                    if (dinosaur.position().subtract(place).horizontalDistanceSqr() < NEAR * NEAR) {
+                    census.sizes(home.place()).mergeInt(home.realm(), 1, Integer::sum);
+                    if (dinosaur.position().subtract(place).horizontalDistance() < home.realm().surroundings()) {
                         census.near.mergeInt(home.realm(), 1, Integer::sum);
                     }
                 }
@@ -64,19 +66,23 @@ public final class Census {
         return rules.stream().filter(rule -> (rule.place() == SpawnRule.Place.CAVE) == cave).findFirst().orElse(rules.getFirst());
     }
 
-    /** What the config makes of it. */
-    private static float room(SpawnRule.Realm realm) {
-        return realm.room() * DinoModConfig.get().world().dinosaurs();
+    private Object2IntMap<SpawnRule.Realm> sizes(SpawnRule.Place place) {
+        return place.isWater() ? inWater : onLand;
     }
 
-    /** How much of the room is taken. */
-    float share(SpawnRule.Realm realm) {
-        return sizes.getInt(realm) / room(realm);
+    /** What the config makes of it. */
+    private static float room(SpawnRule.Realm realm, boolean water) {
+        return realm.room() * (water ? WATER_ROOM : 1.0F) * DinoModConfig.get().world().dinosaurs();
+    }
+
+    /** How much of the room for this one is taken. */
+    float share(SpawnRule rule) {
+        return sizes(rule.place()).getInt(rule.realm()) / room(rule.realm(), rule.place().isWater());
     }
 
     /** How many more of them may come. */
     int roomFor(SpawnRule rule) {
-        return (int) room(rule.realm()) - sizes.getInt(rule.realm());
+        return (int) room(rule.realm(), rule.place().isWater()) - sizes(rule.place()).getInt(rule.realm());
     }
 
     /** Whether they have all wandered off, so that somebody who stays in one place would hardly see any. */
@@ -84,10 +90,11 @@ public final class Census {
         return near.getInt(realm) < realm.near() * Math.min(DinoModConfig.get().world().dinosaurs(), 1.0F);
     }
 
-    /** Makes room for others of that size: those that came by themselves and are the furthest from every player go away. */
-    static void sendAway(ServerLevel level, SpawnRule.Realm realm, int number) {
+    /** Makes room for this one: others of its size that came by themselves and are the furthest from every player go away. */
+    static void sendAway(ServerLevel level, SpawnRule rule, int number) {
         ((DinosaurTracker) level).dinomod$dinosaurs().stream()
-            .filter(dinosaur -> dinosaur.visit().isActive() && !dinosaur.isTame() && dinosaur.isAlive() && home(level, dinosaur) instanceof SpawnRule home && home.realm() == realm && distance(level, dinosaur) > FAR)
+            .filter(dinosaur -> dinosaur.visit().isActive() && !dinosaur.isTame() && dinosaur.isAlive() && home(level, dinosaur) instanceof SpawnRule home && home.realm() == rule.realm()
+                && home.place().isWater() == rule.place().isWater() && distance(level, dinosaur) > rule.realm().surroundings() + UNNOTICED)
             .sorted(Comparator.comparingDouble((DinosaurEntity dinosaur) -> distance(level, dinosaur)).reversed()).limit(Math.max(number, 0)).toList().forEach(DinosaurEntity::discard);
     }
 
@@ -105,7 +112,8 @@ public final class Census {
     @Override
     public String toString() {
         String rooms = List.of(SpawnRule.Realm.values()).stream()
-            .map(realm -> String.format("%s %d/%.0f", realm.getSerializedName(), sizes.getInt(realm), room(realm))).collect(Collectors.joining(", "));
+            .map(realm -> String.format("%s %d/%.0f", realm.getSerializedName(), onLand.getInt(realm), room(realm, false))
+                + (inWater.getInt(realm) == 0 ? "" : String.format(" and %d/%.0f in the water", inWater.getInt(realm), room(realm, true)))).collect(Collectors.joining(", "));
         String animals = counts.object2IntEntrySet().stream().map(count -> count.getIntValue() + " " + count.getKey().toShortString()).sorted().collect(Collectors.joining(", "));
         return animals.isEmpty() ? rooms : rooms + ": " + animals;
     }

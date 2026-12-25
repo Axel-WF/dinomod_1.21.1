@@ -25,8 +25,9 @@ import org.jetbrains.annotations.Nullable;
  * @param taming how it is won over by hand
  * @param fight how it hits back, or null if it runs
  * @param harvest what a tame one gives, or null
+ * @param habits what it does that most others do not
  */
-public record SimpleAnimal(DinosaurSpecies species, Box box, Life life, HandTaming taming, Voice voice, SpawnEgg spawnEgg, @Nullable Fight fight, @Nullable Harvest harvest) {
+public record SimpleAnimal(DinosaurSpecies species, Box box, Life life, HandTaming taming, Voice voice, SpawnEgg spawnEgg, @Nullable Fight fight, @Nullable Harvest harvest, Habits habits) {
     /** Those that are at least as wide as this are seen from further away, in blocks. */
     private static final float BIG = 1.0F;
 
@@ -36,7 +37,7 @@ public record SimpleAnimal(DinosaurSpecies species, Box box, Life life, HandTami
 
     /** From how far away players see it, in chunks. */
     public int trackingRange() {
-        return box.width * box.scale < BIG ? 6 : 10;
+        return species.isTiny() ? 4 : box.width * box.scale < BIG ? 6 : 10;
     }
 
     public AttributeSupplier.Builder attributes() {
@@ -77,8 +78,43 @@ public record SimpleAnimal(DinosaurSpecies species, Box box, Life life, HandTami
     public record Fight(double damage, HuntGoal.Reach reach, float height) {
     }
 
+    /**
+     * Each of them is off for most.
+     *
+     * @param flit how it flies, or null
+     * @param crawls whether it walks on the ground of the water
+     * @param deep whether it swims close to that
+     * @param shelters whether it rolls up, or pulls everything into its shell, instead of running
+     * @param marches whether they walk behind each other
+     * @param inks whether it leaves a cloud of ink behind when it gets away
+     * @param lantern what glows on it, or null
+     */
+    public record Habits(@Nullable Flit flit, boolean crawls, boolean deep, boolean shelters, boolean marches, boolean inks, @Nullable Lantern lantern) {
+        private static final Habits NONE = new Habits(null, false, false, false, false, false, null);
+    }
+
+    /**
+     * It glows by night, and goes out in between.
+     *
+     * @param region the color region that does
+     * @param period ticks from one time to the next
+     */
+    public record Lantern(int region, int period) {
+        /** From 0 to 1. */
+        float brightness(DinosaurEntity dinosaur, float partialTick) {
+            if (!Flit.isNight(dinosaur.level())) {
+                return 0.0F;
+            }
+            // None of them blinks at the same time as the others.
+            float wave = Mth.sin((dinosaur.level().getGameTime() % 24000L + dinosaur.getId() * 37 % period + partialTick) / period * Mth.TWO_PI);
+            return Math.max(wave, 0.0F);
+        }
+    }
+
     /** All of it is needed, unless it says otherwise. */
     static final class Builder {
+        /** Water does not get so deep that it would keep somebody from walking on its ground. */
+        private static final float DEEPEST = 1000.0F;
         /** What all models call these bones. */
         private static final Map<HitRegion, List<String>> BONES = Map.of(
             HitRegion.HEAD, List.of("head", "jaw"),
@@ -120,6 +156,7 @@ public record SimpleAnimal(DinosaurSpecies species, Box box, Life life, HandTami
         private @Nullable Mount mount;
         private @Nullable Harvest harvest;
         private @Nullable Dive dive;
+        private Habits habits = Habits.NONE;
 
         Builder(String name, float scale) {
             this.name = name;
@@ -263,13 +300,60 @@ public record SimpleAnimal(DinosaurSpecies species, Box box, Life life, HandTami
             return this;
         }
 
+        /** Only if it flies, see {@link Flit}. */
+        Builder flits(Flit flit) {
+            habits = new Habits(flit, habits.crawls, habits.deep, habits.shelters, habits.marches, habits.inks, habits.lantern);
+            return this;
+        }
+
+        /** Only with {@link #dives}: it walks on the ground of the water with {@code walk}, {@code run} and {@code idle}, and only swims to get away. */
+        Builder crawls() {
+            habits = new Habits(habits.flit, true, habits.deep, habits.shelters, habits.marches, habits.inks, habits.lantern);
+            return this;
+        }
+
+        /** Only with {@link #dives}: it swims close to the ground. */
+        Builder staysDeep() {
+            habits = new Habits(habits.flit, habits.crawls, true, habits.shelters, habits.marches, habits.inks, habits.lantern);
+            return this;
+        }
+
+        /** It does not run, but rolls up or pulls everything in, see {@link Sheltering}. Takes the animations {@code hide_start}, {@code hide} and {@code hide_end}. */
+        Builder shelters() {
+            habits = new Habits(habits.flit, habits.crawls, habits.deep, true, habits.marches, habits.inks, habits.lantern);
+            return this;
+        }
+
+        /** They walk in a line. */
+        Builder marches() {
+            habits = new Habits(habits.flit, habits.crawls, habits.deep, habits.shelters, true, habits.inks, habits.lantern);
+            return this;
+        }
+
+        /** It leaves a cloud of ink behind when something hurts it. */
+        Builder inks() {
+            habits = new Habits(habits.flit, habits.crawls, habits.deep, habits.shelters, habits.marches, true, habits.lantern);
+            return this;
+        }
+
+        /** Something on it glows by night. */
+        Builder glows(Lantern lantern) {
+            habits = new Habits(habits.flit, habits.crawls, habits.deep, habits.shelters, habits.marches, habits.inks, lantern);
+            return this;
+        }
+
+        /** For insects and whoever is hardly bigger, instead of {@link #life}. See {@link DinosaurSpecies#isTiny}. */
+        Builder tiny(double health) {
+            return life(health, 0.0F, 1.0F);
+        }
+
         SimpleAnimal build() {
-            Physique physique = new Physique(hipRadius, box.height * 0.3F, lyingHeight, box.width * 0.2F, 0.4F, 2.0F / scale, box.height * 0.4F, swimDepth, 0.11F, jumpHeight,
+            Physique physique = new Physique(hipRadius, box.height * 0.3F, lyingHeight, box.width * 0.2F, 0.4F, 2.0F / scale, habits.crawls ? DEEPEST : box.height * 0.4F, swimDepth, 0.11F, jumpHeight,
                 Mth.ceil(30.0F * box.width * scale), false, agility);
             DinosaurSpecies species = DinosaurSpecies.load(name, walkStride, runStride, swimStride, torpor, stamina, food, growthMinutes, offspring, 0, palette, physique, sounds,
                 mount == null ? Mount.none("body", run) : mount, attacks, null, null, dive, null, true, regions(), newborn, sexes);
             HandTaming taming = new HandTaming(meals, pause * 20, true, new DinosaurSounds.Sound(voice.ambient, 0.8F, voice.pitch * 1.4F));
-            return new SimpleAnimal(species, box, new Life(health, speed, run, newbornSize), taming, voice, spawnEgg, fight, harvest);
+            return new SimpleAnimal(species, box, new Life(health, speed, run, newbornSize), taming, voice, spawnEgg, fight, harvest, habits);
         }
 
         private Map<String, HitRegion> regions() {

@@ -87,7 +87,7 @@ final class ArrivingGroup {
             double distance = rule.place() == SpawnRule.Place.OPEN ? GIANT_SPREAD + MORE_GIANT_SPREAD * level.random.nextDouble()
                 : dinosaur.getBbWidth() * (SPREAD + MORE_SPREAD * placed * level.random.nextDouble());
             BlockPos place = BlockPos.containing(first.getX() + Math.cos(angle) * distance, first.getY(), first.getZ() + Math.sin(angle) * distance);
-            double nearest = rule.place().nearest();
+            double nearest = rule.nearest();
             if (SpawnPlaces.settle(level, dinosaur, rule.place(), place) && (settled ? SpawnPlaces.isAway(level, dinosaur, nearest) : SpawnPlaces.isHidden(level, dinosaur, nearest))) {
                 return true;
             }

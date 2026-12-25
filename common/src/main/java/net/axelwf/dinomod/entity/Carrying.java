@@ -182,7 +182,7 @@ final class Carrying implements Delivery {
         }
         Stream<BlockPos> inside = BlockPos.betweenClosedStream(body);
         return swims ? inside.allMatch(pos -> level.getFluidState(pos).is(FluidTags.WATER))
-            : inside.allMatch(pos -> level.getFluidState(pos).isEmpty()) && !level.noBlockCollision(mother, body.move(0.0, -1.0 - SLACK, 0.0));
+            : inside.allMatch(pos -> level.getFluidState(pos).isEmpty()) && (mother.isAirborne() || !level.noBlockCollision(mother, body.move(0.0, -1.0 - SLACK, 0.0)));
     }
 
     @Override

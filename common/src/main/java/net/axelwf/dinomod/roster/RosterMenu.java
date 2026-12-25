@@ -84,7 +84,7 @@ public final class RosterMenu extends AbstractContainerMenu {
     }
 
     private boolean isInReach(DinosaurEntity dinosaur) {
-        return dinosaur.isAlive() && !dinosaur.isRemoved() && dinosaur.isTame() && dinosaur.getOwnerUUID() != null
+        return dinosaur.isAlive() && !dinosaur.isRemoved() && !dinosaur.species().isTiny() && dinosaur.isTame() && dinosaur.getOwnerUUID() != null
             && dinosaur.position().closerThan(host.center(), DISTANCE) && host.mayManage(player, dinosaur.getOwnerUUID());
     }
 

@@ -160,7 +160,7 @@ public final class DinosaurSpawner {
         if (rule == null || !(rule.species().create(level) instanceof DinosaurEntity first)) {
             return null;
         }
-        double nearest = rule.place().nearest();
+        double nearest = rule.nearest();
         int tries = rule.place().tries();
         for (int i = 0; i < tries; i++) {
             BlockPos place = surface(arrival.x + random.nextInt(SettledLand.SIZE), arrival.z + random.nextInt(SettledLand.SIZE));
@@ -206,8 +206,9 @@ public final class DinosaurSpawner {
         RandomSource random = level.random;
         // They come close by then, and others leave for them.
         boolean empty = census.isEmptyNearby(realm);
+        boolean lucky = random.nextFloat() < WHEN_FULLER;
         List<SpawnRule> rules = empty ? SpawnRules.all().stream().filter(rule -> rule.realm() == realm).toList()
-            : census.share(realm) >= 0.5F && random.nextFloat() >= WHEN_FULLER ? List.of() : candidates(census, realm);
+            : candidates(census, realm).stream().filter(rule -> lucky || census.share(rule) < 0.5F).toList();
         if (rules.isEmpty()) {
             return null;
         }
@@ -215,7 +216,7 @@ public final class DinosaurSpawner {
         int tries = cave ? CAVE_TRIES : TRIES;
         for (int i = 0; i < tries; i++) {
             double angle = way.horizontalDistance() > TRAVELLING ? Math.atan2(way.z, way.x) + Mth.nextDouble(random, -AHEAD, AHEAD) : random.nextDouble() * Math.PI * 2.0;
-            double distance = cave ? Mth.nextDouble(random, SpawnRule.Place.CAVE.nearest(), CAVE_FAR) : empty ? Mth.nextDouble(random, SpawnRule.Place.LAND.nearest(), Census.NEAR) : distanceOnLand(player, random);
+            double distance = cave ? Mth.nextDouble(random, SpawnRule.Place.CAVE.nearest(), CAVE_FAR) : empty ? Mth.nextDouble(random, rules.getFirst().nearest(), realm.surroundings()) : distanceOnLand(player, random);
             int x = Mth.floor(player.getX() + Math.cos(angle) * distance);
             int z = Mth.floor(player.getZ() + Math.sin(angle) * distance);
             if (!level.isLoaded(new BlockPos(x, 0, z))) {
@@ -223,10 +224,10 @@ public final class DinosaurSpawner {
             }
             BlockPos place = cave ? new BlockPos(x, player.getBlockY(), z) : surface(x, z);
             SpawnRule rule = pick(rules, level.getBiome(place), random);
-            if (rule != null && rule.species().create(level) instanceof DinosaurEntity first && SpawnPlaces.settle(level, first, rule.place(), place) && SpawnPlaces.isHidden(level, first, rule.place().nearest())) {
+            if (rule != null && rule.species().create(level) instanceof DinosaurEntity first && SpawnPlaces.settle(level, first, rule.place(), place) && SpawnPlaces.isHidden(level, first, rule.nearest())) {
                 int size = rule.group().size(random);
                 if (empty) {
-                    Census.sendAway(level, realm, size - census.roomFor(rule));
+                    Census.sendAway(level, rule, size - census.roomFor(rule));
                     return new ArrivingGroup(level, rule, first, size, false);
                 }
                 return new ArrivingGroup(level, rule, first, Math.min(size, census.roomFor(rule)), false);

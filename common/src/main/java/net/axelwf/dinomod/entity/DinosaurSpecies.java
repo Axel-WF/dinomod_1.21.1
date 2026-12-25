@@ -29,7 +29,7 @@ import org.jetbrains.annotations.Nullable;
  * @param walkStride blocks one walk cycle covers without the feet sliding, or 0 if it has no legs
  * @param runStride the same for the run
  * @param swimStride blocks one beat of the tail covers in the water, to one side and back
- * @param maxTorpor torpor at which it passes out
+ * @param maxTorpor torpor at which it passes out, or 0 for the {@link #isTiny tiny} ones
  * @param maxStamina its base stamina. A second of sprinting with a rider costs 5
  * @param maxFood whole meals that fill an adult
  * @param growthMinutes how long a newborn takes to grow up
@@ -100,7 +100,7 @@ public record DinosaurSpecies(String name, float walkStride, float runStride, fl
                                         boolean social, Map<String, HitRegion> regions, NewbornShape.Parts newborn, @Nullable Sexes sexes) {
         Skeleton skeleton = readSkeleton(name);
         AnimationSet animations = AnimationSet.read(readBundled(animationPath(name)), skeleton);
-        String free = flight != null ? "glide" : dive != null ? "dive" : null;
+        String free = flight != null ? "glide" : dive != null ? "dive" : animations.has("fly") ? "fly" : null;
         HitboxRig hitboxes = new HitboxRig(skeleton, animations.firstPose("sleep", skeleton), free == null ? null : animations.firstPose(free, skeleton), regions);
         DinosaurSpecies species = new DinosaurSpecies(name, walkStride, runStride, swimStride, maxTorpor, maxStamina, maxFood, growthMinutes, offspring, mammal, Diet.of(name, mealsToTame, animations.has("graze")), palette, physique, sounds, mount, attacks,
             pounce, flight, dive, charge, social, skeleton, new NewbornShape(skeleton, newborn), sexes, shape(skeleton, sexes, false), shape(skeleton, sexes, true), hitboxes, animations,
@@ -140,6 +140,14 @@ public record DinosaurSpecies(String name, float walkStride, float runStride, fl
     /** Whether there is a saddle or a basket for it. */
     public boolean wearsSaddle() {
         return DinosaurSpecies.class.getResource("/assets/" + DinoMod.MOD_ID + "/" + saddleGeometryPath(name)) != null;
+    }
+
+    /**
+     * Whether it is an insect, or hardly bigger. There are many of them, so they have none of what nobody would notice: no torpor, no hunger, no
+     * orders and no place in a herd. A tame one stays where it was won over, see {@link Territory}.
+     */
+    public boolean isTiny() {
+        return maxTorpor == 0.0F;
     }
 
     public boolean hasLegs() {

@@ -179,7 +179,9 @@ public enum DinosaurAction {
     DANCE("dance", true),
     SIT("sit", true),
     /** Sleeping at night. {@link #FALL} and what follows it are for those that are knocked out. */
-    ROOST("roost", true);
+    ROOST("roost", true),
+    /** Sitting or hanging where nothing solid holds it, see {@link Flitting}. */
+    PERCH("perch", true);
 
     /** When the body hits the ground while passing out. */
     public static final int FALL_IMPACT_TICK = 31;
@@ -222,7 +224,7 @@ public enum DinosaurAction {
 
     /** Whether it goes on until something else happens. */
     public boolean isEndless() {
-        return this == TUMBLE || this == BURIED || this == SPAR || this == DEATH_ROLL || this == SUNBATHE || this == ROLL || this == HIDE || this == DANCE || this == SIT || this == ROOST;
+        return this == TUMBLE || this == BURIED || this == SPAR || this == DEATH_ROLL || this == SUNBATHE || this == ROLL || this == HIDE || this == DANCE || this == SIT || this == ROOST || this == PERCH;
     }
 
     /** Whether another one follows that starts in its last pose. */
@@ -248,7 +250,7 @@ public enum DinosaurAction {
     /** Whether it stops doing this for anything else. */
     public boolean isIdle() {
         return this == GRAZE || this == SHED || this == LEAP || this == SPAR_START || this == SPAR || this == SPAR_END || this == SUNBATHE || this == GRAZE_LOW || this == BROWSE || this == SOMERSAULT
-            || this == STARE || this == DANCE || this == SIT || this == ROOST;
+            || this == STARE || this == DANCE || this == SIT || this == ROOST || this == PERCH;
     }
 
     /** Whether it turns its body around its own length. */

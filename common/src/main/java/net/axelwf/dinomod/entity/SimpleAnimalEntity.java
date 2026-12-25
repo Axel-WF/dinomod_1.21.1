@@ -3,7 +3,9 @@ package net.axelwf.dinomod.entity;
 import net.axelwf.dinomod.entity.ai.AlarmGoal;
 import net.axelwf.dinomod.entity.ai.BaskGoal;
 import net.axelwf.dinomod.entity.ai.ComeForFoodGoal;
+import net.axelwf.dinomod.entity.ai.CrawlGoal;
 import net.axelwf.dinomod.entity.ai.FleeGoal;
+import net.axelwf.dinomod.entity.ai.FlitGoal;
 import net.axelwf.dinomod.entity.ai.FloatInPlaceGoal;
 import net.axelwf.dinomod.entity.ai.FollowGoal;
 import net.axelwf.dinomod.entity.ai.Haunt;
@@ -11,6 +13,7 @@ import net.axelwf.dinomod.entity.ai.HerdGoal;
 import net.axelwf.dinomod.entity.ai.HuntGoal;
 import net.axelwf.dinomod.entity.ai.JoinPackGoal;
 import net.axelwf.dinomod.entity.ai.LeaveWaterGoal;
+import net.axelwf.dinomod.entity.ai.LineGoal;
 import net.axelwf.dinomod.entity.ai.NightRestGoal;
 import net.axelwf.dinomod.entity.ai.PeckGoal;
 import net.axelwf.dinomod.entity.ai.PlayGoal;
@@ -21,7 +24,12 @@ import net.axelwf.dinomod.entity.ai.SipGoal;
 import net.axelwf.dinomod.entity.ai.StrollGoal;
 import net.axelwf.dinomod.entity.ai.SwimAfterOwnerGoal;
 import net.axelwf.dinomod.entity.ai.SwimAwayGoal;
+import net.axelwf.dinomod.entity.ai.SwimHuntGoal;
+import net.axelwf.dinomod.entity.ai.TakeCoverGoal;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -49,6 +57,8 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
     /** How far from the water one that lives there goes, in blocks. */
     private static final double INLAND = 6.0;
     private static final int POCKETS = 9;
+    /** Particles in a cloud of ink. */
+    private static final int INK = 30;
 
     /** Asked for long before the constructor of this class runs, so it must have no value here. */
     private @Nullable SimpleAnimal kind;
@@ -72,14 +82,23 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
             addWaterGoals(run, dive.aquatic());
             return;
         }
+        Flit flit = flit();
+        if (flit != null) {
+            goalSelector.addGoal(1, new FlitGoal(this));
+            if (!flit.walks()) {
+                return;
+            }
+        }
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new LeaveWaterGoal(this, run));
+        if (habits().shelters()) {
+            goalSelector.addGoal(1, new TakeCoverGoal(this, true));
+        }
         goalSelector.addGoal(2, new FleeGoal(this, run, true));
         SimpleAnimal.Fight fight = kind().fight();
         if (fight != null) {
             goalSelector.addGoal(3, new HuntGoal(this, run, fight.reach(), fight.reach(), fight.height(), fight.height()));
-            targetSelector.addGoal(1, new HurtByTargetGoal(this));
-            targetSelector.addGoal(2, new JoinPackGoal(this));
+            addDefence();
         }
         if (kind().species().animations().has(DinosaurAction.ROOST.animation())) {
             goalSelector.addGoal(4, new NightRestGoal(this));
@@ -93,8 +112,10 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
         if (kind().species().animations().has(DinosaurAction.SUNBATHE.animation())) {
             goalSelector.addGoal(8, new BaskGoal(this, BASKING_PAUSE, 0.0));
         }
-        goalSelector.addGoal(8, new PeckGoal(this, GRAZING_PAUSE));
-        goalSelector.addGoal(9, new HerdGoal(this, 1.0));
+        if (!kind().species().isTiny()) {
+            goalSelector.addGoal(8, new PeckGoal(this, GRAZING_PAUSE));
+        }
+        goalSelector.addGoal(9, habits().marches() ? new LineGoal(this) : new HerdGoal(this, 1.0));
         goalSelector.addGoal(10, new StrollGoal(this, 1.0));
         goalSelector.addGoal(11, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(12, new RandomLookAroundGoal(this));
@@ -102,12 +123,20 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
 
     /** @param aquatic whether it never leaves the water */
     private void addWaterGoals(float run, boolean aquatic) {
-        goalSelector.addGoal(0, new SwimAwayGoal(this));
+        if (habits().shelters()) {
+            goalSelector.addGoal(0, new TakeCoverGoal(this, true));
+        }
+        goalSelector.addGoal(1, new SwimAwayGoal(this));
+        SimpleAnimal.Fight fight = kind().fight();
+        if (fight != null) {
+            goalSelector.addGoal(2, new SwimHuntGoal(this, run, fight.reach(), fight.reach(), fight.reach(), fight.height(), fight.height()));
+            addDefence();
+        }
         goalSelector.addGoal(3, new FloatInPlaceGoal(this));
         goalSelector.addGoal(5, new SwimAfterOwnerGoal(this));
         goalSelector.addGoal(8, new SipGoal(this, GRAZING_PAUSE));
         if (aquatic) {
-            goalSelector.addGoal(9, new ShoalGoal(this));
+            goalSelector.addGoal(9, crawls() ? new CrawlGoal(this) : new ShoalGoal(this, habits().deep()));
             return;
         }
         goalSelector.addGoal(1, new FloatGoal(this));
@@ -121,10 +150,49 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
         goalSelector.addGoal(11, new LookAtPlayerGoal(this, Player.class, 8.0F));
     }
 
+    private void addDefence() {
+        targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        targetSelector.addGoal(2, new JoinPackGoal(this));
+    }
+
+    private SimpleAnimal.Habits habits() {
+        return kind().habits();
+    }
+
+    @Override
+    public @Nullable Flit flit() {
+        return habits().flit();
+    }
+
+    @Override
+    public boolean crawls() {
+        return habits().crawls();
+    }
+
+    @Override
+    public boolean isTooBig(LivingEntity other) {
+        return habits().shelters();
+    }
+
+    @Override
+    public float glow(int region, float partialTick) {
+        SimpleAnimal.Lantern lantern = habits().lantern();
+        return lantern != null && lantern.region() == region ? lantern.brightness(this, partialTick) : 0.0F;
+    }
+
+    private void leaveInk(ServerLevel level) {
+        Vec3 behind = diving().center();
+        level.sendParticles(ParticleTypes.SQUID_INK, behind.x, behind.y, behind.z, INK, 0.3, 0.3, 0.3, 0.05);
+        playSound(SoundEvents.SQUID_SQUIRT, 0.6F, getVoicePitch());
+    }
+
     /** Those that run all run together. */
     @Override
     public boolean hurt(DamageSource source, float amount) {
         boolean hurt = super.hurt(source, amount);
+        if (hurt && habits().inks() && isInWater() && level() instanceof ServerLevel level) {
+            leaveInk(level);
+        }
         if (hurt && attacks().isNone() && !isTame() && !isKnockedOut() && isAlive() && source.getEntity() instanceof LivingEntity attacker) {
             AlarmGoal.raise(this, attacker, DinosaurAction.WARN);
         }

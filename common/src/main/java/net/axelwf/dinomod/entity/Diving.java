@@ -224,8 +224,8 @@ public final class Diving {
     }
 
     private boolean canGoUnder() {
-        return dive != null && !dinosaur.isDiving() && dinosaur.isAlive() && !dinosaur.isKnockedOut() && !dinosaur.isRooted() && dinosaur.isAfloat()
-            && dinosaur.level().noBlockCollision(dinosaur, dinosaur.getBoundingBox().move(0.0, -ROOM_BELOW, 0.0));
+        return dive != null && !dinosaur.isDiving() && dinosaur.isAlive() && !dinosaur.isKnockedOut() && !dinosaur.isRooted() && (dinosaur.crawls() ? dinosaur.isInWater() : dinosaur.isAfloat()
+            && dinosaur.level().noBlockCollision(dinosaur, dinosaur.getBoundingBox().move(0.0, -ROOM_BELOW, 0.0)));
     }
 
     /** Whether its rider or a goal wants it under water. */
@@ -427,6 +427,13 @@ public final class Diving {
     }
 
     private void tickAquatic() {
+        if (dinosaur.crawls()) {
+            // It only swims while something leads it.
+            if (dinosaur.isDiving() && !isLedDown()) {
+                dinosaur.setDiving(false);
+            }
+            return;
+        }
         double water = dinosaur.waterDepth() / dinosaur.getScale();
         if (!dinosaur.isDiving()) {
             if (dinosaur.isAlive() && !dinosaur.isKnockedOut() && water >= SWIMMING_DEPTH) {

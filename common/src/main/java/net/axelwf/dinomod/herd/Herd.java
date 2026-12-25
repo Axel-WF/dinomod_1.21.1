@@ -99,6 +99,9 @@ public final class Herd {
         if (dinosaur.isKnockedOut()) {
             return Component.translatable("work.dinomod.objection.knocked_out");
         }
+        if (dinosaur.species().isTiny()) {
+            return Component.translatable("herd.dinomod.objection.tiny");
+        }
         int points = points(dinosaur.getType());
         return points > POINTS - points() ? Component.translatable("herd.dinomod.objection.points", points) : null;
     }

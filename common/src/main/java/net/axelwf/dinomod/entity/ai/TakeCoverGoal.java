@@ -30,6 +30,7 @@ public final class TakeCoverGoal extends Goal {
     private static final double CLOSE = 8.0;
 
     private final DinosaurEntity dinosaur;
+    private final boolean timid;
     private @Nullable LivingEntity danger;
     private boolean rolling;
     private boolean hiding;
@@ -37,13 +38,19 @@ public final class TakeCoverGoal extends Goal {
     private int nextLook;
 
     public TakeCoverGoal(DinosaurEntity dinosaur) {
+        this(dinosaur, false);
+    }
+
+    /** @param timid whether it also does this if it would run from everybody otherwise */
+    public TakeCoverGoal(DinosaurEntity dinosaur, boolean timid) {
         this.dinosaur = dinosaur;
+        this.timid = timid;
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
     }
 
     @Override
     public boolean canUse() {
-        if (dinosaur.isTimid() || dinosaur.tickCount < nextLook || dinosaur.isActing() && !dinosaur.action().isIdle() || !dinosaur.onGround() || dinosaur.isInDeepWater()) {
+        if (!timid && dinosaur.isTimid() || dinosaur.tickCount < nextLook || dinosaur.isActing() && !dinosaur.action().isIdle() || !dinosaur.onGround() || dinosaur.isInDeepWater()) {
             return false;
         }
         nextLook = dinosaur.tickCount + LOOK_INTERVAL;

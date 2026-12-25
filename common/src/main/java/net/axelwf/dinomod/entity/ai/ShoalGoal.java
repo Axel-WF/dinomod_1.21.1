@@ -11,7 +11,9 @@ import org.jetbrains.annotations.Nullable;
 
 /** Calm wild fish swim as one. The oldest of those nearby knows the way, and each of the others keeps its own place around it. */
 public final class ShoalGoal extends Goal {
-    private static final SwimRoute ROUTE = new SwimRoute(6.0, 20.0, 0.6, 0.7, 0.0F);
+    private static final SwimRoute ANYWHERE = new SwimRoute(6.0, 20.0, 0.6, 0.7, 0.0F);
+    /** For those that stay close to the ground. */
+    private static final SwimRoute DEEP = new SwimRoute(4.0, 14.0, 0.6, 0.7, 0.0F).upTo(2.0);
     private static final double SIGHT = 16.0;
     private static final int LOOK_INTERVAL = 20;
     private static final double ARRIVAL_DISTANCE = 1.5;
@@ -29,6 +31,7 @@ public final class ShoalGoal extends Goal {
     private static final float MAX_PACE = 1.6F;
 
     private final DinosaurEntity dinosaur;
+    private final SwimRoute route;
     /** Its place in the shoal, seen from the first one. */
     private final Vec3 offset;
     private @Nullable DinosaurEntity leader;
@@ -36,8 +39,10 @@ public final class ShoalGoal extends Goal {
     private int nextLook;
     private int until;
 
-    public ShoalGoal(DinosaurEntity dinosaur) {
+    /** @param deep whether it stays close to the ground */
+    public ShoalGoal(DinosaurEntity dinosaur, boolean deep) {
         this.dinosaur = dinosaur;
+        this.route = deep ? DEEP : ANYWHERE;
         RandomSource random = dinosaur.getRandom();
         this.offset = new Vec3(random.nextGaussian() * WIDTH * 0.5, (random.nextDouble() - 0.5) * 2.0 * HEIGHT, random.nextGaussian() * WIDTH * 0.5);
         setFlags(EnumSet.of(Flag.MOVE));
@@ -73,7 +78,7 @@ public final class ShoalGoal extends Goal {
             return;
         }
         if (place == null || dinosaur.tickCount >= until || place.distanceTo(dinosaur.diving().center()) < ARRIVAL_DISTANCE) {
-            place = ROUTE.next(dinosaur);
+            place = route.next(dinosaur);
             until = dinosaur.tickCount + PATIENCE;
         }
         if (place != null) {

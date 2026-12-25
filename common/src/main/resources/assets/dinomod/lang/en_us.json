@@ -254,6 +254,7 @@
   "herd.dinomod.points": "%s of %s points",
   "herd.dinomod.sizes": "Small 1, medium 2, giants 3",
   "herd.dinomod.objection.points": "needs %s points",
+  "herd.dinomod.objection.tiny": "too small to listen",
   "herd.dinomod.status.asleep": "asleep",
   "herd.dinomod.status.fighting": "fighting",
   "herd.dinomod.status.going_home": "going home",

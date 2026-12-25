@@ -76,6 +76,7 @@ public final class Taming {
         dinosaur.setTame(true, true);
         dinosaur.setOwnerUUID(owner);
         dinosaur.torpor().set(0.0F);
+        dinosaur.territory().settle();
         dinosaur.level().broadcastEntityEvent(dinosaur, (byte) 7);
         if (dinosaur.getOwner() instanceof ServerPlayer player) {
             CriteriaTriggers.TAME_ANIMAL.trigger(player, dinosaur);
