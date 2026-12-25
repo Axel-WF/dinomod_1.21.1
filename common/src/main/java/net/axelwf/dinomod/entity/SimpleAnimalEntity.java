@@ -1,5 +1,9 @@
 package net.axelwf.dinomod.entity;
 
+import java.util.stream.IntStream;
+import net.axelwf.dinomod.animation.Pose;
+import net.axelwf.dinomod.animation.Skeleton;
+import net.axelwf.dinomod.animation.Winding;
 import net.axelwf.dinomod.entity.ai.AlarmGoal;
 import net.axelwf.dinomod.entity.ai.BaskGoal;
 import net.axelwf.dinomod.entity.ai.ComeForFoodGoal;
@@ -30,6 +34,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -63,13 +68,19 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
     private static final AlarmGoal.Shyness SHYNESS = new AlarmGoal.Shyness(9.0, 4.5, 1.5);
     /** Particles in a cloud of ink. */
     private static final int INK = 30;
+    /** Length of each part of those that wind, in blocks at scale 1. */
+    private static final float SEGMENT = 0.375F;
     private static final float TINY_VOLUME = 0.15F;
 
     /** Asked for long before the constructor of this class runs, so it must have no value here. */
     private @Nullable SimpleAnimal kind;
+    private final @Nullable Winding winding;
 
     public SimpleAnimalEntity(EntityType<? extends SimpleAnimalEntity> type, Level level) {
         super(type, level, SimpleAnimals.of(type).species());
+        Skeleton skeleton = kind().species().skeleton();
+        int[] segments = IntStream.range(0, skeleton.bones().size()).filter(bone -> skeleton.bones().get(bone).name().matches("tail_\\d")).toArray();
+        winding = habits().winds() ? new Winding(segments, SEGMENT) : null;
     }
 
     private SimpleAnimal kind() {
@@ -192,6 +203,23 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
         Vec3 behind = diving().center().subtract(forward().scale(bodyRadius()));
         level.sendParticles(ParticleTypes.SQUID_INK, behind.x, behind.y, behind.z, INK, 0.3, 0.3, 0.3, 0.05);
         playSound(SoundEvents.SQUID_SQUIRT, 0.6F, getVoicePitch());
+    }
+
+    @Override
+    public void tick() {
+        float before = yBodyRot;
+        super.tick();
+        if (winding != null) {
+            winding.tick(Mth.wrapDegrees(yBodyRot - before), (float) moved().horizontalDistance() / getScale(), sheltering().isActive() || isKnockedOut());
+        }
+    }
+
+    @Override
+    protected void adjust(Pose pose, float partialTick) {
+        super.adjust(pose, partialTick);
+        if (winding != null) {
+            winding.apply(pose, partialTick);
+        }
     }
 
     /** Those that run all run together. */

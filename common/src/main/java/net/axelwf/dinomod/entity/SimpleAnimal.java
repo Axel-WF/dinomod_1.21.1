@@ -86,11 +86,12 @@ public record SimpleAnimal(DinosaurSpecies species, Box box, Life life, HandTami
      * @param deep whether it swims close to that
      * @param shelters whether it rolls up, or pulls everything into its shell, instead of running
      * @param marches whether they walk behind each other
+     * @param winds whether its body follows its head around every curve, in segments called {@code tail_*}
      * @param inks whether it leaves a cloud of ink behind when it gets away
      * @param lantern what glows on it, or null
      */
-    public record Habits(@Nullable Flit flit, boolean crawls, boolean deep, boolean shelters, boolean marches, boolean inks, @Nullable Lantern lantern) {
-        private static final Habits NONE = new Habits(null, false, false, false, false, false, null);
+    public record Habits(@Nullable Flit flit, boolean crawls, boolean deep, boolean shelters, boolean marches, boolean winds, boolean inks, @Nullable Lantern lantern) {
+        private static final Habits NONE = new Habits(null, false, false, false, false, false, false, null);
     }
 
     /**
@@ -308,43 +309,49 @@ public record SimpleAnimal(DinosaurSpecies species, Box box, Life life, HandTami
 
         /** Only if it flies, see {@link Flit}. */
         Builder flits(Flit flit) {
-            habits = new Habits(flit, habits.crawls, habits.deep, habits.shelters, habits.marches, habits.inks, habits.lantern);
+            habits = new Habits(flit, habits.crawls, habits.deep, habits.shelters, habits.marches, habits.winds, habits.inks, habits.lantern);
             return this;
         }
 
         /** Only with {@link #dives}: it walks on the ground of the water with {@code walk}, {@code run} and {@code idle}, and only swims to get away. */
         Builder crawls() {
-            habits = new Habits(habits.flit, true, habits.deep, habits.shelters, habits.marches, habits.inks, habits.lantern);
+            habits = new Habits(habits.flit, true, habits.deep, habits.shelters, habits.marches, habits.winds, habits.inks, habits.lantern);
             return this;
         }
 
         /** Only with {@link #dives}: it swims close to the ground. */
         Builder staysDeep() {
-            habits = new Habits(habits.flit, habits.crawls, true, habits.shelters, habits.marches, habits.inks, habits.lantern);
+            habits = new Habits(habits.flit, habits.crawls, true, habits.shelters, habits.marches, habits.winds, habits.inks, habits.lantern);
             return this;
         }
 
         /** It does not run, but rolls up or pulls everything in, see {@link Sheltering}. Takes the animations {@code hide_start}, {@code hide} and {@code hide_end}. */
         Builder shelters() {
-            habits = new Habits(habits.flit, habits.crawls, habits.deep, true, habits.marches, habits.inks, habits.lantern);
+            habits = new Habits(habits.flit, habits.crawls, habits.deep, true, habits.marches, habits.winds, habits.inks, habits.lantern);
             return this;
         }
 
         /** They walk in a line. */
         Builder marches() {
-            habits = new Habits(habits.flit, habits.crawls, habits.deep, habits.shelters, true, habits.inks, habits.lantern);
+            habits = new Habits(habits.flit, habits.crawls, habits.deep, habits.shelters, true, habits.winds, habits.inks, habits.lantern);
+            return this;
+        }
+
+        /** Its body follows its head around every curve, for long ones with segments. */
+        Builder winds() {
+            habits = new Habits(habits.flit, habits.crawls, habits.deep, habits.shelters, habits.marches, true, habits.inks, habits.lantern);
             return this;
         }
 
         /** It leaves a cloud of ink behind when something hurts it. */
         Builder inks() {
-            habits = new Habits(habits.flit, habits.crawls, habits.deep, habits.shelters, habits.marches, true, habits.lantern);
+            habits = new Habits(habits.flit, habits.crawls, habits.deep, habits.shelters, habits.marches, habits.winds, true, habits.lantern);
             return this;
         }
 
         /** Something on it glows by night. */
         Builder glows(Lantern lantern) {
-            habits = new Habits(habits.flit, habits.crawls, habits.deep, habits.shelters, habits.marches, habits.inks, lantern);
+            habits = new Habits(habits.flit, habits.crawls, habits.deep, habits.shelters, habits.marches, habits.winds, habits.inks, lantern);
             return this;
         }
 
