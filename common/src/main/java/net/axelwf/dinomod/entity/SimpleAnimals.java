@@ -85,8 +85,10 @@ public final class SimpleAnimals {
     private static final SimpleAnimal PROGANOCHELYS = proganochelys();
     /** A small swimmer with a long neck. Groups of them lie on the beach in the sun. */
     private static final SimpleAnimal KEICHOUSAURUS = keichousaurus();
+    /** Five eyes, and a trunk with a claw that feeds it. It hovers over the ground of cold seas. */
+    private static final SimpleAnimal OPABINIA = opabinia();
 
-    public static final List<SimpleAnimal> ALL = List.of(AUROCHS, LEPTICTIDIUM, AILURAVUS, GEISELTALIELLUS, LYSTROSAURUS, CERATOGAULUS, MYOTRAGUS, NURALAGUS, PRIOSPHENODON, DIPLOCAULUS, LEPTOLEPIS, CEPHALASPIS, WALLISEROPS, MEGANEURA, KALLIGRAMMA, DACTYLIOCERAS, PASSALOTEUTHIS, EURYPTERUS, PROTOLUCIOLA, CONFUCIUSORNIS, STETHACANTHUS, ANUROGNATHUS, ANOMALOCARIS, MACROPOMA, TITANOMYRMA, BEELZEBUFO, ARTHROPLEURA, PROGANOCHELYS, KEICHOUSAURUS);
+    public static final List<SimpleAnimal> ALL = List.of(AUROCHS, LEPTICTIDIUM, AILURAVUS, GEISELTALIELLUS, LYSTROSAURUS, CERATOGAULUS, MYOTRAGUS, NURALAGUS, PRIOSPHENODON, DIPLOCAULUS, LEPTOLEPIS, CEPHALASPIS, WALLISEROPS, MEGANEURA, KALLIGRAMMA, DACTYLIOCERAS, PASSALOTEUTHIS, EURYPTERUS, PROTOLUCIOLA, CONFUCIUSORNIS, STETHACANTHUS, ANUROGNATHUS, ANOMALOCARIS, MACROPOMA, TITANOMYRMA, BEELZEBUFO, ARTHROPLEURA, PROGANOCHELYS, KEICHOUSAURUS, OPABINIA);
     private static final Map<String, SimpleAnimal> BY_NAME = ALL.stream().collect(Collectors.toMap(SimpleAnimal::name, Function.identity()));
 
     private SimpleAnimals() {
@@ -799,6 +801,29 @@ public final class SimpleAnimals {
             .basks()
             .sounds(SoundEvents.FROG_STEP, new SimpleAnimal.Voice(SoundEvents.TURTLE_AMBIENT_LAND, SoundEvents.TURTLE_HURT_BABY, SoundEvents.TURTLE_DEATH_BABY, 1.4F))
             .spawnEgg(0x91B749, 0x425C40)
+            .build();
+    }
+
+    private static SimpleAnimal opabinia() {
+        return new SimpleAnimal.Builder("opabinia", 0.4F)
+            .box(0.8F, 0.65F, 0.45F, 1.0F)
+            .strides(0.0F, 0.0F, 1.1F)
+            .moves(0.12, 1.3F, 16.0F)
+            .body(0.0F, 0.2F, 6.6F)
+            .life(3.0, 6.0F, 0.5F)
+            .young(new Gestation(10, 0.5F), 12, 0.5F,
+                new NewbornShape.Parts(Map.of("stalk", 1.25F, "stalk_front", 1.2F, "stalk_middle", 1.25F, "trunk_1", 0.85F)))
+            .trusts(2, 10)
+            // Back, belly, flaps, trunk, eyes
+            .colors(ColorPalette.oneOf(List.of(
+                natural(look(ABYSS, WHEAT, TEAL, CORAL, ICE), 45),
+                natural(look(CRIMSON, ROSE, CORAL, WHEAT, WHITE), 30),
+                natural(look(SWAMP, CREAM, FERN, OCHRE, IVORY), 25))))
+            .hits(HitRegion.HEAD, "eye*", "stalk*", "trunk_*", "claw")
+            .dives(new Dive(new FreeMotion(0.8F, 2.5F, 0.4F, 5.0F, 5.0F, 2.0F, 180.0F, 130.0F), 1.1F, 0.05F, 0.27F, 0.95F, 0.68F, 0.0F, 1.0F, true))
+            .staysDeep()
+            .sounds(SoundEvents.TROPICAL_FISH_FLOP, new SimpleAnimal.Voice(SoundEvents.SQUID_AMBIENT, SoundEvents.SQUID_HURT, SoundEvents.SQUID_DEATH, 1.7F))
+            .spawnEgg(0x24707A, 0xF26C4E)
             .build();
     }
 }

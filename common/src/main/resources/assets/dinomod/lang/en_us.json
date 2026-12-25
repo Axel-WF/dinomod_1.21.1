@@ -436,5 +436,7 @@
   "entity.dinomod.keichousaurus": "Keichousaurus",
   "item.dinomod.keichousaurus_spawn_egg": "Keichousaurus Spawn Egg",
   "entity.dinomod.proganochelys": "Proganochelys",
-  "item.dinomod.proganochelys_spawn_egg": "Proganochelys Spawn Egg"
+  "item.dinomod.proganochelys_spawn_egg": "Proganochelys Spawn Egg",
+  "entity.dinomod.opabinia": "Opabinia",
+  "item.dinomod.opabinia_spawn_egg": "Opabinia Spawn Egg"
 }
