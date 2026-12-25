@@ -4,24 +4,118 @@ The step after [MODEL_GUIDE.md](MODEL_GUIDE.md): model, skin, animations and sad
 
 ## Checklist
 
-Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own, `UtahraptorEntity` for a pack, `TriceratopsEntity` for a plant eater that fights, `AllosaurusEntity` for a pack without the pounce, `AnkylosaurusEntity` for a loner that warns first and fights with its tail, `ParasaurolophusEntity` for one that runs away, `SpinosaurusEntity` for a swimmer, `PteranodonEntity` for a flyer, `ArgentavisEntity` for a flyer that hunts from above, `MegalodonEntity` for the sea, `ChimerarachneEntity` for many legs, no neck, and shooting.
+Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own, `UtahraptorEntity` for a pack, `TriceratopsEntity` for a plant eater that fights, `AllosaurusEntity` for a pack without the pounce, `AnkylosaurusEntity` for a loner that warns first and fights with its tail, `ParasaurolophusEntity` for one that runs away, `SpinosaurusEntity` for a swimmer, `PteranodonEntity` for a flyer, `ArgentavisEntity` for a flyer that hunts from above, `MegalodonEntity` for the sea, `ChimerarachneEntity` for many legs, no neck, and shooting, `PulmonoscorpiusEntity` for one that hides, holds its prey or stings, `CompsognathusEntity` for a tiny one that nobody rides, `SmilodonEntity` for an ambusher, `BrachiosaurusEntity` for a giant with blows instead of bites and stations on its saddle, `MammothEntity` for a mammal that grazes, a herd that shields its young, a trunk, two riders, wool or wood, `MegalocerosEntity` for a shy herd, and for males and females that look different, `DeinosuchusEntity` for one that lurks in the water, drags its prey in, or guards a nest.
 
 - `entity/<Species>Entity.java`: `SPECIES`, attributes, goals, colors, sounds, hit regions
 - `ModEntityTypes` (type **and** attributes, and `dinosaurs()`), `ModItems` (spawn egg and saddle), `DinoModClient` (renderer)
+- **New species only come from eggs:** give `DinosaurSpecies.load` 0 for the meals. Then knocking it out tames nobody. **Mammals** lay none: give it a `Mammal` instead of eggs and meals, and the `LostGoal`, and its young are [fed by hand](PROGRESSION.md#hand-feeding). Make it `social`, or its parents do not count as guards, and give it `HurtByTargetGoal` and `JoinPackGoal`, so the grown ones defend their young
 - `EggTraits` in the species, with one of the three egg sizes, or `null` if it lays none. Region 2 has to be the belly and region 3 the pattern, because the egg shows them
-- Has it a job for [work antennas](PROGRESSION.md#how-to-build-it)? Then `job()` and a `WorkGoal`
+- Has it a job for [work antennas](PROGRESSION.md#how-to-build-it)? Then `job()` and a `WorkGoal`. Work of a new kind is a new `Chore`, and `Job` gets a method for it
 - `en_us.json`: entity, spawn egg, saddle
 - Colors that only go together: `ColorPalette.oneOf` with one palette per look, or a wild one mixes them
 - `models/item/<species>_spawn_egg.json` and `<species>_saddle.json`
 - Recipe **and** its advancement in `data/dinomod/advancement/recipes`, or the recipe book never shows it
 - Item tags `<species>_favorites` and `<species>_foods`
 - Loot table and trophy, see [LOOT.md](LOOT.md#a-new-species)
-- Where it lives: `data/dinomod/spawns/<species>.json`, see [SPAWNING.md](SPAWNING.md#who-lives-where)
+- What it does that others can as well: look into [the shared systems](#shared-systems-who-uses-what) first
+- Where it lives: `data/dinomod/spawns/<species>.json`, one more if it also lives in caves, see [SPAWNING.md](SPAWNING.md#who-lives-where). One of rivers and swamps needs `"place": "shallows"` to appear in the water. Count with `HitTest_places.java` how many places fit, after adding its biome to the `SPOTS` there
 - `textures/entity/<species>_wounds.png`, or the game stops while loading
 - The shape of its babies, the last argument of `DinosaurSpecies.load`, see [BABY_GUIDE.md](BABY_GUIDE.md)
 - `blockbench/<species>.bbmodel`
 - `GrazeGoal` for plant eaters, twice: once for staying. `ScavengeGoal` for everybody on land, also twice. `HuntPreyGoal` for hunters
 - README (colors, water line, eyelids, torpor, taming, food, saddle, stamina, behavior), `ANIMALS.md` "(in the mod)", `KNOWN_ISSUES.md`
+
+## Shared systems: who uses what
+
+One system, one file, one test. The class of an animal only says what it uses, with its own numbers. **No shared class asks which species it is.** If something is missing, extend the system, and show with its test that the others did not change.
+
+| System | What it does | Numbers | Who |
+|---|---|---|---|
+| `Pouncing` | Leaping at prey | `Pounce` in `load` | Utahraptor, Chimerarachne, Compsognathus, Smilodon |
+| `Holding` | Holding prey after a leap or with `SEIZE`, with strikes at fixed ticks | `hold()` | Utahraptor, Pulmonoscorpius, Smilodon |
+| `Stinging`, `Venom` | A needle: torpor for dinosaurs, effects for everybody else | `sting()` | Pulmonoscorpius |
+| `Hiding` | Staying hidden until prey is close: in the ground with the `BurrowGoal`, sneaking up on it with the `StalkGoal`, or in the water with the `AmbushGoal` | `hide()`, with a `Burrow`, a `Stalk` or a `Lurk` | Pulmonoscorpius; Smilodon; Deinosuchus |
+| `Noticing` | How close somebody who treads softly has to come until a wild one notices him. All goals that look for players, prey or danger ask it | `quietness()` | Smilodon, Deinosuchus |
+| `HandFeeding`, `LostGoal` | Winning over the wild young of mammals, and how those behave without their parents | `Mammal` in `load` | Smilodon, Mammoth, Megaloceros |
+| `Sexes`, `Dimorphism` | How males and females look, how strong they are and how they attack. `Dimorphism` is asked by growing, stamina, attacks, charging and hit boxes, so nobody else has to know about it | last argument of `load` | Megaloceros |
+| `Shedding` | Losing something and growing it back | `Shed` in a `Look` of `Sexes` | Megaloceros stag |
+| `Overlay` | A picture over the skin under a condition | in `DinoModClient` | Megaloceros: spots, velvet |
+| `RearguardGoal`, `DefendYoungGoal` | For a herd that runs: one covers it, and some fight for the young | when he is brave, how close is too close | Megaloceros |
+| `SparGoal`, `PlayGoal` | Two measure their strength; the young jump | who is ready | Megaloceros |
+| `PackHunt`, `ShieldYoungGoal` | Who of a herd attacks, and who stands around the young. The goal comes right before the one that attacks | how many attack, how far apart they stand | Mammoth, Brachiosaurus. `PackHunt` also for all packs |
+| `Victims` | Who a leap, a grab or a sting gets, and who is never one | none | everybody with one of those |
+| `Harvesting` | Something from a tame one, for a tool, with a pause, shorter for those that are well fed if it `needsFood` | `harvest()` | Pulmonoscorpius, Mammoth |
+| `Work`, `WorkGoal` | A job at the work antenna. What it does there is one `Chore` each: `DigChore`, `CollectChore`, `FellChore` | `job()`, and a `Haul` for what it carries in sight | Parasaurolophus; Compsognathus; Mammoth |
+| `TreeBreaker` | What belongs to a tree, and breaking it, with the logs for the inventory if it `gathersWood` | `breaksTrees`, `gathersWood()`, `tramples()` for those that walk small ones down all the time | everybody big; Mammoth; Brachiosaurus |
+| `Riding` | Who sits where, who may get on, and who steers | list of seats in `Mount` | everybody; two on the Mammoth, four on the Brachiosaurus |
+| `Collecting` | Finding things that lie around, claiming and picking them up. For the antenna and for the herd (`CollectGoal`) | reach of its mouth | Compsognathus |
+| `Stealing` | Food out of a player's inventory with a leap, and what is in its mouth | `steal()` | Compsognathus |
+| `Perching` | Sitting on the shoulder of its owner | `perch()` | Compsognathus |
+| `AlarmGoal` | Noticing danger: a wild one calls its herd, a tame one warns its owner, from the ground, with a rider or from a shoulder | when it is awake, and a `Shyness` if it also runs from players | Parasaurolophus, Compsognathus, Megaloceros |
+| `Pockets` | The inventory, with fewer slots without a saddle | `slotsWithoutSaddle()` | Compsognathus |
+| `Grasping`, `GrabGoal` | Carrying prey: through the air in claws, in a trunk that throws it, or in the jaws | `grasp()`, with `Claws`, a `Trunk` or `Jaws` | Argentavis; Mammoth; Deinosuchus |
+| `Lunging`, `LungeGoal` | Throwing itself at prey with its jaws, out of the water or on land, and seizing it | `Jaws` in `grasp()` | Deinosuchus |
+| `Drowning`, `DrownGoal` | What happens to prey in the jaws: dragging it into the water, rolling with it, shaking it, letting go or eating it | `DeathRoll` in `Jaws` | Deinosuchus |
+| `RivalGoal` | Two species that fight when they meet, until one gives up | entity type tag `<species>_rivals`, and how close | Spinosaurus, Deinosuchus |
+| `GuardNestGoal` | Warning, and then attacking, whoever stays at its [wild nest](SPAWNING.md#the-family) | none | All, added by `DinosaurEntity` |
+| `BaskGoal`, `ReturnToWaterGoal`, `Shore` | Lying in the sun at the bank, going back into the water, and finding it | how far it goes | Deinosuchus |
+| `Striking`, `BlowGoal` | Blows that hit everything in an area once: arcs of a neck, jaws or a tail in any direction, rings around the feet. `Striking.start` takes whatever reaches a target, and a rider swings to where he looks. The goal is for those that have nothing else, all others call `start` in their own | `blows()`, with damage as a multiple of its attack damage, and `Ticks` if the same animation hits at another moment | Brachiosaurus; Deinosuchus |
+| `Browsing`, `BrowseGoal` | Eating leaves from treetops, and bending the neck for each height. `NeckReach` measures where the mouth gets to | `browse()`, `neckBones()` | Brachiosaurus |
+| `Stations` | Chest, crafting table, furnace and bed on a saddle, and changing seats: what somebody looks at, using, saving and dropping it. `StationAim` is the player's side | `saddleStations()` | Brachiosaurus |
+| `SaddleLayer` | What shines on a saddle, also at night | a picture `<species>_saddle_glow.png` next to its texture, and `saddleEmbers()` for bones that only glow while the furnace burns | Brachiosaurus |
+| `Charging` | Running things over | `Charge` in `load` | Triceratops, Megaloceros stag |
+| `Bleeding` | Wounds that go on bleeding | called in `afterStrike` | Allosaurus, Smilodon |
+| `Flying`, `Diving`, `Stranding` | Air, water, and out of it | `Flight`, `Dive` in `load` | Pteranodon, Argentavis; Spinosaurus, Megalodon, Deinosuchus; Megalodon |
+
+- What the strikes of `Holding` do besides hurting goes into `afterStrike`, with `action()` as `PIN`. A snarl or a jerk in between that does not hurt goes into `onActionTick`.
+- `afterStrike` also runs for what a leap hits but cannot hold, with `action()` as `LAND`.
+- **A new goal that notices somebody from a distance** asks `Noticing.slipsPast` with its own distance. Without that, riding quietly is worth nothing there.
+- **What an animal costs in a herd** is `DinosaurSpecies.herdPoints`: the size of its eggs, or what its `Mammal` says.
+- How fast a target moves is measured by `Quarry`. Players do not report their speed to the server.
+- `isTimid()` is true for whoever runs instead of fighting: newborns, and wild young mammals.
+- How long reaching out takes is up to the length of `seize`. Only the claws always close at 0.40 s, like the jaws in a bite.
+- A species whose paw or claws hurt instead of its head overrides `strikesWith`, and can ask the part for its `bone()`. If they come in lower than its head, it also overrides `placeToStrike` with `placeToStrikeLow`, or it goes for the head or the chest of a giant, ends up right under it and hits nothing. The Mammoth does the same for his tusks.
+- The next small pet for a shoulder: a `Perch`, the animations `shoulder` and `shoulder_call`, and an `AlarmGoal` if it warns. The key, saving, and coming down are all in `Perching`.
+- The next one with a trunk or with hands: a `Trunk` in `grasp()`, the animations `grab`, `hold` and `throw`, and the `GrabGoal` instead of the `HuntGoal`. What hangs there is a passenger without a seat (`Riding.seated`).
+- **The next one that seizes with its jaws,** like the Sarcosuchus: `Jaws` with a `DeathRoll` in `grasp()`, the animations of the Deinosuchus, `LungeGoal` and `DrownGoal`. What it holds is a passenger that `JawsLayer` draws at the skull. A player is really beside the head, in the little box of a swimmer, so his view does not turn with the roll and he never gets into a block.
+- The roll is three actions that `Drowning` puts together at whole turns, never in between. Dragging is no action but the way it swims and walks backwards (`DragCycle`).
+- More seats: one more point in the list of its `Mount`. The first one steers. Who sits where is in `Riding`, and everybody can change to a free one if the animal has `Stations`. Never count passengers to find a rider or a seat, because prey hangs there as well.
+- **The next giant:** `tramples()`, `bellyHeight()`, `newbornSize()`, `neckBones()`, and `"place": "open"` in its spawn rule.
+- Food from the ground is taken with the animation `pick_up`. Whoever has none grazes, or takes its low attack if it eats no plants.
+- **The next saddle with something on it,** like a smithy for the Ankylosaurus: a list of `Station`s, each with its kind, the middle of its box and its size, measured from the joint of the bone of the `Mount`. One chest or one bed is fine as well. A new kind is a line in `Station.Kind`, in `Stations.use` and in `en_us.json`.
+- **Places on a model are mirrored:** in the code its right is +x, in the model files its left.
+- The furnace is vanilla's own (`PortableFurnace`), without a block. It thinks it stands below the world, where setting its block to burning does nothing.
+- Vanilla wakes whoever has no block to sleep in. `LivingEntityMixin` asks `Stations.isInBed`.
+- **Plant eaters among the mammals only open the tip of the mouth.** No shared code turns a jaw, only the animations do. The Mammoth stays under 26 degrees when he trumpets and under 17 otherwise.
+- Baskets that always look full, like those of the Ankylosaurus: list their bones in `saddleLoad()`.
+- The next ambusher, like a Dilophosaurus: a `Hide` with a `Stalk`, the animations `stalk`, `stalk_idle` and `growl`, and a `StalkGoal` right before the goal that attacks openly. `Hiding` knows when it is over: the target is closer than `ambush`, gone, hurts it, or has looked at it for too long. With a `Pounce` the `StalkGoal` also leaps, without one it only gets close.
+- To hide a part of the model until it is back, like wool, set the size of its bones to 0 in `adjust` while `harvesting().isEmpty()`, which clients know as well.
+- **The next species with two looks:** a `Sexes` with two `Look`s. The attributes of the species are those of the bigger one, and factors for its health are at most 1. `parts()` only has the boxes that are really there, so never keep a list of them. Ask `attacks()` and `charging().canCharge()`, which depend on the sex, and never the `species()`.
+- **Fall damage goes on to the rider,** who only stands 3 blocks. Whoever should land softly overrides `causeFallDamage`.
+- Horns or tusks far apart miss whoever stands between them. Give them a bigger `biteMargin` in the `Physique`.
+
+| Test | For |
+|---|---|
+| `HitTest_hold.java` | `Pouncing` and `Holding`: every digit of 22 leaps, nothing by chance. Run it before and after a change and compare |
+| `HitTest_deinosuchus.java` | `Lunging`, `Drowning` and `Hiding` in the water, every way out of the jaws, `RivalGoal`, `GuardNestGoal`. `ONLY` picks cases |
+| `HitTest_scorpion.java` | `Stinging`, `Venom`, `Hiding`, `Victims`, and `Holding` with `SEIZE` |
+| `HitTest_scorpion_things.java` | `Harvesting`, the strong arrow, no taming, the egg, two spawn rules |
+| `HitTest_work_alarm.java` | `Work`, `DigChore` and `AlarmGoal` of a Parasaurolophus: every digit. Run it before and after a change and compare |
+| `HitTest_compsognathus.java` | `Stealing`, `ShyGoal`, `Perching`, `Collecting`, `Pockets` |
+| `HitTest_smilodon.java` | `StalkGoal`, `Hiding` without a burrow, a hold with one bite, `Noticing`, `HandFeeding`, young ones from the spawn rule, herd points |
+| `HitTest_mammoth.java` | `Grasping` with a trunk and everything that ends it, seats, `FellChore`, `TreeBreaker` with logs, wool, `ShieldYoungGoal`. `ONLY` picks single cases |
+| `HitTest_brachiosaurus.java` | `Striking`, `BrowseGoal`, `Stations`, four seats and all ways that end, trampling, hills, giant trees, the cost of four of them. `ONLY` picks single cases |
+| `HitTest_argentavis.java` | `Grasping` with claws |
+| `HitTest_megaloceros.java` | `Sexes`, `Shedding`, `males` in a spawn rule, `RearguardGoal`, `DefendYoungGoal`, `SparGoal`, charge, kick, jump and fall with a rider |
+| `HitTest_reach_food.java` | `ScavengeGoal`: how long every species needs to reach food, as an adult and as a newborn. Run it before and after a change and compare |
+| `HitTest_giant_trip.java` | Walks through plains and savannas until a whole herd of the rare giants has come by itself, and counts everybody. Needs `DINO_LEVEL=normal` |
+| `HitTest_scorpion_desert.java` | Whether wild scorpions find places to appear and to hide. Needs `DINO_LEVEL=normal` |
+| `HitTest_places.java` | For the spawn rules outside caves: how many places around a player fit, and how many of those nobody sees. Needs `DINO_LEVEL=normal` |
+| `HitTest_newcomers.java` | Who comes by itself in swamps, deserts, plains, snowy plains and taigas. Needs `DINO_LEVEL=normal` |
+| `HitTest_blows.java` | The blows of a ridden Deinosuchus: which one for which look, whom it hits |
+| `HitTest_commands.java` | The commands the owner gets to try, as a player, with their answers |
+| `HitTest_cost.java` | What 60 wild dinosaurs around one player cost per tick, and which of our methods the time goes to. Compare two sets of species within one run, the computer can be twice as slow half an hour later |
+| `HitTest_boxes_full.java` | The hitboxes of all adults, to compare two versions, see [BABY_GUIDE.md](BABY_GUIDE.md#checking) |
 
 ## Numbers
 
@@ -50,12 +144,13 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 - What only its hits do, like bleeding or making slow, goes into `afterStrike`. `glow` lets a color region shine, also at night, and `adjust` moves bones on top of every animation, like the plates that make room for the rider of a Stegosaurus.
 - `TailFightGoal` is a `HuntGoal` that does not care which end points at the target, and `WarnOffGoal` warns players before it attacks them.
 - What the key G does is `pounce()` of its class. By default it leaps or uses its claws.
-- A `Pounce` with a width of 0 holds nothing down: it hits, lands and lets go, and needs no `pin` animation.
+- `Attacks.BITES` also makes plant eaters run from it, and a herd that defends itself attacks it (`isScary`: awake, at least adolescent, cannot fly and too big for a shoulder). A meat eater with `Attacks` of its own scares nobody.
+- A species that leaps but has no `hold()` hits, lands and lets go, and needs no `pin` animation.
 - Rooted actions (`isRooted`) stop him, and only the `root` bone moves him then. The others play on top of walking.
 
 ## Traps
 
-- **With a rider, the rider's game moves him, not the server.** The server only gets positions. So `getDeltaMovement` is wrong there: use `moved()`, and smooth it, because positions do not arrive evenly. To change his speed from the server, tell the rider's game, like `Charging` does with an entity event.
+- **With a rider, the rider's game moves him, not the server.** The server only gets positions, a few ticks late on a real server. So `getDeltaMovement` is wrong there: use `moved()`, and smooth it, because positions do not arrive evenly. To change his speed from the server, tell the rider's game, like `Charging` does with an entity event. Whatever has to hit at the right place waits a moment, like the jaws of a ridden lunge (`RIDER_LAG` in `Lunging`). When something misses, print the positions on both sides first.
 - **An action that plays while he moves replaces the bones it uses, it is not added to them.** So its animation needs the whole pose of those bones. Only `groggy`, `stir` and `jump_land` are added.
 - **A rider switches off every goal that uses a flag.** What he has to do with a rider as well, like warning him, needs a goal without flags (`AlarmGoal`).
 - **Vanilla sounds can have something in them that does not fit.** The steps of a ravager jingle, because it wears a harness, so every wild dinosaur sounded like it had a bell. Ravager steps are only for saddled ones, `HOGLIN_STEP` and `POLAR_BEAR_STEP` are clean.
@@ -73,12 +168,25 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 - `Footing` answers whether he can walk somewhere in a straight line, and `hasWall` whether something solid is the reason he cannot. Use them instead of testing blocks yourself.
 - `MoveControl` forgets where to go after every tick. A goal that uses `setWantedPosition` has to call it every tick, also when it only thinks every fifth one. Otherwise he keeps braking and hardly moves.
 - **Vanilla animals stand still when no player is within 32 blocks** (`noActionTime`). Ours are seen from 160, so they looked like statues. `StrollGoal` turns that off. Any other goal made from `RandomStrollGoal` needs the same.
+- **A herd of giants needs more room than others.** Whatever counts in fixed blocks, like the shelter for the young in `PackHunt`, has to grow with `bodyRadius()`.
 - **Never use vanilla's `FollowOwnerGoal` or a plain random stroll for a tame one.** They count from the middle of the body and send everyone to the same spot, so the owner ends up inside of them. Use `FollowGoal` and `StrollGoal`, and `Company` for anything else that brings him near his owner.
 - **The herd needs nothing from a species.** `DinosaurEntity` adds its goals (`HerdTargetGoal`, `HerdGuardGoal`, `HerdHomeGoal`), and `FollowGoal` runs at the `runSpeed` of its `Mount`. What it costs is the size of its eggs. A new goal that attacks somebody has to ask `canAttack`, or a passive herd fights anyway.
 - `FootPlanter` finds four-legged animals by itself: the `finger_middle` bones have to be as low as the toes.
 - **The config changes health and damage.** Damage of a special move is multiplied with `might().damage()`, and whether something is big goes by `might().naturalHealth()`, not by `getMaxHealth()`. Ask `DinoModConfig` only on the server. What a rider's game has to know as well needs to be synced, like `mayBreakTrees()`.
 - **A dead one may still lie there.** `isKnockedOut()` is also true for a [carcass](LOOT.md#how-it-works), so ask `isAlive()` as well before you wake, feed or tame it.
 - `No data fixer registered for ...` in the log is normal.
+
+- **An action fades out in its last 5 ticks.** If another one goes on from its last pose, like `SEIZE` into `PIN`, it has to be in `DinosaurAction.leadsOn`, or it stands up for a moment in between.
+- **`addEffect` changes the effect that is already there** instead of putting a new one in its place. What you got from `getEffect` before is different afterwards, so remember its numbers and not the effect. The second sting counted as the third because of that.
+- **An unloaded chunk does not call `remove`,** only `setRemoved`, which is final. Whatever a dinosaur does to somebody else has to end by itself.
+- **A target can outlast the wish to fight it.** Goals that look for targets ask `canAttack`, `HuntGoal` does not. A goal that sets a target itself asks `canBeSeenAsEnemy()`, not only `isAlive()`, or it goes on after a player who switched to creative mode.
+- **`isOrderedToSit()` is also true** while the owner is up there and nobody steers, or somebody sleeps on it (`Riding.isWaiting`).
+- **Water is only measured around the movement box:** `waterDepth()` is never much more than its height. A flat animal with a deep `swimDepth` needs a higher box than its body, or it never swims.
+- **Measure how fast a swimmer really is** at the surface. A `swimAcceleration` of 0.13 is far too slow for one.
+- What is under the ground must not be hit through it: ask `Hiding.covers`. Its shadow gives it away as well.
+- **Goals are made before the fields of `DinosaurEntity`,** because vanilla's constructor calls `registerGoals`. A goal must not ask for `inventory()` or any other system in its constructor.
+- **Paths end up to 2 blocks short,** which is fine for a giant. Whoever is small has to go on with `DinosaurNavigation.closeIn`, or it never reaches what lies there.
+- **Two entities that move together do not tick in a fixed order.** Whatever sits on a player is drawn where the player is drawn (`getRenderOffset`), or it trembles.
 
 ## Testing
 
@@ -91,6 +199,12 @@ Two scripts in `C:\Users\Axt_e\Documents\Blockbench-models\tools` test without t
 | Shows | Numbers: speeds, damage, distances, who attacks whom | Screenshots in `shots_<loader>`, and how it feels with a real rider's game |
 
 - Test on **both** loaders.
+- A test with `// PATCH` lines has to run with `run_test.py`, which changes its copy for them. `queue_tests.py` runs several tests one after the other, each as soon as no other Gradle runs, also not the owner's game.
+- A new test takes its fake players, `clean()` and `step()` from `HitTest_scorpion.java` or `HitTest_compsognathus.java`. Name temporary copies after yourself, so two agents do not overwrite each other.
+- **Traps of a test:** force the chunks. An animal has no hit boxes and is not known to the others before its first tick, so wait two ticks before you click or hit it. `clean()` leaves items lying. Each case starts where the last one left the random numbers. Whoever flees stops dead at the edge of the ticking chunks, about 175 blocks away, and nothing hurts it there.
+- An animal with `setNoAi` never stands on the ground (`onGround()`). Use `removeAllGoals` when something needs that.
+- **Vary where they start** when a goal depends on places, like who guards the young or who wins a duel. One arrangement hides mistakes.
+- Pictures: wait 40 ticks and more after a teleport of over 60 blocks. The local player is not drawn while the camera is somebody else, so use a fake one.
 - Two agents can test at the same time with `DINO_PORT` set to a port of their own, each in its own folder. The hidden screen is still only for one at a time. **Do not start two builds within 30 seconds:** that damaged Gradle's shared Loom cache once, and then every build says `Failed to remap 1 mods`. Move the folder with the broken mappings in `~/.gradle/caches/fabric-loom/1.21.1` aside, and the next build makes it again.
 - **Work on something big in a branch with its own folder:** `git worktree add -b <name> ../dinomod_<name>`, and `DINO_REPO` set to it. Then nobody waits for the entity classes.
 - **Let two of them fight, many times.** `HitTest_duel.java` lets an Ankylosaurus fight four rounds or more against each of the big ones, and says who won, how often each one hit, and how long he stood around. One round says little. It showed that his armor was worth nothing, and that he sometimes stood still next to his enemy.

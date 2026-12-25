@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -13,11 +14,15 @@ import org.jetbrains.annotations.Nullable;
 /** The wild nest it belongs to, if any. Who else lives there is in {@link WildNest}. On the server only. */
 public final class Nesting {
     private static final int CHECK_INTERVAL = 40;
+    private static final int ANGRY_TICKS = 600;
     private static final String TAG = "Nest";
 
     private final DinosaurEntity dinosaur;
     private @Nullable BlockPos home;
     private @Nullable Player thief;
+    /** Whom it is defending the nest against, and until when. */
+    private @Nullable Player enemy;
+    private int enemyUntil;
 
     Nesting(DinosaurEntity dinosaur) {
         this.dinosaur = dinosaur;
@@ -73,6 +78,16 @@ public final class Nesting {
 
     public void chase(Player thief) {
         this.thief = thief;
+    }
+
+    public void defendAgainst(Player enemy) {
+        this.enemy = enemy;
+        enemyUntil = dinosaur.tickCount + ANGRY_TICKS;
+    }
+
+    /** For those that would not dare to attack anybody otherwise. */
+    boolean defendsAgainst(LivingEntity other) {
+        return other == enemy && dinosaur.tickCount < enemyUntil;
     }
 
     public void forgetThief() {

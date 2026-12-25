@@ -29,7 +29,6 @@ public class HuntGoal extends Goal {
     private static final double DEEPEST_BITE = 2.0;
     /** Blocks per tick under which a target counts as standing still. */
     private static final double STANDING_SPEED = 0.06;
-    private static final double VELOCITY_SMOOTHING = 0.3;
     /** Most ticks of the target's movement to aim ahead. */
     private static final double MAX_LEAD = 15.0;
     /** How long it puts up with being shot by something it cannot reach. */
@@ -48,8 +47,7 @@ public class HuntGoal extends Goal {
     private final float maxBiteHeight;
     private Vec3 ownPosition = Vec3.ZERO;
     private Vec3 ownVelocity = Vec3.ZERO;
-    private Vec3 targetPosition = Vec3.ZERO;
-    private Vec3 targetVelocity = Vec3.ZERO;
+    private final Quarry quarry = new Quarry();
     private boolean clearRun;
     private int helplessTicks;
     private int nextRoar;
@@ -84,8 +82,7 @@ public class HuntGoal extends Goal {
         LivingEntity target = dinosaur.getTarget();
         dinosaur.setAggressive(true);
         ownPosition = dinosaur.position();
-        targetPosition = target.position();
-        targetVelocity = Vec3.ZERO;
+        quarry.start(target);
         helplessTicks = 0;
         nextLook = 0;
         nextPath = 0;
@@ -122,9 +119,7 @@ public class HuntGoal extends Goal {
         if (target == null) {
             return;
         }
-        // Players do not report their speed to the server, so it is measured.
-        targetVelocity = targetVelocity.lerp(target.position().subtract(targetPosition).multiply(1.0, 0.0, 1.0), VELOCITY_SMOOTHING);
-        targetPosition = target.position();
+        quarry.watch(target);
         ownVelocity = dinosaur.position().subtract(ownPosition).multiply(1.0, 0.0, 1.0);
         ownPosition = dinosaur.position();
         dinosaur.getLookControl().setLookAt(target, dinosaur.getHeadRotSpeed(), dinosaur.getMaxHeadXRot());
@@ -155,7 +150,7 @@ public class HuntGoal extends Goal {
      * backing up never gets anywhere.
      */
     private Vec3 placeToBite(LivingEntity target) {
-        Vec3 closest = DinosaurEntity.closestPoint(target, dinosaur.getEyePosition());
+        Vec3 closest = dinosaur.placeToStrike(target);
         if (distance(closest) >= lunge.min()) {
             return closest;
         }
@@ -167,7 +162,7 @@ public class HuntGoal extends Goal {
 
     /** Goes for the target. Runs every tick in which it is free to move. */
     protected void attack(LivingEntity target, Vec3 point) {
-        if (targetVelocity.length() < STANDING_SPEED && distance(point) <= lunge.max()) {
+        if (targetVelocity().length() < STANDING_SPEED && distance(point) <= lunge.max()) {
             corner(target, point);
         } else {
             charge(target, point);
@@ -176,7 +171,7 @@ public class HuntGoal extends Goal {
 
     /** Blocks per tick, level with the ground. */
     protected Vec3 targetVelocity() {
-        return targetVelocity;
+        return quarry.velocity();
     }
 
     /** False once it stands right under the target, or as close as any path leads. */
@@ -211,8 +206,9 @@ public class HuntGoal extends Goal {
         }
     }
 
+    /** Whoever only wants to steal waits for a chance to leap instead. */
     protected boolean canBite() {
-        return !dinosaur.isActing() && dinosaur.tickCount >= nextBite;
+        return !dinosaur.isActing() && dinosaur.tickCount >= nextBite && !dinosaur.stealing().isAfter(dinosaur.getTarget());
     }
 
     /** Runs at the target, or at where it is heading, and snaps at it on the way. */
@@ -220,8 +216,8 @@ public class HuntGoal extends Goal {
         if (canBite() && snapWouldLand(point) && !savesItself(target)) {
             dinosaur.perform(dinosaur.attacks().running());
         }
-        double topSpeed = dinosaur.groundSpeed(speed);
-        Vec3 ahead = target.position().add(targetVelocity.scale(Math.min(target.position().subtract(dinosaur.position()).horizontalDistance() / topSpeed, MAX_LEAD)));
+        double topSpeed = dinosaur.groundSpeed(speed());
+        Vec3 ahead = target.position().add(targetVelocity().scale(Math.min(target.position().subtract(dinosaur.position()).horizontalDistance() / topSpeed, MAX_LEAD)));
         if (dinosaur.tickCount >= nextLook) {
             nextLook = dinosaur.tickCount + LOOK_INTERVAL;
             clearRun = navigation().canWalkStraightTo(ahead);
@@ -233,7 +229,7 @@ public class HuntGoal extends Goal {
         }
         if (dinosaur.tickCount >= nextPath) {
             nextPath = dinosaur.tickCount + REPATH_INTERVAL + dinosaur.getRandom().nextInt(REPATH_VARIATION);
-            navigation().moveTo(target, speed);
+            navigation().moveTo(target, speed());
         }
         if (navigation().isDone()) {
             // Out of reach, like across deep water: let it know what is waiting.
@@ -245,7 +241,12 @@ public class HuntGoal extends Goal {
     /** Full speed until the target is in front of the jaws, then just enough to keep it there. */
     private double pace(Vec3 point) {
         double lead = distance(point) - (snap.min() + snap.max()) / 2.0;
-        return Math.min(speed, dinosaur.speedModifierFor(targetVelocity.length() + Math.max(lead * PACING, -targetVelocity.length() / 2.0)));
+        return Math.min(speed(), dinosaur.speedModifierFor(targetVelocity().length() + Math.max(lead * PACING, -targetVelocity().length() / 2.0)));
+    }
+
+    /** Multiple of its movement speed at which it runs after its target right now. */
+    protected double speed() {
+        return speed;
     }
 
     /** Whether it has something better in mind than snapping at a target it runs after. */
@@ -259,7 +260,7 @@ public class HuntGoal extends Goal {
 
     /** Whether the target will be in front of the jaws when they come down, if both keep moving like now. */
     private boolean snapWouldLand(Vec3 point) {
-        Vec3 gap = point.subtract(dinosaur.position()).add(targetVelocity.subtract(ownVelocity).scale(RUNNING_BITE_DELAY));
+        Vec3 gap = point.subtract(dinosaur.position()).add(targetVelocity().subtract(ownVelocity).scale(RUNNING_BITE_DELAY));
         double distance = gap.horizontalDistance() / dinosaur.getScale();
         double height = gap.y / dinosaur.getScale();
         double facing = gap.multiply(1.0, 0.0, 1.0).normalize().dot(dinosaur.forward());

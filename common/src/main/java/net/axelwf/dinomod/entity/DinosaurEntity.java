@@ -4,6 +4,7 @@ import dev.architectury.registry.menu.MenuRegistry;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.axelwf.dinomod.animation.Animation;
 import net.axelwf.dinomod.animation.AnimationSet;
@@ -97,7 +98,6 @@ import org.joml.Vector3f;
  */
 public abstract class DinosaurEntity extends TamableAnimal implements HasCustomInventoryScreen {
     public static final int INVENTORY_SIZE = 27;
-    /** Bones that share the head turn, from the shoulders up. A spider only has the last one. */
     private static final List<String> NECK_BONES = List.of("neck_lower", "neck_upper", "head");
     private static final EntityDataAccessor<Byte> ACTION = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> KNOCKED_OUT = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
@@ -121,7 +121,31 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private static final EntityDataAccessor<Boolean> CARCASS = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
     /** Whether game rules and config let it break trees. A rider's game moves it, and only the server knows those. */
     private static final EntityDataAccessor<Boolean> MAY_BREAK_TREES = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Whether it lies in wait, see {@link Hiding}. */
+    private static final EntityDataAccessor<Boolean> HIDDEN = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Whether there is nothing to get from it right now, see {@link Harvesting}. */
+    private static final EntityDataAccessor<Boolean> HARVESTED = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Whether there is anything in its inventory, see {@link #saddleLoad}. */
+    private static final EntityDataAccessor<Boolean> PACKED = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Id of the player whose shoulder it sits on, see {@link Perching}. */
+    private static final EntityDataAccessor<Integer> HOST = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.INT);
+    /** What it has in its mouth, see {@link Stealing}. */
+    private static final EntityDataAccessor<ItemStack> LOOT = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<Boolean> FEMALE = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Who sits where, if there is more than one seat, see {@link Riding}. */
+    private static final EntityDataAccessor<CompoundTag> SEATING = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.COMPOUND_TAG);
+    /** Id of the player it holds with its trunk, see {@link Grasping}. */
+    private static final EntityDataAccessor<Integer> CARRIED = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.INT);
+    /** The log it carries home, see {@link Haul}. */
+    private static final EntityDataAccessor<ItemStack> HAUL = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.ITEM_STACK);
+    /** How far what it has shed is grown back, in percent, see {@link Shedding}. */
+    private static final EntityDataAccessor<Byte> SHED = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BYTE);
+    /** How it throws itself at prey: how much further than in the animation, and how many blocks up. See {@link Lunging}. */
+    private static final EntityDataAccessor<Vector3f> AIM = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.VECTOR3);
+    /** How far down its neck bends for leaves, in degrees, see {@link Browsing}. */
+    private static final EntityDataAccessor<Float> BEND = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.FLOAT);
+    /** Whether the furnace on its saddle burns, see {@link Stations}. */
+    private static final EntityDataAccessor<Boolean> SMELTING = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
     private static final String FEMALE_TAG = "Female";
     private static final DinosaurColor[] ALL_COLORS = DinosaurColor.values();
     private static final String COLORS_TAG = "Colors";
@@ -172,9 +196,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** When its feet come down on landing. */
     private static final int TOUCH_DOWN_TICK = 4;
     private static final int CALL_SOUND_TICK = 4;
-    /** When it hoots twice, and when it pulls up a tuft of grass. */
+    /** When it hoots twice. */
     private static final Set<Integer> WARN_SOUND_TICKS = Set.of(6, 15);
-    private static final Set<Integer> GRAZE_SOUND_TICKS = Set.of(31, 53, 75);
+    /** When its mouth shuts around something on the ground, and when it lets go of a log. */
+    private static final int PICK_UP_TICK = 9;
+    private static final int UNLOAD_TICK = 14;
     private static final DinosaurSounds.Sound DEFLECTION = new DinosaurSounds.Sound(SoundEvents.SHIELD_BLOCK, 1.5F, 0.8F);
     /** Share of a full stomach that a new one has at least. */
     private static final float LEAST_FOOD_IN_THE_WILD = 0.4F;
@@ -193,25 +219,39 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private final Matrix4f[] frames;
     private final int seatBone;
     private final List<DinosaurPart> parts;
+    /** Those of them it really has, see {@link Dimorphism}. */
+    private List<DinosaurPart> ownParts;
     /** Only on clients, and only with legs. */
     private final @Nullable FootPlanter footPlanter;
     private final Set<Entity> bitten = new HashSet<>();
     /** Whether it bends down for food. On the server only. */
     private boolean pickingUp;
     private final TreeBreaker trees = new TreeBreaker(this);
+    private final Dimorphism dimorphism;
+    private final Shedding shedding = new Shedding(this);
     private final Growth growth;
     private final Torpor torpor;
     private final Stamina stamina;
     private final Food food;
     private final Taming taming;
+    private final HandFeeding handFeeding;
     private final Work work = new Work(this);
     private final Herding herding = new Herding(this);
     private final Riding riding;
     private final Pouncing pouncing;
+    private final Holding holding = new Holding(this);
+    private final Stinging stinging = new Stinging(this);
+    private final Hiding hiding = new Hiding(this);
+    private final Harvesting harvesting = new Harvesting(this);
+    private final Stealing stealing = new Stealing(this);
+    private final Perching perching = new Perching(this);
+    private final Striking striking = new Striking(this);
+    private final Browsing browsing;
+    private final Stations stations;
     private final Flying flying;
     private final Grasping grasping;
-    /** The feet that carry prey, or null if it does not. */
-    private final int @Nullable [] claws;
+    private final Lunging lunging = new Lunging(this);
+    private final Drowning drowning = new Drowning(this);
     private final Diving diving;
     private final Charging charging;
     private final Stranding stranding = new Stranding(this);
@@ -225,7 +265,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** Its whole body tilts around the joint of this one. */
     private final int tiltBone;
     private final Pack pack;
-    private final SimpleContainer inventory = new SimpleContainer(INVENTORY_SIZE);
+    private final Pockets inventory = new Pockets(INVENTORY_SIZE, this::openSlots);
     private @Nullable AABB partBounds;
     private @Nullable DinosaurPart struckPart;
     private @Nullable LivingEntity threat;
@@ -234,8 +274,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private Vec3 moved = Vec3.ZERO;
     /** The height its feet may climb to out of the water it was in last. */
     private double climbLimit = Double.NEGATIVE_INFINITY;
-    /** From its position to where a rider sits, in blocks. */
-    private final Vector3f seat = new Vector3f();
+    /** From its position to where each rider sits, in blocks. */
+    private final List<Vector3f> seats;
     private float partScale = 1.0F;
     private float partsGrown = 1.0F;
     private boolean partsLying;
@@ -246,18 +286,22 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     protected DinosaurEntity(EntityType<? extends DinosaurEntity> type, Level level, DinosaurSpecies species) {
         super(type, level);
         this.species = species;
-        this.animator = new DinosaurAnimator(species.animations(), NECK_BONES.stream().filter(species.skeleton()::has).mapToInt(species.skeleton()::index).toArray(),
+        this.animator = new DinosaurAnimator(species.animations(), neckBones().stream().filter(species.skeleton()::has).mapToInt(species.skeleton()::index).toArray(),
             species.walkStride(), species.runStride(), species.charge() == null ? 0.0F : species.charge().stride(), species.swimStride(), species.dive() == null ? 0.0F : species.dive().stride(),
-            species.flight() == null ? 0.0F : species.flight().motion().speed() / TICKS_PER_SECOND);
+            species.flight() == null ? 0.0F : species.flight().motion().speed() / TICKS_PER_SECOND, hide() == null || hide().stalk() == null ? 0.0F : hide().stalk().stride(),
+            hide() == null || hide().lurk() == null ? 0.0F : hide().lurk().stride());
+        this.dimorphism = new Dimorphism(this, species);
         this.growth = new Growth(this, species.growthMinutes());
         this.torpor = new Torpor(this, species.maxTorpor());
         this.stamina = new Stamina(this, species.maxStamina());
+        this.browsing = new Browsing(this, browse());
+        this.stations = new Stations(this, saddleStations());
         this.food = new Food(this, species.maxFood(), species.diet());
         this.taming = new Taming(this, species.diet());
+        this.handFeeding = new HandFeeding(this, species.mammal());
         this.pouncing = new Pouncing(this, species.pounce());
         this.flying = new Flying(this, species.flight());
-        this.grasping = new Grasping(this, species.flight());
-        this.claws = species.flight() == null || species.flight().grasp() == null ? null : new int[] {species.skeleton().index("left_foot"), species.skeleton().index("right_foot")};
+        this.grasping = new Grasping(this, grasp());
         this.diving = new Diving(this, species.dive());
         this.charging = new Charging(this, species.charge());
         this.pack = new Pack(this, species.social());
@@ -270,13 +314,17 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         this.seatBone = species.skeleton().index(species.mount().bone());
         this.tiltBone = species.dive() == null ? seatBone : species.skeleton().index("body");
         this.riding = new Riding(this, species.mount(), frames[seatBone]);
+        this.seats = species.mount().seats().stream().map(place -> new Vector3f()).toList();
         this.footPlanter = level.isClientSide && species.hasLegs() ? new FootPlanter(species.skeleton(), species.physique().footReach()) : null;
         this.moveControl = new DinosaurMoveControl(this);
         this.parts = species.hitboxes().boxes().stream()
             .map(box -> new DinosaurPart(this, box.region(), box.bone(), dimensions(box.standing()), dimensions(box.lying()), dimensions(box.free().size())))
             .toList();
+        this.ownParts = parts;
+        reshape();
         // Reserves consecutive ids, so client and server agree on the parts' ids without sending them.
         setId(EntityAccessor.dinomod$entityCounter().getAndAdd(parts.size() + 1) + 1);
+        inventory.addListener(container -> entityData.set(PACKED, !container.isEmpty()));
         if (!level.isClientSide) {
             targetSelector.addGoal(0, new HerdTargetGoal(this));
             targetSelector.addGoal(HERD_PRIORITY, new HerdGuardGoal(this));
@@ -308,6 +356,18 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         builder.define(FEMALE, false);
         builder.define(CARCASS, false);
         builder.define(MAY_BREAK_TREES, false);
+        builder.define(HIDDEN, false);
+        builder.define(HARVESTED, false);
+        builder.define(PACKED, false);
+        builder.define(HOST, Perching.NOBODY);
+        builder.define(LOOT, ItemStack.EMPTY);
+        builder.define(SEATING, new CompoundTag());
+        builder.define(CARRIED, Grasping.NOBODY);
+        builder.define(HAUL, ItemStack.EMPTY);
+        builder.define(SHED, (byte) 100);
+        builder.define(AIM, new Vector3f());
+        builder.define(BEND, 0.0F);
+        builder.define(SMELTING, false);
     }
 
     @Override
@@ -316,7 +376,10 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         if (ACTION.equals(key)) {
             actionYaw = yBodyRot;
             animator.play(action());
-        } else if (KNOCKED_OUT.equals(key)) {
+            if (firstTick && action() == DinosaurAction.BURIED) {
+                animator.settle();
+            }
+        } else if (KNOCKED_OUT.equals(key) || HIDDEN.equals(key)) {
             refreshDimensions();
         } else if (DIVING.equals(key)) {
             // The box under water is a different one.
@@ -329,10 +392,26 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             }
         } else if (CHARGING.equals(key) && isCharging()) {
             charging.begin();
+        } else if (FEMALE.equals(key) || SHED.equals(key)) {
+            reshape();
         } else if (GROWN.equals(key)) {
-            proportions.setGrown(grownShare());
+            reshape();
             flying.setPace(growth.pace());
             diving.setPace(growth.pace());
+        } else if (HOST.equals(key)) {
+            perching.changed();
+        } else if (SEATING.equals(key)) {
+            riding.seatingChanged(entityData.get(SEATING));
+        }
+    }
+
+    /** Something about the size of its bones has changed. */
+    private void reshape() {
+        proportions.set(grownShare(), dimorphism.shape());
+        if (dimorphism.isVisible()) {
+            ownParts = parts.stream().filter(part -> boneSize(part.bone()) > 0.0F).toList();
+            // The boxes follow in the next tick.
+            partScale = 0.0F;
         }
     }
 
@@ -340,10 +419,12 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         growth.save(tag);
+        shedding.save(tag);
         torpor.save(tag);
         stamina.save(tag);
         food.save(tag);
         taming.save(tag);
+        handFeeding.save(tag);
         work.save(tag);
         herding.save(tag);
         riding.save(tag);
@@ -353,6 +434,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         visit.save(tag);
         nesting.save(tag);
         breeding.save(tag);
+        hiding.save(tag);
+        harvesting.save(tag);
+        stealing.save(tag);
+        perching.save(tag);
+        stations.save(tag);
         saveColors(tag);
         tag.putBoolean(FEMALE_TAG, isFemale());
         ContainerHelper.saveAllItems(tag, inventory.getItems(), registryAccess());
@@ -361,11 +447,15 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        // Those from before there were females get one or the other for good.
+        entityData.set(FEMALE, tag.contains(FEMALE_TAG) ? tag.getBoolean(FEMALE_TAG) : (getUUID().getLeastSignificantBits() & 1L) == 0L);
         growth.load(tag);
+        shedding.load(tag);
         torpor.load(tag);
         stamina.load(tag);
         food.load(tag);
         taming.load(tag);
+        handFeeding.load(tag);
         work.load(tag);
         herding.load(tag);
         riding.load(tag);
@@ -375,10 +465,14 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         visit.load(tag);
         nesting.load(tag);
         breeding.load(tag);
+        hiding.load(tag);
+        harvesting.load(tag);
+        stealing.load(tag);
+        perching.load(tag);
+        stations.load(tag);
         loadColors(tag);
-        // Those from before there were females get one or the other for good.
-        setFemale(tag.contains(FEMALE_TAG) ? tag.getBoolean(FEMALE_TAG) : (getUUID().getLeastSignificantBits() & 1L) == 0L);
         ContainerHelper.loadAllItems(tag, inventory.getItems(), registryAccess());
+        inventory.setChanged();
     }
 
     @Override
@@ -390,7 +484,13 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     }
 
     public List<DinosaurPart> parts() {
-        return parts;
+        return ownParts;
+    }
+
+    /** The part with this id, or null. */
+    public @Nullable DinosaurPart part(int id) {
+        int index = id - getId() - 1;
+        return index >= 0 && index < parts.size() ? parts.get(index) : null;
     }
 
     /** Box around all parts. */
@@ -401,7 +501,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** Whether any part of the body reaches into the area. */
     public boolean touches(AABB area) {
         if (partBounds().intersects(area)) {
-            for (DinosaurPart part : parts) {
+            for (DinosaurPart part : ownParts) {
                 if (part.getBoundingBox().intersects(area)) {
                     return true;
                 }
@@ -429,12 +529,25 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return new Vec3(Mth.clamp(from.x, box.minX, box.maxX), Mth.clamp(from.y, box.minY, box.maxY), Mth.clamp(from.z, box.minZ, box.maxZ));
     }
 
-    private DinosaurPart closestPart(Vec3 from) {
-        DinosaurPart closest = parts.getFirst();
+    /**
+     * The same for an attack that comes in low: without what is higher than that, like the chest of a giant, and without head and tail, which
+     * are somewhere else a moment later.
+     */
+    Vec3 closestPointBelow(Vec3 from) {
+        return closestPoint(closestPart(from, part -> (part.region() == HitRegion.BODY || part.region() == HitRegion.LEG)
+            && part.getBoundingBox().minY <= from.y).getBoundingBox(), from);
+    }
+
+    DinosaurPart closestPart(Vec3 from) {
+        return closestPart(from, part -> true);
+    }
+
+    private DinosaurPart closestPart(Vec3 from, Predicate<DinosaurPart> wanted) {
+        DinosaurPart closest = ownParts.getFirst();
         double distance = Double.POSITIVE_INFINITY;
-        for (DinosaurPart part : parts) {
+        for (DinosaurPart part : ownParts) {
             double partDistance = part.getBoundingBox().distanceToSqr(from);
-            if (partDistance < distance) {
+            if (partDistance < distance && wanted.test(part)) {
                 distance = partDistance;
                 closest = part;
             }
@@ -467,7 +580,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     /** The same at any age. */
     public boolean animate(DinosaurAction action) {
-        if (isActing() && !action().isIdle() || isKnockedOut() || !isAlive() || action.isRooted() && !hasHold() || !species.animations().has(action.animation())) {
+        if (isActing() && !action().isIdle() || isKnockedOut() || !isAlive() || action.isRooted() && !hasHold() && !(isDiving() && action.worksUnderWater()) || !species.animations().has(action.animation())) {
             return false;
         }
         start(action);
@@ -491,9 +604,27 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return bitten.contains(target);
     }
 
-    /** Bends down to something on the ground. It moves like for a bite or for grazing, but hurts nobody. Works like {@link #animate}. */
+    /** Whether the current action has already hit anybody. */
+    boolean hasStruck() {
+        return !bitten.isEmpty();
+    }
+
+    void setStruck(Entity target) {
+        bitten.add(target);
+    }
+
+    /** Bends down to something on the ground. Without an animation for that it moves like for a bite or for grazing, but hurts nobody. Works like {@link #animate}. */
     public boolean pickUp() {
-        pickingUp = animate(species.diet().grazes() ? DinosaurAction.GRAZE : attacks().low());
+        pickingUp = animate(species.animations().has(DinosaurAction.PICK_UP.animation()) ? DinosaurAction.PICK_UP : species.diet().grazes() ? grazing() : attacks().low());
+        return pickingUp;
+    }
+
+    /** The same to lay something down. */
+    public boolean layDown() {
+        if (haul().isEmpty()) {
+            return pickUp();
+        }
+        pickingUp = animate(DinosaurAction.UNLOAD);
         return pickingUp;
     }
 
@@ -501,9 +632,14 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return pickingUp && isActing();
     }
 
-    /** Whether its mouth takes something from the ground in this tick. */
+    /** Whether its mouth takes something from the ground in this tick, or lays it down. */
     public boolean isMouthDown() {
-        return action() == DinosaurAction.GRAZE ? GRAZE_SOUND_TICKS.contains(actionTicks()) : actionTicks() == action().lastBiteTick();
+        return switch (action()) {
+            case GRAZE, GRAZE_LOW -> action().chewTicks().contains(actionTicks());
+            case PICK_UP -> actionTicks() == PICK_UP_TICK;
+            case UNLOAD -> actionTicks() == UNLOAD_TICK;
+            default -> actionTicks() == action().lastBiteTick();
+        };
     }
 
     /** Stops an action that can be interrupted. */
@@ -517,6 +653,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return growth;
     }
 
+    /** What it has of an adult's size when it hatches. Less than usual for giants, or their babies would be bigger than their eggs and everybody else. */
+    protected float newbornSize() {
+        return 0.25F;
+    }
+
     float grownShare() {
         return entityData.get(GROWN);
     }
@@ -525,7 +666,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         entityData.set(GROWN, share);
     }
 
-    /** Size of a bone compared to the same one of an adult at the same scale. */
+    /** Size of a bone compared to the one of the model at the same scale. 0 for what this one does not have. */
     public float boneSize(int bone) {
         return proportions.size(bone);
     }
@@ -563,6 +704,22 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return child;
     }
 
+    public Dimorphism dimorphism() {
+        return dimorphism;
+    }
+
+    public Shedding shedding() {
+        return shedding;
+    }
+
+    float shedShare() {
+        return entityData.get(SHED) / 100.0F;
+    }
+
+    void syncShed(float share) {
+        entityData.set(SHED, (byte) Mth.floor(share * 100.0F));
+    }
+
     public Torpor torpor() {
         return torpor;
     }
@@ -598,16 +755,214 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     }
 
     public Attacks attacks() {
-        return species.attacks();
+        return dimorphism.attacks(species.attacks());
     }
 
-    /** Whether plant eaters run from it: it eats meat, is awake and old enough, and too big to fly. */
+    /** Whether plant eaters run from it: it eats meat, is awake and old enough, too big to fly, and too big for a shoulder. */
     public boolean isScary() {
-        return species.attacks() == Attacks.BITES && !flying.canFly() && !isKnockedOut() && isAlive() && growth.hasReached(GrowthStage.ADOLESCENT);
+        return species.attacks() == Attacks.BITES && perch() == null && !flying.canFly() && !isKnockedOut() && isAlive() && growth.hasReached(GrowthStage.ADOLESCENT);
+    }
+
+    /** From how far away wild ones notice it, its rider, and its owner next to it while they walk, compared to anybody else. See {@link Noticing}. */
+    public float quietness() {
+        return 1.0F;
     }
 
     public Pouncing pouncing() {
         return pouncing;
+    }
+
+    /** How it holds prey, or null if it does not. Like the next three, for species that can. */
+    public @Nullable Hold hold() {
+        return null;
+    }
+
+    public Holding holding() {
+        return holding;
+    }
+
+    public @Nullable Sting sting() {
+        return null;
+    }
+
+    public Stinging stinging() {
+        return stinging;
+    }
+
+    public @Nullable Hide hide() {
+        return null;
+    }
+
+    public Hiding hiding() {
+        return hiding;
+    }
+
+    boolean isHidden() {
+        return entityData.get(HIDDEN);
+    }
+
+    void setHidden(boolean hidden) {
+        entityData.set(HIDDEN, hidden);
+    }
+
+    public @Nullable Harvest harvest() {
+        return null;
+    }
+
+    public Harvesting harvesting() {
+        return harvesting;
+    }
+
+    /** What it can pick up and carry, or null. */
+    public @Nullable Grasp grasp() {
+        return null;
+    }
+
+    public Lunging lunging() {
+        return lunging;
+    }
+
+    public Drowning drowning() {
+        return drowning;
+    }
+
+    Vector3f aim() {
+        return entityData.get(AIM);
+    }
+
+    void setAim(Vector3f aim) {
+        entityData.set(AIM, aim);
+    }
+
+    int carried() {
+        return entityData.get(CARRIED);
+    }
+
+    void setCarried(int player) {
+        entityData.set(CARRIED, player);
+    }
+
+    void setSeating(CompoundTag seating) {
+        entityData.set(SEATING, seating);
+    }
+
+    float bend() {
+        return entityData.get(BEND);
+    }
+
+    void setBend(float degrees) {
+        entityData.set(BEND, degrees);
+    }
+
+    boolean isSmelting() {
+        return entityData.get(SMELTING);
+    }
+
+    void setSmelting(boolean smelting) {
+        entityData.set(SMELTING, smelting);
+    }
+
+    /** The log it carries home from work, or nothing. Known on every side. */
+    public ItemStack haul() {
+        return entityData.get(HAUL);
+    }
+
+    void setHaul(ItemStack log) {
+        entityData.set(HAUL, log);
+    }
+
+    boolean isHarvested() {
+        return entityData.get(HARVESTED);
+    }
+
+    void setHarvested(boolean harvested) {
+        entityData.set(HARVESTED, harvested);
+    }
+
+    /** How it steals from players, or null if it does not. */
+    public @Nullable Steal steal() {
+        return null;
+    }
+
+    public Stealing stealing() {
+        return stealing;
+    }
+
+    ItemStack loot() {
+        return entityData.get(LOOT);
+    }
+
+    void setLoot(ItemStack loot) {
+        entityData.set(LOOT, loot);
+    }
+
+    /** How it sits on the shoulder of its owner, or null if it does not. */
+    public @Nullable Perch perch() {
+        return null;
+    }
+
+    public Perching perching() {
+        return perching;
+    }
+
+    int host() {
+        return entityData.get(HOST);
+    }
+
+    void setHost(int player) {
+        entityData.set(HOST, player);
+        updateControlFlags();
+    }
+
+    /** Attacks that hit everything in an area, next to its bites or instead of them. Its rider has them as well. By itself it needs a goal that uses them, like {@link net.axelwf.dinomod.entity.ai.BlowGoal}. */
+    public List<Blow> blows() {
+        return List.of();
+    }
+
+    public Striking striking() {
+        return striking;
+    }
+
+    /** How it eats leaves out of treetops, or null if it does not. Then it needs a {@link net.axelwf.dinomod.entity.ai.BrowseGoal}. */
+    public @Nullable Browse browse() {
+        return null;
+    }
+
+    public Browsing browsing() {
+        return browsing;
+    }
+
+    /** What there is on its saddle for those who sit on it. */
+    protected List<Station> saddleStations() {
+        return List.of();
+    }
+
+    public Stations stations() {
+        return stations;
+    }
+
+    /** The biggest tree, in logs, that it walks down all the time without noticing it. Bigger ones then stop it for good. 0 is for everybody who only runs through trees. */
+    public int tramples() {
+        return 0;
+    }
+
+    /** How tall somebody may be to walk around between its legs without being pushed, in blocks at scale 1. */
+    protected float bellyHeight() {
+        return 0.0F;
+    }
+
+    /** Bones that share the head turn, from the shoulders up. A spider only has the last one. */
+    protected List<String> neckBones() {
+        return NECK_BONES;
+    }
+
+    /** Its animation for eating from the ground. */
+    public DinosaurAction grazing() {
+        return species.animations().has(DinosaurAction.GRAZE_LOW.animation()) ? DinosaurAction.GRAZE_LOW : DinosaurAction.GRAZE;
+    }
+
+    DinosaurSpecies species() {
+        return species;
     }
 
     /** What its rider's key for the special attack does: it leaps to where the rider looks, or uses its claws in the air. */
@@ -631,11 +986,6 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     public Grasping grasping() {
         return grasping;
-    }
-
-    /** Between its feet. */
-    Vec3 claws() {
-        return joint(claws[0]).lerp(joint(claws[1]), 0.5);
     }
 
     public Diving diving() {
@@ -695,7 +1045,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return moved;
     }
 
-    /** Whatever it holds down. */
+    /** Whatever it holds, see {@link Holding}. */
     @Nullable LivingEntity prey() {
         return isHoldingPrey() && level().getEntity(entityData.get(PREY)) instanceof LivingEntity prey ? prey : null;
     }
@@ -727,8 +1077,14 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return entityData.get(FEMALE);
     }
 
+    /** It stays as hurt as it was. */
     public void setFemale(boolean female) {
+        float health = getHealth() / getMaxHealth();
         entityData.set(FEMALE, female);
+        if (dimorphism.isVisible()) {
+            dimorphism.apply();
+            setHealth(health * getMaxHealth());
+        }
     }
 
     /** Gives it a coat like one from the wild. */
@@ -770,6 +1126,15 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return taming;
     }
 
+    public HandFeeding handFeeding() {
+        return handFeeding;
+    }
+
+    /** Whether it runs instead of fighting: newborns, and wild ones that can still be won over by hand. */
+    public boolean isTimid() {
+        return !growth.hasReached(GrowthStage.JUVENILE) || handFeeding.isPossible();
+    }
+
     public Work work() {
         return work;
     }
@@ -792,16 +1157,55 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return inventory;
     }
 
-    /** Anyone can tend to a wild dinosaur that is out. A tame one only lets its owner. */
+    /** How many slots of its inventory can be used right now. */
+    public int openSlots() {
+        return isSaddled() ? INVENTORY_SIZE : slotsWithoutSaddle();
+    }
+
+    /** For species that need their saddle to carry more. */
+    protected int slotsWithoutSaddle() {
+        return INVENTORY_SIZE;
+    }
+
+    /** Parts of its saddle that only show while there is something in its inventory. */
+    public List<String> saddleLoad() {
+        return List.of();
+    }
+
+    /** Parts of its saddle that only glow while the furnace on it burns. Whatever else glows on it always does. */
+    public List<String> saddleEmbers() {
+        return List.of();
+    }
+
+    /** Whether there is. Known on every side. */
+    public boolean isPacked() {
+        return entityData.get(PACKED);
+    }
+
+    /** Only its owner, or anyone who tames it by feeding it while it is out. */
     public boolean canUseInventory(Player player) {
+        return canTend(player) && (isTame() || taming.isPossible());
+    }
+
+    /** Anyone can tend to a wild dinosaur that is out. A tame one only lets its owner. */
+    private boolean canTend(Player player) {
         return isAlive() && (isTame() ? isOwnedBy(player) : isLyingDown())
             && closestPoint(player.getEyePosition()).closerThan(player.getEyePosition(), INVENTORY_REACH);
     }
 
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (!canUseInventory(player)) {
-            return InteractionResult.PASS;
+        if (handFeeding.offer(player, player.getItemInHand(hand))) {
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
+        if (!canTend(player)) {
+            if (!riding.invites(player) || player.isSecondaryUseActive()) {
+                return InteractionResult.PASS;
+            }
+            if (!level().isClientSide) {
+                player.startRiding(this);
+            }
+            return InteractionResult.sidedSuccess(level().isClientSide);
         }
         if (!level().isClientSide) {
             ItemStack stack = player.getItemInHand(hand);
@@ -809,9 +1213,13 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
                 taming.tendedBy(player);
                 forceFeed(stack.copyWithCount(1));
                 stack.consume(1, player);
+            } else if (!canUseInventory(player)) {
+                player.displayClientMessage(Component.translatable("taming.dinomod." + (species.mammal() == null ? "only_eggs" : "only_by_hand"), getName()), true);
+            } else if (!isKnockedOut() && !player.isSecondaryUseActive() && harvesting.use(player, hand)) {
+                return InteractionResult.CONSUME;
             } else if (isKnockedOut() || player.isSecondaryUseActive()) {
                 openCustomInventoryScreen(player);
-            } else if (isSaddled() && riding.canCarry()) {
+            } else if (isSaddled() && riding.isRideable() && riding.canCarry()) {
                 player.startRiding(this);
             } else if (riding.fits(stack) && !riding.canCarry()) {
                 player.displayClientMessage(Component.translatable("riding.dinomod.too_young", getName()), true);
@@ -835,7 +1243,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     /** Switches between waiting here and following its owner. */
     public void toggleStaying(Player player) {
-        setOrderedToSit(!isOrderedToSit());
+        setOrderedToSit(!super.isOrderedToSit());
         getNavigation().stop();
         player.displayClientMessage(Component.translatable("taming.dinomod." + (isOrderedToSit() ? "stay" : "follow"), getName()), true);
     }
@@ -852,13 +1260,26 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         entityData.set(SADDLED, saddled);
         if (!saddled) {
             ejectPassengers();
+            inventory.close(this::spawnAtLocation);
+            stations.drop();
         }
     }
 
     @Override
     public @Nullable LivingEntity getControllingPassenger() {
         // Vanilla would let whatever else it carries steer it.
-        return isSaddled() && getFirstPassenger() instanceof Player rider ? rider : null;
+        return isSaddled() ? riding.driver() : null;
+    }
+
+    @Override
+    protected boolean canAddPassenger(Entity passenger) {
+        return riding.hasSeatFor(passenger);
+    }
+
+    /** Vanilla lets whatever a player rides leave the world with him. Not when he is only a guest, or in a trunk. */
+    @Override
+    public boolean hasExactlyOnePlayerPassenger() {
+        return riding.rider() != null && super.hasExactlyOnePlayerPassenger();
     }
 
     @Override
@@ -867,16 +1288,27 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         if (grasping.holds(passenger)) {
             return;
         }
-        riding.control().reset();
-        charging.setWanted(false);
+        if (!level().isClientSide) {
+            riding.seated(passenger);
+        }
         diving.setCarrying(passenger, true);
         updateSeat();
-        if (!level().isClientSide) {
-            setTarget(null);
-            getNavigation().stop();
-            ((DinosaurMoveControl) moveControl).halt();
-            updateControlFlags();
+        if (riding.rider() != null && riding.rider() != passenger) {
+            // Only a guest, who changes nothing.
+            return;
         }
+        riding.control().reset();
+        charging.setWanted(false);
+        if (!level().isClientSide) {
+            driverChanged();
+        }
+    }
+
+    /** Runs on the server. */
+    void driverChanged() {
+        setTarget(null);
+        halt();
+        updateControlFlags();
     }
 
     @Override
@@ -885,15 +1317,21 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         if (grasping.holds(passenger)) {
             return;
         }
-        charging.setWanted(false);
         diving.setCarrying(passenger, false);
+        if (!level().isClientSide) {
+            stations.wake(passenger);
+            riding.left(passenger);
+        }
+        if (riding.rider() == null) {
+            charging.setWanted(false);
+        }
     }
 
-    /** With a rider it has no will of its own. */
+    /** With a rider or on a shoulder it has no will of its own. */
     @Override
     protected void updateControlFlags() {
         super.updateControlFlags();
-        boolean free = riding.rider() == null;
+        boolean free = riding.rider() == null && !perching.isActive();
         targetSelector.setControlFlag(Goal.Flag.TARGET, free);
         if (!free) {
             goalSelector.setControlFlag(Goal.Flag.MOVE, false);
@@ -973,11 +1411,17 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             move.accept(passenger, place.x, place.y, place.z);
             return;
         }
+        if (stations.isInBed(passenger)) {
+            Vec3 bed = stations.bed();
+            move.accept(passenger, bed.x, bed.y, bed.z);
+            return;
+        }
         Vec3 bottom = passenger.getVehicleAttachmentPoint(this);
+        Vector3f seat = seats.get(riding.seat(passenger));
         move.accept(passenger, getX() + seat.x - bottom.x, getY() + seat.y - bottom.y, getZ() + seat.z - bottom.z);
     }
 
-    /** Finds the seat in the current pose. Reuses the pose of the hitboxes, which is filled again every tick. */
+    /** Finds the seats in the current pose. Reuses the pose of the hitboxes, which is filled again every tick. */
     private void updateSeat() {
         if (level().isClientSide) {
             // What the player sees also has its feet on the ground, which moves the body.
@@ -985,7 +1429,9 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             species.skeleton().apply(pose, frames);
         }
         riding.lean(frames[seatBone]);
-        frames[seatBone].transformPosition(species.mount().seat(), seat).mul(getScale() * BLOCKS_PER_PIXEL).rotateY(modelFacing());
+        for (int i = 0; i < seats.size(); i++) {
+            frames[seatBone].transformPosition(species.mount().seats().get(i), seats.get(i)).mul(getScale() * BLOCKS_PER_PIXEL).rotateY(modelFacing());
+        }
     }
 
     @Override
@@ -1020,9 +1466,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     @Override
     protected void dropEquipment() {
         super.dropEquipment();
+        stealing.drop();
         work.leave();
         herding.leave();
         inventory.removeAllItems().forEach(this::spawnAtLocation);
+        stations.drop();
         riding.saddle().removeAllItems().forEach(this::spawnAtLocation);
     }
 
@@ -1079,6 +1527,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** Whether it came by itself and will leave again. */
     public Visit visit() {
         return visit;
+    }
+
+    /** Whether its whole family goes after a thief, instead of only the parents. */
+    public boolean huntsThievesTogether() {
+        return false;
     }
 
     /** The wild nest it belongs to. */
@@ -1174,10 +1627,14 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return threat;
     }
 
-    /** Suddenly stands somewhere else. */
-    public void appearAt(Vec3 place) {
+    void halt() {
         getNavigation().stop();
         ((DinosaurMoveControl) moveControl).halt();
+    }
+
+    /** Suddenly stands somewhere else. */
+    public void appearAt(Vec3 place) {
+        halt();
         teleportTo(place.x, place.y, place.z);
         setDeltaMovement(Vec3.ZERO);
         // It did not walk there.
@@ -1186,11 +1643,14 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     @Override
     public boolean canAttack(LivingEntity target) {
-        return threat == null && growth.hasReached(GrowthStage.JUVENILE) && herding.allows(target) && super.canAttack(target);
+        return threat == null && !isTimid() && herding.allows(target) && hiding.notices(target) && super.canAttack(target);
     }
 
     void passOut() {
         boolean falling = isAirborne();
+        hiding.end();
+        perching.end();
+        stealing.drop();
         ejectPassengers();
         calmDown();
         setTarget(null);
@@ -1247,21 +1707,43 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     @Override
     public boolean isPushable() {
-        return !isKnockedOut() && action() != DinosaurAction.PIN && super.isPushable();
+        return !isKnockedOut() && !isFixed() && super.isPushable();
+    }
+
+    /** Whether nothing moves it: it holds something, lies under the ground, or sits on a shoulder. */
+    private boolean isFixed() {
+        return holding.isActive() || hiding.isBuried() || perching.isActive();
     }
 
     /** While it holds something down, it stands over it without shoving it away. */
     @Override
     protected void doPush(Entity other) {
-        if (action() != DinosaurAction.PIN) {
+        if (!isFixed() && !stepsOver(other)) {
             super.doPush(other);
         }
+    }
+
+    @Override
+    public void push(Entity other) {
+        if (!stepsOver(other)) {
+            super.push(other);
+        }
+    }
+
+    private boolean stepsOver(Entity other) {
+        return bellyHeight() > 0.0F && !isLyingDown() && other.getBbHeight() <= bellyHeight() * getScale();
+    }
+
+    /** Waits as well while somebody is up there who does not want to go anywhere, see {@link Riding#isWaiting}. */
+    @Override
+    public boolean isOrderedToSit() {
+        return super.isOrderedToSit() || riding.isWaiting();
     }
 
     /** Hits do not stop it in the middle of a leap, or lift it off what it holds down. */
     @Override
     public void knockback(double strength, double x, double z) {
-        if (action() != DinosaurAction.POUNCE && action() != DinosaurAction.PIN && !isCarcass()) {
+        if (action() != DinosaurAction.POUNCE && !isFixed() && !isCarcass()) {
             super.knockback(strength, x, z);
         }
     }
@@ -1269,6 +1751,9 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     @Override
     protected EntityDimensions getDefaultDimensions(net.minecraft.world.entity.Pose pose) {
         EntityDimensions standing = super.getDefaultDimensions(pose);
+        if (hiding.isBuried()) {
+            return EntityDimensions.scalable(standing.width(), hide().burrow().height());
+        }
         return isKnockedOut() ? EntityDimensions.scalable(standing.width(), physique().lyingHeight()).withEyeHeight(physique().lyingHeight() / 2.0F) : standing;
     }
 
@@ -1346,7 +1831,12 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     /** What to pass to {@code setSpeed} to go on swimming at the surface as fast as now. */
     public float swimmingPace() {
-        return (float) Math.sqrt(moved.horizontalDistance() * WATER_DRAG / physique().swimAcceleration());
+        return swimmingPace(moved.horizontalDistance());
+    }
+
+    /** The same for this many blocks per tick. */
+    public float swimmingPace(double speed) {
+        return (float) Math.sqrt(speed * WATER_DRAG / physique().swimAcceleration());
     }
 
     /** Under water the legs are folded away, so its box starts at the belly. */
@@ -1424,16 +1914,20 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     @Override
     public void tick() {
         super.tick();
+        perching.follow();
         // With a rider the server gets the new position before the tick, so its own old position is already the new one.
         moved = lastPosition == null ? Vec3.ZERO : position().subtract(lastPosition);
         lastPosition = position();
         boolean afloat = isAfloat();
         float distance = coveredDistance(moved, afloat) / getScale();
-        animator.tickAir((float) moved.y, onGround() || isInWater(), (float) jumpSpeed());
-        animator.tickWater(distance, afloat, afloat && horizontalCollision, diving.submersion());
-        animator.tick(afloat ? 0.0F : distance / legSize(), isCharging(), isKnockedOut(), isAlive(), torporShare(), stranding.breath());
+        animator.tickAir((float) moved.y, onGround() || isInWater() || perching.isActive(), (float) jumpSpeed());
+        animator.tickWater(distance, afloat, afloat && horizontalCollision, diving.submersion(), hiding.isStalking());
+        animator.tick(afloat ? 0.0F : distance / legSize(), isCharging(), hiding.isStalking(), isKnockedOut(), isAlive(), torporShare(), stranding.breath());
         turnWithAction();
-        animator.tickCarrying(grasping.prey() != null);
+        animator.tickCarrying(grasping.prey() != null ? grasping.pose() : !loot().isEmpty() ? "carry" : !haul().isEmpty() ? "haul" : null);
+        animator.tickDragging(drowning.cycle(distance, afloat), drowning.isDragging(distance));
+        grasping.tickBite();
+        animator.tickPerched(perching.isActive());
         animator.tickFlight((float) moved.length() / growth.pace(), (float) moved.y / growth.pace(), isAirborne());
         attitude.tick(moved, Mth.wrapDegrees(yBodyRot - yBodyRotO), isFree());
         updateParts();
@@ -1457,11 +1951,13 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             }
         } else {
             growth.tick();
+            shedding.tick();
             might.tick();
             visit.tick();
             nesting.tick();
             torpor.tick();
             taming.tick();
+            handFeeding.tick();
             food.tick();
             work.tick();
             herding.tick();
@@ -1471,11 +1967,20 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             if (isActing()) {
                 tickAction();
             }
+            holding.tick();
             pouncing.tick();
+            hiding.tick();
+            harvesting.tick();
+            stealing.tick();
+            perching.tick();
             grasping.tick();
+            lunging.tick();
+            drowning.tick();
             stranding.tick();
             charging.tick();
         }
+        browsing.tick();
+        stations.tick();
         flying.tick(moved);
         diving.tick();
         stamina.tick(moved);
@@ -1495,10 +2000,10 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         setYHeadRot(yBodyRot + head);
     }
 
-    /** Its harness jingles with a saddle on. The steps of a ravager, which wears one as well, have that in them. */
+    /** Its harness jingles with a saddle on, unless it is one of the quiet ones. The steps of a ravager, which wears one as well, have that in them. */
     private DinosaurSounds.Sound stepSound() {
         DinosaurSounds.Sound step = species.sounds().step();
-        return isSaddled() && species.hasLegs() ? new DinosaurSounds.Sound(SoundEvents.RAVAGER_STEP, step.volume(), step.pitch()) : step;
+        return isSaddled() && riding.isRideable() && species.hasLegs() && quietness() == 1.0F ? new DinosaurSounds.Sound(SoundEvents.RAVAGER_STEP, step.volume(), step.pitch()) : step;
     }
 
     /** For sounds that follow the animation, which each client times for itself. */
@@ -1510,7 +2015,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     /** How far it walked or swam this tick, negative when backing up. Actions move their own feet. */
     private float coveredDistance(Vec3 moved, boolean afloat) {
-        if (isRooted() || isAirborne() || !onGround() && !afloat) {
+        if (isRooted() || isAirborne() || perching.isActive() || !onGround() && !afloat) {
             return 0.0F;
         }
         if (isDiving()) {
@@ -1524,18 +2029,18 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private void tickAction() {
         DinosaurAction action = action();
         int tick = animator.actionTicks();
-        if (action.bitesAt(tick) && !pickingUp) {
+        if (striking.isHurting(tick) && !pickingUp) {
             bite();
         }
-        if (tick == action.lastBiteTick()) {
+        if (tick == striking.lastTick()) {
             playBiteSound();
         } else if (action == DinosaurAction.ROAR && tick == ROAR_SOUND_TICK) {
             play(species.sounds().roar());
         } else if (action == DinosaurAction.CALL && tick == CALL_SOUND_TICK) {
             play(species.sounds().roar());
-        } else if (action == DinosaurAction.WARN && WARN_SOUND_TICKS.contains(tick)) {
+        } else if (action.isWarning() && warnsAt(tick)) {
             play(species.sounds().warning());
-        } else if (action == DinosaurAction.GRAZE && GRAZE_SOUND_TICKS.contains(tick)) {
+        } else if (action.chewTicks().contains(tick)) {
             play(species.sounds().eat());
         } else if (action == DinosaurAction.FALL && tick == DinosaurAction.FALL_IMPACT_TICK) {
             hitGround();
@@ -1556,14 +2061,39 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         }
     }
 
+    /** Whether it hoots, chirps or growls at this tick of a warning. */
+    protected boolean warnsAt(int tick) {
+        return WARN_SOUND_TICKS.contains(tick);
+    }
+
     /** For what only one species does in an action. */
     protected void onActionTick(DinosaurAction action, int tick) {
     }
 
     /** Where the joint of a bone was in the last tick. */
     protected Vec3 joint(int bone) {
-        return new Vec3(frames[bone].transformPosition(species.skeleton().bones().get(bone).pivot(), new Vector3f())
+        return point(bone, new Vector3f());
+    }
+
+    /** The same for a point this far from the joint, in pixels of the resting model. */
+    Vec3 point(int bone, Vector3f offset) {
+        return new Vec3(frames[bone].transformPosition(species.skeleton().bones().get(bone).pivot().add(offset, new Vector3f()))
             .mul(getScale() * BLOCKS_PER_PIXEL).rotateY(modelFacing())).add(position());
+    }
+
+    /** A place on its saddle, this many pixels from the joint of the bone that carries it, and with its right as x. */
+    Vec3 pointOnSaddle(Vector3f place) {
+        return point(seatBone, place);
+    }
+
+    /** The opposite. */
+    Vector3f toSaddle(Vec3 place) {
+        Vector3f model = place.subtract(position()).toVector3f().rotateY(-modelFacing()).div(getScale() * BLOCKS_PER_PIXEL);
+        return new Matrix4f(frames[seatBone]).invert().transformPosition(model).sub(species.skeleton().bones().get(seatBone).pivot());
+    }
+
+    Vector3f seatOnSaddle(int seat) {
+        return new Vector3f(species.mount().seats().get(seat)).sub(species.skeleton().bones().get(seatBone).pivot());
     }
 
     /** The sound moves along with it. */
@@ -1595,9 +2125,16 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** Hurts whatever the head, or what else it attacks with, is touching, or whatever its rider aims at, once per bite. A stomp takes only the front legs. */
     private void bite() {
         DinosaurAction action = action();
+        if (action == DinosaurAction.STING) {
+            stinging.strike();
+            return;
+        }
+        if (striking.strike()) {
+            return;
+        }
         (action.isWhip() ? riding.whipTargets(attacks().whip().area()) : riding.biteTargets()).forEach(this::biteOnce);
-        for (DinosaurPart part : parts) {
-            if (!action.strikesWith(part.region()) || action == DinosaurAction.STOMP && part.position().subtract(position()).dot(forward()) < 0.0) {
+        for (DinosaurPart part : ownParts) {
+            if (!strikesWith(action, part)) {
                 continue;
             }
             AABB reach = part.getBoundingBox().inflate(physique().biteMargin() * getScale());
@@ -1605,7 +2142,23 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         }
     }
 
-    private void biteOnce(LivingEntity target) {
+    /** Whether this part of its body hurts what it touches in this action. For species that bite or strike with something of their own. */
+    protected boolean strikesWith(DinosaurAction action, DinosaurPart part) {
+        return action.strikesWith(part.region()) && (action != DinosaurAction.STOMP || part.position().subtract(position()).dot(forward()) >= 0.0);
+    }
+
+    /** Which point of a target it goes for. */
+    public Vec3 placeToStrike(LivingEntity target) {
+        return closestPoint(target, getEyePosition());
+    }
+
+    /** The same for an attack that comes in lower than its head, at this height in blocks at scale 1. */
+    protected Vec3 placeToStrikeLow(LivingEntity target, float height) {
+        Vec3 from = position().add(0.0, height * getScale(), 0.0);
+        return target instanceof DinosaurEntity giant ? giant.closestPointBelow(from) : closestPoint(target, from);
+    }
+
+    void biteOnce(LivingEntity target) {
         if (!bitten.add(target) || !doHurtTarget(target)) {
             return;
         }
@@ -1678,10 +2231,10 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return action().isWhip() ? 0.0F : super.getKnockback(target, source);
     }
 
-    /** Never its owner, its mates or its rider. By itself it also keeps off what another one holds down, and a tame one off whoever stands next to its target. */
+    /** Never its owner, its mates or its rider. By itself it also keeps off what another one holds, while a rider may hurt that, and a tame one off whoever stands next to its target. */
     public boolean canBite(LivingEntity target) {
         return target != this && target.isAlive() && !isAlliedTo(target) && !hasSameOwner(target) && !isPassengerOfSameVehicle(target)
-            && !pack.isMate(target) && (riding.rider() != null || !pouncing.isTaken(target) && (!isTame() || target == getTarget() || !isBystander(target)));
+            && !pack.isMate(target) && (riding.rider() != null || !holding.isTaken(target) && (!isTame() || target == getTarget() || !isBystander(target)));
     }
 
     /** Whether nobody wants this one to get hurt by accident. */
@@ -1696,6 +2249,9 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** During an action the animation decides how far the body moves. Only falling and landing keep the momentum it had. */
     @Override
     public void travel(Vec3 input) {
+        if (perching.isActive()) {
+            return;
+        }
         boolean moving = isControlledByLocalInstance();
         if (moving && action() == DinosaurAction.POUNCE) {
             pouncing.fly();
@@ -1719,6 +2275,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             }
             return;
         }
+        if (moving && drowning.isPulling() && !isRooted()) {
+            drowning.pull();
+            swim();
+            return;
+        }
         if (!moving || !isRooted() || action().keepsMomentum()) {
             boolean falling = !onGround();
             super.travel(input);
@@ -1731,10 +2292,25 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             }
             return;
         }
-        Vec3 step = action() == DinosaurAction.PIN ? pouncing.stepToPrey() : forward().scale(lunge());
+        if (lunging.isActive()) {
+            lunging.fly();
+            swim();
+            return;
+        }
+        Vec3 step = holding.isActive() ? holding.stepToPrey() : forward().scale(lunge());
         setDeltaMovement(step.x, getDeltaMovement().y, step.z);
         super.travel(Vec3.ZERO);
         swim();
+    }
+
+    /** Ticks its action takes. */
+    public int actionLength() {
+        return Mth.ceil(currentAnimation().length() * TICKS_PER_SECOND);
+    }
+
+    /** How far its action has carried it forward so far, in blocks. */
+    public double actionMotion() {
+        return currentAnimation().forwardMotion(animator.actionTicks() / TICKS_PER_SECOND) * BLOCKS_PER_PIXEL * getScale();
     }
 
     /** How far its action carries it forward in this tick, in blocks. */
@@ -1786,15 +2362,21 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     protected void doWaterSplashEffect() {
         super.doWaterSplashEffect();
         if (!level().isClientSide && moved.y < -SPLASH_SPEED) {
-            DinosaurSounds.Sound swim = species.sounds().swim();
-            playSound(SoundEvents.PLAYER_SPLASH_HIGH_SPEED, swim.volume() * SPLASH_LOUDNESS, swim.pitch());
+            splash();
         }
+    }
+
+    void splash() {
+        DinosaurSounds.Sound swim = species.sounds().swim();
+        playSound(SoundEvents.PLAYER_SPLASH_HIGH_SPEED, swim.volume() * SPLASH_LOUDNESS, swim.pitch());
     }
 
     /** Fills {@code pose} for drawing, with the feet on the ground. */
     public void poseForRender(Pose pose, AnimationSet animations, float partialTick, float headYaw, float headPitch) {
         animator.pose(pose, animations, idleAge(), partialTick, headYaw, nod(headPitch, partialTick));
+        browsing.bend(pose, partialTick);
         adjust(pose, partialTick);
+        grasping.openJaws(pose, partialTick);
         proportions.apply(pose, animator.grounded(partialTick));
         if (footPlanter != null) {
             footPlanter.apply(pose, getScale(), partialTick);
@@ -1833,7 +2415,9 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         }
         animator.pose(pose, species.animations(), idleAge(), 1.0F,
             Mth.wrapDegrees(yHeadRot - yBodyRot) * Mth.DEG_TO_RAD, nod(getXRot() * Mth.DEG_TO_RAD, 1.0F));
+        browsing.bend(pose, 1.0F);
         adjust(pose, 1.0F);
+        grasping.openJaws(pose, 1.0F);
         proportions.apply(pose, animator.grounded(1.0F));
         tilt(pose, 1.0F);
         species.skeleton().apply(pose, frames);
@@ -1863,10 +2447,10 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         }
     }
 
-    /** No thorn gets through its skin, and newborns do not burn themselves on the campfire that hatched them. */
+    /** Nothing hits it on a shoulder. No thorn gets through its skin, and newborns do not burn themselves on the campfire that hatched them. */
     @Override
     public boolean isInvulnerableTo(DamageSource source) {
-        return super.isInvulnerableTo(source) || source.is(DamageTypes.SWEET_BERRY_BUSH) || source.is(DamageTypes.CAMPFIRE) && !growth.hasReached(GrowthStage.JUVENILE);
+        return super.isInvulnerableTo(source) || perching.isActive() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || source.is(DamageTypes.SWEET_BERRY_BUSH) || source.is(DamageTypes.CAMPFIRE) && !growth.hasReached(GrowthStage.JUVENILE);
     }
 
     @Override
@@ -1884,11 +2468,16 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         boolean hurt = super.hurt(source, damage);
         if (hurt) {
             taming.hurt(damage);
-            pouncing.hurt(damage);
+            handFeeding.hurt(source);
+            holding.hurt(damage);
+            grasping.hurt(damage);
+            hiding.hurt();
+            stealing.drop();
+            stations.wakeAll();
             if (source.getEntity() instanceof Player) {
                 visit.end();
             }
-            if (!growth.hasReached(GrowthStage.JUVENILE) && isAlive() && !isKnockedOut() && source.getEntity() instanceof LivingEntity attacker && !isOwnedBy(attacker)) {
+            if (isTimid() && isAlive() && !isKnockedOut() && source.getEntity() instanceof LivingEntity attacker && !isOwnedBy(attacker)) {
                 fleeFrom(attacker);
             }
         }
@@ -1908,7 +2497,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             nesting.leave();
         }
         if (!level().isClientSide) {
-            pouncing.release();
+            holding.release();
         }
         super.remove(reason);
     }
@@ -1930,6 +2519,26 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     @Override
     public boolean isNoGravity() {
         return isAirborne() || super.isNoGravity();
+    }
+
+    /** Nobody goes for it on a shoulder. */
+    @Override
+    public boolean canBeSeenAsEnemy() {
+        return !perching.isActive() && super.canBeSeenAsEnemy();
+    }
+
+    /** On a shoulder each side knows better where it is. */
+    @Override
+    public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps) {
+        if (perching.host() == null) {
+            super.lerpTo(x, y, z, yaw, pitch, steps);
+        }
+    }
+
+    /** Nothing gets onto a species that nobody rides, not even by command. */
+    @Override
+    protected boolean couldAcceptPassenger() {
+        return riding.isRideable();
     }
 
     /** Its box may fit into a boat, but the rest of it does not. */

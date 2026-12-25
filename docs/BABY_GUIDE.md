@@ -9,7 +9,7 @@ All tools here are in `C:\Users\Axt_e\Documents\Blockbench-models\tools`. They w
 1. Pick the numbers with the table below. On four legs, let `baby_test.py legs` calculate the arms.
 2. Write them as the last argument of `DinosaurSpecies.load`.
 3. Run `baby_test.py <species>`. Read the numbers, look at **every** picture, change the numbers, repeat.
-4. Run it once with `neoforge numbers`, and `baby_test.py adults`.
+4. Run it once with `neoforge pictures`, and see that the adults [did not change](#checking).
 5. Show the owner `1_shape.png` and `2_sizes.png`. Commit when he likes it.
 
 ```java
@@ -57,6 +57,8 @@ They describe a **newborn**. Everything in between is blended by itself, and at 
 
 - **Shrink** a part that is one chain of bones: horns, a crest, a tail, a frill.
 - **Sink** a part that is made of several pieces side by side along the body, like the sail of the Spinosaurus. Each piece shrinks around its own joint, so smaller ones would leave gaps. Sunk by about half of what sticks out, it looks half as high and has no gaps.
+- **A part can only change if it is a bone of its own.** A shorter snout needs one, like `upper_jaw` and `jaw_front` of the Deinosuchus. A new bone without a rotation leaves the adult as it was, but compare the [hitboxes](#checking).
+- **A number below 0 raises a part.** The newborn Pulmonoscorpius holds up its claws, which are too big for its short legs.
 - What is sunk has to stay hidden: the trunk must be thicker than the part, and it must not come out at the belly. Look at it from the side and from below.
 - Pieces on a tail with 0.75 already sit lower. Sink them less, so the upper edge has no steps.
 
@@ -67,6 +69,8 @@ A big head on short legs ends up on the ground when the adult already carries it
 The third value of `Parts` keeps the chin up: `new NewbornShape.Parts(sizes, Map.of(), 0.8F)` bends the neck until the chin is at least 0.8 times as high as the adult's **in the same pose**. So he holds his big head up and looks at you, and still reaches the grass when he grazes, because there the adult's chin is at the ground as well. 0 is off, and that is what everybody else has.
 
 **You need it when** `head lowest` in `idle` is around 0 for the newborn, but far above 0 for the adult.
+
+**Not for a long, heavy head,** like that of the Deinosuchus. `chinHeight` turns the neck up until the back of the jaw is high enough, and then the snout points at the sky. Raise the head with a number below 0 in the second map instead.
 
 ### Four legs
 
@@ -79,6 +83,7 @@ arm = 1 - (1 - thigh) * hip height / shoulder height
 `python baby_test.py legs <species>` calculates it. It also takes the path of a `.geo.json` that is not in the repo yet.
 
 - If the shoulders are lower than the hips, the arms get smaller than the legs (Triceratops 0.782). If they are higher, they stay bigger (Pteranodon 0.844).
+- **Big paws** are cute: list `foot` and `hand` with 1.1. They make the arm longer than the formula thinks, so take a bit off it, until `baby_pose.py` shows `hand` and `foot` equally high in `idle`.
 - **An animal that walks on four legs and runs on two** needs the same number. The body is always lowered by the lowest foot, and hands in the air do not count.
 
 ## What happens by itself
@@ -96,10 +101,15 @@ Do not work around any of this in an animation or a species class:
 ```
 python baby_test.py legs <species or .geo.json> [thigh]
 python baby_test.py <species> [fabric|neoforge] [numbers|pictures]
-python baby_test.py adults [git revision]
+python run_test.py HitTest_boxes_full.java
+python baby_pose.py <species> '{"head": 1.4, ...}' ['{"claw_arm": -7}'] [head claw ...]
 ```
 
-It uses the repo as it is on the disk, also what is not committed. For work outside the repo, set `DINO_REPO` to your copy. The species has to be in the game already, with its constant in `ModEntityTypes` in capitals and its saddle called `<species>_saddle`. **Add a new species to the list in `AdultBoxes.java`.** Only one run at a time, for all agents together, because they share a port, a hidden screen and the folder with the pictures.
+The last one calculates how low parts of a newborn get in each animation, next to the adult, without starting the game. Use it to find the numbers.
+
+The others use the repo as it is on the disk, also what is not committed. For work outside the repo, set `DINO_REPO` to your copy. The species has to be in the game already, with its constant in `ModEntityTypes` in capitals and its saddle called `<species>_saddle`. The numbers only work on fabric: on neoforge the server cannot send the herd list to the test player. Only one run at a time, for all agents together, because they share a port, a hidden screen and the folder with the pictures.
+
+**The adults must not change.** `HitTest_boxes_full.java` prints every box of an adult of each species. Run it twice, with `DINO_REPO` on a copy of the last commit and on yours, and compare the lines. Add a new species to its `NAMES`. Do not rely on `baby_test.py adults`: from the seventh species on, its animals stand in land that is not loaded.
 
 ### Numbers
 
@@ -114,8 +124,6 @@ Heights are in blocks above the ground, negative means inside of it.
 | `floating at` | Both numbers nearly the same. Ignore it for what lives in the sea |
 | `saved and loaded` | Pairs are equal |
 | `problems` | `none`, or nothing |
-
-`adults` has to say `IDENTICAL`. It compares with the last commit, or with any revision you give it.
 
 ### Pictures
 
@@ -160,6 +168,13 @@ They are in `tools\baby_<species>`.
 | Allosaurus | 1.4 | 1.75 | 0.85 | 0.8 | 0.8 | 0.75 | Horns 0.6 |
 | Argentavis | 1.4 | 1.6 | 0.85 | 0.85 | 0.7 (wings) | 0.6 | |
 | Chimerarachne | 1.4 | 1.9 | | `leg_1` to `leg_4` 0.85 | | 0.6 | No neck. Fangs 0.75, feelers 0.8, abdomen 1.1 |
+| Pulmonoscorpius | 1.75 | 2.4 | | `leg_1` to `leg_4` 0.7 | 1, `claw` 1.3 | 0.5 | No neck. Head raised by 4 and claws by 7. Stinger 0.6, spikes on the claws 0.5 and 0.4 |
+| Compsognathus | 1.6 | 2.1 | 0.8 | 0.75 | 0.8 | 0.6 | |
+| Smilodon | 1.6 | 2.1 | 0.85 | 0.72, `foot` 1.1 | 0.675, `hand` 1.1 | 0.65 | Sabers 0.8 |
+| Mammoth | 1.55 | 2.9 | 0.85 | 0.74 | 0.763 | 0.65 | Ears 2.1, trunk 0.85, tusks 0.3, `hair_belly` 0.75. The long trunk makes it hold its head up |
+| Megaloceros | 1.5 | 2.7 | 0.84 | 1 | 1 | 0.8 | Ears 2.4. Long legs on purpose |
+| Deinosuchus | 1.6 | 3.7 | 1 | 0.8 | 0.79 | 0.55 | `newbornSize` 0.1, so it is 2 blocks long. Snout 1.1, its halves 1.05 (`upper_jaw`) and 1.03 (`jaw_front`), lower jaw 1.48, brows 2.2 with ridges 1.6 or it looks angry, fangs 0.4 to 0.45, plates 0.5. Head raised by 10 |
+| Brachiosaurus | 2.3 | 3.0 | 0.62 | 0.66, `foot` 0.8 | 0.706, `hand` 0.8 | 0.62 | `newbornSize` 0.14 instead of 0.25, so it is 2 blocks high |
 | Megalodon | 1.25 | 1.7 | 1, `neck_upper` 1.12 | | | 0.85 | Back fin 0.8, side fins 0.85 |
 
 The Ankylosaurus follows what fossils show: young ones of his relative Pinacosaurus had a nearly smooth back and no club yet. So you can see how old he is by his spikes, and he grows into his weapon.

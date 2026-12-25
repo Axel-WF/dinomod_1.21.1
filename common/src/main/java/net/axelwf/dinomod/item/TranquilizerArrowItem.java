@@ -12,8 +12,16 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 public class TranquilizerArrowItem extends ArrowItem {
-    public TranquilizerArrowItem(Properties properties) {
+    private final float dose;
+
+    /** @param dose torpor of a fully drawn shot */
+    public TranquilizerArrowItem(float dose, Properties properties) {
         super(properties);
+        this.dose = dose;
+    }
+
+    public float dose() {
+        return dose;
     }
 
     @Override

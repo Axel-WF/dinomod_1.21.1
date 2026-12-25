@@ -1,0 +1,27 @@
+{
+  "species": "dinomod:mammoth",
+  "biomes": [
+    "minecraft:snowy_plains",
+    "minecraft:ice_spikes",
+    "minecraft:snowy_taiga",
+    "minecraft:taiga",
+    "minecraft:grove"
+  ],
+  "weight": 6,
+  "group": {
+    "min": 2,
+    "max": 5
+  },
+  "young": {
+    "chance": 0.33,
+    "count": {
+      "min": 1,
+      "max": 2
+    },
+    "youngest": 0.1,
+    "oldest": 0.4
+  },
+  "points": 3.0,
+  "realm": "land",
+  "place": "land"
+}

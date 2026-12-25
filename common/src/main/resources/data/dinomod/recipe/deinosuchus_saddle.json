@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LTL",
+    "PPP",
+    "SRS"
+  ],
+  "key": {
+    "L": {
+      "tag": "dinomod:saddle_leather"
+    },
+    "T": {
+      "item": "minecraft:lantern"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "S": {
+      "item": "minecraft:string"
+    },
+    "R": {
+      "item": "minecraft:sugar_cane"
+    }
+  },
+  "result": {
+    "id": "dinomod:deinosuchus_saddle",
+    "count": 1
+  }
+}

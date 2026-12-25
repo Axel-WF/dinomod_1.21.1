@@ -1,0 +1,228 @@
+package net.axelwf.dinomod.entity;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import net.axelwf.dinomod.config.DinoModConfig;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Winning over the young of species that lay no eggs. A wild one takes food from a hand while no grown one of its kind is awake nearby. After
+ * enough meals it belongs to whoever gave it the most. {@link Mammal} has the numbers of a species, and how a young one without its parents
+ * behaves is up to {@link net.axelwf.dinomod.entity.ai.LostGoal}. All of this is only known on the server, apart from who takes which food.
+ */
+public final class HandFeeding {
+    /** Grown ones this close keep it from eating, in blocks. */
+    private static final double GUARDED = 24.0;
+    /** How long nobody has to feed it until it forgets a meal, and how long until the next one. */
+    private static final int MEMORY = Visit.DAY;
+    private static final int FORGETTING = Visit.DAY / 4;
+    /** Meals that being hit costs. */
+    private static final float HIT_COST = 1.0F;
+    /** Allows for rounding. */
+    private static final float ENOUGH = 0.999F;
+    private static final byte SMOKE_EVENT = 6;
+    private static final float TICKS_PER_SECOND = 20.0F;
+    private static final String TAG = "HandFeeding";
+    private static final String TRUST_TAG = "Trust";
+    private static final String PLAYER_TAG = "Player";
+    private static final String MEALS_TAG = "Meals";
+    private static final String READY_TAG = "Ready";
+    private static final String FORGETS_TAG = "Forgets";
+
+    private final DinosaurEntity dinosaur;
+    /** Null for species that lay eggs. */
+    private final @Nullable Mammal mammal;
+    /** What each player has given it, in whole meals. */
+    private final Map<UUID, Float> trust = new HashMap<>();
+    /** When it takes the next meal, and when it forgets one, in game time. */
+    private long readyAt;
+    private long forgetsAt;
+
+    HandFeeding(DinosaurEntity dinosaur, @Nullable Mammal mammal) {
+        this.dinosaur = dinosaur;
+        this.mammal = mammal;
+    }
+
+    /** Whether it can still be won over: less than half grown, or it already trusts somebody a little. Such a wild one runs instead of fighting. */
+    public boolean isPossible() {
+        return mammal != null && !dinosaur.isTame() && (!trust.isEmpty() || !dinosaur.growth().hasReached(GrowthStage.ADOLESCENT));
+    }
+
+    /** The same, and there is no grown one of its kind around. */
+    public boolean isAlone() {
+        return isPossible() && !isGuarded();
+    }
+
+    private boolean isGuarded() {
+        return dinosaur.pack().mates(GUARDED).stream().anyMatch(mate -> mate.growth().hasReached(GrowthStage.ADOLESCENT) && !mate.handFeeding().isPossible());
+    }
+
+    /** From 0 to 1. */
+    public float progress() {
+        return mammal == null ? 0.0F : Math.min(total() / mammal.meals(), 1.0F);
+    }
+
+    private float total() {
+        float total = 0.0F;
+        for (float meals : trust.values()) {
+            total += meals;
+        }
+        return total;
+    }
+
+    /** Somebody holds out something. Returns whether that is food for a wild one that is awake, on both sides. Whether it takes it is another question. */
+    boolean offer(Player player, ItemStack stack) {
+        if (mammal == null || dinosaur.isTame() || !dinosaur.isAlive() || dinosaur.isKnockedOut() || dinosaur.species().diet().value(stack) <= 0.0F) {
+            return false;
+        }
+        if (!dinosaur.level().isClientSide) {
+            Component refusal = refusal(stack);
+            if (refusal == null) {
+                eat(player, stack.consumeAndReturn(1, player));
+            } else {
+                player.displayClientMessage(refusal, true);
+                dinosaur.level().broadcastEntityEvent(dinosaur, SMOKE_EVENT);
+            }
+        }
+        return true;
+    }
+
+    /** Why it does not eat, or null if it does. */
+    private @Nullable Component refusal(ItemStack stack) {
+        if (!isPossible()) {
+            return message("too_old");
+        }
+        if (dinosaur.threat() != null) {
+            return message("scared");
+        }
+        if (isGuarded()) {
+            return message("guarded");
+        }
+        if (dinosaur.species().diet().value(stack) < 1.0F) {
+            return message("picky");
+        }
+        long left = readyAt - dinosaur.level().getGameTime();
+        return left > 0 ? message("chewing", Mth.ceil(left / TICKS_PER_SECOND)) : null;
+    }
+
+    private Component message(String key, Object... details) {
+        Object[] all = new Object[details.length + 1];
+        all[0] = dinosaur.getName();
+        System.arraycopy(details, 0, all, 1, details.length);
+        return Component.translatable("feeding.dinomod." + key, all);
+    }
+
+    private void eat(Player player, ItemStack meal) {
+        long now = dinosaur.level().getGameTime();
+        dinosaur.visit().end();
+        dinosaur.food().eat(meal);
+        trust.merge(player.getUUID(), DinoModConfig.get().taming().speed(), Float::sum);
+        readyAt = now + mammal.pause();
+        forgetsAt = now + MEMORY;
+        if (total() < mammal.meals() * ENOUGH) {
+            showTrust();
+            player.displayClientMessage(message("ate", Mth.floor(progress() * 100.0F)), true);
+            return;
+        }
+        UUID favorite = favorite(player.getUUID());
+        trust.clear();
+        dinosaur.taming().finish(favorite);
+        if (!favorite.equals(player.getUUID())) {
+            player.displayClientMessage(message("other"), true);
+        }
+    }
+
+    /** Whoever gave it the most, or this one if others gave it just as much. */
+    private UUID favorite(UUID last) {
+        UUID favorite = last;
+        for (Map.Entry<UUID, Float> player : trust.entrySet()) {
+            if (player.getValue() > trust.get(favorite)) {
+                favorite = player.getKey();
+            }
+        }
+        return favorite;
+    }
+
+    /** One heart for each meal so far. */
+    private void showTrust() {
+        if (dinosaur.level() instanceof ServerLevel level) {
+            double spread = dinosaur.getBbWidth() / 2.0;
+            level.sendParticles(ParticleTypes.HEART, dinosaur.getX(), dinosaur.getY(1.0) + 0.4, dinosaur.getZ(), Math.max(Mth.floor(total()), 1), spread, 0.2, spread, 0.0);
+        }
+    }
+
+    /** Runs on the server. */
+    void tick() {
+        if (trust.isEmpty()) {
+            return;
+        }
+        if (dinosaur.isTame()) {
+            trust.clear();
+            return;
+        }
+        // Also catches up on the time it was not loaded.
+        while (!trust.isEmpty() && dinosaur.level().getGameTime() >= forgetsAt) {
+            lose(1.0F);
+            forgetsAt += FORGETTING;
+        }
+    }
+
+    /** Whoever hits it may be any player, it trusts all of them less. */
+    void hurt(DamageSource source) {
+        if (!trust.isEmpty() && (source.getEntity() instanceof Player || source.getEntity() instanceof DinosaurEntity attacker && attacker.isTame())) {
+            lose(HIT_COST);
+        }
+    }
+
+    private void lose(float meals) {
+        trust.replaceAll((player, amount) -> amount - meals);
+        trust.values().removeIf(amount -> amount <= 1.0F - ENOUGH);
+    }
+
+    /** Calls for its parents. */
+    public void whimper() {
+        if (mammal != null) {
+            dinosaur.play(mammal.whimper());
+        }
+    }
+
+    void save(CompoundTag tag) {
+        if (trust.isEmpty()) {
+            return;
+        }
+        ListTag players = new ListTag();
+        trust.forEach((player, meals) -> {
+            CompoundTag entry = new CompoundTag();
+            entry.putUUID(PLAYER_TAG, player);
+            entry.putFloat(MEALS_TAG, meals);
+            players.add(entry);
+        });
+        CompoundTag feeding = new CompoundTag();
+        feeding.put(TRUST_TAG, players);
+        feeding.putLong(READY_TAG, readyAt);
+        feeding.putLong(FORGETS_TAG, forgetsAt);
+        tag.put(TAG, feeding);
+    }
+
+    void load(CompoundTag tag) {
+        CompoundTag feeding = tag.getCompound(TAG);
+        trust.clear();
+        for (Tag entry : feeding.getList(TRUST_TAG, Tag.TAG_COMPOUND)) {
+            CompoundTag player = (CompoundTag) entry;
+            trust.put(player.getUUID(PLAYER_TAG), player.getFloat(MEALS_TAG));
+        }
+        readyAt = feeding.getLong(READY_TAG);
+        forgetsAt = feeding.getLong(FORGETS_TAG);
+    }
+}

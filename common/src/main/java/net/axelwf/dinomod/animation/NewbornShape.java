@@ -25,6 +25,8 @@ public final class NewbornShape {
     final float[] sunken;
     /** Bones whose joint touches the ground. Empty without legs. */
     final int[] soles;
+    /** Any bone that is as big as its legs, or -1 without any. The paws may be bigger. */
+    final int leg;
     /** Whether it is the lowest corner of those bones instead. */
     final boolean onTips;
     final int[] trunk;
@@ -38,20 +40,11 @@ public final class NewbornShape {
     public NewbornShape(Skeleton skeleton, Parts parts) {
         this.skeleton = skeleton;
         List<Skeleton.Bone> bones = skeleton.bones();
-        Set<String> unknown = new HashSet<>(parts.sizes().keySet());
-        unknown.addAll(parts.sunken().keySet());
-        sizes = new float[bones.size()];
+        sizes = spread(skeleton, parts.sizes());
+        checkNames(skeleton, parts.sunken().keySet());
         sunken = new float[sizes.length];
         for (int i = 0; i < sizes.length; i++) {
-            Skeleton.Bone bone = bones.get(i);
-            String name = withoutSide(bone.name());
-            Float size = parts.sizes().get(name);
-            sizes[i] = size != null ? size : bone.parent() < 0 ? 1.0F : sizes[bone.parent()];
-            sunken[i] = parts.sunken().getOrDefault(name, 0.0F);
-            unknown.remove(name);
-        }
-        if (!unknown.isEmpty()) {
-            throw new IllegalArgumentException("Model has no bones named " + unknown);
+            sunken[i] = parts.sunken().getOrDefault(withoutSide(bones.get(i).name()), 0.0F);
         }
         Matrix4f[] frames = skeleton.createFrames();
         skeleton.apply(new Pose(skeleton), frames);
@@ -59,12 +52,37 @@ public final class NewbornShape {
         onTips = tips.length > 0;
         soles = onTips ? tips : find(i -> SOLES.contains(withoutSide(bones.get(i).name()))
             && frames[i].transformPosition(bones.get(i).pivot(), new Vector3f()).y < ON_THE_GROUND);
+        leg = soles.length == 0 ? -1 : skeleton.has("left_thigh") ? skeleton.index("left_thigh") : soles[0];
         trunk = find(i -> TRUNK.contains(bones.get(i).name()));
         int skull = skeleton.index("head");
         head = find(i -> isPartOf(i, skull));
         neck = find(i -> bones.get(i).name().equals("neck_lower") || bones.get(i).name().equals("neck_upper"));
         body = skeleton.index("body");
         chinHeight = parts.chinHeight();
+    }
+
+    /**
+     * The size of every bone, compared to the trunk. Everything that hangs on a listed one gets the same size, unless it is listed too.
+     *
+     * @param sizes by name without {@code left_} and {@code right_}
+     */
+    static float[] spread(Skeleton skeleton, Map<String, Float> sizes) {
+        checkNames(skeleton, sizes.keySet());
+        float[] all = new float[skeleton.bones().size()];
+        for (int i = 0; i < all.length; i++) {
+            Skeleton.Bone bone = skeleton.bones().get(i);
+            Float size = sizes.get(withoutSide(bone.name()));
+            all[i] = size != null ? size : bone.parent() < 0 ? 1.0F : all[bone.parent()];
+        }
+        return all;
+    }
+
+    private static void checkNames(Skeleton skeleton, Set<String> names) {
+        Set<String> unknown = new HashSet<>(names);
+        skeleton.bones().forEach(bone -> unknown.remove(withoutSide(bone.name())));
+        if (!unknown.isEmpty()) {
+            throw new IllegalArgumentException("Model has no bones named " + unknown);
+        }
     }
 
     private static String withoutSide(String bone) {
@@ -87,7 +105,8 @@ public final class NewbornShape {
      *
      * @param sizes compared to the trunk. Everything that hangs on such a bone gets the same size, unless it is listed too
      * @param sunken pixels by which a part is lowered into the body, so that less of it shows. For a sail or a fin of several
-     *               pieces, which would get gaps between them if they were smaller
+     *               pieces, which would get gaps between them if they were smaller. Less than 0 raises it, like claws that are too big for
+     *               the short legs
      * @param chinHeight the neck bends up until the chin is at least this high above the ground, as a share of how high the adult's is
      *                   in the same pose. For species that carry their head low. 0 only keeps it out of the ground
      */

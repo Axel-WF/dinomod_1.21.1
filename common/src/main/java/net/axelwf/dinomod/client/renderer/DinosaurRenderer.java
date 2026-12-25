@@ -2,6 +2,7 @@ package net.axelwf.dinomod.client.renderer;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.io.IOException;
 import java.io.Reader;
 import net.axelwf.dinomod.DinoMod;
@@ -11,25 +12,40 @@ import net.axelwf.dinomod.client.model.DinosaurModel;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.DinosaurSpecies;
 import net.axelwf.dinomod.entity.hitbox.DinosaurPart;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /** Draws a species with its model, texture and animations from the resource packs, so all three reload with F3+T. */
 public class DinosaurRenderer<T extends DinosaurEntity> extends MobRenderer<T, DinosaurModel<T>> {
     private final RegionTextures textures;
 
-    public DinosaurRenderer(EntityRendererProvider.Context context, DinosaurSpecies species, float shadowRadius) {
+    /** @param overlays pictures over its skin that only show now and then, the lowest one first */
+    public DinosaurRenderer(EntityRendererProvider.Context context, DinosaurSpecies species, float shadowRadius, Overlay... overlays) {
         super(context, loadModel(context.getResourceManager(), species), shadowRadius);
         JsonObject geometry = read(context.getResourceManager(), DinosaurSpecies.geometryPath(species.name()));
         this.textures = RegionTextures.load(context.getResourceManager(), species.name(), DinosaurSpecies.texturePath(species.name()), DinosaurSpecies.regionMapPath(species.name()),
             species.palette()::uses, geometry);
         textures.regions().forEach(region -> addLayer(new RegionLayer<>(this, region)));
+        for (Overlay overlay : overlays) {
+            addLayer(new OverlayLayer<>(this, species, overlay));
+        }
         addLayer(new WoundLayer<>(this, WoundTextures.load(context.getResourceManager(), species, geometry)));
         addLayer(new SaddleLayer<>(this, BedrockGeometry.bake(read(context.getResourceManager(), DinosaurSpecies.saddleGeometryPath(species.name()))),
-            DinoMod.id(DinosaurSpecies.saddleTexturePath(species.name()))));
+            DinoMod.id(DinosaurSpecies.saddleTexturePath(species.name())), findIfThere(context.getResourceManager(), DinosaurSpecies.saddleGlowPath(species.name()))));
+        addLayer(new MouthLayer<>(this, context.getItemInHandRenderer()));
+        addLayer(new HaulLayer<>(this, context.getBlockRenderDispatcher()));
+        addLayer(new JawsLayer<>(this, context.getEntityRenderDispatcher()));
     }
 
     private static <T extends DinosaurEntity> DinosaurModel<T> loadModel(ResourceManager resources, DinosaurSpecies species) {
@@ -37,6 +53,11 @@ public class DinosaurRenderer<T extends DinosaurEntity> extends MobRenderer<T, D
             BedrockGeometry.bake(read(resources, DinosaurSpecies.geometryPath(species.name()))),
             species.skeleton(),
             AnimationSet.read(read(resources, DinosaurSpecies.animationPath(species.name())), species.skeleton()));
+    }
+
+    private static @Nullable ResourceLocation findIfThere(ResourceManager resources, String path) {
+        ResourceLocation id = DinoMod.id(path);
+        return resources.getResource(id).isPresent() ? id : null;
     }
 
     static JsonObject read(ResourceManager resources, String path) {
@@ -53,10 +74,46 @@ public class DinosaurRenderer<T extends DinosaurEntity> extends MobRenderer<T, D
         return textures.base();
     }
 
+    @Override
+    public void render(T entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
+        Player host = entity.perching().host();
+        if (host != null) {
+            entity.perching().face(host);
+        }
+        super.render(entity, yaw, partialTick, pose, buffers, light);
+    }
+
+    /** On a shoulder it is drawn where the player is drawn, no matter which of them has ticked first. */
+    @Override
+    public Vec3 getRenderOffset(T entity, float partialTick) {
+        Player host = entity.perching().host();
+        return host == null ? super.getRenderOffset(entity, partialTick) : entity.perching().place(host, partialTick)
+            .subtract(Mth.lerp(partialTick, entity.xOld, entity.getX()), Mth.lerp(partialTick, entity.yOld, entity.getY()), Mth.lerp(partialTick, entity.zOld, entity.getZ()));
+    }
+
+    /** In first person nobody sees what sits right next to his own eyes. */
+    @Override
+    public boolean shouldRender(T entity, Frustum frustum, double x, double y, double z) {
+        return !(entity.perching().isActive() && Minecraft.getInstance().options.getCameraType().isFirstPerson() && entity.perching().host() == Minecraft.getInstance().getCameraEntity())
+            && super.shouldRender(entity, frustum, x, y, z);
+    }
+
+    /** Under the ground it casts none, or that would give it away. On a shoulder the player has one already. */
+    @Override
+    protected float getShadowRadius(T entity) {
+        return entity.hiding().isCovered() || entity.perching().isActive() ? 0.0F : super.getShadowRadius(entity);
+    }
+
     /** Vanilla tips mobs over when they die, but this one may already be lying down. */
     @Override
     protected float getFlipDegrees(T entity) {
         return entity.isKnockedOut() ? 0.0F : super.getFlipDegrees(entity);
+    }
+
+    /** Where males and females look different, their names say what they are as well. */
+    @Override
+    protected void renderNameTag(T entity, Component name, PoseStack pose, MultiBufferSource buffers, int light, float partialTick) {
+        super.renderNameTag(entity, entity.dimorphism().isVisible() ? Component.empty().append(name).append(entity.isFemale() ? " \u2640" : " \u2642") : name, pose, buffers, light, partialTick);
     }
 
     /** The crosshair rests on a part, never on the dinosaur itself. */

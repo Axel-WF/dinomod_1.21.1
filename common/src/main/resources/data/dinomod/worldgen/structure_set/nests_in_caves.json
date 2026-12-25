@@ -12,6 +12,10 @@
   "structures": [
     {
       "structure": "dinomod:nest_chimerarachne",
+      "weight": 5
+    },
+    {
+      "structure": "dinomod:nest_pulmonoscorpius_caves",
       "weight": 1
     }
   ]

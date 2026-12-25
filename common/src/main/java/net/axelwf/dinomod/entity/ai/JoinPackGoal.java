@@ -36,7 +36,7 @@ public final class JoinPackGoal extends TargetGoal {
 
     /** Babies do not fight, they run. */
     private static @Nullable LivingEntity enemy(DinosaurEntity mate) {
-        return mate.growth().hasReached(GrowthStage.JUVENILE) ? mate.getTarget() : mate.threat();
+        return mate.isTimid() ? mate.threat() : mate.getTarget();
     }
 
     private boolean wants(@Nullable LivingEntity target) {

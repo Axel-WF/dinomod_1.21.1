@@ -1,0 +1,15 @@
+{
+  "species": "dinomod:pulmonoscorpius",
+  "biomes": [
+    "minecraft:desert",
+    "#minecraft:is_badlands"
+  ],
+  "weight": 8,
+  "group": {
+    "min": 1,
+    "max": 1
+  },
+  "points": 1.0,
+  "realm": "land",
+  "place": "land"
+}

@@ -28,13 +28,13 @@ public final class Bleeding extends MobEffect {
         super(MobEffectCategory.HARMFUL, 0x8E1414);
     }
 
-    /** Opens another wound, and all of them bleed for the full time again. */
+    /** Opens one more wound, and all of them bleed for the full time again. */
     static void wound(LivingEntity target, LivingEntity attacker) {
         if (!target.isAlive() || target.getType().is(ModTags.BLOODLESS)) {
             return;
         }
         MobEffectInstance current = target.getEffect(ModEffects.bleeding());
-        int wounds = current == null ? 1 : Math.min(current.getAmplifier() + 2, MOST_WOUNDS);
+        int wounds = Math.min(current == null ? 1 : current.getAmplifier() + 2, MOST_WOUNDS);
         target.addEffect(new MobEffectInstance(ModEffects.bleeding(), DURATION, wounds - 1), attacker);
     }
 

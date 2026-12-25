@@ -1,7 +1,6 @@
 package net.axelwf.dinomod.entity.ai;
 
 import java.util.EnumSet;
-import net.axelwf.dinomod.entity.DinosaurAction;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
@@ -21,8 +20,6 @@ import org.jetbrains.annotations.Nullable;
  * Leaves dirt behind like a sheep. Stops for anything more important.
  */
 public final class GrazeGoal extends Goal {
-    /** When the last bite of the animation goes down. */
-    private static final int SWALLOW_TICK = 75;
     private static final int PAUSE = 40;
     private static final int TRIES = 12;
     /** How much further than its mouth it looks for grass, in blocks. */
@@ -33,6 +30,7 @@ public final class GrazeGoal extends Goal {
     private final Company company;
     private final Mouth mouth;
     private final boolean staying;
+    private final boolean digs;
     private @Nullable BlockPos grass;
     private boolean eating;
     private boolean swallowed;
@@ -44,6 +42,12 @@ public final class GrazeGoal extends Goal {
      * @param staying whether this is for one that was told to stay, which only turns around on the spot. It needs one goal for each
      */
     public GrazeGoal(DinosaurEntity dinosaur, double mouthDistance, boolean staying) {
+        this(dinosaur, mouthDistance, staying, false);
+    }
+
+    /** @param digs whether it also gets to grass under deep snow */
+    public GrazeGoal(DinosaurEntity dinosaur, double mouthDistance, boolean staying, boolean digs) {
+        this.digs = digs;
         this.dinosaur = dinosaur;
         this.company = new Company(dinosaur);
         this.mouth = new Mouth(dinosaur, mouthDistance);
@@ -65,7 +69,7 @@ public final class GrazeGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        return eating ? dinosaur.action() == DinosaurAction.GRAZE : grass != null && dinosaur.tickCount < giveUpAt && dinosaur.isOrderedToSit() == staying;
+        return eating ? dinosaur.action() == dinosaur.grazing() : grass != null && dinosaur.tickCount < giveUpAt && dinosaur.isOrderedToSit() == staying;
     }
 
     @Override
@@ -96,12 +100,12 @@ public final class GrazeGoal extends Goal {
     @Override
     public void tick() {
         if (eating) {
-            if (!swallowed && dinosaur.actionTicks() >= SWALLOW_TICK) {
+            if (!swallowed && dinosaur.actionTicks() >= dinosaur.grazing().swallowTick()) {
                 swallowed = true;
                 swallow();
             }
         } else if (grass != null && dinosaur.getNavigation().isDone() && mouth.aimAt(grass)) {
-            eating = grassAt(mouth.ahead(), 0) != null && dinosaur.perform(DinosaurAction.GRAZE);
+            eating = grassAt(mouth.ahead(), 0) != null && dinosaur.perform(dinosaur.grazing());
             if (!eating) {
                 grass = null;
             }
@@ -136,7 +140,7 @@ public final class GrazeGoal extends Goal {
         for (int up = -climb; up <= climb; up++) {
             BlockPos pos = feet.above(up);
             BlockState state = dinosaur.level().getBlockState(pos);
-            if (isPlant(state) || state.getCollisionShape(dinosaur.level(), pos).isEmpty() && state.getFluidState().isEmpty()
+            if (isPlant(state) || (state.getCollisionShape(dinosaur.level(), pos).isEmpty() && state.getFluidState().isEmpty() || digs && state.is(Blocks.SNOW))
                 && dinosaur.level().getBlockState(pos.below()).is(Blocks.GRASS_BLOCK)) {
                 return pos;
             }
@@ -158,6 +162,9 @@ public final class GrazeGoal extends Goal {
             if (isPlant(level.getBlockState(pos))) {
                 level.destroyBlock(pos, false, dinosaur);
             } else {
+                if (digs && level.getBlockState(pos).is(Blocks.SNOW)) {
+                    level.destroyBlock(pos, false, dinosaur);
+                }
                 BlockPos ground = pos.below();
                 level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, ground, Block.getId(level.getBlockState(ground)));
                 level.setBlock(ground, Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS);

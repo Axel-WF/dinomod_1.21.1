@@ -39,7 +39,7 @@ Built, in `spawning/`. It has two parts: new land already has dinosaurs when a p
 - In 3 of 10 new squares lives a group, as long as there is [room](#how-many) around the player, picked by the weights of the biome in its middle. Rare ones stay rare, because there is only one pick.
 - It appears as soon as the whole square is loaded. With a view distance of 12 that is further away than dinosaurs can be seen. With less it looks for a hidden place first, and otherwise takes any that is 48 blocks away, because the land was not there a moment before either.
 - Not during world generation like cows: that only sees a few chunks at a time, which is too small for a herd of giants.
-- On a trip of 2 km nobody was within 128 blocks about 8% of the time. Before this it was half of the time.
+- On a trip of 2 km nobody was within 128 blocks about 8% of the time.
 
 ### More of them
 
@@ -49,11 +49,11 @@ One look every 2 seconds per player, instead of vanilla's look into every chunk 
 2. **Does somebody come this time?** 30% of the looks in an empty land, but only one in 30 once half of the room is taken. So a herd you have killed is not replaced at once.
 3. **Pick a place,** 12 tries. Half of them are up to 16 blocks beyond sight, the other half closer by but hidden. For somebody who is travelling only ahead of him.
 4. **Pick a species** that lives in that biome, by weight.
-5. **Does it fit?** Natural ground (`dinomod:dinosaurs_appear_on`), no light from torches, room for its movement box, and even ground from head to tail (`SpawnPlaces`). Water that is deep enough for swimmers, and water close by for those at the shore.
-6. **Place the group,** one animal per tick, so that a herd never causes a stutter (`ArrivingGroup`). From the third on, one in four is young.
+5. **Does it fit?** Natural ground (`dinomod:dinosaurs_appear_on`), no light from torches, room for its movement box, and even ground from head to tail (`SpawnPlaces`). Water that is deep enough for swimmers, and water close by for those at the shore. `shallows` is for those that live in rivers and swamps: at least 2 blocks of water at any depth, and nothing but water or a low bank from head to tail. `open` is for giants: natural ground from head to tail that slopes by a few blocks at most, no giant tree, water or building there, nobody else that close, and never closer than 64 blocks to a player. Small trees do not matter, they fall as soon as he is there. The members of such a herd stand 22 to 38 blocks from the first one.
+6. **Place the group,** one animal per tick, so that a herd never causes a stutter (`ArrivingGroup`). From the third on, one in four is young, unless the rule says who comes with a [pair](#who-lives-where).
 
-- **Out of sight** means more than 160 blocks away (192 for the Argentavis), because the game does not show our dinosaurs any further, or outside of the view, or behind something. Never closer than 48 blocks.
-- **Only beyond sight ahead of a traveller.** At first they only appeared where he could not see them, so behind him, and on a trip of 2 km nobody was around half of the time.
+- **Out of sight** means more than 160 blocks away (192 for the Argentavis and the Brachiosaurus, 96 for the Compsognathus), because the game does not show our dinosaurs any further, or outside of the view, or behind something. Never closer than 48 blocks.
+- **Only beyond sight ahead of a traveller.** Where he cannot see them alone would mostly be behind him, and then on a trip of 2 km nobody is around half of the time.
 - **Caves have a search of their own,** for as long as the player is somewhere without any daylight. Every second look goes there, with 60 tries instead of 12, because only 2 to 7 of 100 places in a cave fit: 24 to 72 blocks away, up to 24 higher or lower than him, completely dark, a natural floor (`dinomod:cave_dinosaurs_appear_on`), and a block of room on all sides. The other half keeps the land above alive.
 - It respects `doMobSpawning`, and works the same with the vanilla mobs on or off.
 
@@ -63,9 +63,12 @@ Each species costs points, and around each player is room for 48 on land, 18 in 
 
 | | Points each |
 |---|---|
-| Tyrannosaurus, Spinosaurus, Megalodon | 3 |
-| Triceratops, Ankylosaurus, Stegosaurus, Allosaurus, Argentavis | 2 |
-| Parasaurolophus, Utahraptor, Pteranodon, Chimerarachne | 1 |
+| Brachiosaurus | 5 |
+| Tyrannosaurus, Spinosaurus, Megalodon, Mammoth, Deinosuchus | 3 |
+| Triceratops, Ankylosaurus, Stegosaurus, Allosaurus, Argentavis, Smilodon | 2 |
+| Megaloceros | 1.5 |
+| Parasaurolophus, Utahraptor, Pteranodon, Chimerarachne, Pulmonoscorpius | 1 |
+| Compsognathus | 0.5 |
 
 - **At most three groups of a kind** (`Census.GROUPS`). Otherwise the taiga slowly fills up with Tyrannosaurus, because nobody else lives there. Caves are the exception: there is rock between them, so one of them somewhere does not mean that anybody ever meets it.
 - The census goes 192 blocks far, more than what is loaded. With 128 herds walked out of it, others took their place, and then they came back.
@@ -84,7 +87,7 @@ Each species costs points, and around each player is room for 48 on land, 18 in 
 
 ### Who lives where
 
-One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs can change it. A weight of 0 turns a species off. In a biome where all weights together are less than 20, the rest is the chance that nobody comes, so rare ones stay rare there.
+One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs can change it. The Pulmonoscorpius has two, because it lives in deserts and in caves. The census counts each one where it is: without any daylight it takes room in the caves (`Census.home`). A weight of 0 turns a species off. In a biome where all weights together are less than 20, the rest is the chance that nobody comes, so rare ones stay rare there.
 
 | Species | Biomes | Group | Weight |
 |---|---|---|---|
@@ -92,22 +95,33 @@ One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs
 | Triceratops | Plains, savannas, meadows | 3 to 7 | 10 |
 | Pteranodon | Beaches, stony shores, windswept hills | 2 to 5 | 10 |
 | Utahraptor | Forests, savannas, badlands, jungles, taigas | 3 to 5 | 5 |
+| Compsognathus | Forests, jungles, redwood forests | 5 to 8 | 8 |
+| Smilodon | Snowy plains, taigas, ice spikes, groves, slopes, peaks, windswept hills | 1 or 2, and a cub with every third pair | 6 |
+| Mammoth | Snowy plains, taigas, ice spikes, groves | 2 to 5, and 1 or 2 calves with every third herd | 6 |
+| Megaloceros | Snowy plains, all taigas and forests, redwood forests as well (as tags, so those of other mods as well) | 3 to 6 with one stag, from 5 on sometimes two, and 1 or 2 calves with every second herd | 6 |
 | Stegosaurus | Plains, forests, savannas, redwood forests | 2 to 4 | 5 |
-| Ankylosaurus | Savannas, badlands, stony hills | 1 | 5 |
+| Ankylosaurus | Savannas, badlands, windswept hills, stony shores | 1 | 5 |
+| Pulmonoscorpius | Deserts, badlands | 1 | 8 |
 | Chimerarachne | Caves in every biome, only in the dark | 1 | 5 |
 | Allosaurus | Savannas, forests, badlands, redwood forests | 2 to 3 | 3 |
 | Argentavis | Mountains, meadows, windswept hills | 1 to 2 | 3 |
 | Spinosaurus | Swamps, mangroves, jungles, rivers | 1 | 3 |
 | Megalodon | Deep oceans | 1 | 3 |
+| Deinosuchus | Swamps, mangroves, rivers, in the water | 1 | 2 |
 | Tyrannosaurus | Forests, taigas, plains | 1, seldom 2 | 2, and 4 in redwood forests (a second file, weights add up) |
+| Brachiosaurus | Plains, savannas | 2 to 4, and a young one with every third herd | 1 |
+| Pulmonoscorpius | Caves in every biome, only in the dark | 1 | 1 |
 
-- Small groups are more likely than big ones.
+- **The Brachiosaurus is rare on purpose.** With a weight of 3 there were 6 herds on a walk of 30 minutes through plains and 10 through savannas, and about half of them came within 160 blocks. So 1 should be one herd in 10 to 15 minutes, and one that you see in 20 to 30.
+- Small groups are more likely than big ones. With `"even": true` in the group every size is as likely as the others.
+- **Pairs with young ones:** `young` in a rule says with which `chance` a group of at least two has some, how many (`count`), and between which shares they are grown (`youngest`, `oldest`). They come on top of the group. Then nobody else in it is young, and the first two are male and female. For mammals, `oldest` has to stay under 0.5, or nobody can feed them.
+- **Herds with one male:** `males` says how many of the grown ones are male (`count`), and with which `chance` groups of at least `crowd` have one more. All others are female.
+- **The redwood forests (old growth taigas in vanilla's world types) are the most prehistoric place,** so they have as many species as a forest. The snowy taiga belongs to the animals of the ice age and the Tyrannosaurus.
+- **Jungles are nearly empty.** They are too dense for the Spinosaurus, who only finds room at rivers in there. The Compsognathus is the first small one there. They need more.
 - Who lives in the new biomes of our land is in [WORLD.md](WORLD.md#new). `HitTest_biomes.java` measures for every biome how often each species finds a place there.
-- **The redwood forests (old growth taigas in vanilla's world types) are the most prehistoric place,** so they have as many species as a forest. The snowy taiga only has the Tyrannosaurus.
-- **Jungles are quiet.** They are too dense for the Spinosaurus, who only finds room at rivers in there. They need small animals.
 - To try it: `/dinomod wildlife` counts them. `HitTest_forest.java` measures how far they walk in forests. `HitTest_spawner.java` visits 13 biomes, `HitTest_caves.java` three caves, `HitTest_visit.java` tests the limits and the leaving, and `HitTest_trip.java` the trip and the cost. All but the one for the limits need `DINO_LEVEL=normal`.
 
-Deserts, snow and mushroom islands have nobody yet. Without monsters nights are safe, so the Velociraptor (night packs) should be among the next animals.
+Mushroom islands have nobody yet, and in snowy plains there are only the Smilodon, the Mammoth and the Megaloceros. Deserts look empty by day, because the only ones who live there are [buried](../README.md#scorpions). Without monsters nights are safe, so the Velociraptor (night packs) should be among the next animals.
 
 ## Nests
 
@@ -115,9 +129,9 @@ Deserts, snow and mushroom islands have nobody yet. Without monsters nights are 
 
 | | Width | Eggs | For |
 |---|---|---|---|
-| `nest_small` | 2.7 blocks | 10 pixels high | Utahraptor, Pteranodon, later the Velociraptor |
-| `nest_medium` | 4.6 blocks | 15 pixels | Parasaurolophus, Triceratops, Ankylosaurus, Stegosaurus, Allosaurus, later the Carnotaurus |
-| `nest_large` | 7 blocks | 22 pixels | Tyrannosaurus, Spinosaurus, later the Giganotosaurus and the Brachiosaurus |
+| `nest_small` | 2.7 blocks | 10 pixels high | Utahraptor, Pteranodon, Chimerarachne, Pulmonoscorpius, Compsognathus, later the Velociraptor |
+| `nest_medium` | 4.6 blocks | 15 pixels | Parasaurolophus, Triceratops, Ankylosaurus, Stegosaurus, Allosaurus, Argentavis, later the Carnotaurus |
+| `nest_large` | 7 blocks | 22 pixels | Tyrannosaurus, Spinosaurus, Deinosuchus, Brachiosaurus, later the Giganotosaurus |
 
 - Each is a model of its own (`geo/block`, `textures/block`), made by `build_nest.py` in the tools folder. Scaling one model would make the pixels bigger or smaller than those of the dinosaurs.
 - **The four modes** are the bones `egg_1`, `egg_2` and `egg_3`, shown or hidden.
@@ -141,37 +155,38 @@ Deserts, snow and mushroom islands have nobody yet. Without monsters nights are 
 Built. Each species has a file in `data/dinomod/worldgen/structure` (`NestStructure`), all written by `world/nests.py` in the tools folder. A new species is one line there.
 
 - **All nests share one grid** of 32 x 32 chunks (`structure_set/nests`), with at most one nest per cell. In our land about half of the cells have one, and the next one is about 450 blocks away, never closer than 200. Those in caves have a grid of their own.
-- The weights decide who gets a cell. In biomes where nobody else nests that does not make a species rare, so the Spinosaurus and the Utahraptor also have a `chance`.
+- The weights decide who gets a cell. In biomes where nobody else nests that does not make a species rare, so some also have a `chance`.
 - Not near villages, and giant trees, volcanoes, pools and skeletons keep away (`NestStructure.isNear`).
 
 | Spot | Where | Species |
 |---|---|---|
-| `open` | Flat and dry, with worn ground around it | Triceratops, Parasaurolophus, Stegosaurus, Tyrannosaurus |
-| `hidden` | Behind a hollow trunk and bushes | Utahraptor |
-| `rocks` | Next to boulders. In hot springs next to a warm pool, in the bone desert between the ribs of a giant | Ankylosaurus, Allosaurus, Stegosaurus in hot springs |
-| `waterside` | On the bank of a river or a swamp, at most 3 blocks above the water, with sugar cane and driftwood | Spinosaurus |
+| `open` | Flat and dry, with worn ground around it | Triceratops, Parasaurolophus, Stegosaurus, Brachiosaurus, Tyrannosaurus |
+| `hidden` | Behind a hollow trunk and bushes | Utahraptor, Compsognathus |
+| `rocks` | Next to boulders. In hot springs next to a warm pool, in the bone desert between the ribs of a giant | Ankylosaurus, Allosaurus, Pulmonoscorpius, Stegosaurus in hot springs |
+| `waterside` | On the bank of a river or a swamp, at most 3 blocks above the water, with sugar cane and driftwood | Spinosaurus, Deinosuchus |
 | `high` | The highest place around, at least 40 blocks above the sea, with big branches | Argentavis |
 | `cliff` | At an edge of at least 10 blocks | Pteranodon |
-| `cave` | On a dry floor in the dark, with webs | Chimerarachne |
+| `cave` | On a dry floor in the dark, with webs | Chimerarachne, seldom the Pulmonoscorpius |
 
 | Biomes | Nests |
 |---|---|
-| Plains, fern prairie | Triceratops, Parasaurolophus, Stegosaurus, Tyrannosaurus |
-| Forests, ginkgo grove | Parasaurolophus, Stegosaurus, Utahraptor, Allosaurus, Tyrannosaurus |
-| Redwood forest | The same, but the Tyrannosaurus is common |
+| Plains, fern prairie | Triceratops, Parasaurolophus, Stegosaurus, Brachiosaurus, Tyrannosaurus |
+| Forests, ginkgo grove | Parasaurolophus, Stegosaurus, Utahraptor, Compsognathus, Allosaurus, Tyrannosaurus |
+| Redwood forest | The same without the Compsognathus, and the Tyrannosaurus is common |
 | Taiga | Parasaurolophus, Utahraptor, Tyrannosaurus |
-| Savannas | Triceratops, Stegosaurus, Ankylosaurus, Allosaurus, Utahraptor |
+| Savannas | Triceratops, Stegosaurus, Ankylosaurus, Allosaurus, Utahraptor, Brachiosaurus |
 | Araucaria highlands | Argentavis, Stegosaurus, Allosaurus |
-| Jungles | Utahraptor, Spinosaurus at rivers |
+| Jungles | Utahraptor, Compsognathus, Spinosaurus at rivers |
 | Misty valley | Pteranodon, Utahraptor |
-| Swamps, floodplain | Spinosaurus, Parasaurolophus |
-| Rivers | Spinosaurus, on the bank of any other biome |
+| Swamps, floodplain | Spinosaurus, Deinosuchus, Parasaurolophus |
+| Rivers | Spinosaurus and Deinosuchus, on the bank of any other biome |
 | Stony shore | Pteranodon |
 | Windswept hills, volcanic land | Argentavis, Pteranodon, Ankylosaurus |
 | Meadow, cherry grove, peaks | Argentavis, and the Triceratops in the meadow |
 | Hot springs | Ankylosaurus, Stegosaurus |
-| Tar pits, badlands, bone desert | Allosaurus. Utahraptor in the tar pits, Ankylosaurus in the badlands |
-| Snow lands, desert, beaches, mushroom fields, oceans | None. The snow is kept for mammals, and later the Yutyrannus |
+| Tar pits, badlands, bone desert | Allosaurus. Utahraptor in the tar pits, Ankylosaurus and Pulmonoscorpius in the badlands |
+| Desert | Pulmonoscorpius |
+| Snow lands, beaches, mushroom fields, oceans | None. The snow is kept for mammals, and later the Yutyrannus |
 
 - **How a spot is found** (`NestSpot`, `NestLand`): it searches up to 72 blocks around the point of the grid, before that land exists. Never ask vanilla for the height of a place in a loop: `getBaseHeight` copies the whole formula of the terrain each time, which takes 0.1 seconds in our land. `NestLand` asks the formula itself. Only the last question goes to vanilla: the exact height, and whether there is water, because some land below the sea is dry.
 - **What is around it** (`NestPiece`) is built chunk by chunk, so every random number has to come from the place of the nest. The colors of the ground come from the ground that is there.
@@ -187,7 +202,7 @@ Built (`WildNest`, `WildNests`, and `Nesting` for each dinosaur).
 - They stay within 32 blocks of the nest, and walk or fly home when they got further away (`NestHomeGoal`, `HerdGoal`, `SoarGoal`).
 - **One parent guards** within 12 blocks and does not hunt, while the other one looks for food. After 5 minutes they change places, if both are at home.
 - **Whoever comes closer than 14 blocks gets a roar** and has 4 seconds to leave. Closer than 4 blocks they attack right after it (`GuardNestGoal`). Sneaking helps on the way there.
-- **Whoever takes an egg or breaks the nest is attacked at once** by both parents, if they are within 64 blocks. The long hunt for the thief is not built yet, see [TAMING.md](TAMING.md#the-hunt-for-the-thief).
+- **Whoever takes an egg or breaks the nest is attacked at once** by both parents, if they are within 64 blocks. From the Compsognathus the whole swarm comes (`huntsThievesTogether`). The long hunt for the thief is not built yet, see [TAMING.md](TAMING.md#the-hunt-for-the-thief).
 - They do not count for the [limit](#how-many).
 
 ### New eggs
@@ -215,8 +230,6 @@ Built (`WildNest`, `WildNests`, and `Nesting` for each dinosaur).
 4. Stealing, the hunt for the thief and hatching, see [TAMING.md](TAMING.md).
 
 [Loot](LOOT.md) and [growing](GROWING.md) are built.
-
-The work is split between two sessions: this one does the nest, the spawner, the family, laying, guarding and the hunt for the thief. The other one does the egg itself: item, block, warmth, hatching and breeding. Both use one record for what is in an egg.
 
 ## Checks
 

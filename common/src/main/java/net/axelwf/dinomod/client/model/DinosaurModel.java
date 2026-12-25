@@ -34,7 +34,7 @@ public class DinosaurModel<T extends DinosaurEntity> extends HierarchicalModel<T
     }
 
     /** Unlike vanilla's search, this also finds a bone named "root" instead of the whole model. */
-    private static Optional<ModelPart> findBone(ModelPart model, String name) {
+    public static Optional<ModelPart> findBone(ModelPart model, String name) {
         return model.getAllParts().filter(part -> part.hasChild(name)).findFirst().map(part -> part.getChild(name));
     }
 
@@ -51,6 +51,19 @@ public class DinosaurModel<T extends DinosaurEntity> extends HierarchicalModel<T
             findBone(other, skeleton.bones().get(i).name()).ifPresent(match -> matches.put(match, bone));
         }
         return matches;
+    }
+
+    /** Moves to the joint of a bone in the current pose. */
+    public void translateTo(String bone, PoseStack stack) {
+        translateTo(skeleton.index(bone), stack);
+    }
+
+    private void translateTo(int bone, PoseStack stack) {
+        int parent = skeleton.bones().get(bone).parent();
+        if (parent >= 0) {
+            translateTo(parent, stack);
+        }
+        bones.get(bone).translateAndRotate(stack);
     }
 
     /** Draws only some bones, in the current pose. */

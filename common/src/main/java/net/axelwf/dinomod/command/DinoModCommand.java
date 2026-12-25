@@ -11,6 +11,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.datafixers.util.Pair;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -65,6 +66,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
  * <li>{@code /dinomod growth set <targets> <percent>} makes dinosaurs younger or older. 0 is a newborn, 100 an adult.
  * <li>{@code /dinomod egg <species>} gives you an egg with colors from the wild.
  * <li>{@code /dinomod food set <targets> <percent>} makes dinosaurs hungry or full. 0 is starving, 100 is full.
+ * <li>{@code /dinomod sex <targets> male|female} makes dinosaurs male or female.
  * <li>{@code /dinomod color <targets> random} gives dinosaurs a new coat like one from the wild.
  * <li>{@code /dinomod color <targets> <region> <color>} changes one color region.
  * <li>{@code /dinomod nest <place> <species> <eggs>} builds a nest.
@@ -91,7 +93,7 @@ public final class DinoModCommand {
         RequiredArgumentBuilder<CommandSourceStack, EntitySelector> targets = Commands.argument(TARGETS, EntityArgument.entities());
         for (DinosaurAction action : DinosaurAction.values()) {
             if (action != DinosaurAction.NONE && !action.isInvoluntary()) {
-                targets.then(Commands.literal(action.animation()).executes(context -> animate(context, action)));
+                targets.then(Commands.literal(nameOf(action)).executes(context -> animate(context, action)));
             }
         }
         RequiredArgumentBuilder<CommandSourceStack, Integer> region = Commands.argument(REGION, IntegerArgumentType.integer(1, ColorPalette.REGIONS));
@@ -129,6 +131,9 @@ public final class DinoModCommand {
                 .then(Commands.argument(PERCENT, FloatArgumentType.floatArg(0.0F, 100.0F)).executes(DinoModCommand::setGrowth)))))
             .then(Commands.literal("food").then(Commands.literal("set").then(Commands.argument(TARGETS, EntityArgument.entities())
                 .then(Commands.argument(PERCENT, FloatArgumentType.floatArg(0.0F, 100.0F)).executes(DinoModCommand::setFood)))))
+            .then(Commands.literal("sex").then(Commands.argument(TARGETS, EntityArgument.entities())
+                .then(Commands.literal("male").executes(context -> change(context, "sex", dinosaur -> dinosaur.setFemale(false))))
+                .then(Commands.literal("female").executes(context -> change(context, "sex", dinosaur -> dinosaur.setFemale(true))))))
             .then(Commands.literal("color").then(Commands.argument(TARGETS, EntityArgument.entities())
                 .then(Commands.literal("random").executes(context -> change(context, "color", DinosaurEntity::randomizeColors)))
                 .then(region)))
@@ -265,6 +270,11 @@ public final class DinoModCommand {
         return 1;
     }
 
+    /** Not that of its animation, because some share one. */
+    private static String nameOf(DinosaurAction action) {
+        return action.name().toLowerCase(Locale.ROOT);
+    }
+
     private static int animate(CommandContext<CommandSourceStack> context, DinosaurAction action) throws CommandSyntaxException {
         int started = 0;
         for (Entity entity : EntityArgument.getEntities(context, TARGETS)) {
@@ -277,7 +287,7 @@ public final class DinoModCommand {
             return 0;
         }
         int count = started;
-        context.getSource().sendSuccess(() -> Component.translatable("commands.dinomod.animate.success", action.animation(), count), true);
+        context.getSource().sendSuccess(() -> Component.translatable("commands.dinomod.animate.success", nameOf(action), count), true);
         return count;
     }
 }

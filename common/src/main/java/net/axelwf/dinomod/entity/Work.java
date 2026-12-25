@@ -3,6 +3,7 @@ package net.axelwf.dinomod.entity;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import net.axelwf.dinomod.work.Job;
 import net.axelwf.dinomod.work.WorkAntennaBlockEntity;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.nbt.CompoundTag;
@@ -11,13 +12,12 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /** Where a tame dinosaur works, and what it carries from there. That is apart from its inventory, which belongs to its owner. Only known on the server. */
 public final class Work {
-    /** How many things it carries at once. */
-    private static final int BAG_SIZE = 16;
     /** Then it brings back even a few. */
     private static final int LONGEST_TRIP = 5 * 60 * 20;
     private static final int CHECK_INTERVAL = 20;
@@ -82,6 +82,15 @@ public final class Work {
         });
         bag.clear();
         trip = 0;
+        showHaul();
+    }
+
+    /** Shows the first log it carries, if its species does that, or none. */
+    public void showHaul() {
+        Job job = dinosaur.job();
+        if (job != null && job.haul() != null) {
+            dinosaur.setHaul(bag.stream().filter(stack -> stack.is(ItemTags.LOGS)).findFirst().map(stack -> stack.copyWithCount(1)).orElse(ItemStack.EMPTY));
+        }
     }
 
     /** Runs on the server. */
@@ -118,7 +127,22 @@ public final class Work {
     }
 
     public boolean hasRoom() {
-        return bag.stream().mapToInt(ItemStack::getCount).sum() < BAG_SIZE;
+        return room() > 0;
+    }
+
+    /** For how many more things. */
+    private int room() {
+        Job job = dinosaur.job();
+        return job == null ? 0 : (dinosaur.isSaddled() ? job.saddleBag() : job.bag()) - bag.stream().mapToInt(ItemStack::getCount).sum();
+    }
+
+    /** Puts these into the bag, and returns what does not fit. */
+    public ItemStack stow(ItemStack stack) {
+        ItemStack part = stack.split(Math.max(room(), 0));
+        if (!part.isEmpty()) {
+            carry(part);
+        }
+        return stack;
     }
 
     /** Whether it is time to bring everything home. */
@@ -131,6 +155,7 @@ public final class Work {
         bag.replaceAll(antenna::store);
         bag.removeIf(ItemStack::isEmpty);
         trip = 0;
+        showHaul();
     }
 
     /** What it could eat from what it carries. */
@@ -165,14 +190,17 @@ public final class Work {
         for (Tag item : tag.getList(BAG_TAG, Tag.TAG_COMPOUND)) {
             ItemStack.parse(dinosaur.registryAccess(), item).ifPresent(bag::add);
         }
+        showHaul();
     }
 
     /** What it is doing at work. */
     public enum Activity {
         LOOKING,
         DIGGING,
+        COLLECTING,
+        FELLING,
         DELIVERING,
-        /** Everything around is dug up. */
+        /** Everything around is dug up or picked up. */
         NOTHING_LEFT,
         CONTAINER_FULL,
         /** It cannot get close enough to the container. */

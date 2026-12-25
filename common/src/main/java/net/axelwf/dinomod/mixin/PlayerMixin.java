@@ -1,6 +1,7 @@
 package net.axelwf.dinomod.mixin;
 
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.Grasping;
 import net.axelwf.dinomod.entity.hitbox.DinosaurPart;
 import net.axelwf.dinomod.registry.ModEffects;
 import net.minecraft.world.InteractionHand;
@@ -24,20 +25,21 @@ abstract class PlayerMixin {
     @Shadow
     public abstract InteractionResult interactOn(Entity target, InteractionHand hand);
 
-    /** Whoever is held down by a dinosaur lies on the ground. Both sides know, so it does not flicker. */
+    /** Whoever is held down by a dinosaur lies on the ground, and in its mouth he lies as well. Both sides know, so it does not flicker. */
     @Inject(method = "updatePlayerPose", at = @At("HEAD"), cancellable = true)
     private void dinomod$lieDown(CallbackInfo info) {
         Player player = (Player) (Object) this;
-        if (player.hasEffect(ModEffects.pinned())) {
+        if (player.hasEffect(ModEffects.pinned()) || Grasping.isInJaws(player)) {
             player.setPose(Pose.SWIMMING);
             info.cancel();
         }
     }
 
-    /** Sneaking in the air would be a long way down. */
+    /** Sneaking in the air would be a long way down, and nobody just gets out of a trunk. */
     @Inject(method = "wantsToStopRiding", at = @At("HEAD"), cancellable = true)
     private void dinomod$holdOn(CallbackInfoReturnable<Boolean> info) {
-        if (((Player) (Object) this).getVehicle() instanceof DinosaurEntity dinosaur && dinosaur.isAirborne()) {
+        if (((Player) (Object) this).getVehicle() instanceof DinosaurEntity dinosaur
+            && (dinosaur.isAirborne() || dinosaur.grasping().holds((Player) (Object) this))) {
             info.setReturnValue(false);
         }
     }

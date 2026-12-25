@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.UUID;
 import net.axelwf.dinomod.entity.DinosaurAction;
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.Noticing;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.goal.target.TargetGoal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
@@ -79,7 +80,7 @@ public final class FeelStepsGoal extends TargetGoal {
                 continue;
             }
             places.put(player.getUUID(), player.position());
-            if (isFelt(player, before.get(player.getUUID())) && bothers(player) && !isLit(player) && conditions.test(dinosaur, player)
+            if (isFelt(player, before.get(player.getUUID())) && bothers(player) && !isLit(player) && conditions.test(dinosaur, player) && !Noticing.slipsPast(dinosaur, player, distance)
                 && (closest == null || dinosaur.distanceToSqr(player) < dinosaur.distanceToSqr(closest))) {
                 closest = player;
             }

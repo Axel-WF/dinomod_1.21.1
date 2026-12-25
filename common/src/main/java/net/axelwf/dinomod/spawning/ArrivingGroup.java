@@ -13,7 +13,11 @@ final class ArrivingGroup {
     /** How far from the first one the others stand, in widths of their bodies. */
     private static final double SPREAD = 2.0;
     private static final double MORE_SPREAD = 1.2;
-    /** In groups of at least this many some are young. */
+    /** The same for giants, in blocks. They keep about as far apart as they are long, but still see each other. */
+    private static final double GIANT_SPREAD = 22.0;
+    private static final double MORE_GIANT_SPREAD = 16.0;
+    private static final int GIANT_TRIES = 50;
+    /** Without young ones of its own in the rule, some are young in groups of at least this many. */
     private static final int FAMILY = 3;
     private static final float YOUNG_CHANCE = 0.25F;
     private static final float YOUNGEST = 0.15F;
@@ -22,7 +26,11 @@ final class ArrivingGroup {
     private final ServerLevel level;
     private final SpawnRule rule;
     private final DinosaurEntity first;
+    /** How many there are without the young ones of its rule, and with them. */
+    private final int grown;
     private final int size;
+    /** How many of the grown ones are male, or -1 if that is up to chance. They come first. */
+    private final int males;
     private final boolean settled;
     private int placed;
 
@@ -34,25 +42,50 @@ final class ArrivingGroup {
         this.level = level;
         this.rule = rule;
         this.first = first;
-        this.size = size;
+        this.grown = size;
+        this.size = size + rule.young().map(young -> young.number(level.random, size)).orElse(0);
+        this.males = rule.males().map(males -> males.number(level.random, size)).orElse(-1);
         this.settled = settled;
     }
 
     /** Returns whether there are more to come. */
     boolean placeNext() {
         if (placed == 0) {
-            add(first, false);
+            add(first);
+            chooseSex(first);
         } else if (rule.species().create(level) instanceof DinosaurEntity next && settle(next)) {
-            // The first two are the parents.
-            add(next, placed >= FAMILY - 1 && level.random.nextFloat() < YOUNG_CHANCE);
+            add(next);
+            chooseSex(next);
+            if (rule.young().isPresent()) {
+                SpawnRule.Young young = rule.young().get();
+                if (placed >= grown) {
+                    grow(next, young.youngest(), young.oldest());
+                } else if (placed == 1 && males < 0) {
+                    next.setFemale(!first.isFemale());
+                }
+            } else if (placed >= FAMILY - 1 && level.random.nextFloat() < YOUNG_CHANCE) {
+                // The first two are the parents.
+                grow(next, YOUNGEST, OLDEST);
+            }
         }
         return ++placed < size;
     }
 
+    private void chooseSex(DinosaurEntity dinosaur) {
+        if (males >= 0 && placed < grown) {
+            dinosaur.setFemale(placed >= males);
+        }
+    }
+
+    private void grow(DinosaurEntity young, float youngest, float oldest) {
+        young.growth().set(Mth.nextFloat(level.random, youngest, oldest));
+    }
+
     private boolean settle(DinosaurEntity dinosaur) {
-        for (int i = 0; i < TRIES; i++) {
+        for (int i = 0; i < (rule.place() == SpawnRule.Place.OPEN ? GIANT_TRIES : TRIES); i++) {
             double angle = level.random.nextDouble() * Math.PI * 2.0;
-            double distance = dinosaur.getBbWidth() * (SPREAD + MORE_SPREAD * placed * level.random.nextDouble());
+            double distance = rule.place() == SpawnRule.Place.OPEN ? GIANT_SPREAD + MORE_GIANT_SPREAD * level.random.nextDouble()
+                : dinosaur.getBbWidth() * (SPREAD + MORE_SPREAD * placed * level.random.nextDouble());
             BlockPos place = BlockPos.containing(first.getX() + Math.cos(angle) * distance, first.getY(), first.getZ() + Math.sin(angle) * distance);
             double nearest = rule.place().nearest();
             if (SpawnPlaces.settle(level, dinosaur, rule.place(), place) && (settled ? SpawnPlaces.isAway(level, dinosaur, nearest) : SpawnPlaces.isHidden(level, dinosaur, nearest))) {
@@ -62,11 +95,8 @@ final class ArrivingGroup {
         return false;
     }
 
-    private void add(DinosaurEntity dinosaur, boolean young) {
+    private void add(DinosaurEntity dinosaur) {
         dinosaur.finalizeSpawn(level, level.getCurrentDifficultyAt(dinosaur.blockPosition()), MobSpawnType.NATURAL, null);
-        if (young) {
-            dinosaur.growth().set(Mth.nextFloat(level.random, YOUNGEST, OLDEST));
-        }
         dinosaur.visit().start();
         level.addFreshEntity(dinosaur);
         // Where nothing moves yet it would not be counted.

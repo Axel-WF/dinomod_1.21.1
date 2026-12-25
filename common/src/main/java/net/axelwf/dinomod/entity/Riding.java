@@ -1,5 +1,7 @@
 package net.axelwf.dinomod.entity;
 
+import dev.architectury.event.events.common.PlayerEvent;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import net.axelwf.dinomod.entity.ai.RiderControl;
@@ -11,6 +13,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
@@ -22,9 +25,14 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 
-/** Carrying its owner: the saddle, getting off, and what a rider can make it do. */
+/**
+ * Carrying its owner: the saddle, getting off, and what a rider can make it do. Some have room for more. The front seat is only for its owner,
+ * and nobody else steers. Guests get on while he is up there, and may stay when he gets off. Everybody can change to a free seat.
+ */
 public final class Riding {
+    static final int NOBODY = -1;
     private static final String SADDLE_TAG = "SaddleItem";
+    private static final String SEATING_TAG = "Seats";
     /** Looking further down than this means biting the ground, in degrees. */
     private static final float LOOKING_DOWN = 25.0F;
     /** Looking further away than this from where it faces means whipping its tail, in degrees. */
@@ -38,6 +46,8 @@ public final class Riding {
     private final DinosaurEntity dinosaur;
     private final Mount mount;
     private final RiderControl control;
+    /** The id of whoever sits on each seat, if there is more than one. */
+    private int[] seating = {};
     private final SimpleContainer saddle = new SimpleContainer(1);
     private final Quaternionf upright;
     private final Quaternionf lean = new Quaternionf();
@@ -65,7 +75,152 @@ public final class Riding {
         return saddle;
     }
 
-    /** Whether it is old enough for a rider. */
+    /** Whether anybody rides its species. */
+    public boolean isRideable() {
+        return !mount.seats().isEmpty();
+    }
+
+    /** Whether somebody besides its owner fits onto it. */
+    private boolean takesGuests() {
+        return mount.seats().size() > 1;
+    }
+
+    /** Whoever sits in front, or null. */
+    @Nullable Player driver() {
+        if (!takesGuests()) {
+            for (Entity passenger : dinosaur.getPassengers()) {
+                // Whoever is between its jaws does not steer it.
+                if (passenger instanceof Player player && !dinosaur.grasping().holds(passenger)) {
+                    return player;
+                }
+            }
+            return null;
+        }
+        for (Entity passenger : dinosaur.getPassengers()) {
+            if (passenger instanceof Player player && isIn(0, passenger)) {
+                return player;
+            }
+        }
+        return null;
+    }
+
+    private boolean isIn(int seat, Entity passenger) {
+        return seat < seating.length && seating[seat] == passenger.getId();
+    }
+
+    /** Which seat this passenger has. */
+    int seat(Entity passenger) {
+        for (int seat = 0; seat < seating.length; seat++) {
+            if (isIn(seat, passenger)) {
+                return seat;
+            }
+        }
+        // Its client has not heard about him yet.
+        return takesGuests() ? mount.seats().size() - 1 : 0;
+    }
+
+    private boolean isFree(int seat) {
+        return seat >= seating.length || dinosaur.getPassengers().stream().noneMatch(passenger -> isIn(seat, passenger));
+    }
+
+    /** The first free seat for this one, or -1. The front one is only for its owner. */
+    private int freeSeat(Entity passenger) {
+        for (int seat = isOwner(passenger) ? 0 : 1; seat < mount.seats().size(); seat++) {
+            if (isFree(seat)) {
+                return seat;
+            }
+        }
+        return -1;
+    }
+
+    /** Whether there is a free seat for this one. The first one waits for its owner. */
+    boolean hasSeatFor(Entity passenger) {
+        return takesGuests() ? passenger instanceof Player && freeSeat(passenger) >= 0 : dinosaur.getPassengers().isEmpty();
+    }
+
+    private boolean isOwner(Entity passenger) {
+        return passenger instanceof Player player && dinosaur.isOwnedBy(player);
+    }
+
+    private boolean isOwnerAboard() {
+        return dinosaur.getPassengers().stream().anyMatch(this::isOwner);
+    }
+
+    /** Whether somebody who does not own it may get on: only while its owner is up there as well. */
+    boolean invites(Player guest) {
+        return takesGuests() && isOwnerAboard() && !dinosaur.isOwnedBy(guest) && canCarry() && hasSeatFor(guest);
+    }
+
+    /** Whether this player would find something to do up there, and gets on with a click. */
+    public boolean welcomes(Player player) {
+        return isRideable() && dinosaur.isSaddled() && canCarry() && !dinosaur.isKnockedOut() && (dinosaur.isOwnedBy(player) || invites(player));
+    }
+
+    /** Whether it waits, because its owner is on it but does not steer, or because somebody sleeps up there. */
+    boolean isWaiting() {
+        return takesGuests() && driver() == null && isOwnerAboard() || dinosaur.stations().isAnyoneAsleep();
+    }
+
+    /** Somebody sat down. Runs on the server. */
+    void seated(Entity passenger) {
+        if (takesGuests() && freeSeat(passenger) >= 0) {
+            put(passenger, freeSeat(passenger));
+        }
+    }
+
+    /** Somebody got off. Runs on the server. */
+    void left(Entity passenger) {
+        if (takesGuests()) {
+            put(passenger, -1);
+        }
+    }
+
+    private void put(Entity passenger, int seat) {
+        int[] changed = Arrays.copyOf(seating, mount.seats().size());
+        for (int i = 0; i < changed.length; i++) {
+            // Somebody may have disappeared without getting off.
+            changed[i] = i == seat ? passenger.getId() : i < seating.length && seating[i] != passenger.getId() && !isFree(i) ? seating[i] : NOBODY;
+        }
+        CompoundTag tag = new CompoundTag();
+        tag.putIntArray(SEATING_TAG, changed);
+        dinosaur.setSeating(tag);
+    }
+
+    /** Called on every side. */
+    void seatingChanged(CompoundTag tag) {
+        Player before = driver();
+        seating = tag.getIntArray(SEATING_TAG);
+        if (driver() != before) {
+            control.reset();
+        }
+    }
+
+    /** Whether somebody who already sits on it may change to this seat. */
+    boolean canMove(Player player, int seat) {
+        return takesGuests() && seat < mount.seats().size() && isFree(seat) && (seat > 0 || isOwner(player));
+    }
+
+    /** Changes to another seat. Runs on the server. */
+    void move(Player player, int seat) {
+        if (canMove(player, seat)) {
+            Player before = driver();
+            put(player, seat);
+            if (driver() != before) {
+                dinosaur.driverChanged();
+            }
+        }
+    }
+
+    /** When somebody leaves the game he does not fall from up there. With its only rider it leaves as well, like a horse. */
+    public static void register() {
+        PlayerEvent.PLAYER_QUIT.register(player -> {
+            if (player.getVehicle() instanceof DinosaurEntity dinosaur && !dinosaur.hasExactlyOnePlayerPassenger()) {
+                player.stopRiding();
+            }
+        });
+    }
+
+    /** Whether it is old enough for a rider, or for a saddle. */
     public boolean canCarry() {
         return dinosaur.growth().hasReached(GrowthStage.ADOLESCENT);
     }
@@ -97,9 +252,12 @@ public final class Riding {
     /** Attacks where the rider looks. */
     public void bite() {
         Player rider = rider();
-        if (rider != null && dinosaur.attacks().whip() != null && (isSprinting() || isLookingBack(rider))) {
+        if (rider == null || dinosaur.striking().swing(rider)) {
+            return;
+        }
+        if (dinosaur.attacks().whip() != null && (isSprinting() || isLookingBack(rider))) {
             dinosaur.perform(isSprinting() ? DinosaurAction.TAIL_WHIP_RUN : DinosaurAction.TAIL_WHIP);
-        } else if (rider != null) {
+        } else {
             dinosaur.perform(dinosaur.isAirborne() ? DinosaurAction.BITE_FLY
                 : dinosaur.diving().isAquatic() ? isSprinting() || dinosaur.isStranded() ? DinosaurAction.BITE_SWIM : DinosaurAction.BITE
                 : dinosaur.diving().isSwimming() ? DinosaurAction.BITE_SWIM
@@ -158,12 +316,17 @@ public final class Riding {
         return targetsIn(dinosaur.forward().reverse(), behind, dinosaur.getScale());
     }
 
-    private boolean isLookingBack(Player rider) {
+    /** Everything right in front of it. */
+    List<LivingEntity> targetsAhead(Mount.BiteArea ahead) {
+        return targetsIn(dinosaur.forward(), ahead, dinosaur.getScale());
+    }
+
+    boolean isLookingBack(Player rider) {
         return Mth.degreesDifferenceAbs(rider.getYRot(), dinosaur.yBodyRot) > LOOKING_BACK;
     }
 
     /** @param ahead the way the area leads from its centre */
-    private List<LivingEntity> targetsIn(Vec3 ahead, Mount.BiteArea bite, float scale) {
+    List<LivingEntity> targetsIn(Vec3 ahead, Mount.BiteArea bite, float scale) {
         double length = (bite.far() - bite.near()) * scale;
         double bottom = dinosaur.getY() - bite.depth() * scale * (dinosaur.isAirborne() ? AIR_DEPTH : 1.0);
         double top = dinosaur.getY() + bite.height() * scale;
@@ -203,25 +366,35 @@ public final class Riding {
             return rider.position();
         }
         for (float angle : DISMOUNT_ANGLES) {
-            Vec3 place = dinosaur.position().add(Vec3.directionFromRotation(0.0F, dinosaur.yBodyRot + angle).scale(mount.dismountDistance() * dinosaur.getScale()));
-            // Level with its feet first, then further and further up and down.
-            for (int i = 0; i <= 2 * DISMOUNT_HEIGHT; i++) {
-                int offset = i % 2 == 0 ? -i / 2 : (i + 1) / 2;
-                BlockPos pos = BlockPos.containing(place.x, dinosaur.getY() + offset, place.z);
-                double floor = dinosaur.level().getBlockFloorHeight(pos);
-                if (!DismountHelper.isBlockFloorValid(floor)) {
-                    continue;
-                }
-                Vec3 ground = new Vec3(place.x, pos.getY() + floor, place.z);
-                for (Pose pose : rider.getDismountPoses()) {
-                    if (DismountHelper.canDismountTo(dinosaur.level(), ground, rider, pose)) {
-                        rider.setPose(pose);
-                        return ground;
-                    }
+            Vec3 ground = groundAt(rider, dinosaur.position().add(Vec3.directionFromRotation(0.0F, dinosaur.yBodyRot + angle).scale(mount.dismountDistance() * dinosaur.getScale())));
+            if (ground != null) {
+                return ground;
+            }
+        }
+        // Between its legs, which something tall enough leaves room for.
+        Vec3 below = groundAt(rider, dinosaur.position());
+        return below != null ? below : dinosaur.position().add(0.0, dinosaur.getFluidHeight(FluidTags.WATER), 0.0);
+    }
+
+    /** Where a rider can stand in this column, or null. */
+    private @Nullable Vec3 groundAt(LivingEntity rider, Vec3 place) {
+        // Level with its feet first, then further and further up and down.
+        for (int i = 0; i <= 2 * DISMOUNT_HEIGHT; i++) {
+            int offset = i % 2 == 0 ? -i / 2 : (i + 1) / 2;
+            BlockPos pos = BlockPos.containing(place.x, dinosaur.getY() + offset, place.z);
+            double floor = dinosaur.level().getBlockFloorHeight(pos);
+            if (!DismountHelper.isBlockFloorValid(floor)) {
+                continue;
+            }
+            Vec3 ground = new Vec3(place.x, pos.getY() + floor, place.z);
+            for (Pose pose : rider.getDismountPoses()) {
+                if (DismountHelper.canDismountTo(dinosaur.level(), ground, rider, pose)) {
+                    rider.setPose(pose);
+                    return ground;
                 }
             }
         }
-        return dinosaur.position().add(0.0, dinosaur.getFluidHeight(FluidTags.WATER), 0.0);
+        return null;
     }
 
     /** The way it can turn its head to look with its rider, in degrees. */

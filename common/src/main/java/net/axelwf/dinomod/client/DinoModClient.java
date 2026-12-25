@@ -11,6 +11,7 @@ import net.axelwf.dinomod.client.renderer.DinosaurRenderer;
 import net.axelwf.dinomod.client.renderer.EggRenderer;
 import net.axelwf.dinomod.client.renderer.FallingTreeRenderer;
 import net.axelwf.dinomod.client.renderer.NestRenderer;
+import net.axelwf.dinomod.client.renderer.Overlay;
 import net.axelwf.dinomod.client.renderer.TranquilizerArrowRenderer;
 import net.axelwf.dinomod.client.screen.DinosaurScreen;
 import net.axelwf.dinomod.client.screen.RosterScreen;
@@ -18,11 +19,18 @@ import net.axelwf.dinomod.egg.DinosaurEgg;
 import net.axelwf.dinomod.entity.AllosaurusEntity;
 import net.axelwf.dinomod.entity.AnkylosaurusEntity;
 import net.axelwf.dinomod.entity.ArgentavisEntity;
+import net.axelwf.dinomod.entity.BrachiosaurusEntity;
 import net.axelwf.dinomod.entity.ChimerarachneEntity;
+import net.axelwf.dinomod.entity.CompsognathusEntity;
+import net.axelwf.dinomod.entity.DeinosuchusEntity;
 import net.axelwf.dinomod.entity.DinosaurColor;
+import net.axelwf.dinomod.entity.MammothEntity;
+import net.axelwf.dinomod.entity.MegalocerosEntity;
 import net.axelwf.dinomod.entity.MegalodonEntity;
 import net.axelwf.dinomod.entity.ParasaurolophusEntity;
 import net.axelwf.dinomod.entity.PteranodonEntity;
+import net.axelwf.dinomod.entity.PulmonoscorpiusEntity;
+import net.axelwf.dinomod.entity.SmilodonEntity;
 import net.axelwf.dinomod.entity.SpinosaurusEntity;
 import net.axelwf.dinomod.entity.StegosaurusEntity;
 import net.axelwf.dinomod.entity.TriceratopsEntity;
@@ -60,6 +68,15 @@ public final class DinoModClient {
         EntityRendererRegistry.register(ModEntityTypes.ALLOSAURUS, context -> new DinosaurRenderer<>(context, AllosaurusEntity.SPECIES, 2.2F));
         EntityRendererRegistry.register(ModEntityTypes.ARGENTAVIS, context -> new DinosaurRenderer<>(context, ArgentavisEntity.SPECIES, 1.6F));
         EntityRendererRegistry.register(ModEntityTypes.CHIMERARACHNE, context -> new DinosaurRenderer<>(context, ChimerarachneEntity.SPECIES, 1.5F));
+        EntityRendererRegistry.register(ModEntityTypes.PULMONOSCORPIUS, context -> new DinosaurRenderer<>(context, PulmonoscorpiusEntity.SPECIES, 1.5F));
+        EntityRendererRegistry.register(ModEntityTypes.COMPSOGNATHUS, context -> new DinosaurRenderer<>(context, CompsognathusEntity.SPECIES, 0.5F));
+        EntityRendererRegistry.register(ModEntityTypes.SMILODON, context -> new DinosaurRenderer<>(context, SmilodonEntity.SPECIES, 1.4F));
+        EntityRendererRegistry.register(ModEntityTypes.MAMMOTH, context -> new DinosaurRenderer<>(context, MammothEntity.SPECIES, 3.0F));
+        EntityRendererRegistry.register(ModEntityTypes.MEGALOCEROS, context -> new DinosaurRenderer<>(context, MegalocerosEntity.SPECIES, 1.5F,
+            new Overlay("calf_spots", "", dinosaur -> dinosaur instanceof MegalocerosEntity calf && calf.hasSpots()),
+            new Overlay("velvet", "antler_", dinosaur -> dinosaur.shedding().isGrowing())));
+        EntityRendererRegistry.register(ModEntityTypes.DEINOSUCHUS, context -> new DinosaurRenderer<>(context, DeinosuchusEntity.SPECIES, 3.0F));
+        EntityRendererRegistry.register(ModEntityTypes.BRACHIOSAURUS, context -> new DinosaurRenderer<>(context, BrachiosaurusEntity.SPECIES, 5.0F));
         EntityRendererRegistry.register(ModEntityTypes.TRANQUILIZER_ARROW, TranquilizerArrowRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.SILK_BALL, ThrownItemRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.FALLING_TREE, FallingTreeRenderer::new);
@@ -76,6 +93,8 @@ public final class DinoModClient {
         RiderKeys.register();
         HerdKeys.register();
         MountBars.register();
+        StationAim.register();
+        CameraShake.register();
         NetworkManager.registerReceiver(NetworkManager.s2c(), RosterViewPayload.TYPE, RosterViewPayload.CODEC, (payload, context) -> context.queue(() -> {
             if (context.getPlayer().containerMenu instanceof RosterMenu menu && menu.containerId == payload.menu()) {
                 menu.show(payload.view());

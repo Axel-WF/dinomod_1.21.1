@@ -2,6 +2,7 @@ package net.axelwf.dinomod.entity.ai;
 
 import net.axelwf.dinomod.entity.DinosaurAction;
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.Holding;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -109,7 +110,7 @@ public final class PackHuntGoal extends HuntGoal {
             return false;
         }
         nextLeapCheck = dinosaur.tickCount + LEAP_CHECK_INTERVAL;
-        return !dinosaur.pouncing().isWary(target) && dinosaur.pouncing().canReach(target, targetVelocity()) && dinosaur.pouncing().start();
+        return !Holding.isWary(target) && dinosaur.pouncing().canReach(target, targetVelocity()) && dinosaur.pouncing().start();
     }
 
     @Override

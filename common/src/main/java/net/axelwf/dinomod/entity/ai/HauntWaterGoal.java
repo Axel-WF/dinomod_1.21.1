@@ -68,6 +68,7 @@ public final class HauntWaterGoal extends Goal {
 
     @Override
     public void stop() {
+        dinosaur.hiding().stopResting();
         dinosaur.getNavigation().stop();
     }
 
@@ -81,6 +82,7 @@ public final class HauntWaterGoal extends Goal {
         place = where;
         until = dinosaur.tickCount + ticks;
         nextPath = 0;
+        dinosaur.hiding().stopResting();
         dinosaur.getNavigation().stop();
     }
 
@@ -122,6 +124,8 @@ public final class HauntWaterGoal extends Goal {
             case WAIT -> {
                 if (late) {
                     pickNext();
+                } else {
+                    dinosaur.hiding().rest();
                 }
             }
             case LEAVE -> {

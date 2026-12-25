@@ -57,6 +57,22 @@
     {
       "structure": "dinomod:nest_argentavis",
       "weight": 4
+    },
+    {
+      "structure": "dinomod:nest_brachiosaurus",
+      "weight": 3
+    },
+    {
+      "structure": "dinomod:nest_deinosuchus",
+      "weight": 3
+    },
+    {
+      "structure": "dinomod:nest_compsognathus",
+      "weight": 7
+    },
+    {
+      "structure": "dinomod:nest_pulmonoscorpius",
+      "weight": 6
     }
   ]
 }

@@ -47,6 +47,11 @@ public final class DinosaurPart extends Entity {
         return region;
     }
 
+    /** Its position in the skeleton. */
+    public int bone() {
+        return bone;
+    }
+
     @Override
     public EntityDimensions getDimensions(Pose pose) {
         return (dinosaur.isLyingDown() ? lying : dinosaur.isFree() ? free : standing).scale(dinosaur.getScale() * dinosaur.boneSize(bone));
@@ -54,7 +59,7 @@ public final class DinosaurPart extends Entity {
 
     /** Plates send arrows back, also those of whoever wants to put it to sleep. */
     public boolean deflects(Projectile projectile) {
-        return region == HitRegion.PLATE && projectile instanceof AbstractArrow && dinosaur.isAlive();
+        return region.isShield() && projectile instanceof AbstractArrow && dinosaur.isAlive();
     }
 
     @Override
@@ -73,7 +78,7 @@ public final class DinosaurPart extends Entity {
 
     @Override
     public boolean isPickable() {
-        return dinosaur.isAlive() || dinosaur.isCarcass();
+        return (dinosaur.isAlive() || dinosaur.isCarcass()) && !dinosaur.hiding().covers(this) && !dinosaur.perching().isActive();
     }
 
     @Override

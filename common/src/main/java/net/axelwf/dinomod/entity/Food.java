@@ -16,10 +16,12 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.AbstractFish;
 import net.minecraft.world.entity.animal.AbstractGolem;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -51,6 +53,9 @@ public final class Food {
     private static final int BITE_INTERVAL = 100;
     private static final int LOOK_INTERVAL = 20;
     private static final float HEALTH_PER_MEAL = 10.0F;
+    private static final float HEALTH_PER_FISH = 5.0F;
+    /** Whole meals that anything it has stolen is worth. */
+    private static final float LEAST_VALUE = 0.5F;
     /** What a kill is worth, for each point of its health. That is 2.5 for a cow. */
     private static final float MEALS_PER_HEALTH = 0.25F;
     /** Mates this close get their part of a kill, in blocks. */
@@ -212,6 +217,11 @@ public final class Food {
         eat(food, food.getCount() * value);
     }
 
+    /** Whatever it is, even if it would not look for that by itself. */
+    void eat(ItemStack food) {
+        eat(food, Math.max(diet.value(food), LEAST_VALUE));
+    }
+
     /** Tears a few pieces of meat off a body. */
     public void eat(DinosaurEntity body) {
         ItemStack food = body.carcass().bite(diet, FULL * max() - amount);
@@ -238,9 +248,23 @@ public final class Food {
         }
     }
 
+    /** Whether a wild one gulps down a fish that it has killed, so that nothing of it is left. */
+    boolean swallows(LivingEntity victim) {
+        if (dinosaur.isTame() || !(victim instanceof AbstractFish)) {
+            return false;
+        }
+        dinosaur.chew(new ItemStack(Items.COD));
+        dinosaur.heal(HEALTH_PER_FISH);
+        return true;
+    }
+
     /** Swallows some grass. Once it has started it goes on until it is full. */
     public void graze() {
-        add(max() * MOUTHFUL);
+        graze(1);
+    }
+
+    public void graze(int mouthfuls) {
+        add(max() * MOUTHFUL * mouthfuls);
         eating = true;
     }
 

@@ -42,8 +42,10 @@ public final class GuardNestGoal extends TargetGoal {
     @Override
     public boolean canUse() {
         if (dinosaur.nesting().thief() != null) {
-            targetMob = dinosaur.nesting().thief();
+            Player thief = dinosaur.nesting().thief();
             dinosaur.nesting().forgetThief();
+            dinosaur.nesting().defendAgainst(thief);
+            targetMob = thief;
             return !dinosaur.isTame() && !dinosaur.isKnockedOut() && canAttack(targetMob, anybody);
         }
         BlockPos nest = dinosaur.nesting().home();
@@ -72,8 +74,9 @@ public final class GuardNestGoal extends TargetGoal {
         if (dinosaur.tickCount - warnedAt < WARNING_TICKS && (away > TOO_CLOSE || dinosaur.action() == DinosaurAction.ROAR)) {
             return false;
         }
+        dinosaur.nesting().defendAgainst(intruder);
         targetMob = intruder;
-        return true;
+        return canAttack(targetMob, anybody);
     }
 
     @Override

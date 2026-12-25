@@ -16,6 +16,7 @@ public final class Pack {
     private final DinosaurEntity dinosaur;
     private final boolean social;
     private @Nullable PackHunt hunt;
+    private SparGoal.@Nullable Bout bout;
     /** Where it walks with the others while they are calm, and until when. */
     private @Nullable Vec3 way;
     private int walkUntil;
@@ -38,6 +39,11 @@ public final class Pack {
             .filter(other -> isMate(other) && other.isAlive() && !other.isKnockedOut() && other.closerThan(dinosaur, distance)).toList();
     }
 
+    /** Whether one of its mates has just been hurt by this enemy, or is after it openly. */
+    boolean isFighting(LivingEntity enemy) {
+        return mates(CALL_DISTANCE).stream().anyMatch(mate -> mate.getLastHurtByMob() == enemy || mate.pack().hunt != null && mate.pack().hunt.target() == enemy);
+    }
+
     /** The way it walks with its herd, level with the ground and of length 1, or null while it rests. */
     @Nullable Vec3 way() {
         return way;
@@ -55,6 +61,15 @@ public final class Pack {
 
     void rest() {
         way = null;
+    }
+
+    /** The friendly fight it takes part in, or null. */
+    SparGoal.@Nullable Bout bout() {
+        return bout;
+    }
+
+    void setBout(SparGoal.@Nullable Bout bout) {
+        this.bout = bout;
     }
 
     /** The hunt for this target. Joins the one its mates have started, or starts one. */

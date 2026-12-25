@@ -213,10 +213,10 @@ public final class WildNest {
     }
 
     void robbed(ServerLevel level, Player thief) {
-        for (UUID id : new UUID[] {mother, father}) {
-            DinosaurEntity parent = find(level, id);
-            if (parent != null && parent.closerThan(thief, HEARS_THIEF)) {
-                parent.nesting().chase(thief);
+        for (UUID id : members.keySet()) {
+            DinosaurEntity member = find(level, id);
+            if (member != null && member.growth().isAdult() && (isParent(id) || member.huntsThievesTogether()) && member.closerThan(thief, HEARS_THIEF)) {
+                member.nesting().chase(thief);
             }
         }
     }

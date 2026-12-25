@@ -16,8 +16,11 @@ final class Swimming {
     /** Share of the difference by which it blends per tick when it goes under or comes up. */
     private static final float DEPTH_EASING = 0.12F;
 
+    private static final float LURK_BLEND_SPEED = 0.08F;
+
     private final float surfaceStride;
     private final float diveStride;
+    private final float lurkStride;
     private final float ticks;
     private boolean started;
     private boolean swimming;
@@ -30,20 +33,25 @@ final class Swimming {
     private float beatsO;
     private float depth;
     private float depthO;
+    private float lurk;
+    private float lurkO;
 
     /** @param surfaceStride blocks one beat to both sides covers at the surface
      *  @param diveStride the same under water, or 0 if it does not dive
-     *  @param ticks how long one beat takes in both animations */
-    Swimming(float surfaceStride, float diveStride, float ticks) {
+     *  @param lurkStride the same with nothing but its eyes out, or 0 if it never does that
+     *  @param ticks how long one beat takes in the first two animations */
+    Swimming(float surfaceStride, float diveStride, float lurkStride, float ticks) {
         this.surfaceStride = surfaceStride;
         this.diveStride = diveStride;
+        this.lurkStride = lurkStride;
         this.ticks = ticks;
     }
 
     /** @param distance blocks swum this tick at scale 1, negative when backing up
      *  @param pushing whether it swims against something
-     *  @param submersion from 0 at the surface to 1 under water */
-    void tick(float distance, boolean afloat, boolean pushing, float submersion) {
+     *  @param submersion from 0 at the surface to 1 under water
+     *  @param lurking whether only its eyes are out */
+    void tick(float distance, boolean afloat, boolean pushing, float submersion, boolean lurking) {
         if (!started) {
             started = true;
             swimming = afloat;
@@ -52,7 +60,9 @@ final class Swimming {
         }
         depthO = depth;
         depth += (submersion - depth) * DEPTH_EASING;
-        float stride = Mth.lerp(depth, surfaceStride, diveStride);
+        lurkO = lurk;
+        lurk = Mth.approach(lurk, lurking && lurkStride > 0.0F ? 1.0F : 0.0F, LURK_BLEND_SPEED);
+        float stride = Mth.lerp(depth, lurk > 0.0F ? Mth.lerp(lurk, surfaceStride, lurkStride) : surfaceStride, diveStride);
         float naturalSpeed = stride / ticks;
         weightO = weight;
         paceO = pace;
@@ -103,6 +113,12 @@ final class Swimming {
         if (under > MIN_WEIGHT) {
             Animation divingStroke = set.get("dive");
             divingStroke.replace(pose, beat * divingStroke.length(), swim * dive);
+        }
+        float lurking = Mth.lerp(partialTick, lurkO, lurk) * (1.0F - under) * swim;
+        if (lurking > 0.0F) {
+            play(pose, set.get("lurk"), time, lurking);
+            Animation creeping = set.get("lurk_swim");
+            creeping.replace(pose, beat * creeping.length(), lurking * moving);
         }
     }
 

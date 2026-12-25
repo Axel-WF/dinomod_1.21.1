@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " S ",
+    "TLT",
+    "TWT"
+  ],
+  "key": {
+    "S": [
+      {
+        "item": "minecraft:string"
+      },
+      {
+        "tag": "minecraft:wool"
+      }
+    ],
+    "T": [
+      {
+        "item": "minecraft:stick"
+      },
+      {
+        "item": "minecraft:bamboo"
+      }
+    ],
+    "L": {
+      "tag": "dinomod:saddle_leather"
+    },
+    "W": [
+      {
+        "item": "minecraft:string"
+      },
+      {
+        "tag": "minecraft:wool"
+      }
+    ]
+  },
+  "result": {
+    "id": "dinomod:compsognathus_saddle",
+    "count": 1
+  }
+}

@@ -1,5 +1,6 @@
 package net.axelwf.dinomod.entity;
 
+import java.util.Set;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
 
 /** One-off animations that play over standing, walking, running or sleeping. */
@@ -21,7 +22,7 @@ public enum DinosaurAction {
     /** Crouching and leaping. Lasts until it touches down or hits something, see {@link Pouncing}. */
     POUNCE("pounce", true),
     LAND("land", true),
-    /** Holding prey down after a leap. */
+    /** Holding prey, see {@link Holding}. */
     PIN("pin", true),
     /** Vaulting into the air. */
     TAKE_OFF("take_off", true),
@@ -65,7 +66,7 @@ public enum DinosaurAction {
     GRAZE("graze", true),
     /** Turning around on the spot, so that its tail hits what was in front. See {@link net.axelwf.dinomod.animation.Animation#turn}. */
     SPIN("spin", true, 10, 13),
-    /** Reaching for something with its claws, in the air. Only moves the legs, like the next one. See {@link Grasping}. */
+    /** Reaching for something with its claws in the air, or with its trunk. Only moves those, and the next one only the legs. See {@link Grasping}. */
     GRAB("grab", false),
     /** Letting go of it. */
     DROP("drop", false),
@@ -74,7 +75,68 @@ public enum DinosaurAction {
     /** The same as far as a rider leaves room for it. Only moves the abdomen, so it can do it while it runs. */
     SILK_RUN("silk_run", false),
     /** Holding its tail up to feel who walks nearby. */
-    SENSE("sense", false);
+    SENSE("sense", false),
+    /** Reaching out for prey, which {@link #PIN} then holds. */
+    SEIZE("seize", true),
+    /** Coming down on something with its needle, see {@link Stinging}. */
+    STING("sting", true, 10, 12),
+    /** Digging itself in, see {@link Hiding}. */
+    DIG_IN("dig_in", true),
+    BURIED("buried", true),
+    /** Bursting out of the ground. */
+    DIG_OUT("dig_out", true),
+    /** The same as {@link #WARN}, but sitting on the shoulder of its owner, see {@link Perching}. */
+    WARN_FROM_SHOULDER("shoulder_call", false),
+    /** A quiet warning before it sneaks up on somebody. Only moves the neck and the head. */
+    GROWL("growl", false),
+    /** Taking something from the ground with its mouth, for species that hit with something else. */
+    PICK_UP("pick_up", true),
+    /** Hurling away what it holds in its trunk. */
+    THROW("throw", true),
+    /** Getting used to being shorn. */
+    SHAKE("shake", true),
+    /** Pushing a tree over, see {@link net.axelwf.dinomod.entity.ai.FellChore}. */
+    FELL("fell", true),
+    /** Picking a log up to carry it, and laying it down again. */
+    LOAD("load", true),
+    UNLOAD("unload", true),
+    /** Hitting the ground with a hoof, as the last warning. */
+    STAMP("stamp", true),
+    /** Shaking off what falls off now and then, see {@link Shedding}. */
+    SHED("shed", true),
+    /** A young one jumps for joy. */
+    LEAP("leap", true),
+    /** Two of them measure their strength, see {@link net.axelwf.dinomod.entity.ai.SparGoal}: they run into each other, push, and let go. */
+    SPAR_START("spar_start", true),
+    SPAR("spar", true),
+    SPAR_END("spar_end", true),
+    /** Throwing itself at prey with open jaws, and out of the water if it has to, see {@link Lunging}. */
+    LUNGE("lunge", true),
+    /** The end of that when there was nothing to hold. */
+    LUNGE_MISS("lunge_miss", true),
+    /** Rolling over with prey in its jaws, once each, and the one in the middle as often as it takes. See {@link Drowning}. */
+    DEATH_ROLL_START("death_roll_start", true),
+    DEATH_ROLL("death_roll", true),
+    DEATH_ROLL_END("death_roll_end", true),
+    /** Snapping at whoever is beside it, see {@link Blow}. */
+    SNAP_LEFT("snap_left", true, 7, 10),
+    SNAP_RIGHT("snap_right", true, 7, 10),
+    /** Like {@link #TAIL_WHIP}, to one side only. */
+    TAIL_WHIP_LEFT("tail_whip_left", true, 8, 11),
+    TAIL_WHIP_RIGHT("tail_whip_right", true, 8, 11),
+    /** Lying on its belly, in the sun or in shallow water. */
+    SUNBATHE("sunbathe", true),
+    /** Rearing up and coming down so hard that the ground shakes, see {@link Blow}. */
+    QUAKE("stomp", true, 36, 36),
+    /** The same as far as those on its back can hold on. */
+    QUAKE_RIDDEN("stomp_ridden", true, 36, 36),
+    /** Sweeping a long neck over the ground to one side. */
+    NECK_SWEEP_LEFT("neck_sweep_left", true, 14, 22),
+    NECK_SWEEP_RIGHT("neck_sweep_right", true, 14, 22),
+    /** Like {@link #GRAZE}, for those whose animation of that name is for treetops. */
+    GRAZE_LOW("graze_low", true),
+    /** Tearing leaves out of a treetop, see {@link Browsing}. */
+    BROWSE("graze", true);
 
     /** When the body hits the ground while passing out. */
     public static final int FALL_IMPACT_TICK = 31;
@@ -117,22 +179,57 @@ public enum DinosaurAction {
 
     /** Whether it goes on until something else happens. */
     public boolean isEndless() {
-        return this == TUMBLE;
+        return this == TUMBLE || this == BURIED || this == SPAR || this == DEATH_ROLL || this == SUNBATHE;
+    }
+
+    /** Whether another one follows that starts in its last pose. */
+    public boolean leadsOn() {
+        return this == SEIZE || this == DIG_IN || this == SPAR_START || this == LUNGE || this == DEATH_ROLL_START;
     }
 
     /** The tick of the animation it starts at. */
     public int firstTick() {
-        return this == CRASH ? FALL_IMPACT_TICK : 0;
+        return this == CRASH ? FALL_IMPACT_TICK : this == LUNGE_MISS ? Lunging.CLOSING_TICK : 0;
     }
 
     /** Whether it stops doing this for anything else. */
     public boolean isIdle() {
-        return this == GRAZE;
+        return this == GRAZE || this == SHED || this == LEAP || this == SPAR_START || this == SPAR || this == SPAR_END || this == SUNBATHE || this == GRAZE_LOW || this == BROWSE;
+    }
+
+    /** Whether it turns its body around its own length. */
+    public boolean isRoll() {
+        return this == DEATH_ROLL_START || this == DEATH_ROLL || this == DEATH_ROLL_END;
+    }
+
+    /** Whether it can do this under water, although it moves its whole body. */
+    boolean worksUnderWater() {
+        return isRoll() || this == LUNGE || this == LUNGE_MISS;
+    }
+
+    /** Ticks in which it pulls something off and chews it. */
+    Set<Integer> chewTicks() {
+        return switch (this) {
+            case GRAZE -> Set.of(31, 53, 75);
+            case GRAZE_LOW -> Set.of(66, 90);
+            case BROWSE -> Set.of(35, 48);
+            default -> Set.of();
+        };
+    }
+
+    /** When the last bite of those goes down. */
+    public int swallowTick() {
+        return this == GRAZE_LOW ? 90 : this == BROWSE ? 48 : 75;
+    }
+
+    /** Whether it chirps, hoots or growls to warn somebody. */
+    boolean isWarning() {
+        return this == WARN || this == WARN_FROM_SHOULDER || this == GROWL || this == STAMP;
     }
 
     /** Whether it hits what is behind it instead of what is in front. In a spin, that is what was in front before. */
     public boolean isWhip() {
-        return this == TAIL_WHIP || this == TAIL_WHIP_RUN || this == SPIN;
+        return this == TAIL_WHIP || this == TAIL_WHIP_RUN || this == SPIN || this == TAIL_WHIP_LEFT || this == TAIL_WHIP_RIGHT;
     }
 
     /** Whether this part of its body hurts what it touches. */
@@ -142,19 +239,19 @@ public enum DinosaurAction {
 
     /** Whether it goes for a target with this. */
     public boolean isAttack() {
-        return lastBiteTick > 0 || this == POUNCE || this == LAND || this == PIN || this == SILK || this == SILK_RUN;
+        return lastBiteTick > 0 || this == POUNCE || this == LAND || this == PIN || this == SILK || this == SILK_RUN || this == SEIZE || this == LUNGE || this == LUNGE_MISS;
     }
 
     /** How old it has to be to do this by itself. */
     GrowthStage from() {
         return switch (this) {
-            case ROAR, CALL, POUNCE, TAKE_OFF, SCRAPE, GRAB, SILK, SILK_RUN -> GrowthStage.ADOLESCENT;
+            case ROAR, CALL, POUNCE, TAKE_OFF, SCRAPE, GRAB, SILK, SILK_RUN, SEIZE, DIG_IN, LUNGE, DEATH_ROLL_START -> GrowthStage.ADOLESCENT;
             default -> isAttack() ? GrowthStage.JUVENILE : GrowthStage.BABY;
         };
     }
 
-    public boolean bitesAt(int tick) {
-        return tick >= firstBiteTick && tick <= lastBiteTick;
+    int firstBiteTick() {
+        return firstBiteTick;
     }
 
     /** The tick the jaws close, or -1 if this is not a bite. */

@@ -1,12 +1,13 @@
 package net.axelwf.dinomod.entity;
 
+import java.util.List;
 import org.joml.Vector3f;
 
 /**
- * How a species carries a rider. Lengths are in blocks at scale 1.
+ * How a species carries a rider, or only its saddle. Lengths are in blocks at scale 1.
  *
  * @param bone the bone its saddle sits on
- * @param seat where the rider sits, in pixels of the resting model
+ * @param seats where its riders sit, in pixels of the resting model. Whoever sits in the first one steers. Empty if nobody rides it
  * @param walkSpeed multiple of its movement speed
  * @param runSpeed multiple of its movement speed
  * @param bite where its bite hits when a rider aims it
@@ -14,7 +15,12 @@ import org.joml.Vector3f;
  * @param dismountDistance how far from its centre a rider gets off. That is next to its legs
  * @param cameraDistance how far the third person camera stays away
  */
-public record Mount(String bone, Vector3f seat, float walkSpeed, float runSpeed, BiteArea bite, float lowBiteHeight, float dismountDistance, float cameraDistance) {
+public record Mount(String bone, List<Vector3f> seats, float walkSpeed, float runSpeed, BiteArea bite, float lowBiteHeight, float dismountDistance, float cameraDistance) {
+    /** With one seat. */
+    public Mount(String bone, Vector3f seat, float walkSpeed, float runSpeed, BiteArea bite, float lowBiteHeight, float dismountDistance, float cameraDistance) {
+        this(bone, List.of(seat), walkSpeed, runSpeed, bite, lowBiteHeight, dismountDistance, cameraDistance);
+    }
+
     /**
      * A box in front of the dinosaur. Riders cannot aim as well as a hunting dinosaur, so it is much bigger than the jaws.
      *

@@ -33,6 +33,13 @@ For an adult. Trophies only drop when a player or his dinosaur made the kill.
 | Utahraptor | 2 to 4 | | 0 to 1 | 1 to 2 | 2 to 5 feathers | Sickle claw, 1 in 3 |
 | Pteranodon | 1 to 3 | | | 1 to 2 | | 1 to 2 wing skins |
 | Chimerarachne | 1 to 3 | | | | 4 to 8 string, 1 to 2 spider eyes | 1 to 2 fangs |
+| Pulmonoscorpius | 1 to 3 | | | | 1 to 2 spider eyes, 1 venom | 1 stinger |
+| Compsognathus | 0 to 1 | | | | 0 to 2 feathers | Quill, 1 in 3 |
+| Smilodon | 3 to 5 | | | 1 to 3 | 1 to 3 leather | 1 to 2 saber teeth |
+| Brachiosaurus | 24 to 32 | 5 to 7 | 9 to 12 | 10 to 14 | | 1 crest |
+| Mammoth | 12 to 16 | 2 to 3 | 3 to 5 | 4 to 6 | 4 to 6 leather, 3 to 6 brown wool | 1 to 2 tusks |
+| Megaloceros | 5 to 8 | | | 2 to 4 | 2 to 4 leather | 2 antlers, only from a stag that has them. He also [sheds](../README.md#giant-deer) them |
+| Deinosuchus | 11 to 15 | 2 to 4 | 5 to 7 | 4 to 6 | 3 to 5 leather | 1 to 2 scutes |
 
 ## How it works
 
@@ -58,21 +65,21 @@ With [vanilla mobs off](SPAWNING.md#vanilla-mobs) these have no good source in t
 | Item | Needed for | Could come from |
 |---|---|---|
 | String | Bows, wool, most saddles | Insects or spiders |
-| Wool | Every saddle, beds | A woolly mammal |
-| Leather | Books, armor, item frames | Mammals. Saddles already take thick hide |
-| Eggs, milk | Cake | Remade chickens and cows |
+| Wool | Every saddle, beds | **Done:** Mammoth, 8 to 12 from a tame one with shears |
+| Leather | Books, armor, item frames | **Done:** Smilodon, Mammoth, Megaloceros and Deinosuchus. Saddles already take thick hide |
+| Eggs, milk | Cake | The dodo and remade cows |
 | Fish | Pteranodon, Spinosaurus and Megalodon | Remade fish. Fishing still works |
 | Ink | Books | Belemnites |
 | Slime balls | Leads, sticky pistons | Beelzebufo, the giant frog |
-| Spider eyes | Potions | Pulmonoscorpius |
+| Spider eyes | Potions | **Done:** Pulmonoscorpius and Chimerarachne |
 | Gunpowder | Rockets, TNT | Ghasts in the Nether for now |
 | Phantom membrane | Repairing elytra | Open |
 | Honey | | Open |
 | Totems, tridents, trial keys, maces, trading | | **Gone in the Overworld.** Open whether that matters |
 
-Rotten flesh is no longer needed, because narcotics also work with a brown mushroom. Ender pearls and blaze rods still come from the Nether, so the dragon can be reached.
+Rotten flesh is not needed, because narcotics also work with a brown mushroom. Ender pearls and blaze rods still come from the Nether, so the dragon can be reached.
 
-**So vanilla mobs should stay on by default until at least string and wool have a source.** Otherwise nobody can make a saddle.
+**So vanilla mobs should stay on by default until string has a better source than a cave.** So far it only comes from the Chimerarachne, and wool from the snow, so somebody who starts in a desert could not make a saddle.
 
 ## Later
 

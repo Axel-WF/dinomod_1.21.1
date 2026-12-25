@@ -1,0 +1,12 @@
+{
+  "type": "dinomod:nest",
+  "biomes": "#dinomod:has_structure/nest_deinosuchus",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "species": "dinomod:deinosuchus",
+  "spot": "waterside",
+  "fewest_others": 0,
+  "most_others": 0,
+  "chance": 0.3
+}

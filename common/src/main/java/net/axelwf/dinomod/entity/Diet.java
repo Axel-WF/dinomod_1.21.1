@@ -11,7 +11,7 @@ import net.minecraft.world.item.ItemStack;
  *
  * @param favorites count as a whole meal
  * @param foods count as half a meal
- * @param mealsToTame whole meals until it trusts whoever feeds it
+ * @param mealsToTame whole meals until it trusts whoever feeds it while it is knocked out, or 0 if it never does
  * @param grazes whether it lives on grass. Everyone else fills up on what they kill
  */
 public record Diet(TagKey<Item> favorites, TagKey<Item> foods, int mealsToTame, boolean grazes) {

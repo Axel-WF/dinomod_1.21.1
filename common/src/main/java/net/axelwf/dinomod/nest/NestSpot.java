@@ -113,8 +113,9 @@ public enum NestSpot implements StringRepresentable {
                 }
                 place = land.ground(place);
                 for (int side = 0; side < SIDES; side++) {
-                    Vec3 way = Vec3.directionFromRotation(0.0F, side * 360.0F / SIDES).scale(radius + EDGE);
-                    if (place.getY() - land.ground(place.getX() + Mth.floor(way.x), place.getZ() + Mth.floor(way.z)).getY() >= DROP && land.unevenness(place, radius) <= LEDGE) {
+                    Vec3 way = Vec3.directionFromRotation(0.0F, side * 360.0F / SIDES);
+                    // Twice, because once could be a hole.
+                    if (isBelow(land, place, way.scale(radius + EDGE)) && isBelow(land, place, way.scale(radius + EDGE * 2.0)) && land.unevenness(place, radius) <= LEDGE) {
                         return new Site(place, place);
                     }
                 }
@@ -168,6 +169,10 @@ public enum NestSpot implements StringRepresentable {
     /** Whether it lies on bare rock high above everything. */
     boolean isLedge() {
         return this == HIGH || this == CLIFF;
+    }
+
+    private static boolean isBelow(NestLand land, BlockPos place, Vec3 way) {
+        return place.getY() - land.ground(place.getX() + Mth.floor(way.x), place.getZ() + Mth.floor(way.z)).getY() >= DROP;
     }
 
     private static @Nullable Site findFlat(NestLand land, double radius, RandomSource random, int unevenness) {

@@ -159,7 +159,7 @@ public final class ScavengeGoal extends Goal {
     private void walk(Vec3 place) {
         double distance = distance(food);
         if (distance > reach.max() || !isLevelWith(food)) {
-            if (!staying && dinosaur.tickCount >= nextPath) {
+            if (!staying && !((DinosaurNavigation) dinosaur.getNavigation()).closeIn(place, speed) && dinosaur.tickCount >= nextPath) {
                 nextPath = dinosaur.tickCount + PATH_INTERVAL;
                 dinosaur.getNavigation().moveTo(place.x, place.y, place.z, speed);
             }

@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
-import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.DinosaurSpecies;
 import net.axelwf.dinomod.entity.GrowthStage;
@@ -80,7 +79,7 @@ public final class Herd {
 
     static int points(EntityType<?> species) {
         DinosaurSpecies known = DinosaurSpecies.of(species);
-        return (known == null || known.eggs() == null ? EggTraits.Size.LARGE : known.eggs().size()).ordinal() + 1;
+        return known == null ? DinosaurSpecies.MOST_HERD_POINTS : known.herdPoints();
     }
 
     /** What is taken. */

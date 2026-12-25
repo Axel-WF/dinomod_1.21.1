@@ -1,0 +1,30 @@
+{
+  "species": "dinomod:megaloceros",
+  "biomes": [
+    "minecraft:snowy_plains",
+    "#minecraft:is_taiga",
+    "#minecraft:is_forest"
+  ],
+  "weight": 6,
+  "group": {
+    "min": 3,
+    "max": 6
+  },
+  "males": {
+    "count": 1,
+    "crowd": 5,
+    "chance": 0.4
+  },
+  "young": {
+    "chance": 0.5,
+    "count": {
+      "min": 1,
+      "max": 2
+    },
+    "youngest": 0.1,
+    "oldest": 0.4
+  },
+  "points": 1.5,
+  "realm": "land",
+  "place": "land"
+}

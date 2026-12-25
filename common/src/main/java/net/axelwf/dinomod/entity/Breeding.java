@@ -24,6 +24,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -217,9 +218,15 @@ public final class Breeding {
         return BlockPos.betweenClosedStream(dinosaur.blockPosition().offset(-reach, -EGG_HEIGHT, -reach), dinosaur.blockPosition().offset(reach, EGG_HEIGHT, reach))
             .map(BlockPos::immutable)
             .sorted(Comparator.comparingDouble(pos -> Vec3.atBottomCenterOf(pos).distanceToSqr(behind)))
-            .filter(pos -> EggBlock.fits(level, pos, egg)
+            .filter(pos -> EggBlock.fits(level, pos, egg) && isFree(level, pos)
                 && level.clip(new ClipContext(from, Vec3.atCenterOf(pos), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, dinosaur)).getType() == HitResult.Type.MISS)
             .findFirst().orElse(null);
+    }
+
+    /** Vanilla only finds those whose middle is close, and misses the giants. */
+    private static boolean isFree(ServerLevel level, BlockPos pos) {
+        AABB place = new AABB(pos);
+        return ((DinosaurTracker) level).dinomod$dinosaurs().stream().noneMatch(other -> other.getBoundingBox().intersects(place));
     }
 
     void save(CompoundTag tag) {

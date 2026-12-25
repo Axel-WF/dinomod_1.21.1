@@ -1,14 +1,11 @@
 package net.axelwf.dinomod.entity;
 
-import java.util.Comparator;
 import java.util.List;
-import net.axelwf.dinomod.registry.ModEffects;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
@@ -20,8 +17,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Leaping at prey, and holding down what it hits. The leap is flown by whichever side moves the dinosaur, so by the rider's
- * game when there is a rider. Everything else is up to the server.
+ * Leaping at prey. What it hits is held down if its species can do that, see {@link Holding}. The leap is flown by whichever side moves
+ * the dinosaur, so by the rider's game when there is a rider. Everything else is up to the server.
  */
 public final class Pouncing {
     /** The crouch before the leap. The feet leave the ground right after. */
@@ -37,16 +34,7 @@ public final class Pouncing {
     private static final double SHORTFALL = 1.0;
     /** Most degrees between where the body faces and where it leaps. */
     private static final float MAX_ANGLE = 30.0F;
-    /** How long prey stays down, and how long nothing can hold it down again after that. */
-    private static final int HOLD_TICKS = 60;
-    private static final int RESPITE_TICKS = 200;
-    /** Ticks into holding prey down at which the jaws shut. */
-    private static final List<Integer> BITE_TICKS = List.of(14, 30, 46);
-    /** Blocks per tick it moves to stand over its prey. */
-    private static final double SETTLE_SPEED = 0.4;
     private static final double EYES_ABOVE_SEAT = 1.0;
-    /** Prey that gets this far away has escaped. In blocks at scale 1. */
-    private static final double ESCAPE_DISTANCE = 6.0;
 
     private final DinosaurEntity dinosaur;
     /** Null for species that cannot do this. They have no animation for it either, so they never start. */
@@ -56,11 +44,15 @@ public final class Pouncing {
     private boolean airborne;
     private double launchHeight;
     private int readyAt;
-    private float pain;
 
     Pouncing(DinosaurEntity dinosaur, @Nullable Pounce pounce) {
         this.dinosaur = dinosaur;
         this.pounce = pounce;
+    }
+
+    /** Whether its species ever leaps. */
+    boolean canLeap() {
+        return pounce != null;
     }
 
     /** Leaps, unless it did so a moment ago or stands somewhere it cannot leap from. */
@@ -98,28 +90,7 @@ public final class Pouncing {
 
     /** Whether it has not leapt for a while, and this prey would go down. */
     public boolean isPromising(LivingEntity prey) {
-        return isReady() && canHold(prey);
-    }
-
-    /** Whether prey this big, and in this situation, could be held down. */
-    private boolean canHold(LivingEntity prey) {
-        return !(prey instanceof DinosaurEntity)
-            && prey.getBbWidth() <= pounce.preyWidth() * dinosaur.getScale() && prey.getBbHeight() <= pounce.preyHeight() * dinosaur.getScale()
-            && !prey.isPassenger() && !prey.isFallFlying() && !prey.isInWater() && !isWary(prey);
-    }
-
-    /** Whether it was held down a moment ago, by any dinosaur. */
-    public boolean isWary(LivingEntity prey) {
-        return prey.hasEffect(ModEffects.wary());
-    }
-
-    /** Whether another one is holding this prey down, so the rest should keep off. */
-    boolean isTaken(LivingEntity prey) {
-        return pounce != null && prey.hasEffect(ModEffects.pinned()) && prey != dinosaur.prey();
-    }
-
-    void hurt(float amount) {
-        pain += amount;
+        return isReady() && dinosaur.holding().canHold(prey);
     }
 
     /** Runs on the server, after everything has moved. */
@@ -129,9 +100,6 @@ public final class Pouncing {
             return;
         }
         preyPosition = null;
-        if (dinosaur.isHoldingPrey()) {
-            tickHold();
-        }
     }
 
     private void tickLeap() {
@@ -162,51 +130,16 @@ public final class Pouncing {
 
     /** Hits the first thing in the way. What is small enough goes down with it, and it drops down in front of anything else. */
     private void strike() {
-        AABB area = dinosaur.getBoundingBox().expandTowards(dinosaur.forward().scale((pounce.holdDistance() + 0.5) * dinosaur.getScale()))
-            .expandTowards(0.0, -0.5, 0.0).inflate(0.3, 0.0, 0.3);
-        LivingEntity target = dinosaur.getTarget();
-        LivingEntity prey = dinosaur.level().getEntitiesOfClass(LivingEntity.class, area, other -> dinosaur.canBite(other) && other.canBeSeenAsEnemy()).stream()
-            .min(Comparator.comparingDouble(other -> other == target ? -1.0 : dinosaur.distanceToSqr(other))).orElse(null);
+        LivingEntity prey = dinosaur.holding().findInFront(pounce.reach());
         if (prey == null) {
             return;
         }
         DamageSource source = dinosaur.damageSources().mobAttack(dinosaur);
-        // A raised shield stops it. The effect comes first, because it also keeps the hit from knocking the prey away.
-        boolean held = canHold(prey) && !prey.isDamageSourceBlocked(source) && prey.addEffect(new MobEffectInstance(ModEffects.pinned(), HOLD_TICKS), dinosaur);
-        if (held) {
-            // Covers the time on the ground as well, so it holds even if this dinosaur is gone by then.
-            prey.addEffect(new MobEffectInstance(ModEffects.wary(), HOLD_TICKS + RESPITE_TICKS), dinosaur);
-            pain = 0.0F;
-            dinosaur.setPrey(prey);
-        }
+        boolean held = dinosaur.holding().take(prey, source, 0);
         dinosaur.start(held ? DinosaurAction.PIN : DinosaurAction.LAND);
-        prey.hurt(source, pounce.damage() * dinosaur.might().damage());
-    }
-
-    private void tickHold() {
-        LivingEntity prey = dinosaur.prey();
-        if (prey == null || dinosaur.action() != DinosaurAction.PIN || pain >= pounce.grip() * dinosaur.growth().strength() || !isDown(prey)) {
-            release();
-        } else if (BITE_TICKS.contains(dinosaur.actionTicks())) {
-            dinosaur.playBiteSound();
-            prey.hurt(dinosaur.damageSources().mobAttack(dinosaur), pounce.biteDamage() * dinosaur.might().damage());
-        }
-    }
-
-    private boolean isDown(LivingEntity prey) {
-        return prey.isAlive() && prey.canBeSeenAsEnemy() && !prey.isPassenger() && prey.hasEffect(ModEffects.pinned())
-            && prey.closerThan(dinosaur, ESCAPE_DISTANCE * dinosaur.getScale());
-    }
-
-    /** Lets go of its prey. If it never gets to this, the effect still ends by itself. */
-    void release() {
-        LivingEntity prey = dinosaur.prey();
-        if (prey != null) {
-            prey.removeEffect(ModEffects.pinned());
-        }
-        dinosaur.setPrey(null);
-        if (dinosaur.action() == DinosaurAction.PIN) {
-            dinosaur.start(DinosaurAction.NONE);
+        if (!dinosaur.stealing().snatch(prey, source) && prey.hurt(source, pounce.damage() * dinosaur.might().damage()) && !held) {
+            // What it holds gets more than that later.
+            dinosaur.afterStrike(prey);
         }
     }
 
@@ -250,7 +183,7 @@ public final class Pouncing {
     private Vec3 wayToLook(Player rider) {
         double range = pounce.maxDistance() * dinosaur.getScale();
         // From where the rider sits at rest, because the crouch moves the saddle up and down.
-        double height = dinosaur.riding().mount().seat().y() * dinosaur.getScale() / 16.0 + EYES_ABOVE_SEAT;
+        double height = dinosaur.riding().mount().seats().getFirst().y() * dinosaur.getScale() / 16.0 + EYES_ABOVE_SEAT;
         Vec3 eyes = new Vec3(rider.getX(), dinosaur.getY() + height, rider.getZ());
         BlockHitResult hit = dinosaur.level().clip(new ClipContext(eyes, eyes.add(rider.getLookAngle().scale(range * 2.0)),
             ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, dinosaur));
@@ -274,17 +207,6 @@ public final class Pouncing {
             }
         }
         return true;
-    }
-
-    /** The step that brings it over its prey, on the side that moves it. The prey itself is never moved, because that would fight its player. */
-    Vec3 stepToPrey() {
-        LivingEntity prey = dinosaur.prey();
-        if (prey == null) {
-            return Vec3.ZERO;
-        }
-        dinosaur.turnTowards(prey.position());
-        Vec3 step = prey.position().subtract(dinosaur.forward().scale(pounce.holdDistance() * dinosaur.getScale())).subtract(dinosaur.position()).multiply(1.0, 0.0, 1.0);
-        return step.length() <= SETTLE_SPEED ? step : step.normalize().scale(SETTLE_SPEED);
     }
 
     /** A jump without air drag. */

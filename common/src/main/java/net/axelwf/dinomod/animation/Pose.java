@@ -42,7 +42,8 @@ public final class Pose {
         rotations[bone * 3 + 2] += z;
     }
 
-    void resize(int bone, float size) {
+    /** With 0 it is gone, together with everything that hangs on it. {@link Proportions} replaces this while it grows. */
+    public void resize(int bone, float size) {
         sizes[bone] = size;
     }
 
