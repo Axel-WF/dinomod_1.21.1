@@ -104,8 +104,10 @@ import org.joml.Vector3f;
  */
 public abstract class DinosaurEntity extends TamableAnimal implements HasCustomInventoryScreen {
     public static final int INVENTORY_SIZE = 27;
-    /** Ticks between two full poses of a calm one on the server, and how far it may turn until then, in degrees. */
+    /** Ticks between two full poses of a calm one on the server, with a player within that many blocks and without, and how far it may turn until then, in degrees. */
     private static final int CALM_POSE_INTERVAL = 4;
+    private static final int LONELY_POSE_INTERVAL = 20;
+    private static final double LONELY_DISTANCE = 32.0;
     private static final float CALM_TURN = 5.0F;
     private static final List<String> NECK_BONES = List.of("neck_lower", "neck_upper", "head");
     private static final EntityDataAccessor<Byte> ACTION = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BYTE);
@@ -303,6 +305,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** Where it was and which way it faced when its parts got their places. */
     private Vec3 partsPosition = Vec3.ZERO;
     private float partsYaw;
+    private int nextPose;
     /** Where its body faced when it started its action, in degrees. */
     private float actionYaw;
 
@@ -2660,7 +2663,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
      * that every few ticks. Whoever fights, runs, acts, flies or carries somebody has it right in every tick.
      */
     private boolean mayGuessPose() {
-        return !level().isClientSide && partBounds != null && (tickCount + getId()) % CALM_POSE_INTERVAL != 0 && !isActing() && getTarget() == null && threat() == null
+        return !level().isClientSide && partBounds != null && tickCount < nextPose && !isActing() && getTarget() == null && threat() == null
             && hurtTime == 0 && isAlive() && !isAirborne() && !isVehicle() && !isPassenger() && Mth.degreesDifferenceAbs(yBodyRot, partsYaw) < CALM_TURN;
     }
 
@@ -2685,6 +2688,9 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         }
         partsPosition = position();
         partsYaw = yBodyRot;
+        if (!level().isClientSide && tickCount >= nextPose) {
+            nextPose = tickCount + (level().hasNearbyAlivePlayer(getX(), getY(), getZ(), LONELY_DISTANCE) ? CALM_POSE_INTERVAL : LONELY_POSE_INTERVAL);
+        }
         animator.pose(pose, species.animations(), idleAge(), 1.0F,
             Mth.wrapDegrees(yHeadRot - yBodyRot) * Mth.DEG_TO_RAD, nod(getXRot() * Mth.DEG_TO_RAD, 1.0F));
         browsing.bend(pose, 1.0F);
