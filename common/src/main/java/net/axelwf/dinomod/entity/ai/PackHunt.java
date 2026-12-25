@@ -43,6 +43,7 @@ final class PackHunt {
     private final List<DinosaurEntity> attackers = new ArrayList<>();
     private @Nullable Vec3 refuge;
     private Vec3 front = Vec3.ZERO;
+    private boolean hasYoung;
     /** 1 or -1. They all circle the same way, or they would keep passing each other. */
     private final int way;
     private long updatedAt = -1;
@@ -84,11 +85,19 @@ final class PackHunt {
         members.removeIf(member -> !member.isAlive() || member.isKnockedOut() || member.getTarget() != target);
     }
 
-    /** Whether this member is one of the few that attack. Those were the closest ones at first, and go on until they give up. */
+    /**
+     * Whether this member is one of the few that attack. Those were the closest ones at first, and go on until they give up.
+     * With young ones around one of the others always stays with them, unless there are no others.
+     */
     boolean isAttacker(DinosaurEntity dinosaur, int most) {
         prune();
         attackers.retainAll(members);
-        while (attackers.size() < most) {
+        refuge(dinosaur);
+        int wanted = hasYoung ? Math.max(Math.min(most, members.size() - 1), 1) : most;
+        while (attackers.size() > wanted) {
+            attackers.removeLast();
+        }
+        while (attackers.size() < wanted) {
             DinosaurEntity next = members.stream().filter(member -> !attackers.contains(member)).min(Comparator.comparingDouble(member -> member.distanceToSqr(target))).orElse(null);
             if (next == null) {
                 break;
@@ -115,7 +124,8 @@ final class PackHunt {
             List<DinosaurEntity> herd = new ArrayList<>(member.pack().mates(Pack.CALL_DISTANCE));
             herd.add(member);
             List<DinosaurEntity> young = herd.stream().filter(DinosaurEntity::isTimid).toList();
-            List<DinosaurEntity> all = young.isEmpty() ? herd : young;
+            hasYoung = !young.isEmpty();
+            List<DinosaurEntity> all = hasYoung ? young : herd;
             Vec3 middle = all.stream().map(DinosaurEntity::position).reduce(Vec3.ZERO, Vec3::add).scale(1.0 / all.size());
             Vec3 away = middle.subtract(target.position()).multiply(1.0, 0.0, 1.0);
             front = away.normalize().reverse();

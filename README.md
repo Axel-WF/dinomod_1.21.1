@@ -394,7 +394,7 @@ A Smilodon lives in the snow and in the mountains, alone or as a pair, and somet
 
 They live in the snow, in herds of 2 to 5 with at least one pair, and leave everyone alone until somebody hurts one of them.
 
-- **The herd protects its young** (`ShieldYoungGoal`). At most two attack at a time, the others stand around the calves and face outwards. Whoever comes too close to one of those is attacked by it as well. Without calves they close ranks the same way.
+- **The herd protects its young** (`ShieldYoungGoal`). At most two attack at a time, the others stand around the calves and face outwards. One of them always stays there, also when there are only two. Whoever comes too close to its place is attacked by it as well. Without calves they close ranks the same way.
 - He trumpets first, then swings his tusks up and throws what he hits into the air. Now and then he [grabs](#carrying) somebody instead.
 - He is slow, but steps up 3 blocks, and walks through snow as if it were not there.
 - **Wood:** at a [work antenna](#work-antennas) he fells small trees with his tusks, carries the logs home, and plants a sapling where the tree stood (`FellChore`). Only natural trees with a thin trunk and 3 to 40 logs: never giant trees, fallen trunks, bushes or houses. He carries 32 logs, 64 with a saddle, and finishes the tree he has begun. With the game rule `mobGriefing` off he fells nothing.
@@ -402,7 +402,7 @@ They live in the snow, in herds of 2 to 5 with at least one pair, and leave ever
 
 ## The walking base
 
-The Brachiosaurus is the biggest of all, 33 blocks long and 23 high. He lives in herds of 2 to 4 in plains and savannas, seldom, and only where the land is flat and open for as far as he is long. Every third herd has a young one.
+The Brachiosaurus is the biggest of all, 33 blocks long and 23 high. He lives in herds of 2 to 4 in plains and savannas, and is rare: count on walking for half an hour. Every third herd has a young one.
 
 - **He minds nobody.** You can walk around under his belly, and small animals as well: whoever is not taller than 4.5 blocks is not pushed (`bellyHeight`).
 - **He eats from treetops** (`BrowseGoal`): 10 to 24 blocks up, with his neck bent for the lower ones. Each mouthful takes up to 5 leaves and fills as much as 3 of grass. Only leaves that grew, never logs, and never what somebody placed. With the game rule `mobGriefing` off the leaves stay, but still feed him.
@@ -419,7 +419,7 @@ The Brachiosaurus is the biggest of all, 33 blocks long and 23 high. He lives in
 
 ### His platform
 
-Craft it from 2 thick hide, a lantern, a chest, a crafting table, a furnace, 2 logs and a bed, and put it on like a saddle.
+Craft it from 4 thick hide in the corners, 2 chests, a crafting table, a bed and a furnace, and put it on like a saddle.
 
 - **Getting on:** right-click him anywhere, also at the legs. Sneak to get off, and you stand on the ground next to him. So does everybody when he dies, passes out or loses his platform, and whoever leaves the game. If the owner is alone and steers, the animal leaves the game with him and is back when he is, like a horse.
 - **Four seats.** Front left is for his owner, who steers. Others can get on while he is up there, and shoot, eat and use things. Look at a free seat and right-click to change to it. When the owner takes another seat, the animal waits.

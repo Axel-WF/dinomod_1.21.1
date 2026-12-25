@@ -12,7 +12,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * For wild herds that fight back together: only a few go for the enemy. The others stand around the young with their heads outwards, and the
- * young run between them instead of away. Whoever gets too close to one of the ring is attacked by it as well. This has to come before the goals
+ * young run between them instead of away. Whoever gets too close to the place of one of them is attacked by it as well. This has to come before the goals
  * for fleeing and for attacking.
  */
 public final class ShieldYoungGoal extends Goal {
@@ -21,7 +21,7 @@ public final class ShieldYoungGoal extends Goal {
     /** How far from the middle each of the ring stands, as a share of its size, but at least so that everybody has room next to each other. */
     private static final double RING = 0.75;
     private static final double SPACING = 0.6;
-    /** Closer to its own middle than this the enemy gets attacked, as a share of its size. */
+    /** Closer to its place in the ring than this the enemy gets attacked, as a share of its size. Not to itself: others may push it out of there. */
     private static final double TOO_CLOSE = 1.1;
     /** How far from its place it may stand, in blocks. */
     private static final double SLACK = 1.5;
@@ -67,7 +67,18 @@ public final class ShieldYoungGoal extends Goal {
             return false;
         }
         fight = dinosaur.pack().hunt(enemy);
-        return !fight.isAttacker(dinosaur, attackers) && dinosaur.distanceTo(enemy) > TOO_CLOSE * dinosaur.bodyRadius();
+        return !fight.isAttacker(dinosaur, attackers) && place(outwards()).distanceTo(enemy.position()) > TOO_CLOSE * dinosaur.bodyRadius();
+    }
+
+    /** The side of the ring that is its own, as a direction of length 1. */
+    private Vec3 outwards() {
+        List<DinosaurEntity> ring = fight.guards();
+        return fight.front().yRot((float) (Math.TAU * Math.max(ring.indexOf(dinosaur), 0) / Math.max(ring.size(), 1)));
+    }
+
+    private Vec3 place(Vec3 outwards) {
+        double distance = Math.max(dinosaur.bodyRadius() * RING, dinosaur.bodyRadius() * SPACING * 2.0 * fight.guards().size() / Math.TAU);
+        return fight.refuge(dinosaur).add(outwards.scale(distance));
     }
 
     @Override
@@ -96,12 +107,8 @@ public final class ShieldYoungGoal extends Goal {
             }
             return;
         }
-        Vec3 middle = fight.refuge(dinosaur);
-        List<DinosaurEntity> ring = fight.guards();
-        int place = Math.max(ring.indexOf(dinosaur), 0);
-        double distance = Math.max(dinosaur.bodyRadius() * RING, dinosaur.bodyRadius() * SPACING * 2.0 * ring.size() / Math.TAU);
-        Vec3 outwards = fight.front().yRot((float) (Math.TAU * place / Math.max(ring.size(), 1)));
-        if (!walkTo(middle.add(outwards.scale(distance)), SLACK) || dinosaur.isRooted()) {
+        Vec3 outwards = outwards();
+        if (!walkTo(place(outwards), SLACK) || dinosaur.isRooted()) {
             return;
         }
         Vec3 way = enemy.position().subtract(dinosaur.position()).multiply(1.0, 0.0, 1.0).normalize();

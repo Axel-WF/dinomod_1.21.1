@@ -49,7 +49,7 @@ One look every 2 seconds per player, instead of vanilla's look into every chunk 
 2. **Does somebody come this time?** 30% of the looks in an empty land, but only one in 30 once half of the room is taken. So a herd you have killed is not replaced at once.
 3. **Pick a place,** 12 tries. Half of them are up to 16 blocks beyond sight, the other half closer by but hidden. For somebody who is travelling only ahead of him.
 4. **Pick a species** that lives in that biome, by weight.
-5. **Does it fit?** Natural ground (`dinomod:dinosaurs_appear_on`), no light from torches, room for its movement box, and even ground from head to tail (`SpawnPlaces`). Water that is deep enough for swimmers, and water close by for those at the shore. `open` is for giants: flat land without a tree from the chest to the tip of the tail, mostly open around that, nobody else that close, and never closer than 64 blocks to a player.
+5. **Does it fit?** Natural ground (`dinomod:dinosaurs_appear_on`), no light from torches, room for its movement box, and even ground from head to tail (`SpawnPlaces`). Water that is deep enough for swimmers, and water close by for those at the shore. `open` is for giants: natural ground from head to tail that slopes by a few blocks at most, no giant tree, water or building there, nobody else that close, and never closer than 64 blocks to a player. Small trees do not matter, they fall as soon as he is there. The members of such a herd stand 22 to 38 blocks from the first one.
 6. **Place the group,** one animal per tick, so that a herd never causes a stutter (`ArrivingGroup`). From the third on, one in four is young, unless the rule says who comes with a [pair](#who-lives-where).
 
 - **Out of sight** means more than 160 blocks away (192 for the Argentavis), because the game does not show our dinosaurs any further, or outside of the view, or behind something. Never closer than 48 blocks.
@@ -105,10 +105,11 @@ One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs
 | Argentavis | Mountains, meadows, windswept hills | 1 to 2 | 3 |
 | Spinosaurus | Swamps, mangroves, jungles, rivers | 1 | 3 |
 | Megalodon | Deep oceans | 1 | 3 |
-| Brachiosaurus | Plains, savannas, only where the land is open | 2 to 4, and a young one with every third herd | 3 |
 | Tyrannosaurus | Forests, taigas, plains | 1, seldom 2 | 2 |
+| Brachiosaurus | Plains, savannas | 2 to 4, and a young one with every third herd | 1 |
 | Pulmonoscorpius | Caves in every biome, only in the dark | 1 | 1 |
 
+- **The Brachiosaurus is rare on purpose.** With a weight of 3 there were 6 herds on a walk of 30 minutes through plains and 10 through savannas, and about half of them came within 160 blocks. So 1 should be one herd in 10 to 15 minutes, and one that you see in 20 to 30.
 - Small groups are more likely than big ones. With `"even": true` in the group every size is as likely as the others.
 - **Pairs with young ones:** `young` in a rule says with which `chance` a group of at least two has some, how many (`count`), and between which shares they are grown (`youngest`, `oldest`). They come on top of the group. Then nobody else in it is young, and the first two are male and female. For mammals, `oldest` has to stay under 0.5, or nobody can feed them.
 - **Jungles are nearly empty.** They are too dense for the Spinosaurus, who only finds room at rivers in there. The Compsognathus is the first small one there. They need more.

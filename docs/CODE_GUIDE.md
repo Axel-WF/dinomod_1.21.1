@@ -89,7 +89,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `HitTest_brachiosaurus.java` | `Striking`, `BrowseGoal`, `Stations`, four seats and all ways that end, trampling, hills, giant trees, the cost of four of them. `ONLY` picks single cases |
 | `HitTest_argentavis.java` | `Grasping` with claws |
 | `HitTest_reach_food.java` | `ScavengeGoal`: how long every species needs to reach food, as an adult and as a newborn. Run it before and after a change and compare |
-| `HitTest_giant_land.java` | Whether giants find open land in plains and savannas and stand apart there. Needs `DINO_LEVEL=normal` |
+| `HitTest_giant_trip.java` | Walks through plains and savannas until a whole herd of the rare giants has come by itself, and counts everybody. Needs `DINO_LEVEL=normal` |
 | `HitTest_scorpion_desert.java` | Whether wild scorpions find places to appear and to hide. Needs `DINO_LEVEL=normal` |
 | `AdultBoxes.java` | The hitboxes of all adults, see [BABY_GUIDE.md](BABY_GUIDE.md#checking) |
 

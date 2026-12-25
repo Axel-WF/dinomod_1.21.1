@@ -110,7 +110,7 @@ public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLoca
         LAND,
         /** Land with water close by. */
         SHORE,
-        /** Flat and mostly open land, without a tree or another dinosaur where its body is. For giants. */
+        /** Land with room for a giant between the other animals and giant trees. It may slope a little, and small trees do not matter. */
         OPEN,
         /** Under water, where that is deep enough. */
         WATER,

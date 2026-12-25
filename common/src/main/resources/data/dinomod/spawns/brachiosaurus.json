@@ -4,7 +4,7 @@
     "#c:is_plains",
     "#minecraft:is_savanna"
   ],
-  "weight": 3,
+  "weight": 1,
   "group": {
     "min": 2,
     "max": 4

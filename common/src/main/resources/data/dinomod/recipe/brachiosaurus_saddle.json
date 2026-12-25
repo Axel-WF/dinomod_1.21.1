@@ -2,16 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "pattern": [
-    "HLH",
-    "CTF",
-    "WBW"
+    "HCH",
+    "TBF",
+    "HCH"
   ],
   "key": {
     "H": {
       "item": "dinomod:thick_hide"
-    },
-    "L": {
-      "item": "minecraft:lantern"
     },
     "C": {
       "item": "minecraft:chest"
@@ -19,14 +16,11 @@
     "T": {
       "item": "minecraft:crafting_table"
     },
-    "F": {
-      "item": "minecraft:furnace"
-    },
-    "W": {
-      "tag": "minecraft:logs"
-    },
     "B": {
       "tag": "minecraft:beds"
+    },
+    "F": {
+      "item": "minecraft:furnace"
     }
   },
   "result": {
