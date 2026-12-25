@@ -18,7 +18,7 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 - Item tags `<species>_favorites` and `<species>_foods`
 - Loot table and trophy, see [LOOT.md](LOOT.md#a-new-species)
 - What it does that others can as well: look into [the shared systems](#shared-systems-who-uses-what) first
-- Where it lives: `data/dinomod/spawns/<species>.json`, one more if it also lives in caves, see [SPAWNING.md](SPAWNING.md#who-lives-where). One of rivers and swamps needs `"place": "shallows"` to appear in the water. Count with `HitTest_places.java` how many places fit, after adding its biome to the `SPOTS` there
+- Where it lives: `data/dinomod/spawns/<species>.json`, one more if it also lives in caves, see [SPAWNING.md](SPAWNING.md#who-lives-where). One of rivers and swamps needs `"place": "shallows"` to appear in the water. At the end, count with `HitTest_places.java` how many places fit, after adding its biome to the `SPOTS` there
 - `textures/entity/<species>_wounds.png`, or the game stops while loading
 - The shape of its babies, the last argument of `DinosaurSpecies.load`, see [BABY_GUIDE.md](BABY_GUIDE.md)
 - `blockbench/<species>.bbmodel`
@@ -35,11 +35,11 @@ For those that replace one of vanilla's, like the Aurochs. They are no `Dinosaur
 - One line in `Replacements`: which animal of vanilla, how many come together, more biomes. That covers everything while vanilla's mobs are on. `data/dinomod/spawns/<species>.json` with `"realm": "small"` covers the rest. Vanilla code that makes the old one without asking the biome needs a mixin with `Replacements.insteadOf`, like `ZombieMixin`.
 - `ModEntityTypes` (type and attributes, not `dinosaurs()`), `ModItems`, `DinoModClient` (`AnimalRenderer`), `en_us.json`, loot table, recipes with advancements, tags: its meat next to that of the old animal in all `<species>_foods` and `minecraft:meat`, and `dinomod:easy_prey` if even a Compsognathus dares to attack it.
 - What the old one has that is hard coded, like the egg of the chicken, is done right before vanilla would do it, see `DodoEntity.aiStep`.
-- Tests: `HitTest_dodo.java` (`ONLY` picks cases), `HitTest_dodo_land.java` (new land with vanilla's mobs on and off) and `HitTest_dodo_cost.java`, run with `dodo_run.py`.
+- Tests, run with `dodo_run.py`: `HitTest_dodo.java` (`ONLY` picks cases) while building, `HitTest_dodo_land.java` (new land with vanilla's mobs on and off) and `HitTest_dodo_cost.java` [at the end](#testing).
 
 ## Shared systems: who uses what
 
-One system, one file, one test. The class of an animal only says what it uses, with its own numbers. **No shared class asks which species it is.** If something is missing, extend the system, and show with its test that the others did not change.
+One system, one file, one test. The class of an animal only says what it uses, with its own numbers. **No shared class asks which species it is.** If something is missing, extend the system. Its test shows [at the end](#testing) that the others did not change.
 
 | System | What it does | Numbers | Who |
 |---|---|---|---|
@@ -110,18 +110,18 @@ One system, one file, one test. The class of an animal only says what it uses, w
 
 | Test | For |
 |---|---|
-| `HitTest_hold.java` | `Pouncing` and `Holding`: every digit of 22 leaps, nothing by chance. Run it before and after a change and compare |
+| `HitTest_hold.java` | `Pouncing` and `Holding`: every digit of 22 leaps, nothing by chance. Compare with a run from before the change |
 | `HitTest_deinosuchus.java` | `Lunging`, `Drowning` and `Hiding` in the water, every way out of the jaws, `RivalGoal`, `GuardNestGoal`. `ONLY` picks cases |
 | `HitTest_scorpion.java` | `Stinging`, `Venom`, `Hiding`, `Victims`, and `Holding` with `SEIZE` |
 | `HitTest_scorpion_things.java` | `Harvesting`, the strong arrow, no taming, the egg, two spawn rules |
-| `HitTest_work_alarm.java` | `Work`, `DigChore` and `AlarmGoal` of a Parasaurolophus: every digit. Run it before and after a change and compare |
+| `HitTest_work_alarm.java` | `Work`, `DigChore` and `AlarmGoal` of a Parasaurolophus: every digit. Compare with a run from before the change |
 | `HitTest_compsognathus.java` | `Stealing`, `ShyGoal`, `Perching`, `Collecting`, `Pockets` |
 | `HitTest_smilodon.java` | `StalkGoal`, `Hiding` without a burrow, a hold with one bite, `Noticing`, `HandFeeding`, young ones from the spawn rule, herd points |
 | `HitTest_mammoth.java` | `Grasping` with a trunk and everything that ends it, seats, `FellChore`, `TreeBreaker` with logs, wool, `ShieldYoungGoal`. `ONLY` picks single cases |
 | `HitTest_brachiosaurus.java` | `Striking`, `BrowseGoal`, `Stations`, four seats and all ways that end, trampling, hills, giant trees, the cost of four of them. `ONLY` picks single cases |
 | `HitTest_argentavis.java` | `Grasping` with claws |
 | `HitTest_megaloceros.java` | `Sexes`, `Shedding`, `males` in a spawn rule, `RearguardGoal`, `DefendYoungGoal`, `SparGoal`, charge, kick, jump and fall with a rider |
-| `HitTest_reach_food.java` | `ScavengeGoal`: how long every species needs to reach food, as an adult and as a newborn. Run it before and after a change and compare |
+| `HitTest_reach_food.java` | `ScavengeGoal`: how long every species needs to reach food, as an adult and as a newborn. Compare with a run from before the change |
 | `HitTest_giant_trip.java` | Walks through plains and savannas until a whole herd of the rare giants has come by itself, and counts everybody. Needs `DINO_LEVEL=normal` |
 | `HitTest_scorpion_desert.java` | Whether wild scorpions find places to appear and to hide. Needs `DINO_LEVEL=normal` |
 | `HitTest_places.java` | For the spawn rules outside caves: how many places around a player fit, and how many of those nobody sees. Needs `DINO_LEVEL=normal` |
@@ -204,15 +204,25 @@ One system, one file, one test. The class of an animal only says what it uses, w
 
 ## Testing
 
-Two scripts in `C:\Users\Axt_e\Documents\Blockbench-models\tools` test without touching the owner's screen. Both put a throwaway class into the repo, so **remove the class and its call before you build or commit.** `run_test.py <class>.java neoforge` does all of that in a copy, so there is nothing to remove.
+**While an animal is being built, test only this animal and only what you just wrote, on one loader, and keep it short.** `check_compile.py` in the tools folder compiles without Gradle.
 
-| | `server_test.py fabric 300` | `client_show.py neoforge 300` |
+Everything else runs once at the end, on the merged version, before it goes to `main`:
+
+- the old animals that shared changes touch: their tests from [the list](#shared-systems-who-uses-what), and the one of the Tyrannosaurus after changing something all species share
+- `HitTest_balance.java` after changing `HuntGoal` or anyone's strength
+- NeoForge
+- what animals cost (`HitTest_cost.java`)
+- land and spawning (`HitTest_places.java`, `HitTest_newcomers.java`, `HitTest_giant_trip.java`)
+- the build, `.\gradlew.bat build`
+
+Two scripts in `C:\Users\Axt_e\Documents\Blockbench-models\tools` test without touching the owner's screen. Both put a throwaway class into the repo, so **remove the class and its call before you build or commit.** `run_test.py <class>.java fabric` does all of that in a copy, so there is nothing to remove.
+
+| | `server_test.py fabric 300` | `client_show.py fabric 300` |
 |---|---|---|
 | Copy | `HitTest_triceratops.java` or `HitTest_example.java` (Tyrannosaurus) to `HitTest.java` next to `DinoMod` | `ClientShow_example.java` to `client/ClientShow.java` |
 | Call | `HitTest.init();` in `DinoMod.init` | `ClientShow.init();` in `DinoModClient.init` |
 | Shows | Numbers: speeds, damage, distances, who attacks whom | Screenshots in `shots_<loader>`, and how it feels with a real rider's game |
 
-- Test on **both** loaders.
 - A test with `// PATCH` lines has to run with `run_test.py`, which changes its copy for them. `queue_tests.py` runs several tests one after the other, each as soon as no other Gradle runs, also not the owner's game.
 - A new test takes its fake players, `clean()` and `step()` from `HitTest_scorpion.java` or `HitTest_compsognathus.java`. Name temporary copies after yourself, so two agents do not overwrite each other.
 - **Traps of a test:** force the chunks. An animal has no hit boxes and is not known to the others before its first tick, so wait two ticks before you click or hit it. `clean()` leaves items lying. Each case starts where the last one left the random numbers. Whoever flees stops dead at the edge of the ticking chunks, about 175 blocks away, and nothing hurts it there.
@@ -225,12 +235,11 @@ Two scripts in `C:\Users\Axt_e\Documents\Blockbench-models\tools` test without t
 - Measure how far the body turns in every tick, also after a move and not only during it. Jumps are easy to miss in pictures.
 - Is the owner playing? Then never build in the repo. Copy it without `build`, `run`, `.git` and `.gradle`, and set `DINO_REPO` to the copy for both scripts.
 - How a group moves is easier to judge as a picture: log positions once a second and draw the paths from above.
-- After changing something all species share, run the Tyrannosaurus test too.
-- `HitTest_balance.java` lets the big ones fight each other, also packs. Run it after changing `HuntGoal` or the strength of anyone. Fixing how giants stand to each other made the Tyrannosaurus a lot stronger.
+- `HitTest_balance.java` lets the big ones fight each other, also packs. Fixing how giants stand to each other made the Tyrannosaurus a lot stronger.
 - Measure the special move over time. "It works" hides a charge that is twice as fast as planned.
 - Test the ends as well: walls, cliffs, water, no stamina, knocked out in the middle of it, something small, medium and huge in the way.
 - The test players on the server do not tick. Their `invulnerableTime` never runs out, so reset it, or every second hit is missing. They also do not fly when they are hit.
 - For screenshots, `orbit` shows what the rider sees and `side` is closer. The hotbar hides the feet in `orbit`, so use `side` for them.
 - Look at uneven ground, stairs, lying down, the hit boxes, first person and the inventory icon.
 
-Then build with `.\gradlew.bat build`, start the game for the owner, and tell him what to try. He decides about speed, damage and sounds. Sounds cannot be tested by you, so say that.
+Then start the game for the owner and tell him what to try. He decides about speed, damage and sounds. Sounds cannot be tested by you, so say that.

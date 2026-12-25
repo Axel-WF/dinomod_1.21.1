@@ -55,6 +55,9 @@ They live in `C:\Users\Axt_e\Documents\Blockbench-models\tools`, outside the rep
 | `mega_anim_gaps.py` | Looks for holes and flicker in the middle of the animations. |
 | `saddle_canvas.py` | Paints every side of every box as a picture of its own, with materials and the shadows of the other boxes. For what players see from one block away. |
 | `debug_view.py` | Gives every cube its own color, to find the one that sticks out. Set up for the Brachiosaurus. |
+| `build_`, `paint_`, `animate_dodo.py`, `rig_dodo.py`, `images_dodo.py`, `images_anim_dodo.py`, `check_anim_dodo.py`, `icons_dodo.py` | A [small simple animal](#small-simple-animals): the start for the next one that replaces an animal of vanilla. |
+| `stage.py` | Draws several models, dummies and a floor in one scene. |
+| `quiet.py` | Imported first, it gives a script low priority and one thread, and `only_one()` stops a second run. For work while the owner plays. |
 | `baby_test.py` | Checks and photographs the babies of any species in the game, see [BABY_GUIDE.md](BABY_GUIDE.md). |
 | `paint_wounds.py` | Paints the wound map of a species from its finished model and skin. Nothing to change for a new one except its colors in `LOOKS`, unless it needs [wounds of its own](#wounds). |
 | `preview_tex.py` | Draws a model from any side, in any pose, tinted like in the game. |
@@ -65,7 +68,7 @@ They live in `C:\Users\Axt_e\Documents\Blockbench-models\tools`, outside the rep
 
 The older build, paint and animate scripts write straight into the repo. In a copy, change the species name in every path first. With `images` as argument they also draw previews. A full run takes 30 to 60 seconds.
 
-**Do not run the scripts of the Pulmonoscorpius, Compsognathus, Smilodon, mammoth, Megaloceros, Brachiosaurus and Deinosuchus from the tools folder:** with the kit files there they would write into the repo or a wrong folder. Put a copy into a folder `<name> previews\scripts` with an `assets` folder next to it, together with the other scripts and `.json` files it imports. Take the kit files (`build_spinosaurus.py`, `build_utahraptor.py`, `paint_spinosaurus.py`, `raptor_rig.py`, `preview_tex.py`) from the animal's own scripts folder, not from tools: theirs point into `assets`, and `preview_tex.py` knows the newer colors.
+**Do not run the scripts of the Pulmonoscorpius, Compsognathus, Smilodon, mammoth, Megaloceros, Brachiosaurus, Deinosuchus and Dodo from the tools folder:** with the kit files there they would write into the repo or a wrong folder. Put a copy into a folder `<name> previews\scripts` with an `assets` folder next to it, together with the other scripts and `.json` files it imports. Take the kit files (`build_spinosaurus.py`, `build_utahraptor.py`, `paint_spinosaurus.py`, `raptor_rig.py`, `preview_tex.py`, `scene.py`) from the animal's own scripts folder, not from tools: theirs point into `assets`, and `preview_tex.py` knows the newer colors.
 
 For Blockbench there is an MCP server at `http://localhost:3000/bb-mcp` while the app is open. Send pictures as `data:image/png;base64,...`, because a file path makes Blockbench ask for permission. Create the new texture before you delete the old one, so the model is never without a skin.
 
@@ -87,11 +90,16 @@ For Blockbench there is an MCP server at `http://localhost:3000/bb-mcp` while th
 
 ### Rules
 
-- Whole numbers for cube sizes, box UV, rotate bones and never single cubes. `right_` bones are mirrored to `left_`.
+- Whole numbers for cube sizes, box UV, rotate bones and never single cubes. `right_` bones are mirrored to `left_`. Both words stand at the start of a name, because the code only cuts them off there.
+- **Bones that only the code or a saddle needs are in the model from the start, without cubes** (`pack` and `pack_lantern` of the Doedicurus). Once the coder has the files, no bone is renamed.
 - **Teeth are flat planes** cut out by transparency. No 3D tooth cubes, also not in front. Only in a giant jaw may the few largest be thin blades, tapering in two steps. Short and long ones take turns, an even row looks like a comb. Feathers, sails and fins are flat or thin and cut out the same way.
 - Eyelids are separate cubes that hide inside the head and slide over the eye. Without them he cannot sleep.
 - **A long mouth needs a cheek membrane:** a flat red plane per side in the bone `jaw`, inside the skull while the mouth is shut, stretched across the corner when it opens. Without it you look straight through the head.
-- **A plant-eating mammal opens only the tip of the mouth.** The owner on the deer: "its opening as a dino/reptile, while a deer opens only the tip." The slit is the front third of the snout, behind it is closed cheek on `head`. `jaw` is only lower lip and chin, its joint hidden in the cheek. Chewing is 5 to 8 degrees with 1 px sideways, calling at most 18. No upper front teeth (`examples/mega_mouth.png`). Check every `eat` you copy: the one of the Smilodon opens wide.
+- **A plant eater opens only the front of the mouth,** also one with a beak. Behind it is closed cheek. The owner on the deer: "opens only the tip", and on the Pachycephalosaurus: "the pachy jaw is too long, opens from the back of the head."
+  - The corner of the mouth is in front of the eye, at most 40% of the way from the tip to the back of the head.
+  - `jaw` is short, only lower lip or beak and chin, with its joint hidden in the cheek. Everything behind belongs to `head`, and the lower edge of the skull stays where it is. A painted mouth line may go on further back.
+  - Chewing is 5 to 10 degrees, calling at most 20 (the mammoth trumpets with 26). Inside a dark mouth and a small tongue, no hole to the throat, no gap to the cheek. Mammals have no upper front teeth.
+  - See `examples/pachy_mouth.png` and `examples/mega_mouth.png`, and check every `eat` you copy: the one of the Smilodon opens wide.
 - The seat: a flat place on the back, at least as wide as a player, in front of or away from sails and feathers. Test it with a player-sized dummy and remove the dummy before showing the model.
 - **Whatever has to reach over the rider is solved with that dummy before you refine anything.** For the sting of the scorpion that meant tail length, body tilt and lunge together.
 - **Tiny animals** are shown at scale 0.5 with finer pixels. Give them a bigger head than the skeleton has, and few clear shapes.
@@ -112,6 +120,7 @@ The game hides and scales bones. See `examples/mega_sexes.png`.
 
 - **What only the male has sits in bones with a common name** (`antler*`, `mane_*`). Without them the head and neck are complete, with no stumps or holes.
 - The female also gets sizes for single bones (slimmer neck, smaller head, bigger ears and eyes) and a smaller scale. A size is passed on to the children of a bone, see [BABY_GUIDE.md](BABY_GUIDE.md).
+- A low cap that everybody has lies under what only one wears (`dome_low` under `dome_male`), so it can be hidden or scaled at any time.
 - What falls off leaves a base behind (`antler_base`). Growing back is scaling the first bone of each antler.
 - **What only some have is a see-through texture over the skin,** not part of it: the spots of a calf, the velvet on growing antlers.
 - Show stag, shed stag, hind and calf side by side, and check saddle, wounds and animations on each.
@@ -124,6 +133,21 @@ The game hides and scales bones. See `examples/mega_sexes.png`.
 - **A long neck has many bones.** The game turns only three of them unless the species lists more (`neckBones()`).
 - **The flank is one deep barrel:** the rib faces at one angle with even overlaps, shoulder and thigh with two or three steps at the top. Separate slabs look like armor plates, and a small square on a bigger one like a target.
 - **Two rivals have to look equal.** Put them next to each other before teeth and paint. The Deinosuchus got a wider body, a longer head than in the drawing and scale 1.2 to stand up to the Spinosaurus (`examples/deino_paint_light.png`). A scale changes every number in blocks.
+
+### An animal that rolls up
+
+- **Solve the ball first,** together with the rider and the saddle (`examples/doedi_ball.png`).
+- Pieces inside the shell close the ball (`ball_*`). A dark lining and the ring of the tail fill the groove, so it is no pit.
+- What would stick out of the ball hangs on a few bones that sink into the shell and are hidden. Only flat girths stay.
+
+### Small simple animals
+
+What replaces an animal of vanilla lives in numbers, like the Dodo: 43 cubes, a 128 x 64 UV, no color regions, hit regions, wounds or saddle. It still has to look as if it belongs to the dinosaurs.
+
+- Each variant is a skin of its own, and so is the chick.
+- A big head on the young one dives into the ground: give it its own version of those animations (`peck_chick`, `sit_chick`).
+- Character comes from a few funny moves: the Dodo stares, trips over his own feet and dances.
+- What the game needs from the files is in [CODE_GUIDE.md](CODE_GUIDE.md#the-next-remade-animal).
 
 ### How big the finished ones are
 
@@ -141,6 +165,10 @@ The game hides and scales bones. See `examples/mega_sexes.png`.
 | Megaloceros | 108, antlers 132 wide (shown at scale 0.7) | 125 | 210 | 512 x 512 | 1024 x 1024 |
 | Brachiosaurus | 531 | 77 | 279 | 1024 x 1024 | 1024 x 1024 |
 | Deinosuchus | 323 (shown at scale 1.2) | 125 | 304 | 512 x 1024 | 1024 x 2048 |
+| Pachycephalosaurus | 194 (shown at scale 0.7) | 105 | 205 | 512 x 512 | 1024 x 1024 |
+| Quetzalcoatlus | 154, wings 322 wide | 127 | 244 | 512 x 512 | 1024 x 1024 |
+| Doedicurus | 94 (shown at scale 0.7) | 98 | 183 | 256 x 512 | 512 x 1024 |
+| Dodo | 32 (shown at scale 0.7) | 38 | 43 | 128 x 64 | 256 x 128 |
 
 More cubes are fine where they carry shape: body, limbs, head. Save them on large flat parts.
 
@@ -168,6 +196,7 @@ Side, front, top, three quarters from front and back, close-ups of head, arms an
 - **Spots are irregular blotches of 2 to 5 pixels in loose diagonal rows,** never bars in a row or single squares. White paws and masks need an uneven edge, or they look like socks and caps.
 - **A sheen or glow needs big areas,** one per plate. Along edges it falls apart into dots.
 - **Scales and plates in an even grid look like a brick wall.** Shift the rows, vary the widths, round the corners and let them get smaller towards belly and legs. Belly plates are wide bands with seams between the rows.
+- **The plates of a shell are a honeycomb:** about 5 px with clipped corners, joints of 1 px only a little darker, each lit at its upper left. Light and shadow go over the whole dome, not stone by stone, and the shadows are a warm red-brown, not olive.
 - Nostrils sit on the sides of the snout. Dark ones on top look like a second pair of eyes.
 - Face: an iris of only a few skin pixels in a dark rim, slit pupil, one glint. Dark nostril, pale lip line, dark red mouth, pink tongue. **Everything on the center line is exactly mirrored,** front teeth above all.
 
@@ -175,7 +204,7 @@ Side, front, top, three quarters from front and back, close-ups of head, arms an
 
 - Six regions with the same meaning wherever possible: 1 upper coat, 2 lower coat, 3 pattern, 4 what makes him special, 5 eyes, 6 claws and teeth. Colors for the map are in the [README](../README.md#colors).
 - Decide the region of a pixel in the moment you paint it. Splitting a finished texture by color went wrong on the Tyrannosaurus, because his stripes and back share dark tones.
-- **The game only keeps the lightness of a region.** So contrast has to be in lightness, not in hue. A fade from grey to orange inside one region becomes one color. The foot of the Spinosaurus' sail belongs to the coat for that reason, with tongues that rise into the sail.
+- **The game only keeps the lightness of a region,** so a region has one hue. Contrast has to be in lightness, and a fade from grey to orange inside one region becomes one color. The foot of the Spinosaurus' sail belongs to the coat for that reason, with tongues that rise into the sail. What needs its own hues gets no region (antlers, the dome of the Pachycephalosaurus), and the Dodo has none at all.
 - **Only the lightest tone of a region gets the exact color.** Put the main tone at 85 to 90 percent of it, otherwise the animal looks darker than the color you chose. Judge tinted pictures (`tint` in `preview_tex.py`), not the painted file.
 - **In the shade of the game `SAND` turns olive and `IVORY` grey.** `FAWN` and `CHESTNUT` stay warm. The tusks of the mammoth belong to no region, so they keep their painted ivory.
 - Keep the pattern's tones close together, so it stays one clear color.
@@ -213,7 +242,8 @@ Names, lengths and key moments are fixed, because all species share the code. Th
 | `fall` | Body hits the ground at 1.55 s, ends in the first pose of `sleep` |
 | `wake` | Starts in the first pose of `sleep`, ends standing |
 
-- **Plant eaters do not bite.** Attack plays a move of their own that uses what makes them special: the Triceratops and the stag of the Megaloceros an uppercut, the hind a kick with her front hoofs, the Parasaurolophus a kick and a tail whip, the Brachiosaurus a sweep of his neck, a tail whip and a stomp, the Ankylosaurus a spin that ends in a tail whip. They have no `bite`, `bite_low` and `bite_run`.
+- **Plant eaters do not bite.** Attack plays a move of their own that uses what makes them special: the Triceratops and the stag of the Megaloceros an uppercut, the hind a kick with her front hoofs, the Parasaurolophus a kick and a tail whip, the Brachiosaurus a sweep of his neck, a tail whip and a stomp, the Ankylosaurus a spin that ends in a tail whip, the Pachycephalosaurus a headbutt. They have no `bite`, `bite_low` and `bite_run`.
+- **Look up which animation the code plays for an action:** `BROWSE` plays `graze`, which for most is eating from treetops.
 - **For everything that moves, draw a reference of the real motion next to yours, phase by phase.** For the gallop of the Smilodon that was a running cheetah (`examples/smilo_anim_run_ref.png`).
 - **Head and neck work with every step,** forward and back as well: the snout moves about half to two thirds as much as the shoulder, 0.05 s later. Draw the paths of both as lines. A head at one height looks nailed to the air. Only while sneaking it stays locked on the target.
 - **A gallop has six phases.** Left and right are never in the same place, there are two moments in the air, the back bends, and in the flight all legs are nearly level.
@@ -239,26 +269,31 @@ Names, lengths and key moments are fixed, because all species share the code. Th
 - **Prey in the mouth hangs rigid on `head`,** in the same place in every animation. Hold it across the jaws so that head and an arm stick out on one side and the legs on the other: everybody should see who it caught. Give the jaw angle for a player and for something as thick as a cow.
 - **A roll turns `body` around z, never `root`,** with the joint on the long axis of the animal. Look at eight angles. It goes one way, and its parts (start, loop, end) meet at whole turns.
 - **One water line for every animation in the water.** An animal that lurks shows only eyes, nostrils and a few plates.
+- **A ball rolls about `body`,** one even turn that the game plays by the distance. The game leaves it only at a whole turn and does not fade into or out of it, so `curl` ends and `uncurl` begins in its first pose.
+- **Folded wings:** an empty bone above each arm joint holds the resting rotation, or the arms jump. Wing tips arrive late, and the riders stay clear of the wings in every ridden move.
 - **Two animals that move together** (stags locking antlers) play the same animation facing each other. Give the exact distance between them at the start, while locked and at the end, and how far to the side.
 
 ## Saddle
 
 - A model of its own with bones named like the dinosaur's. Straps go around the body, follow its steps and never float.
+- **One clear idea per animal, rich in detail:** several materials, woven patterns, worn edges. The owner on the first platform of the Brachiosaurus: it "lacks details". Compare with `examples/pachy_saddle_close.png` (a boxing ring), `examples/quetz_saddle_close.png` (the feathered serpent) and `examples/doedi_saddle_close.png` (a miner's pack).
 - Its own character: the Spinosaurus has rope, shells, a bone handle and a river-blue blanket.
-- **Never repeat a theme.** Taken so far: war (Triceratops), mining (Ankylosaurus), travel (Parasaurolophus, Argentavis), cave riding (Chimerarachne), hunting (Allosaurus), archery (Stegosaurus), poison brewing (Pulmonoscorpius), a thief's basket (Compsognathus), mountain climbing (Smilodon, `examples/smilo_saddle_close.png`), a lumberjack's bench for two (mammoth), a swamp fisher's seat with a lantern (Deinosuchus), a royal caparison with silver bells (Megaloceros) and a travelling camp for four (Brachiosaurus).
+- **Never repeat a theme.** Taken so far: war (Triceratops), mining (Ankylosaurus), travel (Parasaurolophus, Argentavis), cave riding (Chimerarachne), hunting (Allosaurus), archery (Stegosaurus), poison brewing (Pulmonoscorpius), a thief's basket (Compsognathus), mountain climbing (Smilodon, `examples/smilo_saddle_close.png`), a lumberjack's bench for two (mammoth), a swamp fisher's seat with a lantern (Deinosuchus), a royal caparison with silver bells (Megaloceros), a travelling camp for four (Brachiosaurus), a boxing ring (Pachycephalosaurus) and the feathered serpent he is named after (Quetzalcoatlus). The Doedicurus carries the pack of a small miner on purpose, as the little one beside the Ankylosaurus.
 - A sloping back needs a wedge under a level seat. If there is hair that can be shorn, test the saddle with and without it.
 - It must stand out on light and dark coats. Its item icon shows the same colors.
 - **Let the shape come from what he does.** The Triceratops charges, so he has a war saddle: a high backrest, horns to hold on to, footrests, shields and a roll of hay.
 - The Ankylosaurus will mine, so he carries a lantern, a pickaxe and two baskets with ores. Things people know from the game are recognized at once.
 - **Stitches and holes need room.** On a strap of 5 pixels they made it look like a ladder. Leave them for big faces.
-- Few materials, each with about five flat tones: his has wool, leather, iron, gold, hay and horn, 29 colors in total. The blanket carries the color, everything else stays calm.
+- Each material has about five flat tones: his has wool, leather, iron, gold, hay and horn, 29 colors in total. One part carries the color, like his blanket, and the others stay calmer.
+- **Riders on several bones** (Quetzalcoatlus): every seat hangs on the bone its rider sits on, so the saddle bends with the back.
+- **Something he carries is a model of its own,** like the net of the Quetzalcoatlus: open at the top, stretched over the cargo by the game, with named rope points on his bones. Try the largest cargo and a small one.
 - **Count a pattern out before you paint it.** Center it and make a whole number of repeats fit, or the last one is cut off. Look at what lies on top as well: the front buckle covers one of his golden horns.
 - **Under about 12 pixels a face turns into a smiley.** His head on the shield did. Show one feature instead: now it is just three horns.
 - Test the saddle in every pose he can be ridden in, not only standing: nothing floats, nothing goes through legs or frill, and the rider does not sink in.
 
 ### Saddles to live on
 
-A platform that players walk on is seen from one block away. The owner said of the first paint of the Brachiosaurus': it "lacks details". What made it good (`examples/brachio_saddle_before_after.png`, `saddle_canvas.py`):
+A platform that players walk on is seen from one block away, and so are the parts at a seat in first person. What made the one of the Brachiosaurus good (`examples/brachio_saddle_before_after.png`, `saddle_canvas.py`):
 
 - **Materials apart in lightness and hue,** each with 5 to 7 tones, cool shadows and warm lights. All wood in one brown is one blob.
 - **Shadows painted in** under seats, chests and railing, and light top edges.
