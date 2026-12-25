@@ -178,7 +178,7 @@ The offering decides who comes. Most trophies have no other use yet, see [LOOT.m
 2. Nests in the world, parents and the theft, in a session of their own, see [SPAWNING.md](SPAWNING.md)
 3. Hand feeding, then Doedicurus and the other small helpers
 4. Remains and the herd. **Done**
-5. Better [setups for eggs](EGGS.md#setups), breeding and stats
+5. Better [setups for eggs](EGGS.md#setups) and stats. [Breeding](TAMING.md#breeding-and-mutations) with colors and mutations is done
 6. Cloning machine
 7. A first Hunt with predators, to test how many the game can take. Then the others
 

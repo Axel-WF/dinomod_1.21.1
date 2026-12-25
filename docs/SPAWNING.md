@@ -128,7 +128,7 @@ Deserts, snow and mushroom islands have nobody yet. Without monsters nights are 
 
 ### The block
 
-- `NestBlock` for each size, in the creative tab. Those that players place have no family. `/dinomod nest <place> <species> <eggs>` builds one with eggs of that species.
+- `NestBlock` for each size, crafted from hay bales with sticks or logs. Those that players place have no family. `/dinomod nest <place> <species> <eggs>` builds one with eggs of that species.
 - **The block in the middle holds everything and draws everything** (`NestBlockEntity`, `NestRenderer`). Invisible parts around it have the shape of the bowl: 9 for a small one, 21 and 45 for the others. When one of them goes, all go.
 - It needs level, dry ground under all of its parts (`fits`). `build` puts it down without asking.
 - **Sneak and right-click with both hands empty** takes the egg you look at. Into a large one you have to climb for that, it is too wide to reach the eggs from outside.

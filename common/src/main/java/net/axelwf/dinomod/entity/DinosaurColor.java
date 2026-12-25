@@ -2,6 +2,7 @@ package net.axelwf.dinomod.entity;
 
 import com.mojang.serialization.Codec;
 import java.util.Locale;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.StringRepresentable;
 
 /**
@@ -50,6 +51,9 @@ public enum DinosaurColor implements StringRepresentable {
 
     public static final Codec<DinosaurColor> CODEC = StringRepresentable.fromEnum(DinosaurColor::values);
 
+    /** Two colors closer than this look nearly the same on a dinosaur. The most there can be is 442. */
+    private static final double RESEMBLANCE = 60.0;
+
     private final int rgb;
 
     DinosaurColor(int rgb) {
@@ -58,6 +62,14 @@ public enum DinosaurColor implements StringRepresentable {
 
     public int rgb() {
         return rgb;
+    }
+
+    /** Whether it is the same color or hard to tell apart from it. */
+    boolean resembles(DinosaurColor other) {
+        int red = FastColor.ARGB32.red(rgb) - FastColor.ARGB32.red(other.rgb);
+        int green = FastColor.ARGB32.green(rgb) - FastColor.ARGB32.green(other.rgb);
+        int blue = FastColor.ARGB32.blue(rgb) - FastColor.ARGB32.blue(other.rgb);
+        return red * red + green * green + blue * blue < RESEMBLANCE * RESEMBLANCE;
     }
 
     @Override

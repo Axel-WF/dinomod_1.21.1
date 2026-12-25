@@ -87,6 +87,11 @@ public final class NestBlockEntity extends BlockEntity {
         return eggs.stream().allMatch(ItemStack::isEmpty);
     }
 
+    /** Whether a tame dinosaur would lay this one into it. Wild nests belong to somebody else. */
+    public boolean hasRoomFor(DinosaurEgg egg) {
+        return family == 0 && egg.traits().size() == size() && (species == null || species == egg.species()) && first(false, spot -> spot) >= 0;
+    }
+
     /** Puts one into the first spot without an egg. False if there is none. */
     public boolean lay(DinosaurEgg egg) {
         return put(egg.toStack(), spot -> spot);

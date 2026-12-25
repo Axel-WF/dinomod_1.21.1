@@ -1,12 +1,18 @@
 package net.axelwf.dinomod.client.screen;
 
 import java.util.List;
+import java.util.Locale;
 import net.axelwf.dinomod.DinoMod;
+import net.axelwf.dinomod.entity.Breeding;
 import net.axelwf.dinomod.entity.Diet;
 import net.axelwf.dinomod.entity.GrowthStage;
 import net.axelwf.dinomod.inventory.DinosaurMenu;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -30,6 +36,12 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
     private static final int BUTTON_Y = 32;
     private static final int BUTTON_HEIGHT = 18;
     private static final int BUTTON_WIDTH = 140;
+    /** The button for the breed mode, at the end of that. */
+    private static final int HEART_BUTTON_WIDTH = 19;
+    private static final int BUTTON_GAP = 2;
+    private static final int HEART_SIZE = 9;
+    private static final ResourceLocation EMPTY_HEART = ResourceLocation.withDefaultNamespace("hud/heart/container");
+    private static final ResourceLocation FULL_HEART = ResourceLocation.withDefaultNamespace("hud/heart/full");
     /** The saddle slot's frame lies right of the background in the texture, first plain, then with a picture. */
     private static final int SLOT_U = 176;
     private static final int SLOT_SIZE = 18;
@@ -43,6 +55,7 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
     private static final int MALE_COLOR = 0x2A5DB0;
 
     private Button order;
+    private HeartButton breed;
 
     public DinosaurScreen(DinosaurMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -56,12 +69,18 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
         order = addRenderableWidget(Button.builder(Component.empty(),
                 button -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, menu.takesOrders() ? DinosaurMenu.STAY_BUTTON : DinosaurMenu.FORCE_FEED_BUTTON))
             .bounds(leftPos + BAR_X, topPos + BUTTON_Y, BUTTON_WIDTH, BUTTON_HEIGHT).build());
-        updateOrder();
+        breed = addRenderableWidget(new HeartButton(leftPos + BAR_X + BUTTON_WIDTH - HEART_BUTTON_WIDTH, topPos + BUTTON_Y));
+        updateButtons();
     }
 
     @Override
     protected void containerTick() {
         super.containerTick();
+        updateButtons();
+    }
+
+    private void updateButtons() {
+        breed.update();
         updateOrder();
     }
 
@@ -69,7 +88,51 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
     private void updateOrder() {
         order.setMessage(Component.translatable("container.dinomod." + (!menu.takesOrders() ? "force_feed" : menu.isStaying() ? "follow" : "stay")));
         order.active = menu.takesOrders() || menu.canForceFeed();
-        order.setWidth(menu.isTame() ? BUTTON_WIDTH : BAR_WIDTH);
+        order.setWidth(!menu.isTame() ? BAR_WIDTH : breed.visible ? BUTTON_WIDTH - HEART_BUTTON_WIDTH - BUTTON_GAP : BUTTON_WIDTH);
+    }
+
+    /** Turns the breed mode on and off. The heart is full while it is on, and its tooltip says why there is no egg yet. */
+    private final class HeartButton extends AbstractButton {
+        private HeartButton(int x, int y) {
+            super(x, y, HEART_BUTTON_WIDTH, BUTTON_HEIGHT, Component.empty());
+        }
+
+        private void update() {
+            Breeding.Status status = menu.breeding();
+            visible = status != null;
+            if (!visible) {
+                return;
+            }
+            Component hint = switch (status) {
+                case RESTING -> Component.translatable("container.dinomod.breeding.resting", menu.minutesToBreed());
+                case ALONE -> Component.translatable("container.dinomod.breeding.alone." + (menu.isFemale() ? "female" : "male"));
+                default -> Component.translatable("container.dinomod.breeding." + status.name().toLowerCase(Locale.ROOT));
+            };
+            if (!hint.equals(getMessage())) {
+                setMessage(hint);
+                setTooltip(Tooltip.create(hint));
+            }
+        }
+
+        @Override
+        public void onPress() {
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, DinosaurMenu.BREED_BUTTON);
+        }
+
+        @Override
+        public void renderString(GuiGraphics graphics, Font font, int color) {
+            int x = getX() + (width - HEART_SIZE) / 2;
+            int y = getY() + (height - HEART_SIZE) / 2;
+            graphics.blitSprite(EMPTY_HEART, x, y, HEART_SIZE, HEART_SIZE);
+            if (menu.breeding() != Breeding.Status.OFF) {
+                graphics.blitSprite(FULL_HEART, x, y, HEART_SIZE, HEART_SIZE);
+            }
+        }
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput output) {
+            defaultButtonNarrationText(output);
+        }
     }
 
     @Override
