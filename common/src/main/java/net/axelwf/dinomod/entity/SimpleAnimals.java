@@ -67,8 +67,10 @@ public final class SimpleAnimals {
     private static final SimpleAnimal PROTOLUCIOLA = protoluciola();
     /** The first bird with a beak. A flock flies up into the trees when somebody comes too close. */
     private static final SimpleAnimal CONFUCIUSORNIS = confuciusornis();
+    /** A small shark. The males have an anvil full of teeth on their backs. */
+    private static final SimpleAnimal STETHACANTHUS = stethacanthus();
 
-    public static final List<SimpleAnimal> ALL = List.of(AUROCHS, LEPTICTIDIUM, AILURAVUS, GEISELTALIELLUS, LYSTROSAURUS, CERATOGAULUS, MYOTRAGUS, NURALAGUS, PRIOSPHENODON, DIPLOCAULUS, LEPTOLEPIS, CEPHALASPIS, WALLISEROPS, MEGANEURA, KALLIGRAMMA, DACTYLIOCERAS, PASSALOTEUTHIS, EURYPTERUS, PROTOLUCIOLA, CONFUCIUSORNIS);
+    public static final List<SimpleAnimal> ALL = List.of(AUROCHS, LEPTICTIDIUM, AILURAVUS, GEISELTALIELLUS, LYSTROSAURUS, CERATOGAULUS, MYOTRAGUS, NURALAGUS, PRIOSPHENODON, DIPLOCAULUS, LEPTOLEPIS, CEPHALASPIS, WALLISEROPS, MEGANEURA, KALLIGRAMMA, DACTYLIOCERAS, PASSALOTEUTHIS, EURYPTERUS, PROTOLUCIOLA, CONFUCIUSORNIS, STETHACANTHUS);
     private static final Map<String, SimpleAnimal> BY_NAME = ALL.stream().collect(Collectors.toMap(SimpleAnimal::name, Function.identity()));
 
     private SimpleAnimals() {
@@ -398,10 +400,10 @@ public final class SimpleAnimals {
 
     private static SimpleAnimal meganeura() {
         return new SimpleAnimal.Builder("meganeura", 0.4F)
-            .box(0.87F, 0.62F, 0.33F, 1.25F)
-            .strides(0.27F, 0.34F, 0.5F)
+            .box(0.87F, 0.55F, 0.25F, 1.25F)
+            .strides(0.16F, 0.22F, 0.5F)
             .moves(0.08, 1.6F, 20.0F)
-            .body(0.12F, 0.16F, 4.6F)
+            .body(0.1F, 0.12F, 3.2F)
             .tiny(3.0)
             .young(new Gestation(10, 0.5F), 10, 0.5F,
                 new NewbornShape.Parts(Map.of("head", 1.3F, "tail_1", 0.8F)))
@@ -566,6 +568,30 @@ public final class SimpleAnimals {
             .flits(new Flit(new FreeMotion(4.0F, 6.5F, 1.0F, 9.0F, 9.0F, 3.0F, 300.0F, 220.0F), 2.0, 6.0, 10.0, 0, 6.0F, 10, 25, false, Set.of(Flit.Spot.LEAVES), null, true))
             .sounds(SoundEvents.CHICKEN_STEP, new SimpleAnimal.Voice(SoundEvents.PARROT_AMBIENT, SoundEvents.PARROT_HURT, SoundEvents.PARROT_DEATH, 1.3F))
             .spawnEgg(0x8E9FB0, 0x96482A)
+            .build();
+    }
+
+    private static SimpleAnimal stethacanthus() {
+        return new SimpleAnimal.Builder("stethacanthus", 0.65F)
+            .box(1.05F, 0.75F, 0.38F, 1.2F)
+            .strides(0.0F, 0.0F, 2.2F)
+            .moves(0.17, 1.4F, 12.0F)
+            .body(0.0F, 0.3F, 8.5F)
+            .life(12.0, 30.0F, 2.0F)
+            .young(new Gestation(20, 0.5F), 25, 0.4F,
+                new NewbornShape.Parts(Map.of("head", 1.15F, "eye", 1.4F, "anvil", 0.45F, "tail_3", 0.85F)))
+            .trusts(4, 20)
+            // Back, belly, saddles, anvil, eyes, fins
+            .colors(ColorPalette.oneOf(List.of(
+                natural(look(STEEL, WHITE, SLATE, CORAL, GOLD, SLATE), 50),
+                natural(look(OLIVE, IVORY, UMBER, ORANGE, AMBER, UMBER), 30),
+                natural(look(NAVY, ASH, ABYSS, YELLOW, GOLD, TEAL), 20))))
+            .sexes(Sexes.of(Look.SAME.without("hen_fin"), Look.SAME.without("anvil", "brow")))
+            .hits(HitRegion.BODY, "anvil")
+            .dives(new Dive(new FreeMotion(1.6F, 4.5F, 0.4F, 5.0F, 5.0F, 2.0F, 140.0F, 100.0F), 2.2F, 0.13F, 0.32F, 0.84F, 0.9F, 0.0F, 1.0F, true))
+            .fights(Attacks.NIPS, new SimpleAnimal.Fight(3.0, new HuntGoal.Reach(0.5F, 1.6F), 0.4F))
+            .sounds(SoundEvents.COD_FLOP, new SimpleAnimal.Voice(SoundEvents.SALMON_AMBIENT, SoundEvents.SALMON_HURT, SoundEvents.SALMON_DEATH, 0.6F))
+            .spawnEgg(0x8E9FB0, 0xF26C4E)
             .build();
     }
 }

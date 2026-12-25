@@ -1,0 +1,14 @@
+{
+  "species": "dinomod:stethacanthus",
+  "biomes": [
+    "#minecraft:is_ocean"
+  ],
+  "weight": 4,
+  "group": {
+    "min": 1,
+    "max": 3,
+    "even": true
+  },
+  "realm": "small",
+  "place": "shallows"
+}

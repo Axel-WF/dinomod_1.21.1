@@ -418,5 +418,7 @@
   "entity.dinomod.confuciusornis": "Confuciusornis",
   "item.dinomod.confuciusornis_spawn_egg": "Confuciusornis Spawn Egg",
   "entity.dinomod.protoluciola": "Protoluciola",
-  "item.dinomod.protoluciola_spawn_egg": "Protoluciola Spawn Egg"
+  "item.dinomod.protoluciola_spawn_egg": "Protoluciola Spawn Egg",
+  "entity.dinomod.stethacanthus": "Stethacanthus",
+  "item.dinomod.stethacanthus_spawn_egg": "Stethacanthus Spawn Egg"
 }
