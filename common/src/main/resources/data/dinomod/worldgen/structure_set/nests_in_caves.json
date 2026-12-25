@@ -1,0 +1,22 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 74201664,
+    "spacing": 32,
+    "separation": 16,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 8
+    }
+  },
+  "structures": [
+    {
+      "structure": "dinomod:nest_chimerarachne",
+      "weight": 5
+    },
+    {
+      "structure": "dinomod:nest_pulmonoscorpius_caves",
+      "weight": 1
+    }
+  ]
+}

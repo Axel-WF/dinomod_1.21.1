@@ -1,6 +1,6 @@
 # Eggs and hatching
 
-**Status:** the egg itself works: placing it, warmth, moisture, signs, thermometer and hatching with a campfire. Still missing are the other [setups](#setups), the lantern, and laying eggs. Until then they come from creative mode or `/dinomod egg <species>`. [Nests](SPAWNING.md#the-block) can be placed and hold eggs. Nests in the world, the parents and the theft are a separate part, see [TAMING.md](TAMING.md).
+**Status:** the egg itself works: placing it, warmth, moisture, signs, thermometer and hatching with a campfire. Tame dinosaurs [lay eggs](../README.md#breeding). Still missing are the other [setups](#setups) and the lantern. [Nests](SPAWNING.md#the-block) can be placed and hold eggs. Nests in the world, the parents and the theft are a separate part, see [TAMING.md](TAMING.md).
 
 ## How it works in the game
 

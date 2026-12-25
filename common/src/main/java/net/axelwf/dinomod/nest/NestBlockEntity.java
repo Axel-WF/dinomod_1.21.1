@@ -35,10 +35,13 @@ public final class NestBlockEntity extends BlockEntity {
     /** Where the model has its eggs, from the middle to the side and to the back, compared to the width of an egg. */
     private static final double[][] SPOTS = {{0.253, -0.695}, {0.476, 0.567}, {-0.733, 0.103}};
     private static final String SPECIES_TAG = "Species";
+    private static final String FAMILY_TAG = "Family";
 
     /** By spot. As items, so that they keep everything they went through. */
     private final NonNullList<ItemStack> eggs = NonNullList.withSize(MOST_EGGS, ItemStack.EMPTY);
     private @Nullable EntityType<?> species;
+    /** How many live around it at most, or 0 if a player placed it. */
+    private int family;
 
     public NestBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlocks.NEST_ENTITY.get(), pos, state);
@@ -58,6 +61,23 @@ public final class NestBlockEntity extends BlockEntity {
         show();
     }
 
+    /** Makes it the wild nest of a family of this many. */
+    public void settle(EntityType<?> species, int family) {
+        this.family = family;
+        setSpecies(species);
+    }
+
+    public int family() {
+        return family;
+    }
+
+    /** Runs on the server. */
+    void tick() {
+        if (family > 0 && level instanceof ServerLevel world) {
+            WildNests.of(world).tick(world, this);
+        }
+    }
+
     /** @param spot from 0 */
     public @Nullable DinosaurEgg egg(int spot) {
         return DinosaurEgg.from(eggs.get(spot));
@@ -65,6 +85,11 @@ public final class NestBlockEntity extends BlockEntity {
 
     public boolean isEmpty() {
         return eggs.stream().allMatch(ItemStack::isEmpty);
+    }
+
+    /** Whether a tame dinosaur would lay this one into it. Wild nests belong to somebody else. */
+    public boolean hasRoomFor(DinosaurEgg egg) {
+        return family == 0 && egg.traits().size() == size() && (species == null || species == egg.species()) && first(false, spot -> spot) >= 0;
     }
 
     /** Puts one into the first spot without an egg. False if there is none. */
@@ -89,6 +114,17 @@ public final class NestBlockEntity extends BlockEntity {
         }
         show();
         return true;
+    }
+
+    /** The one in the first spot, or nothing. */
+    ItemStack takeOldest() {
+        int spot = first(true, taken -> taken);
+        if (spot < 0) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack egg = eggs.set(spot, ItemStack.EMPTY);
+        show();
+        return egg;
     }
 
     /** Takes out the egg that is in the way between the two, or else the one closest to where somebody clicked. */
@@ -158,6 +194,9 @@ public final class NestBlockEntity extends BlockEntity {
         if (species != null) {
             tag.putString(SPECIES_TAG, BuiltInRegistries.ENTITY_TYPE.getKey(species).toString());
         }
+        if (family > 0) {
+            tag.putInt(FAMILY_TAG, family);
+        }
     }
 
     @Override
@@ -165,6 +204,7 @@ public final class NestBlockEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         eggs.clear();
         ContainerHelper.loadAllItems(tag, eggs, registries);
+        family = tag.getInt(FAMILY_TAG);
         ResourceLocation id = tag.contains(SPECIES_TAG) ? ResourceLocation.tryParse(tag.getString(SPECIES_TAG)) : null;
         species = id == null ? null : BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(null);
     }

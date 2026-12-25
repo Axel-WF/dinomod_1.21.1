@@ -39,6 +39,7 @@
     "client.EntityRenderDispatcherMixin",
     "client.EntityRendererMixin",
     "client.GameRendererMixin",
+    "client.FogRendererMixin",
     "client.HumanoidModelMixin",
     "client.LivingEntityRendererMixin",
     "client.MinecraftMixin",

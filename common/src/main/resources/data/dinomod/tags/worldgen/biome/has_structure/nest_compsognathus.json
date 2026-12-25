@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    "dinomod:forest",
+    "dinomod:flower_forest",
+    "dinomod:birch_forest",
+    "dinomod:old_growth_birch_forest",
+    "dinomod:dark_forest",
+    "minecraft:forest",
+    "minecraft:flower_forest",
+    "minecraft:birch_forest",
+    "minecraft:old_growth_birch_forest",
+    "minecraft:dark_forest",
+    "dinomod:ginkgo_grove",
+    "dinomod:jungle",
+    "dinomod:sparse_jungle",
+    "dinomod:bamboo_jungle",
+    "minecraft:jungle",
+    "minecraft:sparse_jungle",
+    "minecraft:bamboo_jungle"
+  ]
+}

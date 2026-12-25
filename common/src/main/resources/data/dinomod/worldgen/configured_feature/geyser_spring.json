@@ -1,0 +1,36 @@
+{
+  "type": "dinomod:pool",
+  "config": {
+    "liquid": {
+      "Name": "minecraft:water",
+      "Properties": {
+        "level": "0"
+      }
+    },
+    "floor": [
+      {
+        "Name": "minecraft:yellow_terracotta"
+      },
+      {
+        "Name": "minecraft:magma_block"
+      }
+    ],
+    "rim": [
+      {
+        "Name": "minecraft:orange_terracotta"
+      },
+      {
+        "Name": "minecraft:calcite"
+      },
+      {
+        "Name": "minecraft:calcite"
+      }
+    ],
+    "smallest": 2,
+    "largest": 3,
+    "depth": 2,
+    "middle": {
+      "Name": "dinomod:geyser"
+    }
+  }
+}

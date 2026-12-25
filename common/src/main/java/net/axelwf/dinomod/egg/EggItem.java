@@ -23,7 +23,7 @@ public final class EggItem extends BlockItem {
     protected @Nullable BlockState getPlacementState(BlockPlaceContext context) {
         DinosaurEgg egg = DinosaurEgg.from(context.getItemInHand());
         BlockState state = super.getPlacementState(context);
-        return egg == null || state == null ? null : state.setValue(EggBlock.SIZE, egg.traits().size());
+        return egg == null || state == null ? null : EggBlock.stateOf(egg);
     }
 
     @Override

@@ -1,0 +1,48 @@
+{
+  "type": "dinomod:pool",
+  "config": {
+    "liquid": {
+      "Name": "minecraft:water",
+      "Properties": {
+        "level": "0"
+      }
+    },
+    "floor": [
+      {
+        "Name": "minecraft:orange_terracotta"
+      },
+      {
+        "Name": "minecraft:yellow_concrete"
+      },
+      {
+        "Name": "minecraft:lime_terracotta"
+      },
+      {
+        "Name": "minecraft:cyan_terracotta"
+      },
+      {
+        "Name": "minecraft:blue_concrete"
+      },
+      {
+        "Name": "minecraft:blue_concrete"
+      }
+    ],
+    "rim": [
+      {
+        "Name": "minecraft:orange_terracotta"
+      },
+      {
+        "Name": "minecraft:yellow_terracotta"
+      },
+      {
+        "Name": "minecraft:smooth_sandstone"
+      },
+      {
+        "Name": "minecraft:calcite"
+      }
+    ],
+    "smallest": 6,
+    "largest": 10,
+    "depth": 4
+  }
+}

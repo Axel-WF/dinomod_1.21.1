@@ -5,7 +5,11 @@
     "#minecraft:is_badlands",
     "minecraft:windswept_hills",
     "minecraft:windswept_gravelly_hills",
-    "minecraft:stony_shore"
+    "minecraft:stony_shore",
+    "dinomod:hot_springs",
+    "dinomod:tar_pits",
+    "dinomod:bone_desert",
+    "dinomod:volcanic_land"
   ],
   "weight": 5,
   "group": {

@@ -161,21 +161,27 @@ public class CompsognathusEntity extends DinosaurEntity {
         targetSelector.addGoal(3, new HuntPreyGoal(this));
     }
 
-    /** By itself it only goes for players it dares to, and for the smallest animals, or those that let anybody come close. */
+    /** By itself it only goes for players it dares to or who are at its nest, and for the smallest animals, or those that let anybody come close. */
     @Override
     public boolean canAttack(LivingEntity target) {
         return super.canAttack(target)
-            && (isTame() || (target instanceof Player player ? stealing().wants(player) || stealing().dares(player) : target.getBbHeight() <= PREY_HEIGHT || target.getType().is(ModTags.EASY_PREY)));
+            && (isTame() || (target instanceof Player player ? stealing().wants(player) || stealing().dares(player) || nesting().defendsAgainst(player) : target.getBbHeight() <= PREY_HEIGHT || target.getType().is(ModTags.EASY_PREY)));
     }
 
     /** The whole swarm runs, unless whoever did that is nearly done for. */
     @Override
     public boolean hurt(DamageSource source, float amount) {
         boolean hurt = super.hurt(source, amount);
-        if (hurt && !isTame() && !isKnockedOut() && source.getEntity() instanceof LivingEntity attacker && !(attacker instanceof Player player && stealing().dares(player))) {
+        if (hurt && !isTame() && !isKnockedOut() && source.getEntity() instanceof LivingEntity attacker && !(attacker instanceof Player player && (stealing().dares(player) || nesting().defendsAgainst(player)))) {
             AlarmGoal.raise(this, attacker, DinosaurAction.WARN);
         }
         return hurt;
+    }
+
+    /** Two of them would not stop anybody. */
+    @Override
+    public boolean huntsThievesTogether() {
+        return true;
     }
 
     /** They all run away instead. */

@@ -6,7 +6,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
-/** What a wild one does all day: takes off, flies rounds over the nearest shore or the highest place around, and comes down to rest. */
+/** What a wild one does all day: takes off, flies rounds over its nest, the nearest shore or the highest place around, and comes down to rest. */
 public final class SoarGoal extends FlyGoal {
     /** On average, in ticks. */
     private static final int REST_TICKS = 1200;
@@ -21,6 +21,7 @@ public final class SoarGoal extends FlyGoal {
     /** How much wider and higher the rounds above a peak are. */
     private static final double PEAK_SCALE = 1.8;
     private static final double LANDING_RADIUS = 20.0;
+    private static final double GUARD_RADIUS = 10.0;
 
     private final boolean likesPeaks;
 
@@ -40,7 +41,7 @@ public final class SoarGoal extends FlyGoal {
     @Override
     public boolean canUse() {
         return !dinosaur.isTame() && (dinosaur.isAirborne()
-            || dinosaur.getRandom().nextInt(reducedTickDelay(REST_TICKS)) == 0 && dinosaur.flying().canTakeOff());
+            || (dinosaur.nesting().isLost() || dinosaur.getRandom().nextInt(reducedTickDelay(REST_TICKS)) == 0) && dinosaur.flying().canTakeOff());
     }
 
     @Override
@@ -52,7 +53,8 @@ public final class SoarGoal extends FlyGoal {
     public void start() {
         super.start();
         double scale = likesPeaks ? PEAK_SCALE : 1.0;
-        center = likesPeaks ? findPeak() : findShore();
+        BlockPos nest = dinosaur.nesting().home();
+        center = nest != null ? Vec3.atBottomCenterOf(nest) : likesPeaks ? findPeak() : findShore();
         radius = (MIN_RADIUS + dinosaur.getRandom().nextDouble() * MORE_RADIUS) * scale;
         height = (MIN_HEIGHT + dinosaur.getRandom().nextDouble() * MORE_HEIGHT) * scale;
         clockwise = dinosaur.getRandom().nextBoolean();
@@ -64,7 +66,7 @@ public final class SoarGoal extends FlyGoal {
         if (dinosaur.tickCount < landAt) {
             circle(center, radius, height, clockwise, normalSpeed());
         } else {
-            land(center, LANDING_RADIUS);
+            land(center, dinosaur.nesting().isGuard() ? GUARD_RADIUS : LANDING_RADIUS);
         }
     }
 

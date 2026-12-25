@@ -16,6 +16,10 @@ public final class ModGameRules {
     public static final GameRules.Key<GameRules.IntegerValue> HATCHING_SPEED = GameRulesInvoker.dinomod$register("dinomodHatchingSpeed", GameRules.Category.MOBS,
         IntegerValueInvoker.dinomod$create(100, 0, MAX_SPEED, (server, value) -> { }));
 
+    /** How fast the break after an egg goes by, in percent. */
+    public static final GameRules.Key<GameRules.IntegerValue> BREEDING_SPEED = GameRulesInvoker.dinomod$register("dinomodBreedingSpeed", GameRules.Category.MOBS,
+        IntegerValueInvoker.dinomod$create(100, 1, MAX_SPEED, (server, value) -> { }));
+
     /** Whether creatures of other mods and the game itself still appear in the Overworld, see {@link net.axelwf.dinomod.spawning.VanillaMobs}. */
     public static final GameRules.Key<GameRules.BooleanValue> VANILLA_MOBS = GameRulesInvoker.dinomod$register("dinomodVanillaMobs", GameRules.Category.SPAWNING,
         BooleanValueInvoker.dinomod$create(true));

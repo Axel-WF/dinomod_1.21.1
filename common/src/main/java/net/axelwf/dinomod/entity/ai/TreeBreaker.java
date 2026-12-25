@@ -8,6 +8,7 @@ import java.util.List;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.hitbox.DinosaurPart;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
+import net.axelwf.dinomod.world.GiantTree;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -26,7 +27,7 @@ import net.minecraft.world.phys.AABB;
  * Nobody breaks a giant tree. Its trunk is a place to hide.
  */
 public final class TreeBreaker {
-    /** Whatever has at least this many logs is a giant. The largest vanilla trees have about 150. */
+    /** Whatever has at least this many logs is a giant as well. The largest vanilla trees have about 150. */
     private static final int MAX_LOGS = 256;
     /** Leaves touching the logs needed to call them a tree. */
     private static final int MIN_LEAVES = 4;
@@ -123,7 +124,7 @@ public final class TreeBreaker {
         while (!open.isEmpty() && !giant) {
             BlockPos log = open.poll();
             // What is connected to a giant is part of it, so most of its logs only have to find one that is known already.
-            giant = logs.size() >= MAX_LOGS || !knownLogs.getOrDefault(log.asLong(), true);
+            giant = logs.size() >= MAX_LOGS || !knownLogs.getOrDefault(log.asLong(), true) || GiantTree.isThick(level, log);
             logs.add(log);
             for (BlockPos neighbor : BlockPos.betweenClosed(log.offset(-1, -1, -1), log.offset(1, 1, 1))) {
                 if (!seen.add(neighbor.asLong())) {

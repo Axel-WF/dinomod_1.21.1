@@ -1,0 +1,20 @@
+{
+  "type": "dinomod:giant_tree",
+  "config": {
+    "shape": "fungus",
+    "log": {
+      "Name": "minecraft:mushroom_stem"
+    },
+    "leaves": {
+      "Name": "minecraft:oak_leaves",
+      "Properties": {
+        "distance": "7",
+        "persistent": "false",
+        "waterlogged": "false"
+      }
+    },
+    "lowest": 5,
+    "highest": 10,
+    "apart": 5
+  }
+}

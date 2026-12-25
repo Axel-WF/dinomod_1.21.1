@@ -6,7 +6,8 @@
     "#minecraft:is_savanna",
     "minecraft:old_growth_pine_taiga",
     "minecraft:old_growth_spruce_taiga",
-    "dinomod:redwood_forest"
+    "dinomod:redwood_forest",
+    "dinomod:hot_springs"
   ],
   "weight": 5,
   "group": {

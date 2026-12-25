@@ -3,6 +3,7 @@ package net.axelwf.dinomod.egg;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import net.axelwf.dinomod.DinoMod;
@@ -12,6 +13,7 @@ import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.DinosaurSpecies;
 import net.axelwf.dinomod.registry.ModComponents;
 import net.axelwf.dinomod.registry.ModItems;
+import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -87,6 +89,19 @@ public record DinosaurEgg(EntityType<?> species, Map<Integer, DinosaurColor> col
             }
         }
         return new DinosaurEgg(mother.getType(), colors, Mth.nextFloat(random, MIN_SIZE, MAX_SIZE));
+    }
+
+    /** The same egg, but one region has a color that its species never has there in the wild. Only bred ones get this. */
+    public DinosaurEgg mutated(RandomSource random) {
+        DinosaurSpecies known = DinosaurSpecies.of(species);
+        if (known == null || colors.isEmpty()) {
+            return this;
+        }
+        int region = Util.getRandom(List.copyOf(colors.keySet()), random);
+        List<DinosaurColor> strange = known.palette().strangeColors(region).stream().filter(color -> color != colors.get(region)).toList();
+        Map<Integer, DinosaurColor> mutated = new HashMap<>(colors);
+        mutated.put(region, Util.getRandom(strange, random));
+        return new DinosaurEgg(species, mutated, size);
     }
 
     /** Of nobody in particular, with colors like in the wild. */

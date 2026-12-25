@@ -1,0 +1,12 @@
+{
+  "type": "dinomod:nest",
+  "biomes": "#dinomod:has_structure/nest_pteranodon",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "species": "dinomod:pteranodon",
+  "spot": "cliff",
+  "fewest_others": 0,
+  "most_others": 2,
+  "chance": 1.0
+}

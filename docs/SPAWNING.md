@@ -1,6 +1,6 @@
 # Spawning
 
-**Status:** the [switch for vanilla mobs](#vanilla-mobs) and the [nest as a block](#the-block) work. So does the [spawner](#the-spawner). The nests in the world are planned, nothing of them is built yet.
+**Status:** the [switch for vanilla mobs](#vanilla-mobs) and the [nest as a block](#the-block) work. So does the [spawner](#the-spawner). So do the [nests in the world](#in-the-world) with their [families](#the-family). The long hunt for a thief is still missing.
 
 The Overworld belongs to the dinosaurs. Our own spawner replaces vanilla's, with a list of species per biome like in Cobblemon. Rare nests hold a family and its eggs.
 
@@ -128,6 +128,7 @@ One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs
 - **Herds with one male:** `males` says how many of the grown ones are male (`count`), and with which `chance` groups of at least `crowd` have one more. All others are female.
 - **The redwood forests (old growth taigas in vanilla's world types) are the most prehistoric place,** so they have as many species as a forest. The snowy taiga belongs to the animals of the ice age and the Tyrannosaurus.
 - **Jungles are nearly empty.** They are too dense for the Spinosaurus, who only finds room at rivers in there. The Compsognathus is the first small one there. They need more.
+- Who lives in the new biomes of our land is in [WORLD.md](WORLD.md#new). `HitTest_biomes.java` measures for every biome how often each species finds a place there.
 - To try it: `/dinomod wildlife` counts them. `HitTest_forest.java` measures how far they walk in forests. `HitTest_spawner.java` visits 13 biomes, `HitTest_caves.java` three caves, `HitTest_visit.java` tests the limits and the leaving, and `HitTest_trip.java` the trip and the cost. All but the one for the limits need `DINO_LEVEL=normal`.
 
 Mushroom islands have nobody yet, and in snowy plains there are only the Smilodon, the Mammoth and the Megaloceros. Deserts look empty by day, because the only ones who live there are [buried](../README.md#scorpions). Without monsters nights are safe, so the Velociraptor (night packs) should be among the next animals.
@@ -151,7 +152,7 @@ Mushroom islands have nobody yet, and in snowy plains there are only the Smilodo
 
 ### The block
 
-- `NestBlock` for each size, in the creative tab. `/dinomod nest <place> <species> <eggs>` builds one with eggs of that species.
+- `NestBlock` for each size, crafted from hay bales with sticks or logs. Those that players place have no family. `/dinomod nest <place> <species> <eggs>` builds one with eggs of that species.
 - **The block in the middle holds everything and draws everything** (`NestBlockEntity`, `NestRenderer`). Invisible parts around it have the shape of the bowl: 9 for a small one, 21 and 45 for the others. When one of them goes, all go.
 - It needs level, dry ground under all of its parts (`fits`). `build` puts it down without asking.
 - **Sneak and right-click with both hands empty** takes the egg you look at. Into a large one you have to climb for that, it is too wide to reach the eggs from outside.
@@ -161,27 +162,68 @@ Mushroom islands have nobody yet, and in snowy plains there are only the Smilodo
 
 ### In the world
 
-- One structure per species in the biomes of that species, placed by vanilla's `random_spread`. That keeps them apart, and `/locate` finds them.
-- Small and medium ones about every 40 chunks, those of the Tyrannosaurus and the Spinosaurus about every 64. For comparison, villages are about 34 chunks apart.
-- The structure flattens the ground and adds the clues from [TAMING.md](TAMING.md#nests): tracks, eggshells and bones on the way there.
-- Not from this: Pteranodons need a cliff, and the Megalodon has no nest.
+Built. Each species has a file in `data/dinomod/worldgen/structure` (`NestStructure`), all written by `world/nests.py` in the tools folder. A new species is one line there.
+
+- **All nests share one grid** of 32 x 32 chunks (`structure_set/nests`), with at most one nest per cell. In our land about half of the cells have one, and the next one is about 450 blocks away, never closer than 200. Those in caves have a grid of their own.
+- The weights decide who gets a cell. In biomes where nobody else nests that does not make a species rare, so some also have a `chance`.
+- Not near villages, and giant trees, volcanoes, pools and skeletons keep away (`NestStructure.isNear`).
+
+| Spot | Where | Species |
+|---|---|---|
+| `open` | Flat and dry, with worn ground around it | Triceratops, Parasaurolophus, Stegosaurus, Brachiosaurus, Tyrannosaurus |
+| `hidden` | Behind a hollow trunk and bushes | Utahraptor, Compsognathus |
+| `rocks` | Next to boulders. In hot springs next to a warm pool, in the bone desert between the ribs of a giant | Ankylosaurus, Allosaurus, Pulmonoscorpius, Stegosaurus in hot springs |
+| `waterside` | On the bank of a river or a swamp, at most 3 blocks above the water, with sugar cane and driftwood | Spinosaurus, Deinosuchus |
+| `high` | The highest place around, at least 40 blocks above the sea, with big branches | Argentavis |
+| `cliff` | At an edge of at least 10 blocks | Pteranodon |
+| `cave` | On a dry floor in the dark, with webs | Chimerarachne, seldom the Pulmonoscorpius |
+
+| Biomes | Nests |
+|---|---|
+| Plains, fern prairie | Triceratops, Parasaurolophus, Stegosaurus, Brachiosaurus, Tyrannosaurus |
+| Forests, ginkgo grove | Parasaurolophus, Stegosaurus, Utahraptor, Compsognathus, Allosaurus, Tyrannosaurus |
+| Redwood forest | The same without the Compsognathus, and the Tyrannosaurus is common |
+| Taiga | Parasaurolophus, Utahraptor, Tyrannosaurus |
+| Savannas | Triceratops, Stegosaurus, Ankylosaurus, Allosaurus, Utahraptor, Brachiosaurus |
+| Araucaria highlands | Argentavis, Stegosaurus, Allosaurus |
+| Jungles | Utahraptor, Compsognathus, Spinosaurus at rivers |
+| Misty valley | Pteranodon, Utahraptor |
+| Swamps, floodplain | Spinosaurus, Deinosuchus, Parasaurolophus |
+| Rivers | Spinosaurus and Deinosuchus, on the bank of any other biome |
+| Stony shore | Pteranodon |
+| Windswept hills, volcanic land | Argentavis, Pteranodon, Ankylosaurus |
+| Meadow, cherry grove, peaks | Argentavis, and the Triceratops in the meadow |
+| Hot springs | Ankylosaurus, Stegosaurus |
+| Tar pits, badlands, bone desert | Allosaurus. Utahraptor in the tar pits, Ankylosaurus and Pulmonoscorpius in the badlands |
+| Desert | Pulmonoscorpius |
+| Snow lands, beaches, mushroom fields, oceans | None. The snow is kept for mammals, and later the Yutyrannus |
+
+- **How a spot is found** (`NestSpot`, `NestLand`): it searches up to 72 blocks around the point of the grid, before that land exists. Never ask vanilla for the height of a place in a loop: `getBaseHeight` copies the whole formula of the terrain each time, which takes 0.1 seconds in our land. `NestLand` asks the formula itself. Only the last question goes to vanilla: the exact height, and whether there is water, because some land below the sea is dry.
+- **What is around it** (`NestPiece`) is built chunk by chunk, so every random number has to come from the place of the nest. The colors of the ground come from the ground that is there.
+- **To see one:** `/dinomod nest find <species>` gives its place to click on. `/locate` only knows the chunk where the search began, up to 100 blocks away.
+- `HitTest_nest_places.java` counts all nests of 30 x 30 km and checks some of each kind, `ClientShow_wild_nests.java` makes pictures. Test servers need `DINO_STRUCTURES=true`.
 
 ### The family
 
-- It appears the first time a player comes within 128 blocks: the two parents, and for herds 2 to 5 more of different ages.
-- **A list in the world's save data knows every nest and its family** (`SavedData`), not the nest itself. A nest cannot tell whether a missing parent is dead or just not loaded. If it guessed, it would either make a second family or none at all. Whoever dies crosses itself off that list.
-- They stay around the nest: `HerdGoal` and `StrollGoal` get a home that they do not leave by more than about 32 blocks. One parent guards while the other hunts. **`GuardNestGoal` exists already:** whoever comes close to a nest of its species is warned with a hiss or a roar, and attacked if he stays. Sneaking does not help there. The Deinosuchus uses it, and any other species can: add the goal to its target goals. It finds the nest by itself, also one a player has built.
+Built (`WildNest`, `WildNests`, and `Nesting` for each dinosaur).
+
+- It appears as soon as the nest is loaded, further away than anybody can see: the two parents, and for herds a few more of different ages. The eggs are theirs. Nobody comes with `doMobSpawning` off or `world.dinosaurs` at 0.
+- **A list in the world's save data knows every nest and its family,** not the nest itself. A nest cannot tell whether a missing parent is dead or just not loaded. If it guessed, it would either make a second family or none at all. Whoever dies, gets tamed or disappears is crossed off that list, and so is anybody who has not been seen for a day while the nest was loaded.
+- They stay within 32 blocks of the nest, and walk or fly home when they got further away (`NestHomeGoal`, `HerdGoal`, `SoarGoal`).
+- **One parent guards** within 12 blocks and does not hunt, while the other one looks for food. After 5 minutes they change places, if both are at home.
+- **Whoever comes closer than 14 blocks gets a roar** and has 4 seconds to leave. Closer than 4 blocks they attack right after it (`GuardNestGoal`). Sneaking helps on the way there.
+- **Whoever takes an egg or breaks the nest is attacked at once** by both parents, if they are within 64 blocks. From the Compsognathus the whole swarm comes (`huntsThievesTogether`). The long hunt for the thief is not built yet, see [TAMING.md](TAMING.md#the-hunt-for-the-thief).
+- They do not count for the [limit](#how-many).
 
 ### New eggs
 
 - Every 5 minutes a nest with fewer than 3 eggs has a chance of 25% for a new one. That is about 20 minutes per egg, and an hour from empty to full.
-- It needs two grown ones of the family that are at home, awake and calm. The parents of the nest are the first choice, in a herd it can be any two. Once there are males and females, one of each. The egg itself has no sex, that is decided when it hatches.
-- **The egg is their child.** It remembers both, and takes each color from one of them at random, later the stats too. That happens when it is laid, so it stays the same when a parent dies.
+- Both parents have to be at home, awake and calm. When one dies, a grown one of the family takes its place.
+- **The egg is their child.** Each color comes from one of them at random, later the stats too.
 - No [mutations](TAMING.md#breeding-and-mutations) in the wild. Those stay the reward for breeding.
 - While nobody is near, the nest does nothing. When it loads again, it catches up on the time that passed, up to 2 hours. That costs nothing and rewards coming back later.
-- After a theft the parents are on the hunt and not at home, so there is no new egg until they have calmed down.
-- When somebody of the family is missing, the oldest egg hatches at the next chance instead. So losses come back slowly, and a family never grows past its first size.
-- When fewer than two grown ones are left, no eggs come any more. After 3 days in the game without a player within 64 blocks, a new family moves in.
+- When somebody of the family is missing, the oldest egg hatches instead. So losses come back slowly, and a family never grows past its first size.
+- With fewer than two grown ones left there are no eggs. After 3 days in the game without a player within 64 blocks, a new family moves in.
 
 ### Breaking a nest
 
@@ -194,14 +236,16 @@ Mushroom islands have nobody yet, and in snowy plains there are only the Smilodo
 
 1. **The nest as a block:** done.
 2. **The spawner:** done.
-3. **Nests in the world,** with family and new eggs.
+3. **Nests in the world,** with family and new eggs: done.
 4. Stealing, the hunt for the thief and hatching, see [TAMING.md](TAMING.md).
 
 [Loot](LOOT.md) and [growing](GROWING.md) are built.
 
 ## Checks
 
-- Leave a nest and come back 20 times, with parents far away, dead and asleep: always one family.
+`HitTest_nest_family.java` tests these and more on flat ground.
+
+- Leave a nest and come back again and again, with parents far away, dead and asleep: always one family.
 - An egg laid by an orange and a grey parent only has colors of those two.
 - Break a nest while its family is not loaded, then come back after 3 days: nobody new, and the old ones are ordinary wild ones.
 - Two players at one nest, on a server, on Fabric and NeoForge.

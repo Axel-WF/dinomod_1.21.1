@@ -69,7 +69,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `Lunging`, `LungeGoal` | Throwing itself at prey with its jaws, out of the water or on land, and seizing it | `Jaws` in `grasp()` | Deinosuchus |
 | `Drowning`, `DrownGoal` | What happens to prey in the jaws: dragging it into the water, rolling with it, shaking it, letting go or eating it | `DeathRoll` in `Jaws` | Deinosuchus |
 | `RivalGoal` | Two species that fight when they meet, until one gives up | entity type tag `<species>_rivals`, and how close | Spinosaurus, Deinosuchus |
-| `GuardNestGoal` | Warning, and then attacking, whoever stays at its nest | none | Deinosuchus |
+| `GuardNestGoal` | Warning, and then attacking, whoever stays at its [wild nest](SPAWNING.md#the-family) | none | All, added by `DinosaurEntity` |
 | `BaskGoal`, `ReturnToWaterGoal`, `Shore` | Lying in the sun at the bank, going back into the water, and finding it | how far it goes | Deinosuchus |
 | `Striking`, `BlowGoal` | Blows that hit everything in an area once: arcs of a neck, jaws or a tail in any direction, rings around the feet. `Striking.start` takes whatever reaches a target, and a rider swings to where he looks. The goal is for those that have nothing else, all others call `start` in their own | `blows()`, with damage as a multiple of its attack damage, and `Ticks` if the same animation hits at another moment | Brachiosaurus; Deinosuchus |
 | `Browsing`, `BrowseGoal` | Eating leaves from treetops, and bending the neck for each height. `NeckReach` measures where the mouth gets to | `browse()`, `neckBones()` | Brachiosaurus |

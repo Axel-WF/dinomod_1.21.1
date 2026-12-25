@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "dinomod:redwood_forest"
+    "dinomod:redwood_forest",
+    "dinomod:hot_springs"
   ]
 }

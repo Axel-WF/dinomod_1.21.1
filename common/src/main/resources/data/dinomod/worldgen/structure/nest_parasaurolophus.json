@@ -1,0 +1,12 @@
+{
+  "type": "dinomod:nest",
+  "biomes": "#dinomod:has_structure/nest_parasaurolophus",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "species": "dinomod:parasaurolophus",
+  "spot": "open",
+  "fewest_others": 2,
+  "most_others": 5,
+  "chance": 1.0
+}

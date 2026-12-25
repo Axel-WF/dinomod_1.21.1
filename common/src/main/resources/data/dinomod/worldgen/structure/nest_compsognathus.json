@@ -1,0 +1,12 @@
+{
+  "type": "dinomod:nest",
+  "biomes": "#dinomod:has_structure/nest_compsognathus",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "species": "dinomod:compsognathus",
+  "spot": "hidden",
+  "fewest_others": 3,
+  "most_others": 6,
+  "chance": 0.7
+}

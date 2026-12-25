@@ -21,7 +21,7 @@ Jars land in `fabric/build/libs` and `neoforge/build/libs`.
 
 ## Our own land
 
-Choose the world type **DinoMod** when you create a world: large continents and biomes, wide plains, large rivers, and mountains up to 312 blocks high. Minecraft warns about experimental settings, as with every world type that is not its own. Redwood forests have giant trees of up to 62 blocks, and 3 x 3 spruce saplings grow into one, if there is enough room. They tip over when nothing connects them to the ground anymore. How it works is in [docs/WORLD.md](docs/WORLD.md).
+Choose the world type **DinoMod** when you create a world: large continents and biomes, wide plains, large rivers, and mountains up to 312 blocks high. Minecraft warns about experimental settings, as with every world type that is not its own. It has 27 biomes of its own, from redwood forests to hot springs, tar pits and a bone desert. Every wood has a giant tree and a medium one, and 3 x 3 saplings grow into them, if there is enough room. They tip over when nothing connects them to the ground anymore. How it works is in [docs/WORLD.md](docs/WORLD.md).
 
 ## Vanilla mobs
 
@@ -44,6 +44,7 @@ The game rule `dinomodVanillaMobs` decides whether vanilla mobs still appear by 
 | `stamina.recovery` | How fast stamina comes back | 0 to 100 |
 | `taming.speed` | How much every meal counts. 2 means half the food and half the time | 0 to 100 |
 | `taming.sleep_time` | How long they stay knocked out | 0.1 to 100 |
+| `breeding.mutations` | How often a baby has a new color. 20 means always | 0 to 100 |
 | `fighting.wild_health`, `wild_damage` | Health and damage of wild ones | Health 0.1 to 100, damage 0 to 100 |
 | `fighting.tame_health`, `tame_damage` | The same for tame ones | |
 | `work.speed` | How often dinosaurs at a [work antenna](#work-antennas) find something | 0.1 to 100 |
@@ -53,7 +54,7 @@ The game rule `dinomodVanillaMobs` decides whether vanilla mobs still appear by 
 - Numbers are factors: 1 is normal, 2 is twice as much, 0.5 is half.
 - Minecraft allows no more than 1024 health, about 5 times that of a Tyrannosaurus.
 - With a mistake in the file everything stays as it was, and `/dinomod reload` says what is wrong.
-- Growth speed and vanilla mobs are game rules, so every world can have its own: [`dinomodGrowthSpeed`](#growing) and [`dinomodVanillaMobs`](#vanilla-mobs).
+- Growth speed, breeding speed and vanilla mobs are game rules, so every world can have its own: [`dinomodGrowthSpeed`](#growing), [`dinomodBreedingSpeed`](#breeding) and [`dinomodVanillaMobs`](#vanilla-mobs).
 
 ## Wild dinosaurs
 
@@ -65,6 +66,17 @@ They appear by themselves in the Overworld, each species in its own biomes. Who 
 - One group of a kind at a time around a player, and never more than the land has room for.
 - They leave when nobody was near for a day in the game. Tame ones, named ones, knocked out ones and those you have hurt stay.
 - `/dinomod wildlife` says who is around and how much room is left. The game rule `doMobSpawning` turns new ones off.
+
+### Wild nests
+
+Every species that lays eggs has nests in its own biomes and in its own kind of place: the Argentavis on the highest peak, the Pteranodon at a cliff, the Spinosaurus at the water, the Chimerarachne in a cave. All of them are in [SPAWNING.md](docs/SPAWNING.md#in-the-world).
+
+- They only appear in land that nobody has entered before.
+- The parents live there with up to 3 eggs, in herds with a few others. One of them always guards the nest.
+- **Come closer than 14 blocks and they roar.** Then you have 4 seconds to leave. Sneaking lets you get closer unnoticed.
+- **Take an egg and both attack at once.** Sneak and right-click with empty hands for that.
+- As long as both parents live there are new eggs, about 3 per hour. Break the nest and that is over.
+- `/dinomod nest find <species>` says where the next one is.
 
 ## Adding or editing a dinosaur model
 
@@ -283,9 +295,22 @@ When a tame dinosaur dies, it leaves a small pile of bones that remembers its sp
 - Sneak and right-click with empty hands picks it up. Right-click says who it was.
 - It never disappears, and fire, lava and explosions do nothing to it. Only the void destroys it, and breaking the pile in creative mode.
 
+## Breeding
+
+A tame, grown male and female of the same species make an egg. The heart in the inventory turns on the breed mode, for each of them on its own.
+
+- Keep them within 8 blocks of each other. Point at the heart to see why there is no egg yet: too young, hungry, busy, nobody close by, or no room.
+- After 10 seconds of hearts she lays the egg next to her. If there is a [nest](docs/SPAWNING.md#the-block) of the right size next to her with room in it, she uses that.
+- Craft a small nest from a hay bale and 8 sticks, a medium one from 3 hay bales and 6 sticks, and a large one from 5 hay bales and 4 logs. Breaking a nest only gives sticks.
+- **An egg on the ground gets cold**, so look after it like any other, see [EGGS.md](docs/EGGS.md). In a nest nothing happens to it, until you take it out and place it. Whoever owns the mother gets the baby.
+- Then she needs a break, as long as her egg takes to hatch: 30 to 60 minutes. He needs none. `/gamerule dinomodBreedingSpeed <percent>` changes that.
+- Each part of the baby's pattern has the color of its mother or its father.
+- **Mutations:** in 1 of 20 eggs one color is new, one that this species never has there in the wild. The chat says so.
+- The Megalodon lays no eggs and cannot breed yet.
+
 ## Growing
 
-Babies hatch from [eggs](docs/EGGS.md): place one 2 blocks from a campfire, cover it with straw every evening and give it water. Nothing lays eggs yet, so get one from creative mode or with `/dinomod egg <species>`. `/gamerule dinomodHatchingSpeed <percent>` changes how fast they hatch. How growing works is in [GROWING.md](docs/GROWING.md), and how to make the babies of a new species in [BABY_GUIDE.md](docs/BABY_GUIDE.md).
+Babies hatch from [eggs](docs/EGGS.md): place one 2 blocks from a campfire, cover it with straw every evening and give it water. Eggs come from [breeding](#breeding), creative mode or `/dinomod egg <species>`. `/gamerule dinomodHatchingSpeed <percent>` changes how fast they hatch. How growing works is in [GROWING.md](docs/GROWING.md), and how to make the babies of a new species in [BABY_GUIDE.md](docs/BABY_GUIDE.md).
 
 - `/dinomod nest <place> <species> <eggs>` builds a [nest](docs/SPAWNING.md#the-block) with eggs of that species in it.
 - `/dinomod growth set <targets> <percent>` makes dinosaurs younger or older. 0 is a newborn, 100 an adult.

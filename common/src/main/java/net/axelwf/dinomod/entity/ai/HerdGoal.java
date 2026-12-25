@@ -34,6 +34,9 @@ public final class HerdGoal extends Goal {
     private static final double KEEP_APART = 2.5;
     private static final double SAME_WAY = 1.0;
     private static final double STAY_TOGETHER = 1.2;
+    /** The same for the way to its nest, for every time its range beyond this share of it. */
+    private static final double HOMESICK = 4.0;
+    private static final double HOME = 0.5;
     /** How quickly they agree on where to go. */
     private static final double AGREEMENT = 0.15;
     /** How much its way bends by chance with every look, in degrees. */
@@ -177,7 +180,9 @@ public final class HerdGoal extends Goal {
         Vec3 others = sameWay(mates);
         way = way.scale(1.0 - AGREEMENT).add(others.scale(AGREEMENT)).yRot((dinosaur.getRandom().nextFloat() - 0.5F) * 2.0F * MEANDER * Mth.DEG_TO_RAD).normalize();
         Vec3 pull = toOthers.normalize().scale(Mth.clamp(toOthers.length() / comfort - 1.0, 0.0, 1.5));
-        Vec3 wish = way.add(apart.scale(KEEP_APART)).add(others.scale(SAME_WAY)).add(pull.scale(STAY_TOGETHER)).normalize();
+        Vec3 home = homewards();
+        way = home.equals(Vec3.ZERO) ? way : way.add(home.scale(AGREEMENT)).normalize();
+        Vec3 wish = way.add(apart.scale(KEEP_APART)).add(others.scale(SAME_WAY)).add(pull.scale(STAY_TOGETHER)).add(home).normalize();
         place = findWay(wish);
         if (place == null) {
             until = 0;
@@ -187,6 +192,13 @@ public final class HerdGoal extends Goal {
         // Positive when the others are ahead.
         double behind = toOthers.dot(way) / comfort;
         pace = speed * Mth.clamp(1.0 + behind - Mth.clamp(behind, -DEPTH, DEPTH), MIN_PACE, MAX_PACE);
+    }
+
+    /** To the nest it lives at, the more the further away it is. Zero without one, or close to it. */
+    private Vec3 homewards() {
+        double beyond = dinosaur.nesting().distance() / dinosaur.nesting().range() - HOME;
+        return beyond <= 0.0 || dinosaur.nesting().home() == null ? Vec3.ZERO
+            : Vec3.atCenterOf(dinosaur.nesting().home()).subtract(dinosaur.position()).multiply(1.0, 0.0, 1.0).normalize().scale(beyond * HOMESICK);
     }
 
     /** Away from everyone closer than it likes, the more the closer they are. */

@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "dinomod:plains",
+    "dinomod:sunflower_plains",
+    "dinomod:savanna",
+    "dinomod:savanna_plateau",
+    "dinomod:windswept_savanna",
+    "dinomod:swamp",
+    "dinomod:mangrove_swamp",
+    "dinomod:mushroom_fields",
+    "dinomod:fern_prairie",
+    "dinomod:floodplain",
+    "dinomod:araucaria_highlands",
+    "dinomod:tar_pits",
+    "dinomod:bone_desert"
+  ]
+}

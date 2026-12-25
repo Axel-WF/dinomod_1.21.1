@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import net.axelwf.dinomod.registry.ModBlocks;
 import net.axelwf.dinomod.registry.ModItems;
 import net.axelwf.dinomod.registry.ModTags;
@@ -61,6 +62,25 @@ public final class EggBlock extends BaseEntityBlock {
     public EggBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(SIZE, EggTraits.Size.MEDIUM));
+    }
+
+    public static BlockState stateOf(DinosaurEgg egg) {
+        return ModBlocks.EGG.get().defaultBlockState().setValue(SIZE, egg.traits().size());
+    }
+
+    /** Whether a dinosaur can lay one there. */
+    public static boolean fits(Level level, BlockPos pos, BlockState egg) {
+        BlockState before = level.getBlockState(pos);
+        return !level.isOutsideBuildHeight(pos) && before.canBeReplaced() && before.getFluidState().isEmpty() && egg.canSurvive(level, pos)
+            && level.isUnobstructed(egg, pos, CollisionContext.empty());
+    }
+
+    /** @param keeper who gets the baby */
+    public static void lay(ServerLevel level, BlockPos pos, DinosaurEgg egg, @Nullable UUID keeper) {
+        level.setBlockAndUpdate(pos, stateOf(egg));
+        if (level.getBlockEntity(pos) instanceof EggBlockEntity block) {
+            block.lay(egg, keeper);
+        }
     }
 
     @Override

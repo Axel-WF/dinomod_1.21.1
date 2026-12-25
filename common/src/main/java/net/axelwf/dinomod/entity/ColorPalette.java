@@ -1,10 +1,12 @@
 package net.axelwf.dinomod.entity;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.WeightedEntry;
 import net.minecraft.util.random.WeightedRandom;
@@ -48,6 +50,13 @@ public record ColorPalette(List<List<WeightedEntry.Wrapper<DinosaurColor>>> regi
 
     public Map<Integer, DinosaurColor> defaultColors() {
         return IntStream.rangeClosed(1, REGIONS).filter(this::uses).boxed().collect(Collectors.toMap(region -> region, this::defaultColor));
+    }
+
+    /** Every color this region never has in the wild, apart from those that look nearly like one it does have. */
+    public List<DinosaurColor> strangeColors(int region) {
+        List<DinosaurColor> natural = (looks.isEmpty() ? Stream.of(this) : looks.stream().map(WeightedEntry.Wrapper::data))
+            .flatMap(look -> look.regions().get(region - 1).stream()).map(WeightedEntry.Wrapper::data).toList();
+        return Arrays.stream(DinosaurColor.values()).filter(color -> natural.stream().noneMatch(color::resembles)).toList();
     }
 
     /** One for each region it uses. */

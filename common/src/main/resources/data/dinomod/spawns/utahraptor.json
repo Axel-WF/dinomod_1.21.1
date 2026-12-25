@@ -8,7 +8,8 @@
     "minecraft:old_growth_pine_taiga",
     "minecraft:old_growth_spruce_taiga",
     "dinomod:redwood_forest",
-    "minecraft:taiga"
+    "minecraft:taiga",
+    "dinomod:tar_pits"
   ],
   "weight": 5,
   "group": {

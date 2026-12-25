@@ -1,0 +1,23 @@
+{
+  "type": "dinomod:giant_tree",
+  "config": {
+    "shape": "cycad",
+    "log": {
+      "Name": "minecraft:acacia_log",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "leaves": {
+      "Name": "minecraft:acacia_leaves",
+      "Properties": {
+        "distance": "7",
+        "persistent": "false",
+        "waterlogged": "false"
+      }
+    },
+    "lowest": 1,
+    "highest": 2,
+    "apart": 2
+  }
+}

@@ -19,7 +19,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/** The wild dinosaurs and remade animals around a player. Players who are close to each other have the same ones around them, so they share the room as well. */
+/** The wild dinosaurs and remade animals around a player, without the families of nests. Players who are close to each other have the same ones around them, so they share the room as well. */
 public final class Census {
     /** How far that goes, in blocks. Height does not matter. It covers all that is loaded, or herds would walk out of it, make room for others, and come back. */
     static final double AREA = 192.0;
@@ -41,7 +41,7 @@ public final class Census {
     public static Census around(ServerLevel level, Vec3 place) {
         Census census = new Census(!VanillaMobs.mayAppear(level));
         for (DinosaurEntity dinosaur : ((DinosaurTracker) level).dinomod$dinosaurs()) {
-            if (dinosaur.isAlive() && !dinosaur.isTame() && dinosaur.position().subtract(place).horizontalDistanceSqr() < AREA * AREA) {
+            if (dinosaur.isAlive() && !dinosaur.isTame() && !dinosaur.nesting().hasHome() && dinosaur.position().subtract(place).horizontalDistanceSqr() < AREA * AREA) {
                 census.count(level, dinosaur);
             }
         }

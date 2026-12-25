@@ -1,0 +1,12 @@
+{
+  "type": "dinomod:nest",
+  "biomes": "#minecraft:is_overworld",
+  "step": "underground_decoration",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "species": "dinomod:chimerarachne",
+  "spot": "cave",
+  "fewest_others": 0,
+  "most_others": 0,
+  "chance": 1.0
+}

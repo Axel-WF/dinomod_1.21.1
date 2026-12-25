@@ -18,7 +18,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** Finds out where a dinosaur or a remade animal can appear without standing in a wall, on a tree or in somebody's sight. */
-final class SpawnPlaces {
+public final class SpawnPlaces {
     /** Most of our dinosaurs are not even sent to players further away than this, see {@link net.axelwf.dinomod.registry.ModEntityTypes}. */
     static final int TRACKED = 160;
     /** The cosine of how far from the middle of the view something still is in the picture. That is about 75 degrees. */
@@ -46,7 +46,7 @@ final class SpawnPlaces {
     }
 
     /** Moves it into this column if it fits there. Returns false if it does not. The height only matters in caves. */
-    static boolean settle(ServerLevel level, Animal animal, SpawnRule.Place place, BlockPos column) {
+    public static boolean settle(ServerLevel level, Animal animal, SpawnRule.Place place, BlockPos column) {
         int x = column.getX();
         int z = column.getZ();
         int reach = Mth.ceil(((Settler) animal).bodyRadius());

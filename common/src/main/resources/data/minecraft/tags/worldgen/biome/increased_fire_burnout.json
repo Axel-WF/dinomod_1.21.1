@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "dinomod:jungle",
+    "dinomod:bamboo_jungle",
+    "dinomod:swamp",
+    "dinomod:mangrove_swamp",
+    "dinomod:mushroom_fields",
+    "dinomod:floodplain",
+    "dinomod:misty_valley"
+  ]
+}

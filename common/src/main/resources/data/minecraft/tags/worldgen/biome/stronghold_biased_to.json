@@ -1,6 +1,28 @@
 {
   "replace": false,
   "values": [
-    "dinomod:redwood_forest"
+    "dinomod:redwood_forest",
+    "dinomod:forest",
+    "dinomod:flower_forest",
+    "dinomod:plains",
+    "dinomod:sunflower_plains",
+    "dinomod:birch_forest",
+    "dinomod:old_growth_birch_forest",
+    "dinomod:dark_forest",
+    "dinomod:savanna",
+    "dinomod:savanna_plateau",
+    "dinomod:windswept_savanna",
+    "dinomod:jungle",
+    "dinomod:sparse_jungle",
+    "dinomod:bamboo_jungle",
+    "dinomod:mushroom_fields",
+    "dinomod:fern_prairie",
+    "dinomod:araucaria_highlands",
+    "dinomod:volcanic_land",
+    "dinomod:hot_springs",
+    "dinomod:tar_pits",
+    "dinomod:bone_desert",
+    "dinomod:ginkgo_grove",
+    "dinomod:misty_valley"
   ]
 }

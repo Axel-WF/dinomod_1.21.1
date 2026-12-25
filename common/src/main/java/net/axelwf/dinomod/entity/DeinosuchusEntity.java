@@ -18,7 +18,6 @@ import net.axelwf.dinomod.entity.ai.FishGoal;
 import net.axelwf.dinomod.entity.ai.FleeGoal;
 import net.axelwf.dinomod.entity.ai.FloatInPlaceGoal;
 import net.axelwf.dinomod.entity.ai.FollowGoal;
-import net.axelwf.dinomod.entity.ai.GuardNestGoal;
 import net.axelwf.dinomod.entity.ai.Haunt;
 import net.axelwf.dinomod.entity.ai.HauntWaterGoal;
 import net.axelwf.dinomod.entity.ai.HuntGoal;
@@ -199,7 +198,6 @@ public class DeinosuchusEntity extends DinosaurEntity {
         targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));
         targetSelector.addGoal(2, new RivalGoal(this, RIVAL_DISTANCE));
         targetSelector.addGoal(3, new HurtByTargetGoal(this));
-        targetSelector.addGoal(4, new GuardNestGoal(this));
         targetSelector.addGoal(5, new AttackOnSightGoal(this, SIGHT, WATER_SIGHT, WATERSIDE));
         targetSelector.addGoal(6, new FishGoal(this));
         targetSelector.addGoal(7, new HuntPreyGoal(this));

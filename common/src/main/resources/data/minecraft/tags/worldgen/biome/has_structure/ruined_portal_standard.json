@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "dinomod:plains",
+    "dinomod:sunflower_plains",
+    "dinomod:savanna",
+    "dinomod:mushroom_fields",
+    "dinomod:fern_prairie",
+    "dinomod:araucaria_highlands"
+  ]
+}

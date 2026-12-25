@@ -1,0 +1,30 @@
+{
+  "type": "dinomod:pool",
+  "config": {
+    "liquid": {
+      "Name": "minecraft:water",
+      "Properties": {
+        "level": "0"
+      }
+    },
+    "floor": [
+      {
+        "Name": "minecraft:mud"
+      },
+      {
+        "Name": "minecraft:clay"
+      }
+    ],
+    "rim": [
+      {
+        "Name": "minecraft:mud"
+      },
+      {
+        "Name": "minecraft:sand"
+      }
+    ],
+    "smallest": 3,
+    "largest": 8,
+    "depth": 2
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "dinomod:nest",
+  "biomes": "#dinomod:has_structure/nest_stegosaurus_springs",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "species": "dinomod:stegosaurus",
+  "spot": "rocks",
+  "fewest_others": 0,
+  "most_others": 2,
+  "chance": 1.0
+}

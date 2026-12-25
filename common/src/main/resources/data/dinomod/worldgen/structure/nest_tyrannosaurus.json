@@ -1,0 +1,12 @@
+{
+  "type": "dinomod:nest",
+  "biomes": "#dinomod:has_structure/nest_tyrannosaurus",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "species": "dinomod:tyrannosaurus",
+  "spot": "open",
+  "fewest_others": 0,
+  "most_others": 0,
+  "chance": 1.0
+}

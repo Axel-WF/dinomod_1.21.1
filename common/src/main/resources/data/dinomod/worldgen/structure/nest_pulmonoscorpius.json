@@ -1,0 +1,12 @@
+{
+  "type": "dinomod:nest",
+  "biomes": "#dinomod:has_structure/nest_pulmonoscorpius",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "species": "dinomod:pulmonoscorpius",
+  "spot": "rocks",
+  "fewest_others": 0,
+  "most_others": 0,
+  "chance": 0.6
+}

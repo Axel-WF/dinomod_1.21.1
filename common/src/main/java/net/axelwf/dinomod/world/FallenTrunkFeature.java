@@ -1,5 +1,6 @@
 package net.axelwf.dinomod.world;
 
+import net.axelwf.dinomod.nest.NestStructure;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -12,35 +13,37 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfiguration;
 
-/** A redwood that fell a long time ago. It is hollow: a player fits in, and a raptor does not. */
-public final class FallenTrunkFeature extends Feature<NoneFeatureConfiguration> {
+/** A giant that fell a long time ago. It is hollow: a player fits in, and a raptor does not. */
+public final class FallenTrunkFeature extends Feature<BlockStateConfiguration> {
     private static final double RADIUS = 2.3;
     /** Leaves one block of floor, three high, with room for the shoulders. */
     private static final double HOLLOW = 1.1;
     private static final int SHORTEST = 5;
     private static final int LONGEST = 11;
     private static final int UNEVEN = 2;
+    /** Between its end and the middle of a wild nest. */
+    private static final int NEST_ROOM = 6;
     private static final float MOSS_CHANCE = 0.45F;
     private static final float BROKEN_CHANCE = 0.4F;
     private static final int UPDATE_FLAGS = 19;
 
     public FallenTrunkFeature() {
-        super(NoneFeatureConfiguration.CODEC);
+        super(BlockStateConfiguration.CODEC);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+    public boolean place(FeaturePlaceContext<BlockStateConfiguration> context) {
         WorldGenLevel level = context.level();
         RandomSource random = context.random();
         BlockPos origin = context.origin();
         Direction.Axis axis = random.nextBoolean() ? Direction.Axis.X : Direction.Axis.Z;
         int half = Mth.nextInt(random, SHORTEST, LONGEST);
-        if (!level.getBlockState(origin.below()).is(BlockTags.DIRT) || !level.getFluidState(origin).isEmpty() || !hasRoom(level, origin, axis, half)) {
+        if (!level.getBlockState(origin.below()).is(BlockTags.DIRT) || !level.getFluidState(origin).isEmpty() || !hasRoom(level, origin, axis, half) || NestStructure.isNear(level, origin, half + NEST_ROOM)) {
             return false;
         }
-        BlockState log = Blocks.SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, axis);
+        BlockState log = context.config().state.setValue(RotatedPillarBlock.AXIS, axis);
         int reach = Mth.ceil(RADIUS);
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int along = -half; along <= half; along++) {

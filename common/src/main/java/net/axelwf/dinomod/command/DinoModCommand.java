@@ -8,6 +8,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.datafixers.util.Pair;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -30,9 +31,12 @@ import net.axelwf.dinomod.entity.DinosaurSpecies;
 import net.axelwf.dinomod.entity.TorporLog;
 import net.axelwf.dinomod.nest.NestBlock;
 import net.axelwf.dinomod.nest.NestBlockEntity;
+import net.axelwf.dinomod.nest.NestPiece;
+import net.axelwf.dinomod.nest.NestStructure;
 import net.axelwf.dinomod.registry.ModBlocks;
 import net.axelwf.dinomod.registry.ModEntityTypes;
 import net.axelwf.dinomod.spawning.Census;
+import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -40,12 +44,21 @@ import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.commands.arguments.coordinates.Coordinates;
 import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 
 /**
  * Tools for testing.
@@ -61,6 +74,7 @@ import net.minecraft.world.item.ItemStack;
  * <li>{@code /dinomod color <targets> random} gives dinosaurs a new coat like one from the wild.
  * <li>{@code /dinomod color <targets> <region> <color>} changes one color region.
  * <li>{@code /dinomod nest <place> <species> <eggs>} builds a nest.
+ * <li>{@code /dinomod nest find <species>} says where the next wild nest is. Vanilla's {@code /locate} only knows the chunk it starts from.
  * <li>{@code /dinomod wildlife} says how many wild ones are around, and how much room that leaves.
  * <li>{@code /dinomod reload} reads the config again.
  * </ul>
@@ -72,6 +86,9 @@ public final class DinoModCommand {
     private static final String ENABLED = "enabled";
     private static final String REGION = "region";
     private static final String PLACE = "place";
+    /** How far it looks for nests, in cells of their grid. */
+    private static final int FIND_REACH = 24;
+    private static final int BESIDE_NEST = 6;
 
     private DinoModCommand() {
     }
@@ -101,10 +118,12 @@ public final class DinoModCommand {
         }
         LiteralArgumentBuilder<CommandSourceStack> egg = Commands.literal("egg");
         RequiredArgumentBuilder<CommandSourceStack, Coordinates> nest = Commands.argument(PLACE, BlockPosArgument.blockPos());
+        LiteralArgumentBuilder<CommandSourceStack> find = Commands.literal("find");
         for (Supplier<? extends EntityType<? extends DinosaurEntity>> type : ModEntityTypes.dinosaurs()) {
             DinosaurSpecies species = DinosaurSpecies.of(type.get());
             if (species.eggs() != null) {
                 egg.then(Commands.literal(species.name()).executes(context -> giveEgg(context, type.get())));
+                find.then(Commands.literal(species.name()).executes(context -> findNest(context, type.get())));
                 nest.then(Commands.literal(species.name()).then(Commands.argument(AMOUNT, IntegerArgumentType.integer(0, NestBlockEntity.MOST_EGGS))
                     .executes(context -> placeNest(context, type.get(), species.eggs().size()))));
             }
@@ -115,7 +134,7 @@ public final class DinoModCommand {
             .then(Commands.literal("wildlife").executes(DinoModCommand::countWildlife))
             .then(Commands.literal("animate").then(targets))
             .then(egg)
-            .then(Commands.literal("nest").then(nest))
+            .then(Commands.literal("nest").then(find).then(nest))
             .then(Commands.literal("tame").then(Commands.argument(TARGETS, EntityArgument.entities()).executes(DinoModCommand::tame)))
             .then(Commands.literal("growth").then(Commands.literal("set").then(Commands.argument(TARGETS, EntityArgument.entities())
                 .then(Commands.argument(PERCENT, FloatArgumentType.floatArg(0.0F, 100.0F)).executes(DinoModCommand::setGrowth)))))
@@ -169,6 +188,28 @@ public final class DinoModCommand {
             }
         }
         context.getSource().sendSuccess(() -> Component.translatable("commands.dinomod.nest.success", type.getDescription()), true);
+        return 1;
+    }
+
+    private static int findNest(CommandContext<CommandSourceStack> context, EntityType<?> type) {
+        ServerLevel level = context.getSource().getLevel();
+        BlockPos here = BlockPos.containing(context.getSource().getPosition());
+        List<Holder.Reference<Structure>> nests = level.registryAccess().registryOrThrow(Registries.STRUCTURE).holders()
+            .filter(holder -> holder.value() instanceof NestStructure nest && nest.species() == type).toList();
+        Pair<BlockPos, Holder<Structure>> found = nests.isEmpty() ? null : level.getChunkSource().getGenerator().findNearestMapStructure(level, HolderSet.direct(nests), here, FIND_REACH, false);
+        StructureStart start = found == null ? null : level.getChunk(SectionPos.blockToSectionCoord(found.getFirst().getX()), SectionPos.blockToSectionCoord(found.getFirst().getZ()), ChunkStatus.STRUCTURE_STARTS)
+            .getStartForStructure(found.getSecond().value());
+        if (start == null || start.getPieces().isEmpty() || !(start.getPieces().getFirst() instanceof NestPiece piece)) {
+            context.getSource().sendFailure(Component.translatable("commands.dinomod.nest.none", type.getDescription()));
+            return 0;
+        }
+        BlockPos nest = piece.nest();
+        // Next to it, not on top of the eggs.
+        String teleport = "/tp @s " + (nest.getX() + BESIDE_NEST) + " " + (nest.getY() + 1) + " " + nest.getZ();
+        Component place = ComponentUtils.wrapInSquareBrackets(Component.translatable("chat.coordinates", nest.getX(), nest.getY(), nest.getZ()))
+            .withStyle(style -> style.withColor(ChatFormatting.GREEN).withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, teleport)));
+        int away = (int) Math.sqrt(nest.atY(0).distSqr(here.atY(0)));
+        context.getSource().sendSuccess(() -> Component.translatable("commands.dinomod.nest.found", type.getDescription(), place, away), false);
         return 1;
     }
 
