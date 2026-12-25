@@ -13,19 +13,27 @@ import org.jetbrains.annotations.Nullable;
  * symbol tells them apart. The young of both look alike as well, without anything that only one sex has. Colors of their own are in the {@link ColorPalette}.
  *
  * @param matures how far it is grown when the difference starts to show, from 0 to 1
+ * @param females share of females among those that are born or spawn. The warmth of an egg does not ask for it
  */
-public record Sexes(Look male, Look female, float matures) {
+public record Sexes(Look male, Look female, float matures, float females) {
+    /** The share of females of all that do not say otherwise. */
+    static final float HALF = 0.5F;
     private static final float MATURES = 0.5F;
 
     /** The smaller sex has as much less health and damage as it is smaller, unless its look says otherwise. */
     public static Sexes of(Look male, Look female) {
         double bigger = Math.max(male.size(), female.size());
-        return new Sexes(male.asStrong(male.size() / bigger), female.asStrong(female.size() / bigger), MATURES);
+        return new Sexes(male.asStrong(male.size() / bigger), female.asStrong(female.size() / bigger), MATURES, HALF);
     }
 
     /** The same, but the difference starts to show when it is this far grown. */
     public Sexes from(float matures) {
-        return new Sexes(male, female, matures);
+        return new Sexes(male, female, matures, females);
+    }
+
+    /** The same, but with this share of females. */
+    public Sexes withFemales(float share) {
+        return new Sexes(male, female, matures, share);
     }
 
     public Look look(boolean female) {

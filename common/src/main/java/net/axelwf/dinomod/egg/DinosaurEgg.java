@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.entity.ColorPalette;
 import net.axelwf.dinomod.entity.DinosaurColor;
@@ -154,17 +155,22 @@ public record DinosaurEgg(EntityType<?> species, Map<Integer, DinosaurColor> col
         return Component.translatable("item.dinomod.egg.of", species.getDescription());
     }
 
-    /** Puts a wild newborn there, male or female by chance. Null if this is not the egg of a dinosaur, which only commands can make. */
-    public @Nullable DinosaurEntity hatch(ServerLevel level, Vec3 place) {
-        return hatch(level, place, level.random.nextBoolean(), 0.0F);
+    /** Puts a newborn there, male or female by chance. Null if this is not the egg of a dinosaur, which only commands can make. */
+    public @Nullable DinosaurEntity hatch(ServerLevel level, Vec3 place, float care) {
+        return hatch(level, place, baby -> baby.species().isBornFemale(level.random), care);
+    }
+
+    public @Nullable DinosaurEntity hatch(ServerLevel level, Vec3 place, boolean female, float care) {
+        return hatch(level, place, baby -> female, care);
     }
 
     /** @param care share of the time in which it had everything it needs */
-    public @Nullable DinosaurEntity hatch(ServerLevel level, Vec3 place, boolean female, float care) {
+    private @Nullable DinosaurEntity hatch(ServerLevel level, Vec3 place, Predicate<DinosaurEntity> sex, float care) {
         if (!(species.create(level) instanceof DinosaurEntity baby)) {
             return null;
         }
         baby.moveTo(place.x, place.y, place.z, level.random.nextFloat() * 360.0F, 0.0F);
+        boolean female = sex.test(baby);
         baby.setFemale(female);
         (female ? colors : baby.palette().turned(colors, false)).forEach((region, color) -> {
             if (baby.palette().uses(region)) {

@@ -127,7 +127,7 @@ final class Carrying implements Delivery {
         UUID owner = mother.getOwnerUUID();
         for (Child child : children) {
             // Twins stand in the same place for a moment, and then push each other away.
-            DinosaurEntity young = child.genes().hatch(level, place, level.random.nextBoolean(), care / gestation.minutes());
+            DinosaurEntity young = child.genes().hatch(level, place, care / gestation.minutes());
             if (young == null) {
                 continue;
             }

@@ -762,7 +762,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         AgeableMob child = (AgeableMob) getType().create(level);
         if (child instanceof DinosaurEntity dinosaur) {
             dinosaur.randomizeColors();
-            dinosaur.setFemale(random.nextBoolean());
+            dinosaur.setFemale(species.isBornFemale(random));
         }
         return child;
     }
@@ -1268,7 +1268,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType type, @Nullable SpawnGroupData group) {
         randomizeColors();
-        setFemale(random.nextBoolean());
+        setFemale(species.isBornFemale(random));
         food.fill(species.isTiny() ? 1.0F : Mth.nextFloat(random, LEAST_FOOD_IN_THE_WILD, 1.0F));
         // Vanilla would turn some animals of a group into babies.
         return super.finalizeSpawn(level, difficulty, type, group == null ? new AgeableMobGroupData(false) : group);

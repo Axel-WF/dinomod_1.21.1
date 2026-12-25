@@ -17,6 +17,7 @@ import net.axelwf.dinomod.animation.Skeleton;
 import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
 import net.axelwf.dinomod.entity.hitbox.HitboxRig;
+import net.minecraft.util.RandomSource;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -111,6 +112,11 @@ public record DinosaurSpecies(String name, float walkStride, float runStride, fl
 
     static Skeleton readSkeleton(String name) {
         return Skeleton.read(readBundled(geometryPath(name)));
+    }
+
+    /** Rolls the sex of one that nothing else decides about. */
+    public boolean isBornFemale(RandomSource random) {
+        return random.nextFloat() < (sexes == null ? Sexes.HALF : sexes.females());
     }
 
     private static @Nullable SexShape shape(Skeleton skeleton, @Nullable Sexes sexes, boolean female) {

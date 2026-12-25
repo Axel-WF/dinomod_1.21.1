@@ -14,10 +14,5 @@
     "even": true
   },
   "realm": "tiny",
-  "place": "land",
-  "males": {
-    "count": 12,
-    "crowd": 13,
-    "chance": 0.0
-  }
+  "place": "land"
 }

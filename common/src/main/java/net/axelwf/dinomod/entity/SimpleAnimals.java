@@ -697,9 +697,9 @@ public final class SimpleAnimals {
                 natural(look(RUST, UMBER, CHESTNUT, CARAMEL), 45),
                 natural(look(CHARCOAL, BLACK, BASALT, STEEL), 35),
                 natural(look(HONEY, CHESTNUT, BROWN, WHEAT), 20))))
-            // The workers are the males here, and the queens the females
+            // The workers are the males here, and the few queens the females
             .sexes(Sexes.of(Look.SAME.with(Attributes.MAX_HEALTH, 0.34).without("wing_1", "wing_2").sizes(Map.of("tail_2", 0.82F)),
-                Look.scaled(1.4).sizes(Map.of("tail_2", 1.18F, "head", 0.9F))))
+                Look.scaled(1.4).sizes(Map.of("tail_2", 1.18F, "head", 0.9F))).withFemales(0.125F))
             .hits(HitRegion.HEAD, "tong")
             .hits(HitRegion.LEG, "leg_*")
             .fights(Attacks.uppercuts(0.02F), new SimpleAnimal.Fight(1.4, new HuntGoal.Reach(0.1F, 1.0F), 0.6F))

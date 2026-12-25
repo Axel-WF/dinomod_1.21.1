@@ -228,7 +228,7 @@ public final class WildNest {
     private void reproduce(ServerLevel level, NestBlockEntity nest, DinosaurEntity she, DinosaurEntity he) {
         if (members.size() < nest.family() && !nest.isEmpty()) {
             DinosaurEgg egg = DinosaurEgg.from(nest.takeOldest());
-            DinosaurEntity baby = egg == null ? null : egg.hatch(level, Vec3.atBottomCenterOf(place).add(0.0, 1.0, 0.0));
+            DinosaurEntity baby = egg == null ? null : egg.hatch(level, Vec3.atBottomCenterOf(place).add(0.0, 1.0, 0.0), 0.0F);
             if (baby != null) {
                 join(baby);
             }
