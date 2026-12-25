@@ -83,6 +83,6 @@ public final class RiderControl {
     /** Whether its action follows the rider's eyes. */
     private boolean isAiming() {
         DinosaurAction action = dinosaur.action();
-        return action == DinosaurAction.ROAR || action.isRooted() && !action.isInvoluntary() && !action.isWhip() && action != DinosaurAction.LAND && action != DinosaurAction.PIN && dinosaur.actionTicks() < AIM_TICKS;
+        return action == DinosaurAction.ROAR || action.isRooted() && !action.isInvoluntary() && !action.isWhip() && action != DinosaurAction.LAND && action != DinosaurAction.PIN && !action.isRoll() && !action.isSided() && dinosaur.actionTicks() < AIM_TICKS;
     }
 }

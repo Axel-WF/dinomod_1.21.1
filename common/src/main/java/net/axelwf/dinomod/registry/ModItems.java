@@ -80,6 +80,11 @@ public final class ModItems {
     public static final RegistrySupplier<Item> MAMMOTH_SPAWN_EGG = ITEMS.register(
         "mammoth_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.MAMMOTH, 0x8A6040, 0xFFF9E6,
             new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> DEINOSUCHUS_SPAWN_EGG = ITEMS.register(
+        "deinosuchus_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.DEINOSUCHUS, 0x827D5D, 0x333325,
+            new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
     /** Who is inside is in its components, see {@link net.axelwf.dinomod.egg.DinosaurEgg}. */
     public static final RegistrySupplier<Item> EGG = ITEMS.register(
         "egg", () -> new EggItem(ModBlocks.EGG.get(), new Item.Properties().stacksTo(1)));
@@ -163,6 +168,10 @@ public final class ModItems {
 
     public static final RegistrySupplier<Item> MAMMOTH_SADDLE = ITEMS.register(
         "mammoth_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.MAMMOTH, new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> DEINOSUCHUS_SADDLE = ITEMS.register(
+        "deinosuchus_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.DEINOSUCHUS, new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
+
     public static final RegistrySupplier<Item> RAW_MEAT = ITEMS.register(
         "raw_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.3F).build()).arch$tab(ModCreativeTabs.MAIN)));
 
@@ -227,6 +236,9 @@ public final class ModItems {
 
     public static final RegistrySupplier<Item> MAMMOTH_TUSK = ITEMS.register(
         "mammoth_tusk", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> DEINOSUCHUS_SCUTE = ITEMS.register(
+        "deinosuchus_scute", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
     private ModItems() {
     }

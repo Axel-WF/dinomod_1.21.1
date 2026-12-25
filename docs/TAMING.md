@@ -33,7 +33,7 @@ Find a nest, steal an egg, hatch it, raise the baby. Knocking out no longer tame
 - The parent knows who has the egg and follows the trail, not only what it sees.
 - **It must not end at the edge of the loaded world**, or a fast mount always wins. When the parent is no longer loaded, remember where and when. Later it comes back behind the thief, out of sight, no sooner than it could have run there.
 - Vanilla paths only reach as far as `FOLLOW_RANGE`. Go in stages, like `FleeGoal` does.
-- It ends when the egg is back or broken, when the parent is knocked out or dead, or when it finds no trail for several minutes. Crossing water breaks the trail, but not for a Spinosaurus.
+- It ends when the egg is back or broken, when the parent is knocked out or dead, or when it finds no trail for several minutes. Crossing water breaks the trail, but not for a Spinosaurus or a Deinosuchus.
 - Then it walks home. If its nest is far away, it may do so unloaded.
 - Decide whether it also hunts a thief who logs out or leaves the dimension. Suggestion: it waits a few minutes, then goes home.
 

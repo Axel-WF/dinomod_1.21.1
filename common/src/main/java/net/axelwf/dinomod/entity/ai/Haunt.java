@@ -108,7 +108,10 @@ public final class Haunt {
 
     /** What the sky sees at a place, or null where nothing is loaded. */
     @Nullable Spot spotAt(double x, double z) {
-        Level level = dinosaur.level();
+        return spotAt(dinosaur.level(), x, z);
+    }
+
+    public static @Nullable Spot spotAt(Level level, double x, double z) {
         int blockX = Mth.floor(x);
         int blockZ = Mth.floor(z);
         if (!level.hasChunk(blockX >> 4, blockZ >> 4)) {

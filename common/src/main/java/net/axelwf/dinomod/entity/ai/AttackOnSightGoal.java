@@ -1,5 +1,6 @@
 package net.axelwf.dinomod.entity.ai;
 
+import java.util.function.Predicate;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.Noticing;
 import net.minecraft.core.BlockPos;
@@ -34,11 +35,20 @@ public final class AttackOnSightGoal extends NearestAttackableTargetGoal<Player>
 
     /** @param waterDistance the same for players in the water or right next to it, which has to be more */
     public AttackOnSightGoal(DinosaurEntity dinosaur, double distance, double waterDistance) {
+        this(dinosaur, distance, waterDistance, AttackOnSightGoal::isAtWater);
+    }
+
+    /** @param shore how close to water a player is as easy to notice as in it, in blocks, however high the bank is */
+    public AttackOnSightGoal(DinosaurEntity dinosaur, double distance, double waterDistance, double shore) {
+        this(dinosaur, distance, waterDistance, player -> player.getRootVehicle().isInWater() || Shore.isNear(player.level(), player.position(), shore));
+    }
+
+    private AttackOnSightGoal(DinosaurEntity dinosaur, double distance, double waterDistance, Predicate<LivingEntity> atShore) {
         this(dinosaur, waterDistance);
         targetConditions.selector(player -> {
             double seen = distance * player.getVisibilityPercent(dinosaur);
             double away = dinosaur.distanceToSqr(player);
-            boolean atWater = away <= waterDistance * waterDistance && isAtWater(player);
+            boolean atWater = away <= waterDistance * waterDistance && atShore.test(player);
             return (atWater || away <= seen * seen) && bothers(player) && !Noticing.slipsPast(dinosaur, player, atWater ? waterDistance : distance);
         });
     }

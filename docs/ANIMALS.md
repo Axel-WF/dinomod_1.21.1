@@ -80,6 +80,7 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 | 41 | Sarcosuchus | Early Cretaceous | 9.5 m | 1.9x | **18.1 blocks** | River ambush, drags prey under |
 | 42 | Beelzebufo | Late Cretaceous | 23 cm | 10x | **2.3 blocks** | Giant frog, jumping swamp mount |
 | 51 | Argentavis (in the mod) | Miocene | 8 m wingspan | 1.9x | **15.2 blocks** wingspan | Majestic bird of prey, dives and carries its prey away, long gliding mount |
+| 52 | Deinosuchus (in the mod) | Late Cretaceous | 11 m | 2.2x | **24.2 blocks** | Lurks in rivers and swamps, drags its prey in and rolls with it. Rival of the Spinosaurus, fastest swimming mount |
 
 ## Bugs
 

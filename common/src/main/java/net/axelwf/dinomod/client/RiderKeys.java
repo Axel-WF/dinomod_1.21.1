@@ -26,6 +26,9 @@ public final class RiderKeys {
     private static final KeyMapping POUNCE = new KeyMapping("key.dinomod.pounce", InputConstants.KEY_G, CATEGORY);
     private static final KeyMapping DIVE = new KeyMapping("key.dinomod.dive", InputConstants.KEY_V, CATEGORY);
 
+    /** In somebody's jaws the hint how to get out stays there. In ticks. */
+    private static final int HINT_INTERVAL = 40;
+
     private static boolean wasRiding;
     private static boolean wasHeld;
     private static boolean switchedCamera;
@@ -63,16 +66,17 @@ public final class RiderKeys {
                 }
             }
             updateCamera(minecraft);
-            boolean held = heldBy(minecraft.player) != null;
-            if (held && !wasHeld) {
+            DinosaurEntity holder = heldBy(minecraft.player);
+            boolean held = holder != null;
+            if (held && (!wasHeld || holder.grasping().holdsInJaws(minecraft.player) && holder.tickCount % HINT_INTERVAL == 0)) {
                 // Vanilla tells whoever sits on something how to get off, but he cannot.
-                minecraft.gui.setOverlayMessage(Component.translatable("grasping.dinomod.held", minecraft.options.keyAttack.getTranslatedKeyMessage()), false);
+                minecraft.gui.setOverlayMessage(Component.translatable(holder.grasping().holdsInJaws(minecraft.player) ? "grasping.dinomod.held_in_jaws" : "grasping.dinomod.held", minecraft.options.keyAttack.getTranslatedKeyMessage()), false);
             }
             wasHeld = held;
         });
     }
 
-    /** What holds this player in its trunk. */
+    /** What holds this player in its trunk or its jaws. */
     private static @Nullable DinosaurEntity heldBy(@Nullable LocalPlayer player) {
         return player != null && player.getVehicle() instanceof DinosaurEntity dinosaur && dinosaur.grasping().holds(player) ? dinosaur : null;
     }

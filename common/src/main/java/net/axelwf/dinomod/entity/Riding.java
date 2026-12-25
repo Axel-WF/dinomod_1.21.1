@@ -34,6 +34,8 @@ public final class Riding {
     private static final float LOOKING_DOWN = 25.0F;
     /** Looking further away than this from where it faces means whipping its tail, in degrees. */
     private static final float LOOKING_BACK = 110.0F;
+    /** Looking this much further to the side than its head turns means snapping there, in degrees. */
+    private static final float LOOKING_ASIDE = 5.0F;
     /** Where to get off, in degrees from the way it faces. The left side comes first, like with a horse. */
     private static final float[] DISMOUNT_ANGLES = {-90.0F, 90.0F, -135.0F, 135.0F, -45.0F, 45.0F, 180.0F};
     private static final int DISMOUNT_HEIGHT = 6;
@@ -83,7 +85,13 @@ public final class Riding {
     /** Whoever sits in front, or null. */
     @Nullable Player driver() {
         if (!takesGuests()) {
-            return dinosaur.getFirstPassenger() instanceof Player player ? player : null;
+            for (Entity passenger : dinosaur.getPassengers()) {
+                // Whoever is between its jaws does not steer it.
+                if (passenger instanceof Player player && !dinosaur.grasping().holds(passenger)) {
+                    return player;
+                }
+            }
+            return null;
         }
         for (Entity passenger : dinosaur.getPassengers()) {
             if (passenger instanceof Player player && passenger.getId() == dinosaur.driver()) {
@@ -177,6 +185,9 @@ public final class Riding {
     /** Attacks where the rider looks. */
     public void bite() {
         Player rider = rider();
+        if (rider != null && dinosaur.attacks().around() != null && !isSprinting() && !dinosaur.isFree() && biteAside(rider)) {
+            return;
+        }
         if (rider != null && dinosaur.attacks().whip() != null && (isSprinting() || isLookingBack(rider))) {
             dinosaur.perform(isSprinting() ? DinosaurAction.TAIL_WHIP_RUN : DinosaurAction.TAIL_WHIP);
         } else if (rider != null) {
@@ -236,6 +247,28 @@ public final class Riding {
     /** Everything its tail would hit right now, with or without a rider. */
     List<LivingEntity> whipTargets(Mount.BiteArea behind) {
         return targetsIn(dinosaur.forward().reverse(), behind, dinosaur.getScale());
+    }
+
+    /** The same for what one of its moves to the side would hit. */
+    public List<LivingEntity> sweepTargets(DinosaurAction move) {
+        Attacks.Around around = dinosaur.attacks().around();
+        return around == null ? List.of() : targetsIn(Vec3.directionFromRotation(0.0F, dinosaur.yBodyRot + around.angle(move)), around.area(move), dinosaur.getScale());
+    }
+
+    /** Everything right in front of it. */
+    List<LivingEntity> targetsAhead(Mount.BiteArea ahead) {
+        return targetsIn(dinosaur.forward(), ahead, dinosaur.getScale());
+    }
+
+    /** Snaps or hits with its tail to where its rider looks, if its jaws do not get there. Returns whether they do not. */
+    private boolean biteAside(Player rider) {
+        float turned = Mth.wrapDegrees(rider.getYRot() - dinosaur.yBodyRot);
+        if (Math.abs(turned) <= dinosaur.getMaxHeadYRot() + LOOKING_ASIDE) {
+            return false;
+        }
+        boolean back = Math.abs(turned) > LOOKING_BACK;
+        dinosaur.perform(turned < 0.0F ? back ? DinosaurAction.TAIL_WHIP_LEFT : DinosaurAction.SNAP_LEFT : back ? DinosaurAction.TAIL_WHIP_RIGHT : DinosaurAction.SNAP_RIGHT);
+        return true;
     }
 
     private boolean isLookingBack(Player rider) {

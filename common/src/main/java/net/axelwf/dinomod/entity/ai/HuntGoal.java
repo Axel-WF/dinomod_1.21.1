@@ -216,7 +216,7 @@ public class HuntGoal extends Goal {
         if (canBite() && snapWouldLand(point) && !savesItself(target)) {
             dinosaur.perform(dinosaur.attacks().running());
         }
-        double topSpeed = dinosaur.groundSpeed(speed);
+        double topSpeed = dinosaur.groundSpeed(speed());
         Vec3 ahead = target.position().add(targetVelocity().scale(Math.min(target.position().subtract(dinosaur.position()).horizontalDistance() / topSpeed, MAX_LEAD)));
         if (dinosaur.tickCount >= nextLook) {
             nextLook = dinosaur.tickCount + LOOK_INTERVAL;
@@ -229,7 +229,7 @@ public class HuntGoal extends Goal {
         }
         if (dinosaur.tickCount >= nextPath) {
             nextPath = dinosaur.tickCount + REPATH_INTERVAL + dinosaur.getRandom().nextInt(REPATH_VARIATION);
-            navigation().moveTo(target, speed);
+            navigation().moveTo(target, speed());
         }
         if (navigation().isDone()) {
             // Out of reach, like across deep water: let it know what is waiting.
@@ -241,7 +241,12 @@ public class HuntGoal extends Goal {
     /** Full speed until the target is in front of the jaws, then just enough to keep it there. */
     private double pace(Vec3 point) {
         double lead = distance(point) - (snap.min() + snap.max()) / 2.0;
-        return Math.min(speed, dinosaur.speedModifierFor(targetVelocity().length() + Math.max(lead * PACING, -targetVelocity().length() / 2.0)));
+        return Math.min(speed(), dinosaur.speedModifierFor(targetVelocity().length() + Math.max(lead * PACING, -targetVelocity().length() / 2.0)));
+    }
+
+    /** Multiple of its movement speed at which it runs after its target right now. */
+    protected double speed() {
+        return speed;
     }
 
     /** Whether it has something better in mind than snapping at a target it runs after. */

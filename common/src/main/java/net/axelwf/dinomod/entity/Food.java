@@ -16,10 +16,12 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.AbstractFish;
 import net.minecraft.world.entity.animal.AbstractGolem;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -51,6 +53,7 @@ public final class Food {
     private static final int BITE_INTERVAL = 100;
     private static final int LOOK_INTERVAL = 20;
     private static final float HEALTH_PER_MEAL = 10.0F;
+    private static final float HEALTH_PER_FISH = 5.0F;
     /** Whole meals that anything it has stolen is worth. */
     private static final float LEAST_VALUE = 0.5F;
     /** What a kill is worth, for each point of its health. That is 2.5 for a cow. */
@@ -243,6 +246,16 @@ public final class Food {
             add(part);
             mates.forEach(mate -> mate.food().add(part));
         }
+    }
+
+    /** Whether a wild one gulps down a fish that it has killed, so that nothing of it is left. */
+    boolean swallows(LivingEntity victim) {
+        if (dinosaur.isTame() || !(victim instanceof AbstractFish)) {
+            return false;
+        }
+        dinosaur.chew(new ItemStack(Items.COD));
+        dinosaur.heal(HEALTH_PER_FISH);
+        return true;
     }
 
     /** Swallows some grass. Once it has started it goes on until it is full. */

@@ -11,6 +11,7 @@ import net.axelwf.dinomod.entity.AnkylosaurusEntity;
 import net.axelwf.dinomod.entity.ArgentavisEntity;
 import net.axelwf.dinomod.entity.ChimerarachneEntity;
 import net.axelwf.dinomod.entity.CompsognathusEntity;
+import net.axelwf.dinomod.entity.DeinosuchusEntity;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.MammothEntity;
 import net.axelwf.dinomod.entity.MegalodonEntity;
@@ -171,6 +172,15 @@ public final class ModEntityTypes {
             .clientTrackingRange(10)
             .build("mammoth"));
 
+    /** Up to its plates, which is just high enough to know when the water carries it. */
+    public static final RegistrySupplier<EntityType<DeinosuchusEntity>> DEINOSUCHUS = ENTITY_TYPES.register(
+        "deinosuchus", () -> EntityType.Builder.of(DeinosuchusEntity::new, MobCategory.CREATURE)
+            .sized(3.9F, 4.0F)
+            .eyeHeight(2.8F)
+            .nameTagOffset(4.4F)
+            .clientTrackingRange(10)
+            .build("deinosuchus"));
+
     public static final RegistrySupplier<EntityType<TranquilizerArrow>> TRANQUILIZER_ARROW = ENTITY_TYPES.register(
         "tranquilizer_arrow", () -> EntityType.Builder.<TranquilizerArrow>of(TranquilizerArrow::new, MobCategory.MISC)
             .sized(0.5F, 0.5F)
@@ -187,7 +197,7 @@ public final class ModEntityTypes {
             .build("silk_ball"));
 
     public static List<Supplier<? extends EntityType<? extends DinosaurEntity>>> dinosaurs() {
-        return List.of(TYRANNOSAURUS, UTAHRAPTOR, PTERANODON, SPINOSAURUS, MEGALODON, TRICERATOPS, PARASAUROLOPHUS, ANKYLOSAURUS, STEGOSAURUS, ALLOSAURUS, ARGENTAVIS, CHIMERARACHNE, PULMONOSCORPIUS, COMPSOGNATHUS, SMILODON, MAMMOTH);
+        return List.of(TYRANNOSAURUS, UTAHRAPTOR, PTERANODON, SPINOSAURUS, MEGALODON, TRICERATOPS, PARASAUROLOPHUS, ANKYLOSAURUS, STEGOSAURUS, ALLOSAURUS, ARGENTAVIS, CHIMERARACHNE, PULMONOSCORPIUS, COMPSOGNATHUS, SMILODON, MAMMOTH, DEINOSUCHUS);
     }
 
     private ModEntityTypes() {
@@ -211,5 +221,6 @@ public final class ModEntityTypes {
         EntityAttributeRegistry.register(COMPSOGNATHUS, CompsognathusEntity::createAttributes);
         EntityAttributeRegistry.register(SMILODON, SmilodonEntity::createAttributes);
         EntityAttributeRegistry.register(MAMMOTH, MammothEntity::createAttributes);
+        EntityAttributeRegistry.register(DEINOSUCHUS, DeinosuchusEntity::createAttributes);
     }
 }
