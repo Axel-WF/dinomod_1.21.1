@@ -46,8 +46,12 @@ public final class SimpleAnimals {
     private static final SimpleAnimal DIPLOCAULUS = diplocaulus();
     /** The small fish that everybody eats, in shoals. */
     private static final SimpleAnimal LEPTOLEPIS = leptolepis();
+    /** A fish without a jaw that digs in the ground of rivers with its horseshoe of a head. */
+    private static final SimpleAnimal CEPHALASPIS = cephalaspis();
+    /** A trilobite with a trident on its head. It rolls up when something hurts it. */
+    private static final SimpleAnimal WALLISEROPS = walliserops();
 
-    public static final List<SimpleAnimal> ALL = List.of(AUROCHS, LEPTICTIDIUM, AILURAVUS, GEISELTALIELLUS, LYSTROSAURUS, CERATOGAULUS, MYOTRAGUS, NURALAGUS, PRIOSPHENODON, DIPLOCAULUS, LEPTOLEPIS);
+    public static final List<SimpleAnimal> ALL = List.of(AUROCHS, LEPTICTIDIUM, AILURAVUS, GEISELTALIELLUS, LYSTROSAURUS, CERATOGAULUS, MYOTRAGUS, NURALAGUS, PRIOSPHENODON, DIPLOCAULUS, LEPTOLEPIS, CEPHALASPIS, WALLISEROPS);
     private static final Map<String, SimpleAnimal> BY_NAME = ALL.stream().collect(Collectors.toMap(SimpleAnimal::name, Function.identity()));
 
     private SimpleAnimals() {
@@ -321,6 +325,57 @@ public final class SimpleAnimals {
             .dives(new Dive(new FreeMotion(1.2F, 3.5F, 0.4F, 8.0F, 6.0F, 2.0F, 220.0F, 150.0F), 1.25F, 0.08F, 0.2F, 0.41F, 0.41F, 0.0F, 1.0F, true))
             .sounds(SoundEvents.COD_FLOP, new SimpleAnimal.Voice(SoundEvents.COD_AMBIENT, SoundEvents.COD_HURT, SoundEvents.COD_DEATH, 1.3F))
             .spawnEgg(0x2C807C, 0xDCE6E8)
+            .build();
+    }
+
+    private static SimpleAnimal cephalaspis() {
+        return new SimpleAnimal.Builder("cephalaspis", 0.4F)
+            .box(0.7F, 0.45F, 0.2F, 0.9F)
+            .strides(0.6F, 1.0F, 1.3F)
+            .moves(0.12, 1.3F, 14.0F)
+            .body(0.0F, 0.2F, 4.4F)
+            .life(3.0, 7.0F, 0.5F)
+            .young(new Gestation(10, 0.5F), 12, 0.45F,
+                new NewbornShape.Parts(Map.of("head", 1.2F, "eye", 1.35F, "eyelid", 1.35F, "tail_1", 0.9F)))
+            .trusts(2, 10)
+            // Shield, rim and belly, bands, fins, eyes
+            .colors(ColorPalette.oneOf(List.of(
+                natural(look(CHESTNUT, WHEAT, WALNUT, ORANGE, GOLD), 45),
+                natural(look(STEEL, ASH, SLATE, CORAL, YELLOW), 35),
+                natural(look(MOSS, BONE, FOREST, OCHRE, AMBER), 20))))
+            .hits(HitRegion.HEAD, "horn*")
+            .dives(new Dive(new FreeMotion(0.7F, 2.5F, 0.4F, 5.0F, 5.0F, 2.0F, 180.0F, 130.0F), 1.3F, 0.02F, 0.15F, 0.5F, 0.39F, 0.0F, 1.0F, true))
+            .crawls()
+            .sounds(SoundEvents.COD_FLOP, new SimpleAnimal.Voice(SoundEvents.SALMON_AMBIENT, SoundEvents.SALMON_HURT, SoundEvents.SALMON_DEATH, 0.8F))
+            .spawnEgg(0x945A3C, 0xECCC9E)
+            .build();
+    }
+
+    private static SimpleAnimal walliserops() {
+        return new SimpleAnimal.Builder("walliserops", 0.4F)
+            .box(0.85F, 0.5F, 0.26F, 1.0F)
+            .strides(0.5F, 0.88F, 0.5F)
+            .moves(0.09, 1.7F, 10.0F)
+            .body(0.0F, 0.6F, 5.0F)
+            .life(5.0, 12.0F, 0.5F)
+            .young(new Gestation(10, 0.5F), 15, 0.45F,
+                new NewbornShape.Parts(Map.of("head", 1.2F, "eye", 1.4F, "trident", 0.5F, "horn", 0.6F)))
+            .trusts(2, 15)
+            // Shell, legs and belly, seams, spines and trident, eyes
+            .colors(ColorPalette.oneOf(List.of(
+                natural(look(CHESTNUT, DUNE, UMBER, AMBER, ICE), 45),
+                natural(look(ABYSS, SAND, NAVY, CORAL, YELLOW), 28),
+                natural(look(BASALT, ASH, CHARCOAL, BONE, ICE), 22),
+                natural(look(VIOLET, ROSE, NAVY, GOLD, YELLOW), 5))))
+            .sexes(Sexes.of(Look.SAME, Look.scaled(0.95).sizes(Map.of("trident", 0.6F))))
+            .hits(HitRegion.HEAD, "eye")
+            .hits(HitRegion.BODY, "rib_*")
+            .hits(HitRegion.HORN, "trident*", "tine", "cheek")
+            .dives(new Dive(new FreeMotion(0.35F, 1.0F, 0.2F, 3.0F, 4.0F, 3.0F, 160.0F, 90.0F), 0.5F, 0.06F, 0.2F, 0.96F, 0.54F, 0.0F, 1.0F, true))
+            .crawls()
+            .shelters()
+            .sounds(SoundEvents.SILVERFISH_STEP, new SimpleAnimal.Voice(SoundEvents.SILVERFISH_STEP, SoundEvents.SILVERFISH_HURT, SoundEvents.SILVERFISH_DEATH, 1.6F))
+            .spawnEgg(0x7A4A30, 0xDE9C2C)
             .build();
     }
 }

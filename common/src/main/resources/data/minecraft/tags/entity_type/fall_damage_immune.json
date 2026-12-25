@@ -1,5 +1,29 @@
 {
   "values": [
-    "dinomod:dodo"
+    "dinomod:dodo",
+    {
+      "id": "dinomod:meganeura",
+      "required": false
+    },
+    {
+      "id": "dinomod:kalligramma",
+      "required": false
+    },
+    {
+      "id": "dinomod:protoluciola",
+      "required": false
+    },
+    {
+      "id": "dinomod:titanomyrma",
+      "required": false
+    },
+    {
+      "id": "dinomod:anurognathus",
+      "required": false
+    },
+    {
+      "id": "dinomod:confuciusornis",
+      "required": false
+    }
   ]
 }

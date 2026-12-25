@@ -95,7 +95,7 @@ public final class SpawnPlaces {
     private static int wadingHeight(ServerLevel level, DinosaurEntity dinosaur, int x, int z) {
         int surface = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
         int bottom = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
-        return surface - bottom < LEAST_WATER || !level.getFluidState(new BlockPos(x, surface - 1, z)).is(FluidTags.WATER) ? Integer.MIN_VALUE : Math.max(bottom, surface - Mth.floor(dinosaur.swimDepth()));
+        return surface - bottom < LEAST_WATER || !level.getFluidState(new BlockPos(x, surface - 1, z)).is(FluidTags.WATER) ? Integer.MIN_VALUE : dinosaur.crawls() ? bottom : Math.max(bottom, surface - Mth.floor(dinosaur.swimDepth()));
     }
 
     /** Any of the floors in this column that are completely dark, or the lowest number there is if there are none. */

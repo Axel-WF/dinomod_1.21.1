@@ -1,5 +1,25 @@
 {
   "values": [
-    "dinomod:dodo"
+    "dinomod:dodo",
+    {
+      "id": "dinomod:confuciusornis",
+      "required": false
+    },
+    {
+      "id": "dinomod:beelzebufo",
+      "required": false
+    },
+    {
+      "id": "dinomod:meganeura",
+      "required": false
+    },
+    {
+      "id": "dinomod:kalligramma",
+      "required": false
+    },
+    {
+      "id": "dinomod:keichousaurus",
+      "required": false
+    }
   ]
 }

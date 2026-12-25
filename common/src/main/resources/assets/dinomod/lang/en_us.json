@@ -400,5 +400,9 @@
   "entity.dinomod.diplocaulus": "Diplocaulus",
   "item.dinomod.diplocaulus_spawn_egg": "Diplocaulus Spawn Egg",
   "entity.dinomod.leptolepis": "Leptolepis",
-  "item.dinomod.leptolepis_spawn_egg": "Leptolepis Spawn Egg"
+  "item.dinomod.leptolepis_spawn_egg": "Leptolepis Spawn Egg",
+  "entity.dinomod.cephalaspis": "Cephalaspis",
+  "item.dinomod.cephalaspis_spawn_egg": "Cephalaspis Spawn Egg",
+  "entity.dinomod.walliserops": "Walliserops",
+  "item.dinomod.walliserops_spawn_egg": "Walliserops Spawn Egg"
 }

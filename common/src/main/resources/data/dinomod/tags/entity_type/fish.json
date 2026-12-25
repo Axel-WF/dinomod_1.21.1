@@ -1,5 +1,17 @@
 {
   "values": [
-    "dinomod:leptolepis"
+    "dinomod:leptolepis",
+    {
+      "id": "dinomod:cephalaspis",
+      "required": false
+    },
+    {
+      "id": "dinomod:passaloteuthis",
+      "required": false
+    },
+    {
+      "id": "dinomod:macropoma",
+      "required": false
+    }
   ]
 }

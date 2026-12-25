@@ -1,0 +1,14 @@
+{
+  "species": "dinomod:walliserops",
+  "biomes": [
+    "#minecraft:is_ocean"
+  ],
+  "weight": 6,
+  "group": {
+    "min": 3,
+    "max": 6,
+    "even": true
+  },
+  "realm": "small",
+  "place": "shallows"
+}

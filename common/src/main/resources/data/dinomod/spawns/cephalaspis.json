@@ -1,0 +1,15 @@
+{
+  "species": "dinomod:cephalaspis",
+  "biomes": [
+    "#minecraft:is_river",
+    "#c:is_swamp"
+  ],
+  "weight": 7,
+  "group": {
+    "min": 3,
+    "max": 5,
+    "even": true
+  },
+  "realm": "small",
+  "place": "shallows"
+}

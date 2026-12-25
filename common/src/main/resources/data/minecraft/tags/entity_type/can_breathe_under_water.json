@@ -4,6 +4,46 @@
     "dinomod:megalodon",
     "dinomod:deinosuchus",
     "dinomod:diplocaulus",
-    "dinomod:leptolepis"
+    "dinomod:leptolepis",
+    {
+      "id": "dinomod:cephalaspis",
+      "required": false
+    },
+    {
+      "id": "dinomod:walliserops",
+      "required": false
+    },
+    {
+      "id": "dinomod:dactylioceras",
+      "required": false
+    },
+    {
+      "id": "dinomod:passaloteuthis",
+      "required": false
+    },
+    {
+      "id": "dinomod:eurypterus",
+      "required": false
+    },
+    {
+      "id": "dinomod:anomalocaris",
+      "required": false
+    },
+    {
+      "id": "dinomod:opabinia",
+      "required": false
+    },
+    {
+      "id": "dinomod:stethacanthus",
+      "required": false
+    },
+    {
+      "id": "dinomod:macropoma",
+      "required": false
+    },
+    {
+      "id": "dinomod:keichousaurus",
+      "required": false
+    }
   ]
 }
