@@ -5,15 +5,18 @@ import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.GrowthStage;
 import net.minecraft.world.entity.ai.goal.Goal;
 
-/** Young ones jump for joy now and then while nothing worries them. Uses no flags, because it is over before anything else could mind. */
+/** Young ones jump for joy or play something else now and then while nothing worries them. Uses no flags, because it is over before anything else could mind. */
 public final class PlayGoal extends Goal {
     /** One in this many ticks, on average. Vanilla only asks every other tick. */
     private static final int CHANCE = 500;
 
     private final DinosaurEntity dinosaur;
+    private final DinosaurAction game;
 
-    public PlayGoal(DinosaurEntity dinosaur) {
+    /** @param game what they do, like {@link DinosaurAction#LEAP} */
+    public PlayGoal(DinosaurEntity dinosaur, DinosaurAction game) {
         this.dinosaur = dinosaur;
+        this.game = game;
     }
 
     @Override
@@ -29,6 +32,6 @@ public final class PlayGoal extends Goal {
 
     @Override
     public void start() {
-        dinosaur.perform(DinosaurAction.LEAP);
+        dinosaur.perform(game);
     }
 }

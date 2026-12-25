@@ -67,7 +67,7 @@ Each species costs points, and around each player is room for 48 on land, 18 in 
 | Tyrannosaurus, Spinosaurus, Megalodon, Mammoth, Deinosuchus | 3 |
 | Triceratops, Ankylosaurus, Stegosaurus, Allosaurus, Argentavis, Smilodon | 2 |
 | Megaloceros | 1.5 |
-| Parasaurolophus, Utahraptor, Pteranodon, Chimerarachne, Pulmonoscorpius | 1 |
+| Parasaurolophus, Utahraptor, Pteranodon, Chimerarachne, Pulmonoscorpius, Doedicurus | 1 |
 | Compsognathus | 0.5 |
 
 - **At most three groups of a kind** (`Census.GROUPS`). Otherwise the taiga slowly fills up with Tyrannosaurus, because nobody else lives there. Caves are the exception: there is rock between them, so one of them somewhere does not mean that anybody ever meets it.
@@ -99,6 +99,7 @@ One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs
 | Smilodon | Snowy plains, taigas, ice spikes, groves, slopes, peaks, windswept hills | 1 or 2, and a cub with every third pair | 6 |
 | Mammoth | Snowy plains, taigas, ice spikes, groves | 2 to 5, and 1 or 2 calves with every third herd | 6 |
 | Megaloceros | Snowy plains, all taigas and forests, redwood forests as well (as tags, so those of other mods as well) | 3 to 6 with one stag, from 5 on sometimes two, and 1 or 2 calves with every second herd | 6 |
+| Doedicurus | Plains, savannas, light forests, windswept hills, wooded badlands | 1 or 2, and a young one with 6 of 10 pairs | 7 |
 | Stegosaurus | Plains, forests, savannas, redwood forests | 2 to 4 | 5 |
 | Ankylosaurus | Savannas, badlands, windswept hills, stony shores | 1 | 5 |
 | Pulmonoscorpius | Deserts, badlands | 1 | 8 |

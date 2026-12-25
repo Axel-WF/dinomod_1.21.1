@@ -54,6 +54,12 @@ public final class DinosaurMoveControl extends MoveControl {
             dinosaur.setSpeed(speed);
             return;
         }
+        if (dinosaur.rolling().isActive()) {
+            // It rolls by itself.
+            operation = Operation.WAIT;
+            speed = 0.0F;
+            return;
+        }
         Physique.Agility agility = dinosaur.physique().agility();
         double x = wantedX - dinosaur.getX();
         double z = wantedZ - dinosaur.getZ();

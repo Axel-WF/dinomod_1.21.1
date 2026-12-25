@@ -41,6 +41,7 @@ All of them are first values, to tune by eye and by playing.
 | Parasaurolophus | 45 minutes | 2.3 | 5.9 | 10.0 |
 | Argentavis, standing | 1 and a quarter hours | 1.0 | 2.3 | 3.5 |
 | Smilodon | 1 hour | 1.0 | 2.8 | 4.6 |
+| Doedicurus | 45 minutes | 1.7 | 2.8 | 4.0 |
 | Chimerarachne | 45 minutes | 1.1 | 3.1 | 5.2 |
 | Pulmonoscorpius | 45 minutes | 1.0 | 2.5 | 4.1 |
 | Compsognathus | 30 minutes | 0.5 | 1.2 | 2.0 |

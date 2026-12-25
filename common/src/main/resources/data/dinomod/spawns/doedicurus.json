@@ -1,0 +1,33 @@
+{
+  "species": "dinomod:doedicurus",
+  "biomes": [
+    "#c:is_plains",
+    "#minecraft:is_savanna",
+    "minecraft:windswept_hills",
+    "minecraft:windswept_gravelly_hills",
+    "minecraft:wooded_badlands",
+    "minecraft:birch_forest",
+    "minecraft:forest",
+    "dinomod:birch_forest",
+    "dinomod:forest",
+    "dinomod:ginkgo_grove"
+  ],
+  "weight": 7,
+  "group": {
+    "min": 1,
+    "max": 2,
+    "even": true
+  },
+  "young": {
+    "chance": 0.6,
+    "count": {
+      "min": 1,
+      "max": 1
+    },
+    "youngest": 0.1,
+    "oldest": 0.4
+  },
+  "points": 1.0,
+  "realm": "land",
+  "place": "land"
+}

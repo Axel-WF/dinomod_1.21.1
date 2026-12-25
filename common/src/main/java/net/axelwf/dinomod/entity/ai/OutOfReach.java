@@ -7,18 +7,19 @@ import net.minecraft.core.BlockPos;
 
 /** Blocks that somebody at work could not get to. It leaves them alone for a while. */
 final class OutOfReach {
-    private static final int TICKS = 5 * 60 * 20;
-
     private final DinosaurEntity dinosaur;
+    /** For how long. */
+    private final int ticks;
     /** Until when. */
     private final Map<BlockPos, Integer> blocks = new HashMap<>();
 
-    OutOfReach(DinosaurEntity dinosaur) {
+    OutOfReach(DinosaurEntity dinosaur, int ticks) {
         this.dinosaur = dinosaur;
+        this.ticks = ticks;
     }
 
     void add(BlockPos block) {
-        blocks.put(block, dinosaur.tickCount + TICKS);
+        blocks.put(block, dinosaur.tickCount + ticks);
     }
 
     boolean contains(BlockPos block) {

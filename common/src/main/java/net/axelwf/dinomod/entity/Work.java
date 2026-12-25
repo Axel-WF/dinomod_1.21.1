@@ -207,6 +207,7 @@ public final class Work {
         NO_WAY,
         STAYING,
         /** Fights, flees, carries somebody or sleeps. */
-        BUSY
+        BUSY,
+        MINING
     }
 }

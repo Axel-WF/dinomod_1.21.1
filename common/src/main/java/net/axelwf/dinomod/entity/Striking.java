@@ -1,6 +1,7 @@
 package net.axelwf.dinomod.entity;
 
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -101,8 +102,9 @@ public final class Striking {
         }
         boolean toTheRight = Math.abs(side) < LOOKING_AHEAD ? dinosaur.getRandom().nextBoolean() : side > 0.0F;
         boolean behind = dinosaur.riding().isLookingBack(rider);
-        dinosaur.blows().stream().filter(blow -> blow.reach() instanceof Blow.Arc arc && arc.behind() == behind && arc.toTheRight() == toTheRight).findFirst().ifPresent(this::perform);
-        return true;
+        Optional<Blow> fitting = dinosaur.blows().stream().filter(blow -> blow.reach() instanceof Blow.Arc arc && arc.behind() == behind && arc.toTheRight() == toTheRight).findFirst();
+        fitting.ifPresent(this::perform);
+        return fitting.isPresent();
     }
 
     void stomp() {

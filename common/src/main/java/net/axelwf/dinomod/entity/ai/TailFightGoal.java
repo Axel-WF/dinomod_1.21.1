@@ -49,6 +49,12 @@ public final class TailFightGoal extends HuntGoal {
             charge(target, point);
             return;
         }
+        if (canBite() && dinosaur.tickCount >= nextSwing && dinosaur.striking().start(target)) {
+            // Whoever stands beside it does not have to wait until it has turned.
+            nextSwing = dinosaur.tickCount + SWING_INTERVAL;
+            navigation().stop();
+            return;
+        }
         navigation().stop();
         // The closest point of something huge can be the tip of its tail, which is somewhere else a moment later.
         Vec3 middle = target.position();

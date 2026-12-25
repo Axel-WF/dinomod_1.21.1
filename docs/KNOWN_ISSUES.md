@@ -39,6 +39,7 @@ The Brachiosaurus has no such gap: his stomp hits what stands between the neck a
 - With a rider his club breaks stone and ore in a small area, with the spin or the tail whip.
 - What he breaks goes straight into his inventory.
 - The lantern on his saddle really gives light. Now it is only painted.
+- The Doedicurus has both already: a `Mine` for the blocks and the swings, and `saddleLight()`, see [CODE_GUIDE.md](CODE_GUIDE.md#shared-systems-who-uses-what).
 - The baskets on the saddle always look full, also when his inventory is empty. `saddleLoad()` can hide what is in them, like for the Compsognathus.
 
 ## 6. A ridden raptor hangs on a step for half a second
@@ -58,3 +59,11 @@ The Brachiosaurus has no such gap: his stomp hits what stands between the neck a
 **What happens:** the light painted on the deck of its saddle next to the furnace also glows while the furnace is cold.
 
 **How:** it belongs to the bone `torso` of the saddle model. With a bone of its own it can join `station_furnace` in `saddleEmbers()`.
+
+## 8. Monsters appear in the light of a Doedicurus
+
+**Status:** by design for now.
+
+**What happens:** the lantern on his pack is only light for the eyes. The server knows nothing of it, so monsters appear around him as in the dark.
+
+**Why:** real light would need blocks in the world, and those stay behind when the game stops at the wrong moment.

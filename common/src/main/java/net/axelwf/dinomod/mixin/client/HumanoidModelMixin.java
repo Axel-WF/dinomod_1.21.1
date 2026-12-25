@@ -1,5 +1,6 @@
 package net.axelwf.dinomod.mixin.client;
 
+import net.axelwf.dinomod.client.BallRunner;
 import net.axelwf.dinomod.client.RiderLean;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.Grasping;
@@ -38,6 +39,9 @@ abstract class HumanoidModelMixin {
             model.riding = false;
             model.swimAmount = dinosaur.grasping().holdsInJaws(entity) ? 0.0F : model.swimAmount;
         }
+        if (BallRunner.isStanding(entity)) {
+            ((HumanoidModel<?>) (Object) this).riding = false;
+        }
     }
 
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
@@ -45,6 +49,7 @@ abstract class HumanoidModelMixin {
         if (Grasping.isInJaws(entity)) {
             dinomod$struggle(entity.isAlive() ? age : 0.0F);
         }
+        BallRunner.run((HumanoidModel<?>) (Object) this, entity, age);
         if (entity instanceof AbstractClientPlayer) {
             RiderLean.straighten(entity, head);
             hat.copyFrom(head);

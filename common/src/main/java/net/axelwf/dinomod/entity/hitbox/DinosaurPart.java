@@ -44,7 +44,7 @@ public final class DinosaurPart extends Entity {
     }
 
     public HitRegion region() {
-        return region;
+        return dinosaur.sheltering().isClosed() ? HitRegion.SHELL : region;
     }
 
     /** Its position in the skeleton. */
@@ -59,7 +59,7 @@ public final class DinosaurPart extends Entity {
 
     /** Plates send arrows back, also those of whoever wants to put it to sleep. */
     public boolean deflects(Projectile projectile) {
-        return region.isShield() && projectile instanceof AbstractArrow && dinosaur.isAlive();
+        return region().isShield() && projectile instanceof AbstractArrow && dinosaur.isAlive();
     }
 
     @Override

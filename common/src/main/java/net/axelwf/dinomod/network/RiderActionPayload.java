@@ -30,6 +30,8 @@ public record RiderActionPayload(Order order) implements CustomPacketPayload {
                     case STOP_SINKING -> dinosaur.diving().setSinking(false);
                     case CHARGE -> dinosaur.charging().setWanted(true);
                     case STOP_CHARGING -> dinosaur.charging().setWanted(false);
+                    case ROLL -> dinosaur.rolling().setWanted(true);
+                    case STOP_ROLLING -> dinosaur.rolling().setWanted(false);
                 }
             }
         }));
@@ -52,6 +54,9 @@ public record RiderActionPayload(Order order) implements CustomPacketPayload {
         STOP_SINKING,
         /** While its rider holds the key to charge. */
         CHARGE,
-        STOP_CHARGING
+        STOP_CHARGING,
+        /** As long as its rider holds the key, or until he taps it again. */
+        ROLL,
+        STOP_ROLLING
     }
 }

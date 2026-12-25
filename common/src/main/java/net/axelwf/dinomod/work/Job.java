@@ -4,10 +4,12 @@ import java.util.function.Function;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.Haul;
+import net.axelwf.dinomod.entity.Mine;
 import net.axelwf.dinomod.entity.ai.Chore;
 import net.axelwf.dinomod.entity.ai.CollectChore;
 import net.axelwf.dinomod.entity.ai.DigChore;
 import net.axelwf.dinomod.entity.ai.FellChore;
+import net.axelwf.dinomod.entity.ai.MineChore;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
@@ -26,6 +28,8 @@ public record Job(double reach, int bag, int saddleBag, @Nullable Haul haul, Fun
     private static final int BAG = 16;
     private static final int WOOD_BAG = 32;
     private static final int WOOD_SADDLE_BAG = 64;
+    private static final int STONE_BAG = 32;
+    private static final int STONE_SADDLE_BAG = 64;
 
     /** Digs in the ground, and finds what is in the block tag {@code dinomod:<species>_digs} and the loot table {@code dinomod:gameplay/digging/<species>}. */
     public static Job digging(String species, double reach) {
@@ -45,5 +49,10 @@ public record Job(double reach, int bag, int saddleBag, @Nullable Haul haul, Fun
      */
     public static Job felling(double distance, Haul haul) {
         return new Job(distance, WOOD_BAG, WOOD_SADDLE_BAG, haul, dinosaur -> new FellChore(dinosaur, distance));
+    }
+
+    /** Digs a pit and brings the stone. */
+    public static Job mining(Mine mine) {
+        return new Job(mine.reach(), STONE_BAG, STONE_SADDLE_BAG, null, dinosaur -> new MineChore(dinosaur, mine));
     }
 }

@@ -173,6 +173,7 @@ They are in `tools\baby_<species>`.
 | Smilodon | 1.6 | 2.1 | 0.85 | 0.72, `foot` 1.1 | 0.675, `hand` 1.1 | 0.65 | Sabers 0.8 |
 | Mammoth | 1.55 | 2.9 | 0.85 | 0.74 | 0.763 | 0.65 | Ears 2.1, trunk 0.85, tusks 0.3, `hair_belly` 0.75. The long trunk makes it hold its head up |
 | Megaloceros | 1.5 | 2.7 | 0.84 | 1 | 1 | 0.8 | Ears 2.4. Long legs on purpose |
+| Doedicurus | 1.42 | 1.85 | 0.9 | 0.82 | 0.82 | 0.72 | `newbornSize` 0.43, `chinHeight` 0.8. Ears 1.6, club 0.6, spikes 0.35, claws 0.8 |
 | Deinosuchus | 1.6 | 3.7 | 1 | 0.8 | 0.79 | 0.55 | `newbornSize` 0.1, so it is 2 blocks long. Snout 1.1, its halves 1.05 (`upper_jaw`) and 1.03 (`jaw_front`), lower jaw 1.48, brows 2.2 with ridges 1.6 or it looks angry, fangs 0.4 to 0.45, plates 0.5. Head raised by 10 |
 | Brachiosaurus | 2.3 | 3.0 | 0.62 | 0.66, `foot` 0.8 | 0.706, `hand` 0.8 | 0.62 | `newbornSize` 0.14 instead of 0.25, so it is 2 blocks high |
 | Megalodon | 1.25 | 1.7 | 1, `neck_upper` 1.12 | | | 0.85 | Back fin 0.8, side fins 0.85 |

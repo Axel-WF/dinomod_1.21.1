@@ -161,7 +161,7 @@ public class MegalocerosEntity extends DinosaurEntity {
         goalSelector.addGoal(5, new ChargeGoal(this, RUN_SPEED, new HuntGoal.Reach(2.6F, 5.0F), new HuntGoal.Reach(2.4F, 5.0F), LOW_ATTACK_HEIGHT, 4.0F));
         goalSelector.addGoal(6, new SitWhenOrderedToGoal(this));
         goalSelector.addGoal(6, new LostGoal(this));
-        goalSelector.addGoal(6, new PlayGoal(this));
+        goalSelector.addGoal(6, new PlayGoal(this, DinosaurAction.LEAP));
         goalSelector.addGoal(6, new GrazeGoal(this, MOUTH_DISTANCE, true, true));
         goalSelector.addGoal(6, new ScavengeGoal(this, 1.5, MOUTH, true));
         goalSelector.addGoal(6, new ScavengeGoal(this, 1.5, MOUTH, false));

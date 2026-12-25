@@ -25,6 +25,11 @@ public final class ModTags {
     /** Where a scorpion buries itself. */
     public static final TagKey<Block> SCORPIONS_DIG_INTO = TagKey.create(Registries.BLOCK, DinoMod.id("scorpions_dig_into"));
 
+    /** What there is in land where nobody has built anything. Nobody digs next to anything else. */
+    public static final TagKey<Block> NATURAL = TagKey.create(Registries.BLOCK, DinoMod.id("natural"));
+    /** What players put into a pit without giving it up, like torches. */
+    public static final TagKey<Block> PIT_FITTINGS = TagKey.create(Registries.BLOCK, DinoMod.id("pit_fittings"));
+
     private ModTags() {
     }
 }

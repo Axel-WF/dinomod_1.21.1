@@ -42,7 +42,7 @@ An antenna that a player sticks onto a container. His dinosaurs work around it a
 
 - **Placing:** sneak and right-click the top or any side of a container. It works with chests, barrels, hoppers and everything from other mods that takes items from pipes. When the container goes, the antenna drops.
 - **Sending them to work:** right-click the antenna and choose, see [below](#choosing-dinosaurs). It has 4 places.
-- **Who works:** the [Parasaurolophus](#parasaurolophus) gathers, the [Compsognathus](../README.md#little-thieves) picks up what lies around and the [Mammoth](../README.md#mammoths) brings wood.
+- **Who works:** the [Parasaurolophus](#parasaurolophus) gathers, the [Compsognathus](../README.md#little-thieves) picks up what lies around the [Mammoth](../README.md#mammoths) brings wood, and the [Doedicurus](../README.md#the-first-miner) stone and coal.
 - **Its light:** green when somebody works, yellow when nobody does, red when the container is full.
 - **Price:** 3 copper ingots and a smooth stone slab, so that it already fits stage 1.
 - **The screen** also says what everybody is doing, for example when the container is full or there is no way to it.
@@ -72,7 +72,7 @@ An antenna that a player sticks onto a container. His dinosaurs work around it a
 - **Containers of other mods:** vanilla's `Container` is not enough. Fabric has `ItemStorage.SIDED` and NeoForge `Capabilities.ItemHandler.BLOCK`. That is the first code that has to differ between the loaders, so keep it to one small method: put this in there, and return what does not fit.
 - `GrazeGoal` already knows how to reach the ground with the mouth. Share that part instead of copying it.
 - `work.speed` in the [config](../README.md) changes how often they find something.
-- **A new helper:** `job()` in its species and a `WorkGoal` in its goals, a block tag `<species>_digs` and a loot table `gameplay/digging/<species>`. Whatever is not digging, collecting or felling is a `Chore` of its own, like mining for the Doedicurus.
+- **A new helper:** `job()` in its species and a `WorkGoal` in its goals, a block tag `<species>_digs` and a loot table `gameplay/digging/<species>`. Mining is a `Mine` in the species. Whatever is none of digging, collecting, felling and mining is a `Chore` of its own.
 - **What it carries in sight:** `Job.haul` shows the first item of its bag on the model (`Haul`), like the logs on the tusks of a Mammoth, and plays `load`, `haul` and `unload` for it.
 
 ## Choosing dinosaurs
@@ -94,7 +94,7 @@ What the block decides is in `RosterHost`: how many places there are, who fits, 
 
 ## Hand feeding
 
-For mammals and other small animals that lay no eggs. **Built** (`HandFeeding`), for the Smilodon, the Mammoth and the Megaloceros. How it works for the player is in the [README](../README.md#feeding-by-hand).
+For mammals and other small animals that lay no eggs. **Built** (`HandFeeding`), for the Smilodon, the Mammoth, the Megaloceros and the Doedicurus. How it works for the player is in the [README](../README.md#feeding-by-hand).
 
 Decided by the owner:
 
@@ -106,7 +106,7 @@ Decided by the owner:
 
 For the next mammal, first values:
 
-- The Smilodon needs 5 meals, the Megaloceros 6 and the Mammoth 8, Doedicurus about 10. That, the pause, what one costs in a herd and how its young whimper are in its `Mammal`.
+- The Smilodon needs 5 meals, the Megaloceros 6, the Mammoth 8 and the Doedicurus 10. That, the pause, what one costs in a herd and how its young whimper are in its `Mammal`.
 - In its goals it needs the `LostGoal`. In its class `social` has to be true, or its parents are nobody to it.
 - Its spawn rule says how many young come with a pair, see [SPAWNING.md](SPAWNING.md#who-lives-where). Nothing but a young one ever makes a tame one, so do not make them too rare.
 - Megalodons are no mammals and lay no eggs either. How to get one is open.
@@ -117,7 +117,6 @@ Apart from the remade farm animals, these are the only ones in the [stages](#sta
 
 | Animal | Size | Job |
 |---|---|---|
-| Doedicurus | About 4 blocks long and 1.8 high | Mines stone. Hits small enemies with his tail, curls into a ball against big ones and rolls away |
 | Adalatherium | 2.1 blocks | Digs up seeds, harvests and replants small fields |
 | Castorocauda | 2.3 blocks | Swims, then shakes its wet fur over the crops, and they grow faster |
 | Dung beetle | 1 block | Makes fertilizer |
