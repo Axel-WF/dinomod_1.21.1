@@ -148,7 +148,7 @@ What replaces an animal of vanilla is small and simple, like the Dodo with 43 cu
 
 | | Length in pixels | Bones | Cubes | UV size | Texture |
 |---|---|---|---|---|---|
-| Utahraptor | 194 with tail feathers (shown at scale 0.7) | 75 | 107 | 256 x 256 | 512 x 512 |
+| Utahraptor | 193 with tail feathers (shown at scale 0.7) | 161 | 240 | 512 x 256 | 1024 x 512 |
 | Spinosaurus | 433 | 81 | 179 | 512 x 1024 | 1024 x 2048 |
 | Triceratops | 257, and 28 more for the horns | 104 | 200 | 512 x 1024 | 1024 x 2048 |
 | Parasaurolophus | 229 (shown at scale 0.7) | 72 | 136 | 512 x 512 | 1024 x 1024 |

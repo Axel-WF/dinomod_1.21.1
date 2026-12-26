@@ -132,7 +132,7 @@ Every dinosaur has up to six color regions. Paint the texture in full color, and
 - The game takes the shading from the painted texture. The lightest scales of a region get the color itself, the others darker shades of it.
 - The species' `ColorPalette` lists the colors each region has in the wild and how common they are. The first one is the default. `DinosaurColor` has all colors, including some that never appear in the wild.
 - For the Tyrannosaurus: 1 upper coat, 2 lower coat, 3 stripes, 4 spikes and brows, 5 eyes, 6 claws and teeth.
-- For the Utahraptor: 1 upper coat, 2 lower coat, 3 stripes, 4 feathers, 5 eyes, 6 claws and teeth.
+- For the Utahraptor: 1 upper coat, 2 lower coat, 3 stripes, 4 feathers, 5 eyes, 6 claws. His teeth keep their own ivory.
 - For the Pteranodon: 1 upper coat, 2 lower coat, 3 markings, 4 wing skin, 5 eyes, 6 crest.
 - For the Spinosaurus: 1 upper coat, 2 lower coat, 3 bands, 4 sail and fins, 5 eyes, 6 claws and teeth.
 - For the Megalodon: 1 back, 2 belly, 3 stripes and fin tips, 4 fins, 5 eyes, 6 teeth.

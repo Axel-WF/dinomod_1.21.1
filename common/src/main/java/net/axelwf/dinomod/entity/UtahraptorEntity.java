@@ -50,8 +50,7 @@ public class UtahraptorEntity extends DinosaurEntity {
         new Mount("torso", new Vector3f(0.0F, 49.5F, -9.0F), 1.2F, RUN_SPEED,
             new Mount.BiteArea(0.6F / SCALE, 5.6F / SCALE, 4.0F / SCALE, 3.5F / SCALE, 1.5F / SCALE), LOW_BITE_HEIGHT, 2.0F, 6.5F / SCALE), Attacks.BITES,
         new Pounce(4.0F / SCALE, 10.0F / SCALE, 3.1F / SCALE, 4.0F, 1.2F), null, null, null, true, hitRegions(),
-        new NewbornShape.Parts(Map.of("head", 1.4F, "eye", 1.75F, "eyelid", 1.75F, "crest", 0.7F, "neck_lower", 0.85F, "thigh", 0.8F, "arm", 0.8F, "wing", 0.5F,
-            "wing_hand", 0.5F, "tail_1", 0.75F)),
+        newborn(),
         Sexes.of(Look.SAME.sizes(Map.of("crest", 1.3F, "mane_upper", 1.2F, "mane_lower", 1.15F, "tail_fan", 1.2F)), Look.SAME));
 
     /** Lets its prey lie under its feet, and bites it three times. */
@@ -59,6 +58,15 @@ public class UtahraptorEntity extends DinosaurEntity {
 
     public UtahraptorEntity(EntityType<? extends UtahraptorEntity> type, Level level) {
         super(type, level, SPECIES);
+    }
+
+    /** A big head with big eyes, but a short snout and hardly any brow, or it looks angry. */
+    private static NewbornShape.Parts newborn() {
+        return new NewbornShape.Parts(
+            Map.ofEntries(Map.entry("head", 1.45F), Map.entry("eye", 1.85F), Map.entry("eyelid", 1.85F), Map.entry("brow", 0.62F), Map.entry("muzzle_core", 1.2F), Map.entry("muzzle", 1.2F),
+                Map.entry("snout", 1.28F), Map.entry("jaw", 1.27F), Map.entry("crest", 0.7F), Map.entry("mane_upper", 0.6F), Map.entry("mane_lower", 0.6F), Map.entry("neck_lower", 0.85F),
+                Map.entry("thigh", 0.8F), Map.entry("arm", 0.8F), Map.entry("wing", 0.5F), Map.entry("wing_hand", 0.5F), Map.entry("tail_1", 0.75F)),
+            Map.of("snout", 0.5F, "brow", 0.4F));
     }
 
     private static DinosaurSounds sounds() {
@@ -93,7 +101,7 @@ public class UtahraptorEntity extends DinosaurEntity {
 
     private static Map<String, HitRegion> hitRegions() {
         Map<String, HitRegion> regions = new HashMap<>();
-        List.of("head", "jaw").forEach(bone -> regions.put(bone, HitRegion.HEAD));
+        List.of("head", "muzzle_core", "jaw").forEach(bone -> regions.put(bone, HitRegion.HEAD));
         List.of("neck_upper", "neck_lower", "chest", "torso", "body").forEach(bone -> regions.put(bone, HitRegion.BODY));
         List.of("tail_1", "tail_2", "tail_3", "tail_4", "tail_5", "tail_6").forEach(bone -> regions.put(bone, HitRegion.TAIL));
         for (String side : List.of("left_", "right_")) {

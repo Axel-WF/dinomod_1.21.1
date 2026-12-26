@@ -159,7 +159,7 @@ They are in `tools\baby_<species>`.
 |---|---|---|---|---|---|---|---|
 | Tyrannosaurus | 1.4 | painted on, cannot grow | 0.85 | 0.8 | 0.8 | 0.75 | |
 | Spinosaurus | 1.4 | 1.75 | 0.85 | 0.8 | 0.8 | 0.75 | Crest 0.7, sail sunk by 26, 28, 26, 20, 14 and 4 |
-| Utahraptor | 1.4 | 1.75 | 0.85 | 0.8 | 0.8 | 0.75 | Crest 0.7, wing feathers 0.5 |
+| Utahraptor | 1.45 | 1.85 | 0.85 | 0.8 | 0.8 | 0.75 | Snout 1.2 to 1.28 and jaw 1.27, so shorter than the head, brow 0.62, crest 0.7, mane 0.6, wing feathers 0.5 |
 | Triceratops | 1.25 | 1.6 | 0.85 | 0.8 | 0.782 | 0.75 | Horns 0.35, nose horn 0.5, frill 0.75 |
 | Pteranodon | 1.4 | 1.75 | 0.85 | 0.8 | 0.844 | 0.75 | Crest 0.5 |
 | Parasaurolophus | 1.4 | 1.75 | 0.85 | 0.8 | 0.762 | 0.75 | Crest tube 1.2, 1.0 and 0.55 for `crest_1`, `crest_2` and `crest_3` |
