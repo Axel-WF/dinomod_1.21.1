@@ -91,7 +91,7 @@ public final class PaddockStationBlockEntity extends BlockEntity implements Rost
     }
 
     private static boolean isSame(Member before, Member now) {
-        return before.name().equals(now.name()) && before.colors().equals(now.colors()) && before.female() == now.female()
+        return before.name().equals(now.name()) && before.colors().equals(now.colors()) && before.female() == now.female() && before.carrying() == now.carrying()
             && Math.abs(before.grown() - now.grown()) < GROWN && (now.grown() < 1.0F || before.grown() == 1.0F);
     }
 

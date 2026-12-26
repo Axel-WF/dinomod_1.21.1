@@ -171,7 +171,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 
 | Test | For |
 |---|---|
-| `HitTest_paddock.java` | `Pen` with holes, gates and glass, life in a pen, coming home, hunters at the fence, the trough with a hopper, one duty at a time, saving, a herd and an open park |
+| `HitTest_paddock.java` | `Pen` with holes, gates and glass, life in a pen, coming home, hunters at the fence, the trough with a hopper, one duty at a time, saving, a herd and an open park, how much of a small pen ten Aurochs use, the way through the gate, twenty holes, giants at the fence and on ordinary steps. `DINO_CASE` picks one, all of them take more than 5 minutes |
 | `HitTest_elbowroom.java` | How much of twelve species is in walls: in pens, turned step by step right next to a wall, and with a rider in front of a wall and in a gate |
 | `HitTest_cover.java` | `Cover` with 13 kinds of attackers in the open and behind stone, glass, zoo glass and leaves, `Searching` alone and in a pack, the gate from its posts |
 | `HitTest_hold.java` | `Pouncing` and `Holding`: every digit of 22 leaps, nothing by chance. Compare with a run from before the change |
