@@ -37,6 +37,7 @@ They live in `C:\Users\Axt_e\Documents\Blockbench-models\tools`, outside the rep
 | `build_ankylosaurus.py`, `paint_ankylosaurus.py`, `animate_ankylosaurus.py` | The ones to start from for something low, wide and covered in spikes. |
 | `build_`, `paint_pteranodon.py`, `wounds_pteranodon.py`, `build_pteranodon_saddle.py`, `icons_pteranodon.py` | The Pteranodon, who flies. The skin of his wings is made of strips that slide over each other like a fan, and `build_pteranodon.py` works out their tracks for every animation. His first scripts, also those of his animations, are in `ptera/`. |
 | `build_*_saddle.py`, `paint_*_saddle.py` | Saddles. The Ankylosaurus' ones have wood, wicker, ores and glass. |
+| `build_`, `paint_tyrannosaurus.py`, `build_`, `paint_tyrannosaurus_saddle.py` | A new body on the old bones, so that all animations go on working: only stepped boxes along one line of back and belly, stripes painted along that line. |
 | `build_nest.py` | The three nests: shape, paint, egg colors, Blockbench files and pictures in one script. Not an animal, but a good start for other things in the world. |
 | `build_`, `paint_`, `animate_pulmonoscorpius.py`, `build_`, `paint_pulmonoscorpius_saddle.py` | Eight legs, claws and a tail that reaches over the rider. |
 | `build_`, `paint_`, `animate_compsognathus.py`, `build_`, `paint_compsognathus_saddle.py`, `paint_images_compsognathus.py` | A tiny animal with a basket. |
@@ -84,6 +85,9 @@ For Blockbench there is an MCP server at `http://localhost:3000/bb-mcp` while th
   - Tail: every step smaller than the one before, in width and height, down to a slender tip.
   - Limbs: thick muscle near the body, narrow joint, thick muscle again, slim wrist or ankle. The front view tapers too.
 - **Stepped boxes make round shapes.** A core box plus thinner boxes on back, belly and sides reads as a barrel. One big box reads as a box.
+  - **Every body is built this way,** also when an old model is reworked. No octagonal cross-sections and no turned boards for trunk, neck and tail: the owner wants all animals to look as if they came from one hand.
+  - Boxes are tilted forward and backward, for the lines of back and belly. Turned round the long axis are only small details, like the corners of a snout.
+  - A big thigh or a throat needs the same care: two or three steps that get narrower towards the knee, two or three calm folds. One large rectangle reads as a board, many thin boxes side by side as slats.
 - **Limbs grow out of the body.** Shoulder and hip pieces overlap the trunk. The elbow is bent and sits behind the shoulder.
 - **Measure limbs in the reference,** joint to joint, and convert them to pixels. Guessing made the Spinosaurus' arms far too short.
 - **Hands and feet are finished parts:** separate fingers and toes, slightly curled, with claws in two pieces that hook down.
@@ -93,7 +97,7 @@ For Blockbench there is an MCP server at `http://localhost:3000/bb-mcp` while th
 
 - Whole numbers for cube sizes, box UV, rotate bones and never single cubes. `right_` bones are mirrored to `left_`. Both words stand at the start of a name, because the code only cuts them off there.
 - **Bones that only the code or a saddle needs are in the model from the start, without cubes** (`pack` and `pack_lantern` of the Doedicurus). Once the coder has the files, no bone is renamed.
-- **Teeth are flat planes** cut out by transparency. No 3D tooth cubes, also not in front. Only in a giant jaw may the few largest be thin blades, tapering in two steps. Short and long ones take turns, an even row looks like a comb. Feathers, sails and fins are flat or thin and cut out the same way.
+- **Teeth are flat planes** cut out by transparency. No 3D tooth cubes, also not in front and not for the canines of a giant: the owner on the Tyrannosaurus: "canines are boxes, that's a big no." Canines are longer than their neighbours, curved backwards and pointed. If they look too thin from the front, a second plane stands across. Only the Deinosuchus and the sabers of the Smilodon are older than this rule and stay as they are. Short and long ones take turns, an even row looks like a comb. Feathers, sails and fins are flat or thin and cut out the same way.
 - Eyelids are separate cubes that hide inside the head and slide over the eye. Without them he cannot sleep.
 - **A long mouth needs a cheek membrane:** a flat red plane per side in the bone `jaw`, inside the skull while the mouth is shut, stretched across the corner when it opens. Without it you look straight through the head.
 - **A plant eater opens only the front of the mouth,** also one with a beak. Behind it is closed cheek. The owner on the deer: "opens only the tip", and on the Pachycephalosaurus: "the pachy jaw is too long, opens from the back of the head."
@@ -151,6 +155,7 @@ What replaces an animal of vanilla is small and simple, like the Dodo with 43 cu
 |---|---|---|---|---|---|
 | Utahraptor | 193 with tail feathers (shown at scale 0.7) | 161 | 240 | 512 x 256 | 1024 x 512 |
 | Spinosaurus | 433 | 81 | 179 | 512 x 1024 | 1024 x 2048 |
+| Tyrannosaurus | 366 | 125 | 253 | 512 x 1024 | 1024 x 2048 |
 | Triceratops | 257, and 28 more for the horns | 104 | 200 | 512 x 1024 | 1024 x 2048 |
 | Parasaurolophus | 229 (shown at scale 0.7) | 72 | 136 | 512 x 512 | 1024 x 1024 |
 | Ankylosaurus | 243 | 98 | 336 | 512 x 1024 | 1024 x 2048 |
@@ -191,6 +196,7 @@ Side, front, top, three quarters from front and back, close-ups of head, arms an
 - One strong accent carries the animal: red feathers, orange sail.
 - **Red bands on the body look like wounds.** They did on the Ankylosaurus, so his bands are dark brown and only head and tail are red.
 - **The game lights whatever points up twice as much as flanks, and Blockbench does not show that.** Where a cube sticks out of the next one by less than about 3 pixels, its edge becomes a bright line. `draw_tex(..., light="game")` in `preview_tex.py` has exactly the light of the game, so look at every finished skin with it. `darken_steps` in `paint_parasaurolophus.py` gives those edges darker shades: half as light as the flank next to them. The Stegosaurus and the Allosaurus looked fine in our pictures and had a grid of lines all over in the game.
+  - Its two lamps stand in the north and in the south. Whoever looks to the east has bright flanks and a dark front. If you darken edges that look forward as much as it takes for somebody who looks to the south, they are black lines all over him as soon as he turns. So darken those only a little, and look at him turned by 0, 45 and 90 degrees (`game_light` in `paint_tyrannosaurus.py`).
 - Feathers and sails need big shapes. Too many fine lines look like fur.
 - **No small rings, rosettes, thin zigzags or lone dark squares.** At this size they look like letters or like missing pixels.
 - **Fur is long locks,** each in one flat tone and running over all boxes, neighbours one step apart, with a few dark gap lines as long as a lock. Many small dashes look like tree bark, short equal lines like cuts. The mammoth took three rounds (`examples/mam_painted_rounds.png`).
@@ -279,7 +285,7 @@ Names, lengths and key moments are fixed, because all species share the code. Th
 - A model of its own with bones named like the dinosaur's. Straps go around the body, follow its steps and never float.
 - **One clear idea per animal, rich in detail:** several materials, woven patterns, worn edges. The owner on the first platform of the Brachiosaurus: it "lacks details". Compare with `examples/pachy_saddle_close.png` (a boxing ring), `examples/quetz_saddle_close.png` (the feathered serpent) and `examples/doedi_saddle_close.png` (a miner's pack).
 - Its own character: the Spinosaurus has rope, shells, a bone handle and a river-blue blanket.
-- **Never repeat a theme.** Taken so far: war (Triceratops), mining (Ankylosaurus), travel (Parasaurolophus, Argentavis), cave riding (Chimerarachne), hunting (Allosaurus), archery (Stegosaurus), poison brewing (Pulmonoscorpius), a thief's basket (Compsognathus), mountain climbing (Smilodon, `examples/smilo_saddle_close.png`), a lumberjack's bench for two (mammoth), a swamp fisher's seat with a lantern (Deinosuchus), a royal caparison with silver bells (Megaloceros), a travelling camp for four (Brachiosaurus), the feathered serpent he is named after, with a sun disc (Quetzalcoatlus), a boxing ring (Pachycephalosaurus) and a miner's pack with a lantern (Doedicurus). The Doedicurus carries the pack of a small miner on purpose, as the little one beside the Ankylosaurus.
+- **Never repeat a theme.** Taken so far: war (Triceratops), mining (Ankylosaurus), travel (Parasaurolophus, Argentavis), cave riding (Chimerarachne), hunting (Allosaurus), archery (Stegosaurus), poison brewing (Pulmonoscorpius), a thief's basket (Compsognathus), mountain climbing (Smilodon, `examples/smilo_saddle_close.png`), a lumberjack's bench for two (mammoth), a swamp fisher's seat with a lantern (Deinosuchus), a royal caparison with silver bells (Megaloceros), a travelling camp for four (Brachiosaurus), the feathered serpent he is named after, with a sun disc (Quetzalcoatlus), a boxing ring (Pachycephalosaurus), a cowboy's (Tyrannosaurus) and a miner's pack with a lantern (Doedicurus). The Doedicurus carries the pack of a small miner on purpose, as the little one beside the Ankylosaurus.
 - A sloping back needs a wedge under a level seat. If there is hair that can be shorn, test the saddle with and without it.
 - It must stand out on light and dark coats. Its item icon shows the same colors.
 - **Let the shape come from what he does.** The Triceratops charges, so he has a war saddle: a high backrest, horns to hold on to, footrests, shields and a roll of hay.

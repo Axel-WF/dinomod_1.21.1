@@ -44,7 +44,7 @@ public class TyrannosaurusEntity extends DinosaurEntity {
         new Physique(1.25F, 1.25F, 3.0F, 0.6F, 0.5F, 12.0F, 1.0F, 114.0F / 16.0F, 0.13F, 0.0F, 200, true, new Physique.Agility(6.0F, 1.5F, 0.025F, 0.05F)), sounds(),
         new Mount("torso", new Vector3f(0.0F, 138.93F, -26.0F), 1.2F, RUN_SPEED,
             new Mount.BiteArea(1.5F, 10.5F, 7.0F, 7.0F, 2.0F), LOW_BITE_HEIGHT, 3.5F, 14.0F), Attacks.BITES, null, null, null, null, false, hitRegions(),
-        new NewbornShape.Parts(Map.of("head", 1.4F, "neck_lower", 0.85F, "thigh", 0.8F, "arm", 0.8F, "tail_1", 0.75F)),
+        newborn(),
         Sexes.of(Look.scaled(0.9).sizes(Map.of("neck_lower", 0.95F, "head", 0.93F)), Look.SAME));
 
     /** Once around with his tail over the ground, every 10 seconds at most. */
@@ -57,6 +57,19 @@ public class TyrannosaurusEntity extends DinosaurEntity {
 
     public TyrannosaurusEntity(EntityType<? extends TyrannosaurusEntity> type, Level level) {
         super(type, level, SPECIES);
+    }
+
+    /** A short snout, big eyes, hardly any brows, big feet and little teeth. The spikes on the back grow with him. */
+    private static NewbornShape.Parts newborn() {
+        Map<String, Float> sizes = new HashMap<>(Map.of("head", 1.4F, "muzzle", 1.25F, "snout_root", 1.42F, "snout_ridge", 1.33F, "chin", 1.13F,
+            "eye", 2.15F, "eyelid", 1.74F, "brow", 0.6F));
+        sizes.putAll(Map.of("neck_lower", 0.85F, "thigh", 0.8F, "foot", 1.0F, "arm", 0.8F, "tail_1", 0.8F));
+        // These lie inside the head of the adult. A newborn's are bigger than the head around them, so they come out: round pupils, and skin without scars.
+        sizes.putAll(Map.of("young_cheek", 1.473F, "young_snout", 1.363F, "pupil", 1.82F, "pupil_front", 1.82F));
+        List.of("up", "up_1", "up_2", "up_3", "up_4", "low", "low_1", "low_2", "low_3").forEach(row -> sizes.put("teeth_" + row, 0.95F));
+        List.of("nape", "neck", "shoulder", "hip", "tail_1", "tail_2", "tail_3", "tail_4").forEach(row -> sizes.put("spine_" + row, 0.5F));
+        // The jaw is raised into the head, so that less of it shows, and the lids leave more of the eyes free.
+        return new NewbornShape.Parts(sizes, Map.of("eyelid", -1.0F, "jaw", -4.3F));
     }
 
     private static DinosaurSounds sounds() {
@@ -84,7 +97,7 @@ public class TyrannosaurusEntity extends DinosaurEntity {
             List.of(natural(BONE, 10), natural(UMBER, 6), natural(CHARCOAL, 5), natural(RUST, 3), natural(GOLD, 1), natural(RED, 1)),
             // Eyes
             List.of(natural(AMBER, 10), natural(YELLOW, 6), natural(GREEN, 3), natural(RED, 1), natural(BLUE, 1)),
-            // Claws and teeth
+            // Claws
             List.of(natural(IVORY, 12), natural(BONE, 6), natural(GREY, 3), natural(CHARCOAL, 1))))
             .his(3, SOOT, RUST, UMBER, CHESTNUT, CHARCOAL, CRIMSON, RUST, ORANGE, FOREST, TEAL, ORANGE, AMBER, WHITE, WHITE)
             .his(4, BONE, ORANGE, UMBER, RED, CHARCOAL, CORAL, RUST, AMBER, GOLD, YELLOW, RED, CRIMSON);
@@ -92,9 +105,9 @@ public class TyrannosaurusEntity extends DinosaurEntity {
 
     private static Map<String, HitRegion> hitRegions() {
         Map<String, HitRegion> regions = new HashMap<>();
-        List.of("head", "jaw", "chin").forEach(bone -> regions.put(bone, HitRegion.HEAD));
+        List.of("head", "muzzle", "jaw", "chin").forEach(bone -> regions.put(bone, HitRegion.HEAD));
         List.of("neck_upper", "neck_lower", "chest", "torso", "body").forEach(bone -> regions.put(bone, HitRegion.BODY));
-        List.of("tail_1", "tail_2", "tail_3", "tail_4", "tail_5", "tail_6").forEach(bone -> regions.put(bone, HitRegion.TAIL));
+        List.of("tail_1", "tail_2", "tail_3", "tail_4", "tail_5", "tail_6", "tail_tip").forEach(bone -> regions.put(bone, HitRegion.TAIL));
         for (String side : List.of("left_", "right_")) {
             List.of("thigh", "shin", "metatarsus", "foot").forEach(bone -> regions.put(side + bone, HitRegion.LEG));
         }
