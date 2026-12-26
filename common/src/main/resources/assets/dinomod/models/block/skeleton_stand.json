@@ -1,0 +1,261 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "plate": "dinomod:block/skeleton_stand",
+    "brass": "dinomod:block/skeleton_stand_brass",
+    "steel": "dinomod:block/dark_steel",
+    "particle": "dinomod:block/skeleton_stand"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        2,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#plate",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#plate",
+          "cullface": "south"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#plate",
+          "cullface": "east"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#plate",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#plate"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#plate",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        2.4,
+        1.4
+      ],
+      "to": [
+        12,
+        5.4,
+        2.15
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          3.9,
+          1.4
+        ],
+        "axis": "x",
+        "angle": 45
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            8,
+            3
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            8,
+            6,
+            16,
+            9.0
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            15,
+            3,
+            15.75
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            15,
+            3,
+            15.75
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            0,
+            15,
+            8,
+            15.75
+          ],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [
+            0,
+            15,
+            8,
+            15.75
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        2,
+        1.3
+      ],
+      "to": [
+        6,
+        3.68,
+        2.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9,
+            8,
+            10,
+            9.68
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            9,
+            8,
+            10,
+            9.68
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            9,
+            8,
+            9.8,
+            9.68
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            9,
+            8,
+            9.8,
+            9.68
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        2,
+        1.3
+      ],
+      "to": [
+        11,
+        3.68,
+        2.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9,
+            8,
+            10,
+            9.68
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            9,
+            8,
+            10,
+            9.68
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            9,
+            8,
+            9.8,
+            9.68
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            9,
+            8,
+            9.8,
+            9.68
+          ],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}
