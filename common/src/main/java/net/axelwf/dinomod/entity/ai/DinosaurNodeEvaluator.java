@@ -2,6 +2,7 @@ package net.axelwf.dinomod.entity.ai;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.registry.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.PathNavigationRegion;
@@ -71,6 +72,9 @@ final class DinosaurNodeEvaluator extends WalkNodeEvaluator {
             return standingOn(context, pos.below());
         }
         PathType type = super.getPathType(context, x, y, z);
+        if (type == PathType.WALKABLE && context.getBlockState(pos.below()).is(ModTags.NOT_STEPPED_ON)) {
+            return PathType.BLOCKED;
+        }
         if (type == PathType.WATER && isShallow(context, x, y, z)) {
             return standingOn(context, pos.below());
         }

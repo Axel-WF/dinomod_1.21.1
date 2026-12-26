@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "dinomod:steel_post",
+    "dinomod:steel_cable",
+    "dinomod:steel_gate",
+    "dinomod:paddock_station"
+  ]
+}

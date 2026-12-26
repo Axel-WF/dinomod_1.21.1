@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.LongStream;
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.registry.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -33,10 +34,10 @@ import org.jetbrains.annotations.Nullable;
  * visitors in front of the station there is a hole, and that is easy to find if the pen has been closed before.
  */
 public final class Pen {
-    /** Highest step that anybody gets up by itself, in blocks. */
+    /** Highest that anybody jumps, in blocks. Giants step up one more, but not onto {@link ModTags#NOT_STEPPED_ON}. A leap at prey still gets onto those. */
     private static final int JUMP = 2;
     /** In which order it looks for the ground next to a place. */
-    private static final int[] STEPS = {0, 1, -1, 2, -2};
+    private static final int[] STEPS = {0, 1, -1, 2, -2, 3, -3};
     private static final int NO_GROUND = Integer.MIN_VALUE;
     /** Blocks of ground in the biggest one. That is 128 x 128. */
     private static final int MOST = 16384;
@@ -172,7 +173,8 @@ public final class Pen {
     private static int step(ServerLevel level, int x, int z, int from) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, from, z);
         for (int step : STEPS) {
-            if (isFree(level, pos.setY(from + step)) && isGround(level, pos.setY(from + step - 1))) {
+            if (isFree(level, pos.setY(from + step)) && isGround(level, pos.setY(from + step - 1))
+                && (step <= JUMP || !level.getBlockState(pos).is(ModTags.NOT_STEPPED_ON))) {
                 return from + step;
             }
         }

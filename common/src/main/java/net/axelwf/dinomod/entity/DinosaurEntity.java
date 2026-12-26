@@ -38,6 +38,7 @@ import net.axelwf.dinomod.entity.hitbox.HitboxRig;
 import net.axelwf.dinomod.inventory.DinosaurMenu;
 import net.axelwf.dinomod.mixin.EntityAccessor;
 import net.axelwf.dinomod.registry.ModItems;
+import net.axelwf.dinomod.registry.ModTags;
 import net.axelwf.dinomod.remains.Remains;
 import net.axelwf.dinomod.work.Job;
 import net.minecraft.core.BlockPos;
@@ -76,6 +77,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.HasCustomInventoryScreen;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.TamableAnimal;
@@ -263,6 +265,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private final Work work = new Work(this);
     private final Herding herding = new Herding(this);
     private final Residing residing = new Residing(this);
+    /** While it may not step up. */
+    private boolean staysDown;
     private final Riding riding;
     private final Pouncing pouncing;
     private final Holding holding = new Holding(this);
@@ -2186,11 +2190,29 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return Math.max((float) getAttributeValue(Attributes.STEP_HEIGHT), physique().jumpHeight() * getScale() - JUMP_MARGIN);
     }
 
+    /** Giants would simply walk over the fence of a zoo. They slide along it instead. */
+    @Override
+    public void move(MoverType type, Vec3 movement) {
+        Vec3 before = position();
+        super.move(type, movement);
+        if (movement.y <= 0.0 && getY() > before.y && isOnFence()) {
+            setPos(before);
+            staysDown = true;
+            super.move(type, movement);
+            staysDown = false;
+        }
+    }
+
+    private boolean isOnFence() {
+        AABB body = getBoundingBox();
+        return level().getBlockStates(body.setMaxY(body.minY).setMinY(body.minY - 0.1)).anyMatch(state -> state.is(ModTags.NOT_STEPPED_ON));
+    }
+
     /** Paths may also lead up what it has to jump on, or climb out of the water. */
     @Override
     public float maxUpStep() {
         if (!((DinosaurNavigation) navigation).isSearching()) {
-            return isDiving() ? 0.0F : super.maxUpStep();
+            return isDiving() || staysDown ? 0.0F : super.maxUpStep();
         }
         // The path of a floating dinosaur starts at the surface, any other one at the bottom.
         return isAfloat() ? Math.max(climbHeight(), bankHeight()) : climbFromHere();

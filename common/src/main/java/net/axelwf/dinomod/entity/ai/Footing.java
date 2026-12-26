@@ -2,6 +2,7 @@ package net.axelwf.dinomod.entity.ai;
 
 import it.unimi.dsi.fastutil.longs.Long2DoubleOpenHashMap;
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.registry.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
@@ -114,7 +115,7 @@ final class Footing {
                 for (int above = blockY + 1; top <= y + climb && !(shape = shape(level, pos.setY(above))).isEmpty(); above++) {
                     top = above + shape.max(Direction.Axis.Y);
                 }
-                if (top > y + climb || dinosaur.canJump() && top > y + dinosaur.getAttributeValue(Attributes.STEP_HEIGHT) && !hasRoom(level, pos, top)) {
+                if (top > y + climb || top > y && state.is(ModTags.NOT_STEPPED_ON) || dinosaur.canJump() && top > y + dinosaur.getAttributeValue(Attributes.STEP_HEIGHT) && !hasRoom(level, pos, top)) {
                     walled = true;
                     return BLOCKED;
                 }

@@ -63,7 +63,7 @@ Built, in the package `zoo`. How players use it is in the [README](../README.md#
 Built, in the package `zoo`. How players use it is in the [README](../README.md#paddocks).
 
 - **It stands in front of the fence** and not in it, so it never has to hold cables. The board towards the visitors is `PaddockStationRenderer`.
-- **`Pen` measures the ground** column by column, starting behind the fence, every 10 seconds and whenever somebody opens the screen. Steps of up to 2 blocks are no border, because a raptor gets up those. Everything higher is, so there is no list of fence blocks. Gates always count as closed. Trees do not close a pen.
+- **`Pen` measures the ground** column by column, starting behind the fence, every 10 seconds and whenever somebody opens the screen. Steps of up to 3 blocks are no border, because a Tyrannosaurus, Triceratops, Brachiosaurus, Spinosaurus and Mammoth get up those. Everything higher is, so there is no list of fence blocks. Only posts, cables, gates and the station are different: nobody steps or jumps onto the tag `not_stepped_on` (`DinosaurEntity.move`, `Footing`, `DinosaurNodeEvaluator`). They still have to be 3 high, because a raptor may leap onto lower ones. Gates always count as closed. Trees do not close a pen.
 - **The side of the visitors is never in the pen.** When the ground behind the fence leads there, there is a hole. The same when it is more than 128 x 128 blocks.
 - **A pen that has been closed is remembered**, also over a restart, and everybody stays on that ground. So the hole is where the way out leaves it. If it never was closed, it is where that way climbs over a fence, or where it is narrowest.
 - **In a pen everybody goes its own way** (`StrollGoal`): mostly to where nobody is, and one time in three to one of its kind. The rules of a wild herd (`HerdGoal`) would keep them in a heap.
@@ -90,7 +90,7 @@ The station says when a pen is too small for somebody: its ground has to be as b
 1. ~~Bodies pass through walls.~~ **Mostly done**, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md#1-bodies-pass-through-walls). In a pen also the middle of a dinosaur stays `bodyRadius()` away from the fence. That needs no new collision.
 2. ~~Blows go through walls.~~ **Done** for everything solid, see [hiding in the README](../README.md#hiding).
 3. ~~Wild hunters hunt tame dinosaurs.~~ **Done.** Whoever is in a closed pen is no prey, and does not hunt what walks by outside.
-4. ~~Raptors jump.~~ **Done:** they get up 2 blocks, so a fence has to be 3 high. They only leap further at prey, and there is none for them in a pen.
+4. ~~Raptors jump.~~ **Done:** they get up 2 blocks, so a fence of posts and cables has to be 3 high. They only leap further at prey, and there is none for them in a pen.
 
 ## Skeleton stand
 

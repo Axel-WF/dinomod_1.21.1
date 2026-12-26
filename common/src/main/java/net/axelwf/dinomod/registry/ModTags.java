@@ -43,6 +43,9 @@ public final class ModTags {
     /** What dinosaurs see through although it is solid. */
     public static final TagKey<Block> SEEN_THROUGH = TagKey.create(Registries.BLOCK, DinoMod.id("seen_through"));
 
+    /** Fences that no dinosaur steps or jumps onto by itself, however big it is. */
+    public static final TagKey<Block> NOT_STEPPED_ON = TagKey.create(Registries.BLOCK, DinoMod.id("not_stepped_on"));
+
     private ModTags() {
     }
 }

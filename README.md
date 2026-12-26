@@ -326,7 +326,7 @@ For pens like in Jurassic Park. The rest of the zoo is planned in [docs/ZOO.md](
 
 ## Paddocks
 
-- **Build a fence that is at least 3 blocks high.** It does not matter what it is made of: posts and cables, glass, walls and cliffs all count. A gate counts as closed, even while it is open.
+- **Build a fence out of posts and cables that is at least 3 blocks high,** counted from the highest ground next to it. Nobody steps onto those, not even giants. Glass, walls and cliffs count as well from 4 blocks on, because giants step over 3. The station says so when a wall is too low. A gate counts as closed, even while it is open.
 - **Paddock Station** (5 planks, 1 green dye, 2 iron ingots): put it outside, with its back to the fence and at most 4 blocks away from it. Right-click it and choose up to 12 of your dinosaurs, like at the work antenna.
 - It tells you whether the pen is closed. If somebody makes a hole, it says where, and sparks show you the place. Sneak and right-click if you do not want a fence any more. It also says who needs more room.
 - **Without a fence** it is an open park: they stay within 24 blocks. Sneak and right-click to change that to 16, 32 or 48.
