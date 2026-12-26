@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "dinomod:bone_desert",
+    "dinomod:mushroom_fields",
+    "minecraft:mushroom_fields"
+  ]
+}

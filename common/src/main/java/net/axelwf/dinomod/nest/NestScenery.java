@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
 /** What the things around a nest are made of, by biome. */
-enum NestScenery implements StringRepresentable {
+public enum NestScenery implements StringRepresentable {
     OAK(Blocks.OAK_LOG, Blocks.OAK_LEAVES),
     BIRCH(Blocks.BIRCH_LOG, Blocks.BIRCH_LEAVES),
     DARK_OAK(Blocks.DARK_OAK_LOG, Blocks.DARK_OAK_LEAVES),
@@ -42,7 +42,7 @@ enum NestScenery implements StringRepresentable {
     }
 
     /** By name, because our copies of vanilla's biomes are called like the originals. */
-    static NestScenery of(Holder<Biome> biome) {
+    public static NestScenery of(Holder<Biome> biome) {
         String name = biome.unwrapKey().map(key -> key.location().getPath()).orElse("");
         return switch (name) {
             case "hot_springs" -> SPRING;
@@ -59,11 +59,11 @@ enum NestScenery implements StringRepresentable {
         };
     }
 
-    Block log() {
+    public Block log() {
         return log;
     }
 
-    Block leaves() {
+    public Block leaves() {
         return leaves;
     }
 

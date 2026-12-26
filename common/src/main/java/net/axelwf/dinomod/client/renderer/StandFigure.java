@@ -219,7 +219,7 @@ public final class StandFigure {
         List<Line> lines = new ArrayList<>();
         exhibit.name().ifPresent(name -> lines.add(Line.of(name)));
         lines.add(Line.of(exhibit.type().getDescription()));
-        lines.add(Line.of(Component.translatable("zoo.dinomod.sign." + (exhibit.female() ? "female" : "male"),
+        lines.add(Line.of(exhibit.fossil() ? Component.translatable("zoo.dinomod.sign.fossil") : Component.translatable("zoo.dinomod.sign." + (exhibit.female() ? "female" : "male"),
             Component.translatable("growth.dinomod.stage." + GrowthStage.of(exhibit.grown()).getSerializedName()))));
         return lines;
     }

@@ -1,0 +1,40 @@
+{
+  "type": "minecraft:archaeology",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_pteranodon",
+          "weight": 85
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_argentavis",
+          "weight": 85
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_ankylosaurus",
+          "weight": 85
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_myotragus",
+          "weight": 85
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_nuralagus",
+          "weight": 85
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "dinomod:archaeology/fossil",
+          "weight": 75
+        }
+      ]
+    }
+  ]
+}

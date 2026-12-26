@@ -8,23 +8,19 @@ import java.util.Optional;
 import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.entity.DinosaurSpecies;
 import net.axelwf.dinomod.registry.ModStructures;
+import net.axelwf.dinomod.world.Landmark;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.StructureManager;
-import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.structure.Structure;
-import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 
 /**
  * The wild nest of a species. One file each in {@code data/dinomod/worldgen/structure}, written by {@code world/nests.py} in the tools folder.
  * All of them share the grid in {@code worldgen/structure_set/nests}, so there is never one right next to another.
  */
-public final class NestStructure extends Structure {
+public final class NestStructure extends Structure implements Landmark.Kind {
     public static final MapCodec<NestStructure> CODEC = RecordCodecBuilder.mapCodec(nest -> nest.group(
         settingsCodec(nest),
         BuiltInRegistries.ENTITY_TYPE.byNameCodec().validate(type -> eggs(type) == null ? DataResult.error(() -> type + " lays no eggs") : DataResult.success(type))
@@ -64,27 +60,9 @@ public final class NestStructure extends Structure {
         return species;
     }
 
-    /**
-     * Whether there is a nest on the surface close to this place in new land, or will be. For everything big that would grow over it.
-     *
-     * @param room from the middle of the nest, in blocks
-     */
-    public static boolean isNear(WorldGenLevel level, BlockPos place, int room) {
-        if (!(level instanceof WorldGenRegion region)) {
-            return false;
-        }
-        StructureManager structures = region.getLevel().structureManager().forWorldGenRegion(region);
-        ChunkPos middle = new ChunkPos(place);
-        for (int x = middle.x - 1; x <= middle.x + 1; x++) {
-            for (int z = middle.z - 1; z <= middle.z + 1; z++) {
-                for (StructureStart start : structures.startsForStructure(new ChunkPos(x, z), structure -> structure instanceof NestStructure nest && nest.spot.isOutside())) {
-                    if (start.getPieces().getFirst() instanceof NestPiece piece && piece.nest().atY(place.getY()).closerThan(place, room)) {
-                        return true;
-                    }
-                }
-            }
-        }
-        return false;
+    @Override
+    public boolean isOutside() {
+        return spot.isOutside();
     }
 
     @Override

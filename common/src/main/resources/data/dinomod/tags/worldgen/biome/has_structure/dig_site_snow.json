@@ -1,0 +1,23 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:snowy_plains",
+    "minecraft:ice_spikes",
+    "minecraft:snowy_slopes",
+    "minecraft:frozen_peaks",
+    "minecraft:snowy_beach",
+    "minecraft:frozen_river",
+    "dinomod:snowy_taiga",
+    "dinomod:grove",
+    "minecraft:snowy_taiga",
+    "minecraft:grove",
+    {
+      "id": "#c:is_snowy",
+      "required": false
+    },
+    {
+      "id": "#c:is_icy",
+      "required": false
+    }
+  ]
+}

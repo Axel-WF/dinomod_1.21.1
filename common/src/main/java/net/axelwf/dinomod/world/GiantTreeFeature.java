@@ -3,7 +3,6 @@ package net.axelwf.dinomod.world;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
-import net.axelwf.dinomod.nest.NestStructure;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.BlockTags;
@@ -31,7 +30,7 @@ public final class GiantTreeFeature extends Feature<GiantTreeFeature.Config> {
 
     @Override
     public boolean place(FeaturePlaceContext<Config> context) {
-        return !NestStructure.isNear(context.level(), context.origin(), NEST_ROOM) && grow(context.level(), context.origin(), context.random(), context.config(), Heightmap.Types.OCEAN_FLOOR_WG, false);
+        return !Landmark.isNear(context.level(), context.origin(), NEST_ROOM) && grow(context.level(), context.origin(), context.random(), context.config(), Heightmap.Types.OCEAN_FLOOR_WG, false);
     }
 
     /** @param planted whether it has to leave everything alone that stands in its way */

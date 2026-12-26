@@ -1,6 +1,5 @@
 package net.axelwf.dinomod.world;
 
-import net.axelwf.dinomod.nest.NestStructure;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -40,7 +39,7 @@ public final class FallenTrunkFeature extends Feature<BlockStateConfiguration> {
         BlockPos origin = context.origin();
         Direction.Axis axis = random.nextBoolean() ? Direction.Axis.X : Direction.Axis.Z;
         int half = Mth.nextInt(random, SHORTEST, LONGEST);
-        if (!level.getBlockState(origin.below()).is(BlockTags.DIRT) || !level.getFluidState(origin).isEmpty() || !hasRoom(level, origin, axis, half) || NestStructure.isNear(level, origin, half + NEST_ROOM)) {
+        if (!level.getBlockState(origin.below()).is(BlockTags.DIRT) || !level.getFluidState(origin).isEmpty() || !hasRoom(level, origin, axis, half) || Landmark.isNear(level, origin, half + NEST_ROOM)) {
             return false;
         }
         BlockState log = context.config().state.setValue(RotatedPillarBlock.AXIS, axis);

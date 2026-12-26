@@ -221,7 +221,7 @@ Built. Each species has a file in `data/dinomod/worldgen/structure` (`NestStruct
 
 - **All nests share one grid** of 32 x 32 chunks (`structure_set/nests`), with at most one nest per cell. In our land about half of the cells have one, and the next one is about 450 blocks away, never closer than 200. Those in caves have a grid of their own.
 - The weights decide who gets a cell. In biomes where nobody else nests that does not make a species rare, so some also have a `chance`.
-- Not near villages, and giant trees, volcanoes, pools and skeletons keep away (`NestStructure.isNear`).
+- Not near villages, and giant trees, volcanoes, pools and skeletons keep away (`Landmark.isNear`).
 
 | Spot | Where | Species |
 |---|---|---|

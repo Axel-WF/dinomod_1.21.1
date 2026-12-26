@@ -9,33 +9,57 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/** What a species wants around its nest. Each looks for the best place near a point of the grid, before that land exists. */
+/** What a species wants around its nest, or what belongs around a dig site. Each looks for the best place near a point of the grid, before that land exists. */
 public enum NestSpot implements StringRepresentable {
     /** Flat, with nothing around it. */
     OPEN {
         @Override
-        @Nullable Site find(NestLand land, double radius, RandomSource random) {
+        public @Nullable Site find(NestLand land, double radius, RandomSource random) {
             return findFlat(land, radius, random, 2);
         }
     },
     /** Behind a fallen trunk and bushes. */
     HIDDEN {
         @Override
-        @Nullable Site find(NestLand land, double radius, RandomSource random) {
+        public @Nullable Site find(NestLand land, double radius, RandomSource random) {
             return findFlat(land, radius, random, 3);
         }
     },
     /** Next to boulders, or whatever else its biome has instead. */
     ROCKS {
         @Override
-        @Nullable Site find(NestLand land, double radius, RandomSource random) {
+        public @Nullable Site find(NestLand land, double radius, RandomSource random) {
             return findFlat(land, radius, random, 3);
+        }
+    },
+    /** Dry, and not steeper than one can walk. */
+    SLOPE {
+        @Override
+        public @Nullable Site find(NestLand land, double radius, RandomSource random) {
+            return findFlat(land, radius, random, STEEP);
+        }
+    },
+    /** On the bottom of the sea. */
+    SEABED {
+        @Override
+        public @Nullable Site find(NestLand land, double radius, RandomSource random) {
+            for (int i = 0; i < TRIES; i++) {
+                BlockPos place = land.random(random, SEARCH);
+                if (!land.isRightBiome(place)) {
+                    continue;
+                }
+                place = land.ground(place);
+                if (place.getY() <= land.seaLevel() - SUNKEN && land.unevenness(place, radius) <= STEEP && land.hasWater(place.getX(), place.getZ())) {
+                    return new Site(place, place);
+                }
+            }
+            return null;
         }
     },
     /** Right above the water of a river or a swamp. */
     WATERSIDE {
         @Override
-        @Nullable Site find(NestLand land, double radius, RandomSource random) {
+        public @Nullable Site find(NestLand land, double radius, RandomSource random) {
             int slowLooks = 0;
             for (int i = 0; i < TRIES; i++) {
                 BlockPos start = land.random(random, SEARCH);
@@ -76,7 +100,7 @@ public enum NestSpot implements StringRepresentable {
     /** The highest place around. */
     HIGH {
         @Override
-        @Nullable Site find(NestLand land, double radius, RandomSource random) {
+        public @Nullable Site find(NestLand land, double radius, RandomSource random) {
             BlockPos best = null;
             for (int i = 0; i < CLIMBS; i++) {
                 BlockPos place = land.random(random, SEARCH);
@@ -105,7 +129,7 @@ public enum NestSpot implements StringRepresentable {
     /** At an edge that goes straight down. */
     CLIFF {
         @Override
-        @Nullable Site find(NestLand land, double radius, RandomSource random) {
+        public @Nullable Site find(NestLand land, double radius, RandomSource random) {
             for (int i = 0; i < CLIFF_TRIES; i++) {
                 BlockPos place = land.random(random, SEARCH);
                 if (!land.isRightBiome(place) || land.isWater(place.getX(), place.getZ())) {
@@ -126,7 +150,7 @@ public enum NestSpot implements StringRepresentable {
     /** On the floor of a cave. */
     CAVE {
         @Override
-        @Nullable Site find(NestLand land, double radius, RandomSource random) {
+        public @Nullable Site find(NestLand land, double radius, RandomSource random) {
             for (int i = 0; i < CLIFF_TRIES; i++) {
                 BlockPos place = land.caveFloor(land.random(random, SEARCH / 2), random);
                 if (place != null && land.isRightBiome(place)) {
@@ -141,6 +165,10 @@ public enum NestSpot implements StringRepresentable {
     /** How far from its point of the grid it looks, in blocks. */
     static final int SEARCH = 72;
     private static final int TRIES = 24;
+    /** By how many blocks a slope may go up and down. */
+    private static final int STEEP = 6;
+    /** How deep below the sea its bottom is at least. */
+    private static final int SUNKEN = 6;
     private static final int CLIFF_TRIES = 48;
     private static final int CLIMBS = 10;
     private static final int SIDES = 8;
@@ -159,10 +187,10 @@ public enum NestSpot implements StringRepresentable {
     private static final int DROP = 10;
 
     /** @param radius of the nest, in blocks */
-    abstract @Nullable Site find(NestLand land, double radius, RandomSource random);
+    public abstract @Nullable Site find(NestLand land, double radius, RandomSource random);
 
     /** Whether the ground around it gets its shape from the nest. There is none in a cave. */
-    boolean isOutside() {
+    public boolean isOutside() {
         return this != CAVE;
     }
 
@@ -201,6 +229,6 @@ public enum NestSpot implements StringRepresentable {
      * @param nest where its middle stands
      * @param home a place in the biome it belongs to. For a river that is not the bank
      */
-    record Site(BlockPos nest, BlockPos home) {
+    public record Site(BlockPos nest, BlockPos home) {
     }
 }

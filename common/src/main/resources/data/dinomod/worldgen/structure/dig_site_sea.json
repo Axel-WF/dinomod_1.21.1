@@ -1,0 +1,8 @@
+{
+  "type": "dinomod:dig_site",
+  "biomes": "#dinomod:has_structure/dig_site_sea",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "land": "sea"
+}
