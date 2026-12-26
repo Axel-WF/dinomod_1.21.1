@@ -21,6 +21,8 @@ final class Footing {
     /** Deepest drop it walks off without a second thought, in blocks. */
     private static final int MAX_DROP = 6;
     private static final double STRIDE = 0.75;
+    /** A body that just fits under something does not touch it. */
+    private static final double TOUCHING = 1.0E-4;
     private static final double BLOCKED = Double.POSITIVE_INFINITY;
     private static final double NO_GROUND = Double.NEGATIVE_INFINITY;
 
@@ -96,7 +98,7 @@ final class Footing {
         }
         double water = NO_GROUND;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, 0, z);
-        for (int blockY = Mth.floor(y + dinosaur.getBbHeight()); blockY >= Mth.floor(y) - MAX_DROP - 1; blockY--) {
+        for (int blockY = Mth.floor(y + dinosaur.getBbHeight() - TOUCHING); blockY >= Mth.floor(y) - MAX_DROP - 1; blockY--) {
             BlockState state = level.getBlockState(pos.setY(blockY));
             if (state.isAir() || dinosaur.trees().clears(level, pos, state)) {
                 continue;

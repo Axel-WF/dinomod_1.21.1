@@ -84,7 +84,12 @@ public final class DinosaurNavigation extends GroundPathNavigation {
 
     /** Whether nothing stands between the dinosaur and this place, whatever height it is at. */
     public boolean canWalkStraightTo(Vec3 place) {
-        return !Double.isNaN(footing.walkStraight(mob.position(), place));
+        return !Double.isNaN(walkStraightTo(place));
+    }
+
+    /** The height a straight walk there ends at, or NaN if something is in the way. */
+    double walkStraightTo(Vec3 place) {
+        return footing.walkStraight(mob.position(), place);
     }
 
     /** Whether it can walk there straight, and the ground nowhere is more than {@code slope} blocks higher or lower than here. */
