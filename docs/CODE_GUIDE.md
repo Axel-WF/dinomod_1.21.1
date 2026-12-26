@@ -200,6 +200,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `HitTest_newcomers.java` | Who comes by itself in swamps, deserts, plains, snowy plains and taigas. Needs `DINO_LEVEL=normal` |
 | `HitTest_rex_small.java` | How many bites of a Tyrannosaurus hit somebody small who does not move: Dodo, Compsognathus, Leptictidium, husk, higher and lower ground, with a Triceratops to compare. 25 tries each, also on old versions |
 | `HitTest_crowd.java` | Tyrannosaurus, Allosaurus, Spinosaurus and Utahraptor against 1, 4 and 10 Aurochs, ten fights each, and against a player at their feet or running around them: who wins, how many bites hit, hits per minute. Also on old versions. Takes 5 minutes, needs `DINO_LIMIT=480`, `ONLY` picks cases |
+| `HitTest_stuck.java` | Big species get away from a corner, from between trees and from a log under a branch, and not out of a pen. With `DINO_WORLD=stuck_rex_world` the Tyrannosaurus that stood still forever walks off |
 | `HitTest_tailspin.java` | The tail spin: whom it hits, once each, how far they fly by size, walls, owner and own animals, the pause, the key G |
 | `HitTest_blows.java` | The blows of a ridden Deinosuchus: which one for which look, whom it hits |
 | `HitTest_commands.java` | The commands the owner gets to try, as a player, with their answers |
@@ -255,7 +256,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 - An action that is already playing makes `perform` fail. Use `start` when something has to interrupt it, like running into a wall.
 - Everything that can end a special move needs a thought: passing out, deep water, no stamina, getting off, cliffs, walls, dying.
 - **`flyTowards` slows down in front of its goal and sees the ground behind it as a wall.** To pass a place at full speed, use `flyThrough` and aim at the place itself, never past it. At 26 blocks per second it takes about 8 blocks to level out, so `SnatchGoal` starts that early.
-- `Footing` answers whether he can walk somewhere in a straight line, and `hasWall` whether something solid is the reason he cannot. Use them instead of testing blocks yourself.
+- `Footing` answers whether he can walk somewhere in a straight line, and `hasWall` whether something solid is the reason he cannot. Use them instead of testing blocks yourself. Paths are made of whole blocks, so a big body can stand where none of them fits. Then `DinosaurNodeEvaluator.wayOut` starts the path at the closest place it can walk to.
 - `MoveControl` forgets where to go after every tick. A goal that uses `setWantedPosition` has to call it every tick, also when it only thinks every fifth one. Otherwise he keeps braking and hardly moves.
 - **Vanilla animals stand still when no player is within 32 blocks** (`noActionTime`). Ours are seen from 160, so they looked like statues. `StrollGoal` turns that off. Any other goal made from `RandomStrollGoal` needs the same.
 - **A herd of giants needs more room than others.** Whatever counts in fixed blocks, like the shelter for the young in `PackHunt`, has to grow with `bodyRadius()`.
