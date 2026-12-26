@@ -69,3 +69,21 @@ A gap of the same kind is left at the Spinosaurus: whoever runs around him about
 **What happens:** the lantern on his pack is only light for the eyes. The server knows nothing of it, so monsters appear around him as in the dark.
 
 **Why:** real light would need blocks in the world, and those stay behind when the game stops at the wrong moment.
+
+## 9. Old worlds keep their distant sea
+
+**Status:** by design. Worlds of the type DinoMod from before 26.12.2026 have larger continents. In the worst one of 20 it is 5600 blocks from the spawn to the sea.
+
+**Why:** a world with other continents in its new land would get walls where that meets the old land. Only new worlds have [near seas](WORLD.md#the-seas).
+
+**What helps:** `/locate biome #minecraft:is_ocean` finds any sea. `minecraft:ocean` is only one of ten kinds.
+
+## 10. `/locate biome` freezes the game when it finds nothing
+
+**Status:** open. Vanilla does it as well, for about 15 seconds. In our land it takes about 40.
+
+**What happens:** Minecraft looks at 965,000 places within 6400 blocks, and the server waits. Our rivers make each place about 2.5 times as much work as in vanilla.
+
+**What helps:** ask for a tag like `#minecraft:is_ocean`, or go closer first. The nearer the biome, the faster it is.
+
+**How:** the search asks at 6 heights, and the rivers are calculated again for each of them. Remembering them for a column would save most of it.
