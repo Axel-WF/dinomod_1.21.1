@@ -6,7 +6,7 @@ import net.axelwf.dinomod.entity.DinosaurEntity;
 
 /**
  * For small plant eaters: looks for something to eat on the ground now and then, wherever it is, and always finds a little. Unlike the
- * {@link GrazeGoal} that leaves the grass as it is.
+ * {@link GrazeGoal} that leaves the grass as it is. A hungry one looks twice as often, or those that stroll a lot would slowly starve.
  */
 public final class PeckGoal extends PauseGoal {
     private boolean swallowed;
@@ -25,7 +25,7 @@ public final class PeckGoal extends PauseGoal {
 
     @Override
     public boolean canUse() {
-        return super.canUse() && dinosaur.getNavigation().isDone();
+        return (super.canUse() || dinosaur.food().isHungry() && super.canUse()) && dinosaur.getNavigation().isDone();
     }
 
     @Override

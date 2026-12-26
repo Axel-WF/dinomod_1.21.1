@@ -129,7 +129,7 @@ public final class Residing {
 
     private @Nullable Range surroundings() {
         if (range == null && wandering && dinosaur.level() instanceof ServerLevel level) {
-            range = new Range(level, spot.pos());
+            range = Range.around(level, spot.pos(), dinosaur.bodyRadius());
         }
         return range;
     }

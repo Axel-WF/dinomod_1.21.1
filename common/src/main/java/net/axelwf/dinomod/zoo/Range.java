@@ -7,18 +7,27 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/** The land around the place where one dinosaur was told to wander. Unlike a {@link Pen} nobody measures it, because each of a hundred has its own. */
-public record Range(ServerLevel level, BlockPos center) implements Grounds {
+/**
+ * The land around the place where one dinosaur was told to wander. Unlike a {@link Pen} nobody measures it, because each of a hundred has its own.
+ *
+ * @param reach how far from there it picks places to go to, in blocks
+ */
+public record Range(ServerLevel level, BlockPos center, double reach) implements Grounds {
     /** How far from its place it gets at most, in blocks. */
     public static final int DISTANCE = 24;
-    /** It turns around this much sooner, because it needs room for that. */
-    private static final int EDGE = 4;
+    /** It turns around this much sooner, plus a share of its size, because it needs room for that. */
+    private static final double EDGE = 4.0;
+    private static final double EDGE_SHARE = 0.2;
     /** How much higher or lower than its place the ground may be, in blocks. */
     private static final int CLIMB = 16;
 
+    public static Range around(ServerLevel level, BlockPos center, double bodyRadius) {
+        return new Range(level, center, DISTANCE - EDGE - bodyRadius * EDGE_SHARE);
+    }
+
     @Override
     public boolean contains(Vec3 place) {
-        return distance(place) <= DISTANCE - EDGE;
+        return distance(place) <= reach;
     }
 
     /** From its place, level with the ground. */
@@ -29,7 +38,7 @@ public record Range(ServerLevel level, BlockPos center) implements Grounds {
     @Override
     public @Nullable Vec3 randomPlace(RandomSource random) {
         double angle = random.nextDouble() * Math.TAU;
-        double distance = Math.sqrt(random.nextDouble()) * (DISTANCE - EDGE);
+        double distance = Math.sqrt(random.nextDouble()) * reach;
         double x = center.getX() + 0.5 + Math.cos(angle) * distance;
         double z = center.getZ() + 0.5 + Math.sin(angle) * distance;
         BlockPos.MutableBlockPos pos = BlockPos.containing(x, center.getY(), z).mutable();
