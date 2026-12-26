@@ -1,6 +1,7 @@
 package net.axelwf.dinomod.client.screen;
 
 import dev.architectury.networking.NetworkManager;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,6 +44,12 @@ public final class RosterScreen extends AbstractContainerScreen<RosterMenu> {
     private static final int ROWS = 4;
     private static final int BOTTOM = 10;
     private static final int ROW_PICTURE = 40;
+    /** Where the name starts, and how much room it leaves for the sign behind it. */
+    private static final int ROW_TEXT = ROW_PICTURE + 5;
+    private static final int ROW_SIGN = 13;
+    private static final int SIGN_GAP = 3;
+    /** In front of the pictures, which are not flat. */
+    private static final float MARK_DEPTH = 200.0F;
     private static final int SCROLLBAR = 6;
     /** Share of a picture that the dinosaur fills. Its radius goes to the tip of the tail, so the whole body is shorter than twice that. */
     private static final float FILL_WIDTH = 1.35F;
@@ -54,15 +61,15 @@ public final class RosterScreen extends AbstractContainerScreen<RosterMenu> {
     private static final int BRIGHT = 0xFFFFFFFF;
     private static final int DARK = 0xFF555555;
     private static final int OUTLINE = 0xFF000000;
-    private static final int SLOT = 0xFF8B8B8B;
+    static final int SLOT = 0xFF8B8B8B;
     private static final int SLOT_SHADOW = 0xFF373737;
     private static final int HOVERED = 0xFFA5B0C8;
     private static final int UNAVAILABLE = 0xFF757575;
     private static final int SCROLLER = 0xFFDDDDDD;
     private static final int TEXT = 0x404040;
-    private static final int LIGHT_TEXT = 0xFFFFFF;
+    static final int LIGHT_TEXT = 0xFFFFFF;
     private static final int DIM_TEXT = 0xD0D0D0;
-    private static final int WARNING = 0xFFE070;
+    static final int WARNING = 0xFFE070;
     private static final int FEMALE = 0xFF9CCB;
     private static final int MALE = 0x9CC4FF;
 
@@ -110,9 +117,22 @@ public final class RosterScreen extends AbstractContainerScreen<RosterMenu> {
         super.render(graphics, mouseX, mouseY, partialTick);
         Entry member = memberAt(mouseX, mouseY);
         if (member != null) {
-            List<Component> lines = member.access() == Access.NONE ? List.of(member.dinosaur().name(), member.note().orElse(Component.empty()))
-                : List.of(member.dinosaur().name(), member.note().orElse(Component.empty()), Component.translatable("container.dinomod.roster.dismiss"));
+            List<Component> lines = new ArrayList<>(List.of(member.dinosaur().name(), member.note().orElse(Component.empty())));
+            if (member.dinosaur().carrying()) {
+                lines.add(Component.translatable("container.dinomod.roster.carrying"));
+            }
+            if (member.access() != Access.NONE) {
+                lines.add(Component.translatable("container.dinomod.roster.dismiss"));
+            }
             graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
+            return;
+        }
+        Entry other = otherAt(mouseX, mouseY);
+        if (other != null && other.dinosaur().carrying()) {
+            int markX = leftPos + MARGIN + markX(other.dinosaur());
+            if (mouseX >= markX && mouseX < markX + DinosaurScreen.PREGNANT_WIDTH) {
+                graphics.renderTooltip(font, Component.translatable("container.dinomod.roster.carrying"), mouseX, mouseY);
+            }
         }
     }
 
@@ -143,7 +163,7 @@ public final class RosterScreen extends AbstractContainerScreen<RosterMenu> {
         graphics.fill(leftPos + 3, topPos + 3, right - 3, bottom - 3, BODY);
     }
 
-    private static void slot(GuiGraphics graphics, int x, int y, int width, int height, int color) {
+    static void slot(GuiGraphics graphics, int x, int y, int width, int height, int color) {
         graphics.fill(x, y, x + width, y + height, BRIGHT);
         graphics.fill(x, y, x + width - 1, y + height - 1, SLOT_SHADOW);
         graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, color);
@@ -179,6 +199,10 @@ public final class RosterScreen extends AbstractContainerScreen<RosterMenu> {
             slot(graphics, x, y, width, height, entry != null && entry == hovered && entry.access() != Access.NONE ? HOVERED : SLOT);
             if (entry != null) {
                 picture(graphics, entry.dinosaur(), x + 1, y + 1, width - 2, height - 24);
+                if (entry.dinosaur().carrying()) {
+                    // They all look to the right, so this hides no head.
+                    mark(graphics, x + 2, y + 2);
+                }
                 small(graphics, entry.dinosaur().name(), x + 3, y + height - 20, width - 6, LIGHT_TEXT);
                 entry.note().ifPresent(note -> small(graphics, note, x + 3, y + height - 10, width - 6, DIM_TEXT));
             } else {
@@ -232,15 +256,40 @@ public final class RosterScreen extends AbstractContainerScreen<RosterMenu> {
         }
     }
 
+    /** Long names are cut, so that the signs behind them always have room. */
+    private int nameWidth(Member dinosaur) {
+        int room = rowWidth() - ROW_TEXT - ROW_SIGN - (dinosaur.carrying() ? DinosaurScreen.PREGNANT_WIDTH + SIGN_GAP : 0);
+        return Math.min(font.width(dinosaur.name()), room);
+    }
+
+    private static String sex(Member dinosaur) {
+        return dinosaur.female() ? "\u2640" : "\u2642";
+    }
+
+    /** Where the mark of a pregnant one is in its row. */
+    private int markX(Member dinosaur) {
+        return ROW_TEXT + nameWidth(dinosaur) + SIGN_GAP + font.width(sex(dinosaur)) + SIGN_GAP;
+    }
+
+    private static void mark(GuiGraphics graphics, int x, int y) {
+        graphics.pose().pushPose();
+        graphics.pose().translate(0.0F, 0.0F, MARK_DEPTH);
+        graphics.blitSprite(DinosaurScreen.PREGNANT, x, y, DinosaurScreen.PREGNANT_WIDTH, DinosaurScreen.PREGNANT_HEIGHT);
+        graphics.pose().popPose();
+    }
+
     private void renderRow(GuiGraphics graphics, Entry entry, int x, int y, boolean hovered) {
         boolean available = entry.access() != Access.NONE;
         Member dinosaur = entry.dinosaur();
         slot(graphics, x, y, rowWidth(), ROW_HEIGHT - 1, !available ? UNAVAILABLE : hovered ? HOVERED : SLOT);
         picture(graphics, dinosaur, x + 1, y + 1, ROW_PICTURE, ROW_HEIGHT - 3);
-        int textX = x + ROW_PICTURE + 5;
-        int nameWidth = Math.min(font.width(dinosaur.name()), rowWidth() - ROW_PICTURE - 18);
+        int textX = x + ROW_TEXT;
+        int nameWidth = nameWidth(dinosaur);
         graphics.drawString(font, font.substrByWidth(dinosaur.name(), nameWidth).getString(), textX, y + 3, available ? LIGHT_TEXT : DIM_TEXT);
-        graphics.drawString(font, dinosaur.female() ? "\u2640" : "\u2642", textX + nameWidth + 3, y + 3, dinosaur.female() ? FEMALE : MALE);
+        graphics.drawString(font, sex(dinosaur), textX + nameWidth + SIGN_GAP, y + 3, dinosaur.female() ? FEMALE : MALE);
+        if (dinosaur.carrying()) {
+            mark(graphics, x + markX(dinosaur), y + 2);
+        }
         boolean asks = dinosaur.id().equals(unconfirmed);
         Component note = asks ? Component.translatable("container.dinomod.roster.confirm") : entry.note().orElse(null);
         graphics.drawString(font, Component.literal(Math.round(entry.health() * 100.0F) + "%"), textX, y + 13, DIM_TEXT);
