@@ -161,7 +161,7 @@ They are in `tools\baby_<species>`.
 | Spinosaurus | 1.4 | 1.75 | 0.85 | 0.8 | 0.8 | 0.75 | Crest 0.7, sail sunk by 26, 28, 26, 20, 14 and 4 |
 | Utahraptor | 1.4 | 1.75 | 0.85 | 0.8 | 0.8 | 0.75 | Crest 0.7, wing feathers 0.5 |
 | Triceratops | 1.25 | 1.6 | 0.85 | 0.8 | 0.782 | 0.75 | Horns 0.35, nose horn 0.5, frill 0.75 |
-| Pteranodon | 1.4 | 1.75 | 0.85 | 0.8 | 0.844 | 0.75 | Crest 0.5 |
+| Pteranodon | 1.5 | 2.05 | 0.85 | 0.8 | 0.844 | 0.75 | Crest 0.42, both halves of the beak and the tongue 0.88 |
 | Parasaurolophus | 1.4 | 1.75 | 0.85 | 0.8 | 0.762 | 0.75 | Crest tube 1.2, 1.0 and 0.55 for `crest_1`, `crest_2` and `crest_3` |
 | Pachycephalosaurus | 1.35 | 1.7 | 0.85 | 0.82 | 0.8 | 0.78 | Spikes 0.55, no dome yet. His jump for joy (`leap`) was made for exactly these |
 | Ankylosaurus | 1.45 | 1.85 | 0.85 | 0.8 | 0.787 | 0.75 | `chinHeight` 0.8. Horns 0.6, cheeks 0.75, spikes 0.5, on the tail 0.45, club 0.55 |

@@ -100,7 +100,7 @@ public class PteranodonEntity extends DinosaurEntity {
     private static Map<String, HitRegion> hitRegions() {
         Map<String, HitRegion> regions = new HashMap<>();
         List.of("head", "snout", "beak", "jaw", "jaw_front").forEach(bone -> regions.put(bone, HitRegion.HEAD));
-        List.of("neck_upper", "neck_lower", "chest", "torso", "body").forEach(bone -> regions.put(bone, HitRegion.BODY));
+        List.of("neck_upper", "neck_lower", "breast", "chest", "keel", "torso", "belly", "body").forEach(bone -> regions.put(bone, HitRegion.BODY));
         List.of("tail_1", "tail_2").forEach(bone -> regions.put(bone, HitRegion.TAIL));
         for (String side : List.of("left_", "right_")) {
             List.of("thigh", "shin", "metatarsus", "foot").forEach(bone -> regions.put(side + bone, HitRegion.LEG));
