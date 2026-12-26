@@ -59,17 +59,17 @@ public class TyrannosaurusEntity extends DinosaurEntity {
         super(type, level, SPECIES);
     }
 
-    /** A round head with a short snout, big dark eyes and hardly any brows, big feet and little teeth. The spikes on the back grow with him. */
+    /** A short snout, big eyes, hardly any brows, big feet and little teeth. The spikes on the back grow with him. */
     private static NewbornShape.Parts newborn() {
-        Map<String, Float> sizes = new HashMap<>(Map.of("head", 1.4F, "muzzle", 1.18F, "chin", 1.06F, "eye", 2.1F, "eyelid", 1.96F, "brow", 0.42F,
-            "neck_lower", 0.85F, "thigh", 0.8F, "arm", 0.8F, "tail_1", 0.8F));
-        sizes.put("foot", 1.0F);
-        // These lie inside the head of the adult. A newborn's are bigger than the head around them, so they come out and cover the scars.
-        sizes.putAll(Map.of("young_crown", 1.8F, "young_face", 1.57F, "young_cheek", 1.5F, "young_snout", 1.32F, "pupil", 2.31F));
+        Map<String, Float> sizes = new HashMap<>(Map.of("head", 1.4F, "muzzle", 1.25F, "snout_root", 1.42F, "snout_ridge", 1.33F, "chin", 1.13F,
+            "eye", 2.15F, "eyelid", 1.74F, "brow", 0.6F));
+        sizes.putAll(Map.of("neck_lower", 0.85F, "thigh", 0.8F, "foot", 1.0F, "arm", 0.8F, "tail_1", 0.8F));
+        // These lie inside the head of the adult. A newborn's are bigger than the head around them, so they come out: round pupils, and skin without scars.
+        sizes.putAll(Map.of("young_cheek", 1.473F, "young_snout", 1.363F, "pupil", 1.82F, "pupil_front", 1.82F));
         List.of("up", "up_1", "up_2", "up_3", "up_4", "low", "low_1", "low_2", "low_3").forEach(row -> sizes.put("teeth_" + row, 0.95F));
         List.of("nape", "neck", "shoulder", "hip", "tail_1", "tail_2", "tail_3", "tail_4").forEach(row -> sizes.put("spine_" + row, 0.5F));
-        // The jaw is raised into the head, so that less of it shows, and the lids go up under the forehead.
-        return new NewbornShape.Parts(sizes, Map.of("eyelid", -3.1F, "jaw", -4.3F));
+        // The jaw is raised into the head, so that less of it shows, and the lids leave more of the eyes free.
+        return new NewbornShape.Parts(sizes, Map.of("eyelid", -1.0F, "jaw", -4.3F));
     }
 
     private static DinosaurSounds sounds() {
