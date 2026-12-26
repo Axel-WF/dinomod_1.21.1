@@ -12,7 +12,8 @@
     {
       "when": {
         "axis": "x",
-        "rail_before": "true"
+        "rail_before": "true",
+        "top": "false"
       },
       "apply": {
         "model": "dinomod:block/steel_gate_rail_before"
@@ -21,10 +22,31 @@
     {
       "when": {
         "axis": "x",
-        "rail_after": "true"
+        "rail_before": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/steel_gate_rail_before_top"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "rail_after": "true",
+        "top": "false"
       },
       "apply": {
         "model": "dinomod:block/steel_gate_rail_after"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "rail_after": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/steel_gate_rail_after_top"
       }
     },
     {
@@ -40,7 +62,8 @@
     {
       "when": {
         "axis": "z",
-        "rail_before": "true"
+        "rail_before": "true",
+        "top": "false"
       },
       "apply": {
         "model": "dinomod:block/steel_gate_rail_before",
@@ -50,10 +73,33 @@
     {
       "when": {
         "axis": "z",
-        "rail_after": "true"
+        "rail_before": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/steel_gate_rail_before_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "rail_after": "true",
+        "top": "false"
       },
       "apply": {
         "model": "dinomod:block/steel_gate_rail_after",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "rail_after": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/steel_gate_rail_after_top",
         "y": 90
       }
     }

@@ -10,10 +10,21 @@
     },
     {
       "when": {
-        "along_x": "true"
+        "along_x": "true",
+        "along_z": "false"
       },
       "apply": {
         "model": "dinomod:block/steel_cable",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "along_x": "true",
+        "along_z": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/steel_cable_crossed",
         "y": 90
       }
     }

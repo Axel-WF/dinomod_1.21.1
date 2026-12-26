@@ -13,6 +13,7 @@ import net.axelwf.dinomod.roster.RosterMenu;
 import net.axelwf.dinomod.roster.RosterView;
 import net.axelwf.dinomod.roster.RosterView.Access;
 import net.axelwf.dinomod.roster.RosterView.Entry;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -47,7 +48,7 @@ public final class RosterScreen extends AbstractContainerScreen<RosterMenu> {
     /** Where the name starts, and how much room it leaves for the sign behind it. */
     private static final int ROW_TEXT = ROW_PICTURE + 5;
     private static final int ROW_SIGN = 13;
-    private static final int SIGN_GAP = 3;
+    static final int SIGN_GAP = 3;
     /** In front of the pictures, which are not flat. */
     private static final float MARK_DEPTH = 200.0F;
     private static final int SCROLLBAR = 6;
@@ -262,6 +263,11 @@ public final class RosterScreen extends AbstractContainerScreen<RosterMenu> {
         return Math.min(font.width(dinosaur.name()), room);
     }
 
+    /** As much of a text as fits. */
+    static String cut(Font font, Component text, int width) {
+        return font.substrByWidth(text, width).getString();
+    }
+
     private static String sex(Member dinosaur) {
         return dinosaur.female() ? "\u2640" : "\u2642";
     }
@@ -285,7 +291,7 @@ public final class RosterScreen extends AbstractContainerScreen<RosterMenu> {
         picture(graphics, dinosaur, x + 1, y + 1, ROW_PICTURE, ROW_HEIGHT - 3);
         int textX = x + ROW_TEXT;
         int nameWidth = nameWidth(dinosaur);
-        graphics.drawString(font, font.substrByWidth(dinosaur.name(), nameWidth).getString(), textX, y + 3, available ? LIGHT_TEXT : DIM_TEXT);
+        graphics.drawString(font, cut(font, dinosaur.name(), nameWidth), textX, y + 3, available ? LIGHT_TEXT : DIM_TEXT);
         graphics.drawString(font, sex(dinosaur), textX + nameWidth + SIGN_GAP, y + 3, dinosaur.female() ? FEMALE : MALE);
         if (dinosaur.carrying()) {
             mark(graphics, x + markX(dinosaur), y + 2);
@@ -338,7 +344,7 @@ public final class RosterScreen extends AbstractContainerScreen<RosterMenu> {
     /** Text that shrinks until it fits, but not so much that nobody can read it. */
     private void small(GuiGraphics graphics, Component text, int x, int y, int width, int color) {
         float scale = Mth.clamp((float) width / font.width(text), SMALLEST_TEXT, 1.0F);
-        String visible = font.substrByWidth(text, Mth.floor(width / scale)).getString();
+        String visible = cut(font, text, Mth.floor(width / scale));
         graphics.pose().pushPose();
         graphics.pose().translate(x + (width - font.width(visible) * scale) / 2.0F, y + (font.lineHeight - font.lineHeight * scale) / 2.0F, 0.0F);
         graphics.pose().scale(scale, scale, 1.0F);

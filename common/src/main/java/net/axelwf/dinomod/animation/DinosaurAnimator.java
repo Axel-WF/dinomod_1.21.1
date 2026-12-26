@@ -342,11 +342,20 @@ public final class DinosaurAnimator {
         }
         float attention = 1.0F - (action.isInvoluntary() ? 1.0F : ACTION_FOCUS) * weight;
         float freedom = gait == null ? 1.0F : 1.0F - CHARGE_FOCUS * gait.charging(partialTick);
-        float pitch = headPitch * attention * freedom / neck.length;
-        float yaw = headYaw * (action.isRooted() ? attention : 1.0F) * freedom / neck.length;
+        turnHead(pose, headPitch * attention * freedom, headYaw * (action.isRooted() ? attention : 1.0F) * freedom);
+    }
+
+    private void turnHead(Pose pose, float pitch, float yaw) {
         for (int bone : neck) {
-            pose.rotate(bone, pitch, yaw, 0.0F);
+            pose.rotate(bone, pitch / neck.length, yaw / neck.length, 0.0F);
         }
+    }
+
+    /** Overwrites the pose with the one in the middle of an attack that starts from a stand. For whoever has to know before where that comes down. */
+    public void poseForAttack(Pose pose, AnimationSet set, DinosaurAction attack, int tick, float headPitch) {
+        pose.clear();
+        set.get(attack.animation()).replace(pose, tick / TICKS_PER_SECOND, 1.0F);
+        turnHead(pose, headPitch * (1.0F - ACTION_FOCUS), 0.0F);
     }
 
     /** The jump animation is a scale from rising at full speed, over the highest point in its middle, to falling as fast. */

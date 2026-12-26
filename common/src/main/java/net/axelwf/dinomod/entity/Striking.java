@@ -2,6 +2,7 @@ package net.axelwf.dinomod.entity;
 
 import java.util.List;
 import java.util.Optional;
+import net.axelwf.dinomod.entity.ai.HuntGoal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -32,9 +33,33 @@ public final class Striking {
     private static final int DUST_PER_PLACE = 5;
 
     private final DinosaurEntity dinosaur;
+    private final BiteReach reach;
 
     Striking(DinosaurEntity dinosaur) {
         this.dinosaur = dinosaur;
+        this.reach = new BiteReach(dinosaur);
+    }
+
+    /** Has to run when the size of its bones has changed. */
+    void reshape() {
+        reach.forget();
+    }
+
+    /** Whether this one is so small that an attack on land has to go for its middle. */
+    public boolean isMouthful(LivingEntity target) {
+        return !dinosaur.isFree() && reach.swallows(target);
+    }
+
+    /**
+     * Where a target has to be on land when this attack starts, to be hit if it stays there. For a {@link #isMouthful mouthful} that is its middle, for
+     * all others their closest point.
+     *
+     * @param wanted where this species likes it to be
+     * @return null if it is too low or too high for this attack
+     */
+    public @Nullable HuntGoal.Reach reach(DinosaurAction attack, LivingEntity target, HuntGoal.Reach wanted) {
+        // Tails and blows have areas of their own.
+        return dinosaur.isFree() || attack.lastBiteTick() < 0 || attack.isWhip() || blowOf(attack) != null ? wanted : reach.narrow(attack, target, wanted);
     }
 
     public boolean isAble() {
