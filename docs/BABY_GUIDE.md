@@ -58,6 +58,7 @@ They describe a **newborn**. Everything in between is blended by itself, and at 
 - **Shrink** a part that is one chain of bones: horns, a crest, a tail, a frill.
 - **Sink** a part that is made of several pieces side by side along the body, like the sail of the Spinosaurus. Each piece shrinks around its own joint, so smaller ones would leave gaps. Sunk by about half of what sticks out, it looks half as high and has no gaps.
 - **A part can only change if it is a bone of its own.** A shorter snout needs one, like `upper_jaw` and `jaw_front` of the Deinosuchus. A new bone without a rotation leaves the adult as it was, but compare the [hitboxes](#checking).
+- **What only a baby has lies inside the adult.** A box a little smaller than the head, on a bone of its own that is bigger in a newborn than the head around it, comes out of the skin there and sinks back in as he grows. The Tyrannosaurus has his round pupils that way, and smooth skin over his scars. Every such box costs drawing time in the adult as well, so keep them few.
 - **A number below 0 raises a part.** The newborn Pulmonoscorpius holds up its claws, which are too big for its short legs.
 - What is sunk has to stay hidden: the trunk must be thicker than the part, and it must not come out at the belly. Look at it from the side and from below.
 - Pieces on a tail with 0.75 already sit lower. Sink them less, so the upper edge has no steps.
@@ -149,6 +150,7 @@ They are in `tools\baby_<species>`.
 - **Lists longer than 10.** The Ankylosaurus has 19 kinds of spikes. His sizes are put together in a method of their own, `newborn()` in `AnkylosaurusEntity`, with a loop over the names.
 - **A closed eye in a picture.** They blink. Look at a second picture before you search for a missing eye.
 - **A size per axis,** like only narrower. It skews everything that hangs on the bone as soon as it turns sideways: necks by 7°, arms by 15°. Do not add that.
+- **Lids over eyes that got much bigger.** They only move down as far as in the adult, so they do not close any more, and raised lids stick out above the eye like a helmet. Keep the lids smaller than the eye, and look at him with his eyes shut.
 - **A step behind the head of the Megalodon.** He has no neck, so the end of his trunk (`neck_upper` 1.12) has to grow a bit with the head.
 - **Believing a strange result.** Babies that floated too low were stuck under the glass lid of my own test tank. A shark that did not move had an owner who did not notice the water. Look at the picture before you change the code.
 - **Starting something else in the same Python session while a long test ran.** It killed the test. Run it in the background and wait.
@@ -157,7 +159,7 @@ They are in `tools\baby_<species>`.
 
 | | Head | Eyes | Neck | Legs | Arms | Tail | Special |
 |---|---|---|---|---|---|---|---|
-| Tyrannosaurus | 1.4 | painted on, cannot grow | 0.85 | 0.8 | 0.8 | 0.75 | |
+| Tyrannosaurus | 1.4 | 2.15, lids 1.74 and raised by 1 | 0.85 | 0.8, `foot` 1 | 0.8 | 0.8 | Snout 1.25 (`muzzle`), `chin` 1.13, lower jaw raised by 4.3, so that less of it shows. Brows 0.6, teeth 0.95, spikes 0.5. Round pupils and skin without scars come out of his head, [see](#shrink-or-sink) |
 | Spinosaurus | 1.4 | 1.75 | 0.85 | 0.8 | 0.8 | 0.75 | Crest 0.7, sail sunk by 26, 28, 26, 20, 14 and 4 |
 | Utahraptor | 1.4 | 1.75 | 0.85 | 0.8 | 0.8 | 0.75 | Crest 0.7, wing feathers 0.5 |
 | Triceratops | 1.25 | 1.6 | 0.85 | 0.8 | 0.782 | 0.75 | Horns 0.35, nose horn 0.5, frill 0.75 |

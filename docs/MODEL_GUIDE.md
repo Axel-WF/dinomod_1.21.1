@@ -37,6 +37,7 @@ They live in `C:\Users\Axt_e\Documents\Blockbench-models\tools`, outside the rep
 | `build_ankylosaurus.py`, `paint_ankylosaurus.py`, `animate_ankylosaurus.py` | The ones to start from for something low, wide and covered in spikes. |
 | `ptera/` | The same for the Pteranodon, who flies. |
 | `build_*_saddle.py`, `paint_*_saddle.py` | Saddles. The Ankylosaurus' ones have wood, wicker, ores and glass. |
+| `build_`, `paint_tyrannosaurus.py`, `build_`, `paint_tyrannosaurus_saddle.py` | A new body on the old bones, so that all animations go on working: only stepped boxes along one line of back and belly, stripes painted along that line. |
 | `build_nest.py` | The three nests: shape, paint, egg colors, Blockbench files and pictures in one script. Not an animal, but a good start for other things in the world. |
 | `build_`, `paint_`, `animate_pulmonoscorpius.py`, `build_`, `paint_pulmonoscorpius_saddle.py` | Eight legs, claws and a tail that reaches over the rider. |
 | `build_`, `paint_`, `animate_compsognathus.py`, `build_`, `paint_compsognathus_saddle.py`, `paint_images_compsognathus.py` | A tiny animal with a basket. |
@@ -153,6 +154,7 @@ What replaces an animal of vanilla is small and simple, like the Dodo with 43 cu
 |---|---|---|---|---|---|
 | Utahraptor | 194 with tail feathers (shown at scale 0.7) | 75 | 107 | 256 x 256 | 512 x 512 |
 | Spinosaurus | 433 | 81 | 179 | 512 x 1024 | 1024 x 2048 |
+| Tyrannosaurus | 366 | 125 | 253 | 512 x 1024 | 1024 x 2048 |
 | Triceratops | 257, and 28 more for the horns | 104 | 200 | 512 x 1024 | 1024 x 2048 |
 | Parasaurolophus | 229 (shown at scale 0.7) | 72 | 136 | 512 x 512 | 1024 x 1024 |
 | Ankylosaurus | 243 | 98 | 336 | 512 x 1024 | 1024 x 2048 |
@@ -192,6 +194,7 @@ Side, front, top, three quarters from front and back, close-ups of head, arms an
 - One strong accent carries the animal: red feathers, orange sail.
 - **Red bands on the body look like wounds.** They did on the Ankylosaurus, so his bands are dark brown and only head and tail are red.
 - **The game lights whatever points up twice as much as flanks, and Blockbench does not show that.** Where a cube sticks out of the next one by less than about 3 pixels, its edge becomes a bright line. `draw_tex(..., light="game")` in `preview_tex.py` has exactly the light of the game, so look at every finished skin with it. `darken_steps` in `paint_parasaurolophus.py` gives those edges darker shades: half as light as the flank next to them. The Stegosaurus and the Allosaurus looked fine in our pictures and had a grid of lines all over in the game.
+  - Its two lamps stand in the north and in the south. Whoever looks to the east has bright flanks and a dark front. If you darken edges that look forward as much as it takes for somebody who looks to the south, they are black lines all over him as soon as he turns. So darken those only a little, and look at him turned by 0, 45 and 90 degrees (`game_light` in `paint_tyrannosaurus.py`).
 - Feathers and sails need big shapes. Too many fine lines look like fur.
 - **No small rings, rosettes, thin zigzags or lone dark squares.** At this size they look like letters or like missing pixels.
 - **Fur is long locks,** each in one flat tone and running over all boxes, neighbours one step apart, with a few dark gap lines as long as a lock. Many small dashes look like tree bark, short equal lines like cuts. The mammoth took three rounds (`examples/mam_painted_rounds.png`).
@@ -280,7 +283,7 @@ Names, lengths and key moments are fixed, because all species share the code. Th
 - A model of its own with bones named like the dinosaur's. Straps go around the body, follow its steps and never float.
 - **One clear idea per animal, rich in detail:** several materials, woven patterns, worn edges. The owner on the first platform of the Brachiosaurus: it "lacks details". Compare with `examples/pachy_saddle_close.png` (a boxing ring), `examples/quetz_saddle_close.png` (the feathered serpent) and `examples/doedi_saddle_close.png` (a miner's pack).
 - Its own character: the Spinosaurus has rope, shells, a bone handle and a river-blue blanket.
-- **Never repeat a theme.** Taken so far: war (Triceratops), mining (Ankylosaurus), travel (Parasaurolophus, Argentavis), cave riding (Chimerarachne), hunting (Allosaurus), archery (Stegosaurus), poison brewing (Pulmonoscorpius), a thief's basket (Compsognathus), mountain climbing (Smilodon, `examples/smilo_saddle_close.png`), a lumberjack's bench for two (mammoth), a swamp fisher's seat with a lantern (Deinosuchus), a royal caparison with silver bells (Megaloceros), a travelling camp for four (Brachiosaurus), the feathered serpent he is named after, with a sun disc (Quetzalcoatlus), a boxing ring (Pachycephalosaurus) and a miner's pack with a lantern (Doedicurus). The Doedicurus carries the pack of a small miner on purpose, as the little one beside the Ankylosaurus.
+- **Never repeat a theme.** Taken so far: war (Triceratops), mining (Ankylosaurus), travel (Parasaurolophus, Argentavis), cave riding (Chimerarachne), hunting (Allosaurus), archery (Stegosaurus), poison brewing (Pulmonoscorpius), a thief's basket (Compsognathus), mountain climbing (Smilodon, `examples/smilo_saddle_close.png`), a lumberjack's bench for two (mammoth), a swamp fisher's seat with a lantern (Deinosuchus), a royal caparison with silver bells (Megaloceros), a travelling camp for four (Brachiosaurus), the feathered serpent he is named after, with a sun disc (Quetzalcoatlus), a boxing ring (Pachycephalosaurus), a cowboy's (Tyrannosaurus) and a miner's pack with a lantern (Doedicurus). The Doedicurus carries the pack of a small miner on purpose, as the little one beside the Ankylosaurus.
 - A sloping back needs a wedge under a level seat. If there is hair that can be shorn, test the saddle with and without it.
 - It must stand out on light and dark coats. Its item icon shows the same colors.
 - **Let the shape come from what he does.** The Triceratops charges, so he has a war saddle: a high backrest, horns to hold on to, footrests, shields and a roll of hay.
