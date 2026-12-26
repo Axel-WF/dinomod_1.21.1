@@ -85,8 +85,8 @@ public final class SkeletonStandScreen extends AbstractContainerScreen<SkeletonS
     protected void init() {
         super.init();
         buttons.clear();
-        add(RIGHT - BUTTON, LOOKS_Y, "embalmed", SkeletonStandMenu.EMBALMED_BUTTON, () -> exhibit() != null, menu::isEmbalmed);
-        add(RIGHT - 2 * BUTTON - 2, LOOKS_Y, "skeleton", SkeletonStandMenu.SKELETON_BUTTON, () -> exhibit() != null && exhibit().species().hasSkeleton(), () -> !menu.isEmbalmed());
+        buttons.add(addRenderableWidget(new EmbalmedButton(leftPos + RIGHT - BUTTON, topPos + LOOKS_Y)));
+        add(RIGHT - 2 * BUTTON - 2, LOOKS_Y, "skeleton", SkeletonStandMenu.SKELETON_BUTTON, () -> exhibit() != null && exhibit().canBe(false), () -> !menu.isEmbalmed());
         buttons.add(addRenderableWidget(new PlaceButton(leftPos + RIGHT - 3 * BUTTON - 4, topPos + LOOKS_Y)));
         add(COLUMN, POSE_Y, "pose_back", SkeletonStandMenu.POSE_BACK_BUTTON, this::hasPoses, () -> false);
         add(RIGHT - BUTTON, POSE_Y, "pose_forward", SkeletonStandMenu.POSE_FORWARD_BUTTON, this::hasPoses, () -> false);
@@ -162,7 +162,7 @@ public final class SkeletonStandScreen extends AbstractContainerScreen<SkeletonS
         shown = now;
         Exhibit exhibit = exhibit();
         // The slot and the settings arrive one after the other, so for a moment they may not fit together.
-        figure = exhibit == null || !now.pose().suits(exhibit) || !now.embalmed() && !exhibit.species().hasSkeleton() ? null
+        figure = exhibit == null || !now.pose().suits(exhibit) || !exhibit.canBe(now.embalmed()) ? null
             : StandFigure.of(exhibit, now.embalmed(), now.pose(), now.turn(), now.behind(), now.hanging(), minecraft.level);
         seen = figure == null ? null : figure.bounds(new Matrix4f().rotation(VIEW));
     }
@@ -207,10 +207,15 @@ public final class SkeletonStandScreen extends AbstractContainerScreen<SkeletonS
         }
 
         void show(String name) {
-            if (!name.equals(icon)) {
-                icon = name;
-                setMessage(Component.translatable("stand.dinomod.button." + name));
-                setTooltip(Tooltip.create(getMessage()));
+            icon = name;
+            explain(name);
+        }
+
+        void explain(String text) {
+            Component message = Component.translatable("stand.dinomod.button." + text);
+            if (!message.equals(getMessage())) {
+                setMessage(message);
+                setTooltip(Tooltip.create(message));
             }
         }
 
@@ -246,6 +251,19 @@ public final class SkeletonStandScreen extends AbstractContainerScreen<SkeletonS
         @Override
         protected void updateWidgetNarration(NarrationElementOutput narration) {
             defaultButtonNarrationText(narration);
+        }
+    }
+
+    /** Says why it does not work for a fossil. */
+    private final class EmbalmedButton extends IconButton {
+        private EmbalmedButton(int x, int y) {
+            super(x, y, "embalmed", SkeletonStandMenu.EMBALMED_BUTTON, () -> exhibit() != null && exhibit().canBe(true), menu::isEmbalmed);
+        }
+
+        @Override
+        void update() {
+            super.update();
+            explain(exhibit() != null && exhibit().fossil() ? "embalmed.fossil" : "embalmed");
         }
     }
 

@@ -22,9 +22,9 @@ import org.jetbrains.annotations.Nullable;
  * <p>Vanilla can tell the height of a place, but it copies the whole formula of the terrain for each question. Here that would take 100 ms, so
  * this one asks the formula itself, and only at the corners of the cells in which vanilla computes the terrain. There the result is the same.
  */
-final class NestLand {
+public final class NestLand {
     /** How far a nest may be from its chunk. Vanilla only builds structures 8 chunks around where they start. */
-    private static final int FARTHEST = 96;
+    public static final int FARTHEST = 96;
     private static final int SIDES = 8;
     /** What there is around a nest that also has to be flat, in blocks. */
     private static final double MARGIN = 3.0;
@@ -50,7 +50,7 @@ final class NestLand {
     private final int cellHeight;
     private int lastCell;
 
-    NestLand(Structure.GenerationContext context) {
+    public NestLand(Structure.GenerationContext context) {
         this.context = context;
         this.middle = context.chunkPos().getMiddleBlockPosition(0);
         this.density = context.chunkGenerator() instanceof NoiseBasedChunkGenerator ? context.randomState().router().finalDensity() : null;
@@ -58,7 +58,7 @@ final class NestLand {
         this.lastCell = Math.floorDiv(seaLevel(), cellHeight);
     }
 
-    int seaLevel() {
+    public int seaLevel() {
         return context.chunkGenerator().getSeaLevel();
     }
 
@@ -76,7 +76,7 @@ final class NestLand {
         return Math.abs(place.getX() - middle.getX()) <= FARTHEST && Math.abs(place.getZ() - middle.getZ()) <= FARTHEST;
     }
 
-    Holder<Biome> biome(BlockPos place) {
+    public Holder<Biome> biome(BlockPos place) {
         return context.biomeSource().getNoiseBiome(QuartPos.fromBlock(place.getX()), QuartPos.fromBlock(place.getY()), QuartPos.fromBlock(place.getZ()), context.randomState().sampler());
     }
 
@@ -85,7 +85,7 @@ final class NestLand {
     }
 
     /** Right above the ground, also under water, at the next corner of a cell. */
-    BlockPos ground(int x, int z) {
+    public BlockPos ground(int x, int z) {
         BlockPos corner = snap(x, 0, z);
         return corner.atY(grounds.computeIfAbsent(ChunkPos.asLong(corner.getX(), corner.getZ()), place -> density == null ? exactGround(corner) : surface(density, corner.getX(), corner.getZ())));
     }
@@ -131,7 +131,7 @@ final class NestLand {
     }
 
     /** Asks vanilla whether there is water up to the height of the sea. As slow as the exact height. */
-    boolean hasWater(int x, int z) {
+    public boolean hasWater(int x, int z) {
         BlockPos place = snap(x, seaLevel() - 1, z);
         return column(place).getBlock(place.getY()).getFluidState().is(FluidTags.WATER);
     }
@@ -141,17 +141,17 @@ final class NestLand {
     }
 
     /** Asks vanilla for the exact height. Null if this is not the place it seemed to be. */
-    @Nullable BlockPos verify(BlockPos place) {
+    public @Nullable BlockPos verify(BlockPos place) {
         int height = density == null ? place.getY() : exactGround(place);
         return Math.abs(height - place.getY()) <= ERROR ? place.atY(height) : null;
     }
 
-    BlockPos ground(BlockPos place) {
+    public BlockPos ground(BlockPos place) {
         return ground(place.getX(), place.getZ());
     }
 
     /** Whether the ground is lower than the sea. Usually that means water, but now and then such places stay dry, see {@link #hasWater}. */
-    boolean isWater(int x, int z) {
+    public boolean isWater(int x, int z) {
         return ground(x, z).getY() < seaLevel();
     }
 

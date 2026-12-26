@@ -1,0 +1,65 @@
+{
+  "type": "minecraft:archaeology",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_megalodon",
+          "weight": 85
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_leptolepis",
+          "weight": 85
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_walliserops",
+          "weight": 85
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_dactylioceras",
+          "weight": 85
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_passaloteuthis",
+          "weight": 85
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_anomalocaris",
+          "weight": 85
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_opabinia",
+          "weight": 85
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_stethacanthus",
+          "weight": 85
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_macropoma",
+          "weight": 85
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_keichousaurus",
+          "weight": 85
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "dinomod:archaeology/fossil",
+          "weight": 150
+        }
+      ]
+    }
+  ]
+}

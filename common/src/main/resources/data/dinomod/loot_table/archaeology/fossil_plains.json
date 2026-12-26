@@ -1,0 +1,70 @@
+{
+  "type": "minecraft:archaeology",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_triceratops",
+          "weight": 85
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_stegosaurus",
+          "weight": 85
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_parasaurolophus",
+          "weight": 85
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_brachiosaurus",
+          "weight": 85
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_tyrannosaurus",
+          "weight": 85
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_doedicurus",
+          "weight": 85
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_aurochs",
+          "weight": 85
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_dodo",
+          "weight": 85
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_ceratogaulus",
+          "weight": 85
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_kalligramma",
+          "weight": 85
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_titanomyrma",
+          "weight": 85
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "dinomod:archaeology/fossil",
+          "weight": 165
+        }
+      ]
+    }
+  ]
+}

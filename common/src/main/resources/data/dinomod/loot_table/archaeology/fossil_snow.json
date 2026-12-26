@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:archaeology",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_mammoth",
+          "weight": 85
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_smilodon",
+          "weight": 85
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_megaloceros",
+          "weight": 85
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "dinomod:archaeology/fossil",
+          "weight": 45
+        }
+      ]
+    }
+  ]
+}

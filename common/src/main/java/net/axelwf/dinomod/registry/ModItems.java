@@ -10,6 +10,7 @@ import net.axelwf.dinomod.item.DinosaurSaddleItem;
 import net.axelwf.dinomod.item.FoodEggItem;
 import net.axelwf.dinomod.item.TranquilizerArrowItem;
 import net.axelwf.dinomod.remains.RemainsItem;
+import net.axelwf.dinomod.fossil.FossilItem;
 import net.axelwf.dinomod.zoo.HintItem;
 import net.axelwf.dinomod.zoo.StackingItem;
 import net.axelwf.dinomod.zoo.SteelGateBlock;
@@ -161,6 +162,10 @@ public final class ModItems {
 
     public static final RegistrySupplier<Item> SKELETON_STAND = ITEMS.register(
         "skeleton_stand", () -> new HintItem(ModBlocks.SKELETON_STAND.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    static {
+        ModEntityTypes.dinosaurs().forEach(type -> ITEMS.register("fossil_" + type.getId().getPath(), () -> new FossilItem(type, new Item.Properties().arch$tab(ModCreativeTabs.MAIN))));
+    }
 
     public static final RegistrySupplier<Item> CLEAR_GLASS_PANE = ITEMS.register(
         "clear_glass_pane", () -> new BlockItem(ModBlocks.CLEAR_GLASS_PANE.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));

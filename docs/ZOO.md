@@ -1,6 +1,6 @@
 # Zoo
 
-**Status:** the [fence](#fence), the [paddock station](#paddock-station) and the [skeleton stand](#skeleton-stand) are built. Everything else is planned with the owner.
+**Status:** the [fence](#fence), the [paddock station](#paddock-station), the [skeleton stand](#skeleton-stand) and the [fossils](#fossils) are built. Everything else is planned with the owner.
 
 Pens, glass cases, aquariums and a museum: a place to show what a player has raised, alive or not.
 
@@ -97,14 +97,14 @@ The station says when a pen is too small for somebody: its ground has to be as b
 
 Built, in the package `zoo`. How players use it is in the [README](../README.md#skeleton-stands).
 
-- **One slot** for [remains](PROGRESSION.md#remains-and-cloning) of any species, later also for a [fossil](#fossils). It keeps the item as it is, so whoever wants to clone the dinosaur later can take it out again.
+- **One slot** for [remains](PROGRESSION.md#remains-and-cloning) of any species, or a [fossil](#fossils). It keeps the item as it is, so whoever wants to clone the dinosaur later can take it out again.
 - **The stand is one block and very low:** a plate 2 pixels high with a small brass sign. Whoever wants a pedestal builds one below.
 - **On the plate or behind it.** Below a giant nobody finds the sign, so whoever is longer or wider than 2 blocks stands behind the plate when it is put in: on the ground, centered, with its nearest point half a block behind the plate. The player can change that. What hangs is always centered.
 - **Always in its real size.**
 
 ### How it works
 
-- **`Exhibit.from` is the only place that knows which items fit.** A fossil gets its line there: an adult male in the usual colors. Because a fossil knows nothing about colors, `SkeletonStandBlockEntity.setEmbalmed` has to refuse it.
+- **`Exhibit.from` is the only place that knows which items fit.** A fossil is an adult male in the usual colors. Nobody knows how it looked, so `Exhibit.canBe` says that it is never embalmed.
 - **`Remains` have an age** (`grown`). Those from before that count as adults.
 - **`StandPose`** picks one moment from the animations of a species: the longest stride for walking and running, the loudest moment of a roar, right before an attack hits. A species only has the poses it has animations for.
 - **`StandFigure` works out everything once** and is thrown away when something changes: the pose, the size, the wires, and for a skeleton every corner of the model (`FigureMesh`). Drawing it is only moving those corners.
@@ -150,30 +150,38 @@ From its wiki, [fossils](https://wiki.cobblemon.com/index.php/Fossil) and [dig s
 
 | Land | Looks like | Blocks | Fossils |
 |---|---|---|---|
-| Deserts, badlands, beaches | Ribs in the sand | Sand | Allosaurus, Ankylosaurus, Pulmonoscorpius, Priosphenodon, Lystrosaurus, Proganochelys |
-| Plains, savannas | A hollow in the grass | Gravel | Triceratops, Stegosaurus, Parasaurolophus, Brachiosaurus, Tyrannosaurus, Doedicurus, Aurochs, Dodo, Ceratogaulus, Kalligramma, Titanomyrma |
-| Forests, taigas | Under the roots of a fallen tree | Gravel | Utahraptor, Compsognathus, Stegosaurus, Allosaurus, Tyrannosaurus, Pachycephalosaurus, Leptictidium, Ailuravus, Confuciusornis, Deinogalerix, Anurognathus, Protoluciola |
-| Swamps, jungles, rivers | A washed out bank | Gravel | Spinosaurus, Deinosuchus, Parasaurolophus, Quetzalcoatlus, Geiseltaliellus, Diplocaulus, Beelzebufo, Arthropleura, Meganeura, Cephalaspis, Eurypterus |
-| Snow lands | Bones in the ice | Gravel | Mammoth, Smilodon, Megaloceros |
-| Mountains, stony shores | A crack in the rock | Gravel | Pteranodon, Argentavis, Ankylosaurus, Myotragus, Nuralagus |
-| Oceans | A giant jaw on the sea floor | Gravel, sand in warm seas | Megalodon, Leptolepis, Walliserops, Dactylioceras, Passaloteuthis, Anomalocaris, Opabinia, Stethacanthus, Macropoma, Keichousaurus |
-| Caves | A dry corner | Gravel | Chimerarachne, Pulmonoscorpius |
+| Deserts, badlands, beaches | A rib cage in the sand | Sand | Allosaurus, Ankylosaurus, Pulmonoscorpius, Priosphenodon, Lystrosaurus, Proganochelys |
+| Plains, savannas | A horned skull in a hollow | Gravel | Triceratops, Stegosaurus, Parasaurolophus, Brachiosaurus, Tyrannosaurus, Doedicurus, Aurochs, Dodo, Ceratogaulus, Kalligramma, Titanomyrma |
+| Forests, taigas | Ribs under the roots of a fallen tree | Gravel | Utahraptor, Compsognathus, Stegosaurus, Allosaurus, Tyrannosaurus, Pachycephalosaurus, Leptictidium, Ailuravus, Confuciusornis, Deinogalerix, Anurognathus, Protoluciola |
+| Swamps, jungles, rivers | Ribs in a washed out bank | Gravel | Spinosaurus, Deinosuchus, Parasaurolophus, Quetzalcoatlus, Geiseltaliellus, Diplocaulus, Beelzebufo, Arthropleura, Meganeura, Cephalaspis, Eurypterus |
+| Snow lands | A mammoth in the ice, one tusk broken | Gravel | Mammoth, Smilodon, Megaloceros |
+| Mountains, stony shores | A spine or a wing over a crack in the rock | Gravel | Pteranodon, Argentavis, Ankylosaurus, Myotragus, Nuralagus |
+| Oceans | A giant jaw with teeth | Gravel, sand in warm seas | Megalodon, Leptolepis, Walliserops, Dactylioceras, Passaloteuthis, Anomalocaris, Opabinia, Stethacanthus, Macropoma, Keichousaurus |
+| Caves | A small skull with amber and webs | Gravel | Chimerarachne, Pulmonoscorpius |
 | Bone desert | The giant skeletons that are there already | Sand | **All of them** |
 
 ### How often
 
-- About one site every 450 blocks, as rare as [nests](SPAWNING.md#in-the-world).
+- The next site is about 480 blocks away, in caves about 670. That is as rare as [nests](SPAWNING.md#in-the-world).
 - **The bone desert has no sites of its own.** Its giant skeletons stand about 110 blocks apart, each with up to 6 blocks of suspicious sand (`SkeletonFeature`). With a chance of 1 in 10 per block, about every third skeleton has a fossil. That is roughly 7 times as many as elsewhere.
 - **New sites only appear in new land,** not where somebody has already been. The skeletons in the bone desert work at once, also those that stand there already, as long as nobody has brushed their sand.
 
-### How to build it
+### How it works
 
-- **A structure like the nests**, not a feature. Then a biome tag is enough to have it in all biomes, also in vanilla's world types and in those of other mods, and `/locate` finds it. For the bone desert, `archaeology/skeleton.json` is all that changes.
-- Not on top of a nest: `NestStructure.isNear`.
-- The blocks are vanilla's, as in `SkeletonFeature`.
-- Suspicious sand and gravel fall and break when nothing is below them, and what is inside is lost. So the site always puts something solid under them.
-- One loot table for each land, plus one for the block with the fossil that is always there. Data packs can change them.
-- **The game rolls the loot when somebody starts brushing.** So a new species only joins the tables when its skeleton is finished, and sites that exist already have it from then on.
+Built, in the package `fossil`. How players find them is in the [README](../README.md#fossils).
+
+- **`world/dig_sites.py` in the tools folder writes all the data:** the structures with their biome tags, the loot tables and the models of the items. It takes everybody who has a skeleton. In which land a species is common is one word in `LANDS`.
+- **A structure like the nests** (`DigSiteStructure`), one file for each `DigLand`. It looks for its place with `NestSpot`. Biome tags decide where, also those that other mods use. A biome that fits two lands belongs to the first one in `DigLand`.
+- **Not next to a nest:** a site keeps away from every point of the grid of the nests, because nobody knows yet whether there will be one. Giant trees, volcanoes, pools and skeletons keep away from both (`Landmark.isNear`).
+- **`DigPlan` works out everything from the place alone**, because the game builds a site chunk by chunk. The bones follow the slope, and each column of the ground is dug or filled from where it was. The edges are noise, so nothing is a circle or a box.
+- **`DigLand` says what each one looks like:** its bones, how deep it goes, what the ground turns into, and where there may be something to brush.
+- **One clear thing per site**, which one recognizes at once, and at least two versions of it, mirrored and tilted by chance. Bones are curves (`DigPlan.bend`). Every step in them is a stair of smooth quartz, because that has the color of bone blocks, and their round ends then only show where a bone really ends. Walls have no such color.
+- **`dig_preview/preview.py` in the tools folder draws them without a game** in about a minute, on flat or sloping ground. Try a new shape there first.
+- Suspicious sand and gravel fall and break when nothing is below them, and what is inside is lost. So a site always puts something solid under them.
+- One loot table for each land (`archaeology/fossil_<land>`) for the block that always has a fossil, `archaeology/dig_site` for the others, and `archaeology/fossil` with all species. Data packs can change them.
+- **The game rolls the loot when somebody starts brushing.** So sites that exist already have a new species from the moment it joins the tables.
+- **The fossils have no list either:** `ModItems` makes one for each species in `ModEntityTypes.dinosaurs()`.
+- `HitTest_fossils.java` tests them, `HitTest_fossils_old.java` an old world, and `ClientShow_fossils.java` makes pictures.
 
 ## Later
 
@@ -189,6 +197,6 @@ From its wiki, [fossils](https://wiki.cobblemon.com/index.php/Fossil) and [dig s
 2. Paddock station with the four problems above, and the trough. **Done**
 3. Skeleton stand with the embalmed look, for all species at once. **Done**
 4. Skeletons. **Done**
-5. Fossils and dig sites
+5. Fossils and dig sites. **Done**
 6. Aquarium glass and a tank for the Megalodon
 7. Aviary and visitors

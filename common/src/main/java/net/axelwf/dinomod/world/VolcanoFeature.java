@@ -1,6 +1,5 @@
 package net.axelwf.dinomod.world;
 
-import net.axelwf.dinomod.nest.NestStructure;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -47,7 +46,7 @@ public final class VolcanoFeature extends Feature<NoneFeatureConfiguration> {
             low = Math.min(low, ground);
             high = Math.max(high, ground);
         }
-        if (high - low > UNEVEN || !level.getFluidState(origin).isEmpty() || NestStructure.isNear(level, origin, radius + NEST_ROOM)) {
+        if (high - low > UNEVEN || !level.getFluidState(origin).isEmpty() || Landmark.isNear(level, origin, radius + NEST_ROOM)) {
             return false;
         }
         int rim = low + height;

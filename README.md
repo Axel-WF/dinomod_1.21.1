@@ -358,7 +358,7 @@ For pens like in Jurassic Park. The rest of the zoo is planned in [docs/ZOO.md](
 
 ## Skeleton stands
 
-For a museum with everybody who died. A stand shows the [remains](#remains) of any dinosaur in its real size, and gives them back unharmed whenever you want.
+For a museum. A stand shows the [remains](#remains) of any dinosaur, or a [fossil](#fossils), in its real size, and gives them back unharmed whenever you want.
 
 - **Skeleton Stand** (3 stone, 2 iron ingots, 1 copper ingot): a flat plate with a brass sign, on the ground or at a ceiling. Use it with the remains, or right-click it and put them into the slot.
 - **Two looks:** its skeleton, or embalmed, exactly as it was alive, with its colors and mutations. Young ones stay small, and males and females look different. A Megalodon leaves only his jaws, and insects, crabs and trilobites an empty shell.
@@ -369,6 +369,17 @@ For a museum with everybody who died. A stand shows the [remains](#remains) of a
 - **The sign** says name, species, sex and age.
 - Explosions, fire and pistons do nothing to a stand, and hoppers take nothing out of it. If you break it, it drops the remains.
 - A Tyrannosaurus is 23 blocks long and 11 high, so plan a big hall. For a pedestal build one below the stand.
+
+## Fossils
+
+Every species has a fossil, 54 in all. They are only there to collect and to show on a [skeleton stand](#skeleton-stands): a fossil never brings an animal back. The stand shows the skeleton of an adult male. It cannot be embalmed, because nobody knows how it looked.
+
+- **Look for bones that stick out of the ground.** Each kind of land has its own dig site: a rib cage in the desert, a horned skull in the plains, ribs under a fallen tree or in the bank of a river, a mammoth in the ice, a spine or a wing over a crack in the mountains, a giant jaw on the sea floor, and a small skull with amber in caves.
+- **Brush the suspicious sand or gravel there**, 4 to 6 blocks. One of them always has a fossil, the others give bones, flint, clay, coal and seldom an emerald. Whoever breaks a block destroys what is inside.
+- Mostly it is a species that lives in such a land, now and then any other one.
+- **In the bone desert** one block in ten at the giant skeletons has a fossil, of any species.
+- The next site is about 480 blocks away. With cheats, `/locate structure dinomod:dig_site_desert` finds one, or `plains`, `forest`, `wet`, `snow`, `mountain`, `sea` and `cave`.
+- Sites only appear in land that nobody has been to yet.
 
 ## Breeding
 

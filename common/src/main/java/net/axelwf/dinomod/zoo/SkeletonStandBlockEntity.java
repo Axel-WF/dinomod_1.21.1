@@ -91,7 +91,7 @@ public final class SkeletonStandBlockEntity extends BlockEntity implements MenuP
         item = stack;
         Exhibit exhibit = Exhibit.from(stack);
         if (exhibit != null) {
-            embalmed |= !exhibit.species().hasSkeleton();
+            embalmed = exhibit.canBe(embalmed) == embalmed;
             if (isHanging() || !pose.suits(exhibit)) {
                 pose = StandPose.usual(exhibit, isHanging());
             }
@@ -103,7 +103,7 @@ public final class SkeletonStandBlockEntity extends BlockEntity implements MenuP
     /** False if that is not possible with what is on it. */
     boolean setEmbalmed(boolean embalmed) {
         Exhibit exhibit = Exhibit.from(item);
-        if (exhibit == null || !embalmed && !exhibit.species().hasSkeleton()) {
+        if (exhibit == null || !exhibit.canBe(embalmed)) {
             return false;
         }
         this.embalmed = embalmed;
@@ -179,7 +179,7 @@ public final class SkeletonStandBlockEntity extends BlockEntity implements MenuP
         Exhibit exhibit = Exhibit.from(item);
         // Commands can write anything, and an update can take a pose or a skeleton away.
         if (exhibit != null) {
-            embalmed |= !exhibit.species().hasSkeleton();
+            embalmed = exhibit.canBe(embalmed) == embalmed;
             pose = pose.suits(exhibit) ? pose : StandPose.usual(exhibit, false);
         }
         figure = null;

@@ -5,6 +5,8 @@ import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.entity.DinosaurSpecies;
 import net.axelwf.dinomod.registry.ModBlocks;
 import net.axelwf.dinomod.registry.ModStructures;
+import net.axelwf.dinomod.world.ChunkPart;
+import net.axelwf.dinomod.world.Landmark;
 import net.axelwf.dinomod.world.SkeletonFeature;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -13,7 +15,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
@@ -26,7 +27,6 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
@@ -35,7 +35,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
  * A wild nest and what is around it. The game builds it chunk by chunk, each on its own and in any order. So every random number comes from the
  * place of the nest, never from what is already there, and the height of the ground is only asked for in the chunk that is being built.
  */
-public final class NestPiece extends StructurePiece {
+public final class NestPiece extends StructurePiece implements Landmark {
     /** How far everything around it goes, in blocks. */
     private static final int REACH = 16;
     private static final int DEPTH = 24;
@@ -49,8 +49,6 @@ public final class NestPiece extends StructurePiece {
     private static final double BARREN = 3.0;
     /** Nothing grows next to the nest. */
     private static final int CLEARED = 6;
-    /** How far trees go up from the ground that other chunks have already put into this one. */
-    private static final int TALLEST_TREE = 80;
     private static final float WEB_CHANCE = 0.12F;
     private static final double WEB_REACH = 7.0;
     private static final double TRUNK_RADIUS = 2.3;
@@ -102,6 +100,11 @@ public final class NestPiece extends StructurePiece {
     }
 
     @Override
+    public BlockPos middle() {
+        return nest;
+    }
+
+    @Override
     public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource chunkRandom, BoundingBox box, ChunkPos chunk, BlockPos pivot) {
         DinosaurSpecies known = Objects.requireNonNull(DinosaurSpecies.of(species));
         EggTraits.Size size = Objects.requireNonNull(known.eggs()).size();
@@ -112,6 +115,7 @@ public final class NestPiece extends StructurePiece {
     private final class Site {
         private final WorldGenLevel level;
         private final BoundingBox box;
+        private final ChunkPart part;
         private final RandomSource random;
         private final double flat;
         /** The highest block of the ground below the nest. */
@@ -120,6 +124,7 @@ public final class NestPiece extends StructurePiece {
         private Site(WorldGenLevel level, BoundingBox box, RandomSource random, double flat) {
             this.level = level;
             this.box = box;
+            this.part = new ChunkPart(level, box);
             this.random = random;
             this.flat = flat;
         }
@@ -200,34 +205,13 @@ public final class NestPiece extends StructurePiece {
             return ground;
         }
 
-        /** The highest block here that is no plant. Trees of chunks next to this one may already reach into it. */
-        private int ground(int x, int z) {
-            BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z) - 1, z);
-            for (int down = 0; down < TALLEST_TREE; down++) {
-                BlockState state = level.getBlockState(pos);
-                if (state.blocksMotion() && !state.is(BlockTags.LOGS) && !state.is(BlockTags.LEAVES)) {
-                    break;
-                }
-                pos.move(Direction.DOWN);
-            }
-            return pos.getY();
-        }
-
         private static BlockState below(BlockState surface) {
             return surface.is(BlockTags.DIRT) && !surface.is(Blocks.MUD) ? Blocks.DIRT.defaultBlockState() : surface;
         }
 
         /** From 0 to 1, in patches of this many blocks. */
         private float noise(int x, int z, int kind, int size) {
-            int cornerX = Math.floorDiv(x, size);
-            int cornerZ = Math.floorDiv(z, size);
-            double alongX = Mth.smoothstep((double) Math.floorMod(x, size) / size);
-            double alongZ = Mth.smoothstep((double) Math.floorMod(z, size) / size);
-            return (float) Mth.lerp2(alongX, alongZ, corner(cornerX, cornerZ, kind), corner(cornerX + 1, cornerZ, kind), corner(cornerX, cornerZ + 1, kind), corner(cornerX + 1, cornerZ + 1, kind));
-        }
-
-        private float corner(int x, int z, int kind) {
-            return (Mth.getSeed(x, nest.getY() * 8 + kind, z) >>> 16 & 0xFFFF) / 65535.0F;
+            return ChunkPart.noise(x, z, nest.getY() * 8 + kind, size);
         }
 
         /** @param barren whether nothing may grow there later, so that the clearing stays one */
@@ -518,13 +502,15 @@ public final class NestPiece extends StructurePiece {
         }
 
         private static boolean isFree(BlockState state) {
-            return state.isAir() || state.canBeReplaced() && !state.getFluidState().is(FluidTags.WATER);
+            return ChunkPart.isFree(state);
+        }
+
+        private int ground(int x, int z) {
+            return part.ground(x, z);
         }
 
         private void put(BlockPos pos, BlockState state) {
-            if (box.isInside(pos)) {
-                level.setBlock(pos, state, Block.UPDATE_CLIENTS);
-            }
+            part.put(pos, state);
         }
     }
 }

@@ -1,0 +1,24 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:is_jungle",
+    "#minecraft:is_river",
+    "dinomod:swamp",
+    "dinomod:mangrove_swamp",
+    "minecraft:swamp",
+    "minecraft:mangrove_swamp",
+    "dinomod:floodplain",
+    {
+      "id": "#c:is_swamp",
+      "required": false
+    },
+    {
+      "id": "#c:is_jungle",
+      "required": false
+    },
+    {
+      "id": "#c:is_river",
+      "required": false
+    }
+  ]
+}

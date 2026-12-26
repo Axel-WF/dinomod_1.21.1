@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
-import net.axelwf.dinomod.nest.NestStructure;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
@@ -46,7 +45,7 @@ public final class PoolFeature extends Feature<PoolFeature.Config> {
         double turn = random.nextDouble() * Math.PI;
         double stretch = Math.sqrt(Mth.lerp(random.nextDouble(), 1.0, LONGEST));
         int reach = Math.min(Mth.ceil((radius * 1.26 + ring * config.rim.size()) * stretch), FARTHEST);
-        if (NestStructure.isNear(level, origin, reach + NEST_ROOM)) {
+        if (Landmark.isNear(level, origin, reach + NEST_ROOM)) {
             return false;
         }
         int low = Integer.MAX_VALUE;

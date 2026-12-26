@@ -46,6 +46,17 @@ For an adult. Trophies only drop when a player or his dinosaur made the kill.
 
 The [dodo](../README.md#dodos) gives 1 to 2 raw dodo and 1 to 3 feathers, and nothing before he is half grown. He has no trophy: his meat and his egg are already only his. What the other [small animals](../README.md#small-animals) give is in their table: vanilla's items where they fit, and no trophies.
 
+## Fossils
+
+They come from no animal, but from the ground: from [dig sites](../README.md#fossils) and from the giant skeletons in the bone desert. The tables are in `data/dinomod/loot_table/archaeology`, all written by `world/dig_sites.py` in the tools folder.
+
+| Table | For | Gives |
+|---|---|---|
+| `fossil_<land>` | One block of every site | A fossil: 85% of a species of that land, 15% of any |
+| `dig_site` | Its other blocks | Bones, flint, clay, coal, bone blocks, seldom an emerald |
+| `skeleton` | The bone desert | Bones, bone blocks, flint, gold nuggets, seldom an emerald, a skull or a sniffer egg, and 1 in 10 a fossil |
+| `fossil` | Used by the others | A fossil of any species |
+
 ## How it works
 
 - One loot table per species in `data/dinomod/loot_table/entities`. Data packs can change them.

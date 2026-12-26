@@ -1,0 +1,280 @@
+{
+  "type": "minecraft:archaeology",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_ailuravus",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_allosaurus",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_ankylosaurus",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_anomalocaris",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_anurognathus",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_argentavis",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_arthropleura",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_aurochs",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_beelzebufo",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_brachiosaurus",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_cephalaspis",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_ceratogaulus",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_chimerarachne",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_compsognathus",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_confuciusornis",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_dactylioceras",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_deinogalerix",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_deinosuchus",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_diplocaulus",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_dodo",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_doedicurus",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_eurypterus",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_geiseltaliellus",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_kalligramma",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_keichousaurus",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_leptictidium",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_leptolepis",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_lystrosaurus",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_macropoma",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_mammoth",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_megaloceros",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_megalodon",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_meganeura",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_myotragus",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_nuralagus",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_opabinia",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_pachycephalosaurus",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_parasaurolophus",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_passaloteuthis",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_priosphenodon",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_proganochelys",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_protoluciola",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_pteranodon",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_pulmonoscorpius",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_quetzalcoatlus",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_smilodon",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_spinosaurus",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_stegosaurus",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_stethacanthus",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_titanomyrma",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_triceratops",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_tyrannosaurus",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_utahraptor",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_walliserops",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

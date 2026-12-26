@@ -297,11 +297,11 @@ public final class ModEntityTypes {
         return SIMPLE_ANIMALS.get(animal.name());
     }
 
-    private static final List<Supplier<? extends EntityType<? extends DinosaurEntity>>> DINOSAURS = Stream.concat(
-        Stream.<Supplier<? extends EntityType<? extends DinosaurEntity>>>of(TYRANNOSAURUS, UTAHRAPTOR, PTERANODON, SPINOSAURUS, MEGALODON, TRICERATOPS, PARASAUROLOPHUS, ANKYLOSAURUS, STEGOSAURUS, ALLOSAURUS, ARGENTAVIS, CHIMERARACHNE, PULMONOSCORPIUS, COMPSOGNATHUS, SMILODON, MAMMOTH, MEGALOCEROS, DEINOSUCHUS, BRACHIOSAURUS, QUETZALCOATLUS, PACHYCEPHALOSAURUS, DOEDICURUS, DODO),
+    private static final List<RegistrySupplier<? extends EntityType<? extends DinosaurEntity>>> DINOSAURS = Stream.concat(
+        Stream.<RegistrySupplier<? extends EntityType<? extends DinosaurEntity>>>of(TYRANNOSAURUS, UTAHRAPTOR, PTERANODON, SPINOSAURUS, MEGALODON, TRICERATOPS, PARASAUROLOPHUS, ANKYLOSAURUS, STEGOSAURUS, ALLOSAURUS, ARGENTAVIS, CHIMERARACHNE, PULMONOSCORPIUS, COMPSOGNATHUS, SMILODON, MAMMOTH, MEGALOCEROS, DEINOSUCHUS, BRACHIOSAURUS, QUETZALCOATLUS, PACHYCEPHALOSAURUS, DOEDICURUS, DODO),
         SIMPLE_ANIMALS.values().stream()).toList();
 
-    public static List<Supplier<? extends EntityType<? extends DinosaurEntity>>> dinosaurs() {
+    public static List<RegistrySupplier<? extends EntityType<? extends DinosaurEntity>>> dinosaurs() {
         return DINOSAURS;
     }
 

@@ -21,6 +21,7 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 | Eggs and incubating | `EggTraits` in `load`, with one of three sizes, or a `Gestation` if it lays none. Color region 2 is the belly and 3 the pattern, because the egg shows them | Triceratops |
 | Growing | growth minutes and the shape of its babies in `load`, see [BABY_GUIDE.md](BABY_GUIDE.md) | Utahraptor |
 | Skeleton for the museum stand | `<species>_skeleton` model and texture, see [MODEL_GUIDE.md](MODEL_GUIDE.md#skeleton) | all |
+| Fossil | its icon `textures/item/fossil_<species>.png`, and one word in `LANDS` of `world/dig_sites.py` in the tools folder. Run that once the skeleton is there | all |
 | Males and females | `Sexes.of(male, female)` as the last argument of `load`: scale, sizes of bones, what one of them does not have. Health and damage follow the scale. Colors of their own: `.hers(region, ...)` behind the palette, or `.his` if it lists those of females | Triceratops, Tyrannosaurus |
 | Young, breeding and mutations | `EggTraits` if it lays eggs. A mammal ends its `Mammal` with `new Gestation(minutes, twins)`: 30 minutes for a small one, 45 for a medium one, 60 for a giant. Others without eggs pass the `Gestation` to `load` instead of the eggs. Breeding, birth, colors, the inventory and the command then work by themselves | Utahraptor, Mammoth, Megalodon |
 | Taming: egg layer | 0 meals in `load`, so it only comes from eggs | Compsognathus |
@@ -175,6 +176,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 |---|---|
 | `HitTest_paddock.java` | `Pen` with holes, gates and glass, life in a pen, coming home, hunters at the fence, the trough with a hopper, one duty at a time, saving, a herd and an open park, how much of a small pen ten Aurochs use, the way through the gate, twenty holes, giants at the fence and on ordinary steps. `DINO_CASE` picks one, all of them take more than 5 minutes |
 | `HitTest_stand.java` | The skeleton stand with every species: putting in and taking out, old remains, breaking, explosions, pistons, hoppers, saving, every setting, hanging. `ClientShow_stand.java` shows all skeletons |
+| `HitTest_fossils.java` | Every fossil on the stand, what the loot tables give, how many dig sites there are and how far from nests, and three of each kind: what is in them, and brushing it. `ClientShow_fossils.java` shows all eight |
 | `HitTest_elbowroom.java` | How much of twelve species is in walls: in pens, turned step by step right next to a wall, and with a rider in front of a wall and in a gate |
 | `HitTest_cover.java` | `Cover` with 13 kinds of attackers in the open and behind stone, glass, zoo glass and leaves, `Searching` alone and in a pack, the gate from its posts |
 | `HitTest_hold.java` | `Pouncing` and `Holding`: every digit of 22 leaps, nothing by chance. Compare with a run from before the change |
