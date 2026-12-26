@@ -35,6 +35,8 @@ public final class Pouncing {
     /** Most degrees between where the body faces and where it leaps. */
     private static final float MAX_ANGLE = 30.0F;
     private static final double EYES_ABOVE_SEAT = 1.0;
+    /** A body this high, in blocks, whooshes as loud and deep as any. */
+    private static final double LOUD_HEIGHT = 2.1;
 
     private final DinosaurEntity dinosaur;
     /** Null for species that cannot do this. They have no animation for it either, so they never start. */
@@ -103,6 +105,12 @@ public final class Pouncing {
         preyPosition = null;
     }
 
+    /** The smaller the body, the quieter, higher and shorter. */
+    private void whoosh() {
+        double size = Math.min(dinosaur.getBbHeight() / LOUD_HEIGHT, 1.0);
+        dinosaur.playSound(SoundEvents.PHANTOM_SWOOP, (float) (1.5 * Math.pow(size, 1.5)), (float) Math.min(0.8 * Math.pow(size, -0.7), 2.0));
+    }
+
     private void tickLeap() {
         int tick = dinosaur.actionTicks();
         if (tick <= WINDUP_TICKS) {
@@ -118,7 +126,7 @@ public final class Pouncing {
         }
         if (!airborne && !dinosaur.onGround()) {
             airborne = true;
-            dinosaur.playSound(SoundEvents.PHANTOM_SWOOP, 1.5F, 0.8F);
+            whoosh();
         }
         if (airborne) {
             strike();
