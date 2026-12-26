@@ -84,15 +84,19 @@ public class DinosaurModel<T extends DinosaurEntity> extends HierarchicalModel<T
     public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         entity.poseForRender(pose, animations, partialTick, Mth.wrapDegrees(netHeadYaw) * Mth.DEG_TO_RAD, headPitch * Mth.DEG_TO_RAD);
         for (int i = 0; i < bones.size(); i++) {
-            ModelPart part = bones.get(i);
-            part.resetPose();
-            part.xRot += pose.xRot(i);
-            part.yRot += pose.yRot(i);
-            part.zRot += pose.zRot(i);
-            part.x += pose.x(i);
-            part.y -= pose.y(i);
-            part.z += pose.z(i);
-            part.xScale = part.yScale = part.zScale = pose.size(i);
+            pose(bones.get(i), pose, i);
         }
+    }
+
+    /** Moves one part to where its bone is in this pose. */
+    public static void pose(ModelPart part, Pose pose, int bone) {
+        part.resetPose();
+        part.xRot += pose.xRot(bone);
+        part.yRot += pose.yRot(bone);
+        part.zRot += pose.zRot(bone);
+        part.x += pose.x(bone);
+        part.y -= pose.y(bone);
+        part.z += pose.z(bone);
+        part.xScale = part.yScale = part.zScale = pose.size(bone);
     }
 }

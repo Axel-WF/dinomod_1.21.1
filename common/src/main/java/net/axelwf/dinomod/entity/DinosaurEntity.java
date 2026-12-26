@@ -330,6 +330,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private int skipped;
     /** Where its body faced when it started its action, in degrees. */
     private float actionYaw;
+    /** Null for everybody who lives, see {@link #holdStill}. */
+    private @Nullable Pose still;
 
     protected DinosaurEntity(EntityType<? extends DinosaurEntity> type, Level level, DinosaurSpecies species) {
         super(type, level);
@@ -2756,8 +2758,23 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         playSound(SoundEvents.PLAYER_SPLASH_HIGH_SPEED, swim.volume() * SPLASH_LOUDNESS, swim.pitch());
     }
 
+    /** Turns a pose of its species into its own: as old as it is, and without what its sex does not have. */
+    public void shape(Pose pose, boolean grounded) {
+        adjust(pose, 1.0F);
+        proportions.apply(pose, grounded ? 1.0F : 0.0F);
+    }
+
+    /** From now on it is always drawn like this. Only for one that is not in the world and never ticks, see {@link net.axelwf.dinomod.zoo.SkeletonStandBlockEntity}. */
+    public void holdStill(Pose pose) {
+        still = pose;
+    }
+
     /** Fills {@code pose} for drawing, with the feet on the ground. */
     public void poseForRender(Pose pose, AnimationSet animations, float partialTick, float headYaw, float headPitch) {
+        if (still != null) {
+            pose.set(still);
+            return;
+        }
         animator.pose(pose, animations, idleAge(), partialTick, headYaw, nod(headPitch, partialTick));
         browsing.bend(pose, partialTick);
         elbowroom.apply(pose, partialTick);

@@ -303,10 +303,11 @@ A herd travels close around you and fights when you say so.
 
 ## Remains
 
-When a tame dinosaur dies, it leaves a small pile of bones that remembers its species, colors, sex and name. Keep it: a machine to bring it back as a baby is [planned](docs/PROGRESSION.md#remains-and-cloning).
+When a tame dinosaur dies, it leaves a small pile of bones that remembers its species, colors, sex, age and name. Keep it: a machine to bring it back as a baby is [planned](docs/PROGRESSION.md#remains-and-cloning).
 
 - Small ones leave it at once. Cut up the body of a big one to get it, or wait until it is gone. The chat says where it lies.
 - Sneak and right-click with empty hands picks it up. Right-click says who it was.
+- Show them on a [skeleton stand](#skeleton-stands).
 - It never disappears, and fire, lava and explosions do nothing to it. Only the void destroys it, and breaking the pile in creative mode.
 
 ## Fences and gates
@@ -336,6 +337,20 @@ For pens like in Jurassic Park. The rest of the zoo is planned in [docs/ZOO.md](
 - **Feeding Trough** (5 planks): put food in it by hand or with a hopper. Everybody in the pen eats from it when hungry. It may also be a part of the fence, so that you can fill it from outside. Without one, meat eaters starve in there.
 - **The board on the station** shows visitors who lives there, one after the other: name, species, sex, age and favorite food.
 - A dinosaur is in your herd, at an antenna or in a pen, never in two of them. Animals that never leave the water need a tank, which does not exist yet.
+
+## Skeleton stands
+
+For a museum with everybody who died. A stand shows the [remains](#remains) of any dinosaur in its real size, and gives them back unharmed whenever you want.
+
+- **Skeleton Stand** (3 stone, 2 iron ingots, 1 copper ingot): a flat plate with a brass sign, on the ground or at a ceiling. Use it with the remains, or right-click it and put them into the slot.
+- **Two looks:** its skeleton, or embalmed, exactly as it was alive, with its colors and mutations. Young ones stay small, and males and females look different. A Megalodon leaves only his jaws, and insects, crabs and trilobites an empty shell.
+- **Poses:** standing, walking, running, swimming, flying, roaring, attacking or sleeping. Everybody has those that it had alive.
+- **Turn it** in steps of 15 degrees, or by a quarter with shift.
+- **On the plate or behind it:** big ones stand on the ground behind the plate, so that visitors find the sign. Small ones stand on it. One button changes that.
+- **Hanging:** put the stand at the bottom of a block, and everybody who can fly hangs from it on wires. The others do not.
+- **The sign** says name, species, sex and age.
+- Explosions, fire and pistons do nothing to a stand, and hoppers take nothing out of it. If you break it, it drops the remains.
+- A Tyrannosaurus is 23 blocks long and 11 high, so plan a big hall. For a pedestal build one below the stand.
 
 ## Breeding
 

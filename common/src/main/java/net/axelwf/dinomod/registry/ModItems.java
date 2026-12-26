@@ -159,6 +159,9 @@ public final class ModItems {
     public static final RegistrySupplier<Item> FEEDING_TROUGH = ITEMS.register(
         "feeding_trough", () -> new HintItem(ModBlocks.FEEDING_TROUGH.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
+    public static final RegistrySupplier<Item> SKELETON_STAND = ITEMS.register(
+        "skeleton_stand", () -> new HintItem(ModBlocks.SKELETON_STAND.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
     public static final RegistrySupplier<Item> CLEAR_GLASS_PANE = ITEMS.register(
         "clear_glass_pane", () -> new BlockItem(ModBlocks.CLEAR_GLASS_PANE.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 

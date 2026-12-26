@@ -24,6 +24,8 @@ import net.axelwf.dinomod.zoo.FeedingTroughBlockEntity;
 import net.axelwf.dinomod.zoo.PaddockStationBlock;
 import net.axelwf.dinomod.zoo.PaddockStationBlockEntity;
 import net.axelwf.dinomod.zoo.PostLampBlock;
+import net.axelwf.dinomod.zoo.SkeletonStandBlock;
+import net.axelwf.dinomod.zoo.SkeletonStandBlockEntity;
 import net.axelwf.dinomod.zoo.SteelCableBlock;
 import net.axelwf.dinomod.zoo.SteelGateBlock;
 import net.axelwf.dinomod.zoo.SteelGateBlockEntity;
@@ -99,6 +101,10 @@ public final class ModBlocks {
     public static final RegistrySupplier<FeedingTroughBlock> FEEDING_TROUGH = BLOCKS.register("feeding_trough", () -> new FeedingTroughBlock(BlockBehaviour.Properties.of()
         .mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD).noOcclusion()));
 
+    /** Like {@link #REMAINS}, which may be on it. */
+    public static final RegistrySupplier<SkeletonStandBlock> SKELETON_STAND = BLOCKS.register("skeleton_stand", () -> new SkeletonStandBlock(BlockBehaviour.Properties.of()
+        .mapColor(MapColor.DEEPSLATE).strength(1.5F, 1200.0F).sound(SoundType.POLISHED_DEEPSLATE).noOcclusion().forceSolidOn().pushReaction(PushReaction.BLOCK)));
+
     /** One does not see where one block ends and the next one begins. */
     public static final RegistrySupplier<Block> CLEAR_GLASS = BLOCKS.register("clear_glass", () -> new TransparentBlock(glass()
         .isValidSpawn((state, level, pos, type) -> false).isRedstoneConductor((state, level, pos) -> false).isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)) {
@@ -127,6 +133,9 @@ public final class ModBlocks {
 
     public static final RegistrySupplier<BlockEntityType<FeedingTroughBlockEntity>> FEEDING_TROUGH_ENTITY = ENTITIES.register("feeding_trough",
         () -> BlockEntityType.Builder.of(FeedingTroughBlockEntity::new, FEEDING_TROUGH.get()).build(null));
+
+    public static final RegistrySupplier<BlockEntityType<SkeletonStandBlockEntity>> SKELETON_STAND_ENTITY = ENTITIES.register("skeleton_stand",
+        () -> BlockEntityType.Builder.of(SkeletonStandBlockEntity::new, SKELETON_STAND.get()).build(null));
 
     private ModBlocks() {
     }
