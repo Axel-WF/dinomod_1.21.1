@@ -51,6 +51,8 @@ public final class SteelGateRenderer implements BlockEntityRenderer<SteelGateBlo
             pose.translate(-0.5F, 0.0F, -0.5F);
         }
         Brush brush = new Brush(pose.last(), buffers.getBuffer(RenderType.solid()), steel, alongX ? ALONG_Z : ALONG_X, alongX ? ALONG_X : ALONG_Z);
+        // Turned like that, it begins in the south.
+        Direction.AxisDirection first = alongX ? Direction.AxisDirection.NEGATIVE : Direction.AxisDirection.POSITIVE;
         // Everything moves with the lower edge, in pieces of one block.
         for (float low = -gate.length(partialTick); low < DRUM; low++) {
             float high = Math.min(low + 1.0F, DRUM);
@@ -60,7 +62,11 @@ public final class SteelGateRenderer implements BlockEntityRenderer<SteelGateBlo
                 brush.box(left, low, 7.0F * PIXEL, left + 2.0F * PIXEL, high, 9.0F * PIXEL, brightness);
             }
             if (low + PIXEL < DRUM) {
-                brush.box(0.0F, low + PIXEL, 6.5F * PIXEL, 1.0F, Math.min(low + 3.0F * PIXEL, DRUM), 9.5F * PIXEL, brightness);
+                // It ends inside of a rail, or it would flicker on the outside of that, and meets the one of the next panel otherwise. So nobody sees its ends.
+                int below = -Math.min(Mth.floor(low + 2.0F * PIXEL), 0);
+                float left = gate.hasRail(below, first) ? PIXEL : 0.0F;
+                float right = gate.hasRail(below, first.opposite()) ? 1.0F - PIXEL : 1.0F;
+                brush.sides(left, low + PIXEL, 6.5F * PIXEL, right, Math.min(low + 3.0F * PIXEL, DRUM), 9.5F * PIXEL, brightness);
             }
         }
         pose.popPose();
@@ -91,10 +97,15 @@ public final class SteelGateRenderer implements BlockEntityRenderer<SteelGateBlo
      */
     private record Brush(PoseStack.Pose pose, VertexConsumer buffer, TextureAtlasSprite texture, float front, float end) {
         void box(float x0, float y0, float z0, float x1, float y1, float z1, int light) {
-            face(Direction.SOUTH, front, light, x0, x1, y0, y1, new float[][] {{x0, y0, z1}, {x1, y0, z1}, {x1, y1, z1}, {x0, y1, z1}});
-            face(Direction.NORTH, front, light, x0, x1, y0, y1, new float[][] {{x1, y0, z0}, {x0, y0, z0}, {x0, y1, z0}, {x1, y1, z0}});
+            sides(x0, y0, z0, x1, y1, z1, light);
             face(Direction.EAST, end, light, z0, z1, y0, y1, new float[][] {{x1, y0, z1}, {x1, y0, z0}, {x1, y1, z0}, {x1, y1, z1}});
             face(Direction.WEST, end, light, z0, z1, y0, y1, new float[][] {{x0, y0, z0}, {x0, y0, z1}, {x0, y1, z1}, {x0, y1, z0}});
+        }
+
+        /** A box without its ends. */
+        void sides(float x0, float y0, float z0, float x1, float y1, float z1, int light) {
+            face(Direction.SOUTH, front, light, x0, x1, y0, y1, new float[][] {{x0, y0, z1}, {x1, y0, z1}, {x1, y1, z1}, {x0, y1, z1}});
+            face(Direction.NORTH, front, light, x0, x1, y0, y1, new float[][] {{x1, y0, z0}, {x0, y0, z0}, {x0, y1, z0}, {x1, y1, z0}});
             face(Direction.UP, UP, light, x0, x1, z0, z1, new float[][] {{x0, y1, z1}, {x1, y1, z1}, {x1, y1, z0}, {x0, y1, z0}});
             face(Direction.DOWN, DOWN, light, x0, x1, z0, z1, new float[][] {{x0, y0, z0}, {x1, y0, z0}, {x1, y0, z1}, {x0, y0, z1}});
         }

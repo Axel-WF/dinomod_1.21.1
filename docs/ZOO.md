@@ -50,7 +50,7 @@ Built, in the package `zoo`. How players use it is in the [README](../README.md#
 - Using a post opens and closes the gate next to it, because of an open gate there is hardly anything left to click.
 - **A gate knows where it should end up** (`OPENS`), and each panel whether it is open now (`OPEN`). So redstone may change its mind while it moves. The rows go one after the other, and a row waits while somebody is below it, also only with his tail.
 - **Its bars are only for the eye** (`SteelGateBlockEntity`, `SteelGateRenderer`): they follow the panels that are closed, so nothing has to be sent.
-- Everything is painted and written by `build_zoo_fence.py` in the tools folder. `HitTest_zoo_fence.java` tests it, and `ClientShow_zoo.java` makes pictures.
+- Everything is painted and written by `build_zoo_fence.py` in the tools folder. `HitTest_zoo_fence.java` tests it, and `ClientShow_zoo.java` makes pictures. `check_model_planes.py` finds faces that lie in the same plane and would flicker, also with the bars of the gate, which it knows from the renderer.
 
 ## Aquarium glass
 

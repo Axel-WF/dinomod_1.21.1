@@ -33,6 +33,12 @@ public final class SteelGateBlockEntity extends BlockEntity {
         return getBlockState().getValue(SteelGateBlock.AXIS);
     }
 
+    /** Whether the panel this many rows below has a rail at that side. */
+    public boolean hasRail(int below, Direction.AxisDirection side) {
+        BlockState panel = level.getBlockState(worldPosition.below(below));
+        return SteelGateBlock.runsAlong(panel, axis()) && panel.getValue(side == Direction.AxisDirection.NEGATIVE ? SteelGateBlock.RAIL_BEFORE : SteelGateBlock.RAIL_AFTER);
+    }
+
     /** How far the bars hang down below this block, in blocks. For the client, once for each frame. */
     public float length(float partialTick) {
         double now = level.getGameTime() + partialTick;
