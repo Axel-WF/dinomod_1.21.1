@@ -469,6 +469,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** Something about the size of its bones has changed. */
     private void reshape() {
         proportions.set(grownShare(), dimorphism.shape(), dimorphism.sunken());
+        striking.reshape();
         if (dimorphism.isVisible()) {
             ownParts = parts.stream().filter(part -> boneSize(part.bone()) > 0.0F).toList();
             // The boxes follow in the next tick.
@@ -554,6 +555,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     public List<DinosaurPart> parts() {
         return ownParts;
+    }
+
+    /** Also those that its sex does not have, in the order of {@link HitboxRig#boxes}. */
+    List<DinosaurPart> allParts() {
+        return parts;
     }
 
     /** The part with this id, or null. */
@@ -2769,6 +2775,12 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             footPlanter.apply(pose, getScale(), partialTick);
         }
         tilt(pose, partialTick);
+    }
+
+    /** The pose it will have in one tick of an attack from a stand, for whoever has to know that before. */
+    void poseForAttack(Pose pose, DinosaurAction attack, int tick, float headPitch) {
+        animator.poseForAttack(pose, species.animations(), attack, tick, headPitch * Mth.DEG_TO_RAD);
+        proportions.apply(pose, 1.0F);
     }
 
     /** How far its neck has to bend to look there. The body itself may already point up or down. */

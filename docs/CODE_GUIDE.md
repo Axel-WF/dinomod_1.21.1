@@ -195,6 +195,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `HitTest_scorpion_desert.java` | Whether wild scorpions find places to appear and to hide. Needs `DINO_LEVEL=normal` |
 | `HitTest_places.java` | For the spawn rules outside caves: how many places around a player fit, and how many of those nobody sees. Needs `DINO_LEVEL=normal` |
 | `HitTest_newcomers.java` | Who comes by itself in swamps, deserts, plains, snowy plains and taigas. Needs `DINO_LEVEL=normal` |
+| `HitTest_rex_small.java` | How many bites of a Tyrannosaurus hit somebody small who does not move: Dodo, Compsognathus, Leptictidium, husk, higher and lower ground, with a Triceratops to compare. 25 tries each, also on old versions |
 | `HitTest_blows.java` | The blows of a ridden Deinosuchus: which one for which look, whom it hits |
 | `HitTest_commands.java` | The commands the owner gets to try, as a player, with their answers |
 | `HitTest_cost.java` | What 60 wild dinosaurs around one player cost per tick, and which of our methods the time goes to. Compare two sets of species within one run, the computer can be twice as slow half an hour later |
@@ -207,7 +208,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 - Blocks per tick are `(MOVEMENT_SPEED * modifier)² * 2.16`. Use `groundSpeed` and `speedModifierFor` instead of guessing.
 - **Seat:** the point where the rider sits, in pixels of the resting model, and which bone it moves with. The rider's position in the game ends up about 0.6 blocks lower than that. That is right.
 - **Hit regions** list bones, and every listed bone needs cubes of its own that are not flat, or the game stops while loading. Long ones are split into up to three boxes. The Triceratops has 57 boxes, so do not list every small part.
-- `HuntGoal.Reach` is measured from the center of the body, not from the head.
+- `HuntGoal.Reach` is measured from the center of the body, not from the head. It only says where a species likes its targets. Jaws come down in an arc, so somebody small has to be right where they get to the ground. `Striking.reach` measures that from the animation (`BiteReach`) and narrows the numbers for him, so nobody has to guess it, also not after a change to the animation.
 - **`closestPoint` is misleading between two giants.** It takes the nearest part of the body, which is often a tail, and that is somewhere else a moment later. The Ankylosaurus and the Tyrannosaurus backed away from it forever, and the Ankylosaurus also stood still and kept missing a Stegosaurus, whose tail was the only thing in reach. So he steps closer after a miss. `HuntGoal.placeToBite` looks for a part of the target where the jaws come down. In other goals aim at `target.position()` when it matters, like `TailFightGoal`.
 
 - **Eight legs:** `FootPlanter` has two kinds of legs. With `left_leg_1` in the model it takes those of a spider, `leg_n`, `_knee`, `_shin` and `_foot` for four pairs: each bends in its own direction, and the body stays where it is, because they are long enough to reach down. Everybody else sinks to the lowest foot. The movement box of a spider is only its body, or it would not fit into a cave.
