@@ -83,6 +83,9 @@ For Blockbench there is an MCP server at `http://localhost:3000/bb-mcp` while th
   - Tail: every step smaller than the one before, in width and height, down to a slender tip.
   - Limbs: thick muscle near the body, narrow joint, thick muscle again, slim wrist or ankle. The front view tapers too.
 - **Stepped boxes make round shapes.** A core box plus thinner boxes on back, belly and sides reads as a barrel. One big box reads as a box.
+  - **Every body is built this way,** also when an old model is reworked. No octagonal cross-sections and no turned boards for trunk, neck and tail: the owner wants all animals to look as if they came from one hand.
+  - Boxes are tilted forward and backward, for the lines of back and belly. Turned round the long axis are only small details, like the corners of a snout.
+  - A big thigh or a throat needs the same care: two or three steps that get narrower towards the knee, two or three calm folds. One large rectangle reads as a board, many thin boxes side by side as slats.
 - **Limbs grow out of the body.** Shoulder and hip pieces overlap the trunk. The elbow is bent and sits behind the shoulder.
 - **Measure limbs in the reference,** joint to joint, and convert them to pixels. Guessing made the Spinosaurus' arms far too short.
 - **Hands and feet are finished parts:** separate fingers and toes, slightly curled, with claws in two pieces that hook down.
@@ -92,7 +95,7 @@ For Blockbench there is an MCP server at `http://localhost:3000/bb-mcp` while th
 
 - Whole numbers for cube sizes, box UV, rotate bones and never single cubes. `right_` bones are mirrored to `left_`. Both words stand at the start of a name, because the code only cuts them off there.
 - **Bones that only the code or a saddle needs are in the model from the start, without cubes** (`pack` and `pack_lantern` of the Doedicurus). Once the coder has the files, no bone is renamed.
-- **Teeth are flat planes** cut out by transparency. No 3D tooth cubes, also not in front. Only in a giant jaw may the few largest be thin blades, tapering in two steps. Short and long ones take turns, an even row looks like a comb. Feathers, sails and fins are flat or thin and cut out the same way.
+- **Teeth are flat planes** cut out by transparency. No 3D tooth cubes, also not in front and not for the canines of a giant: the owner on the Tyrannosaurus: "canines are boxes, that's a big no." Canines are longer than their neighbours, curved backwards and pointed. If they look too thin from the front, a second plane stands across. Only the Deinosuchus and the sabers of the Smilodon are older than this rule and stay as they are. Short and long ones take turns, an even row looks like a comb. Feathers, sails and fins are flat or thin and cut out the same way.
 - Eyelids are separate cubes that hide inside the head and slide over the eye. Without them he cannot sleep.
 - **A long mouth needs a cheek membrane:** a flat red plane per side in the bone `jaw`, inside the skull while the mouth is shut, stretched across the corner when it opens. Without it you look straight through the head.
 - **A plant eater opens only the front of the mouth,** also one with a beak. Behind it is closed cheek. The owner on the deer: "opens only the tip", and on the Pachycephalosaurus: "the pachy jaw is too long, opens from the back of the head."
