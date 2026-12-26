@@ -1,12 +1,13 @@
 package net.axelwf.dinomod.entity.ai;
 
 import java.util.EnumSet;
-import java.util.Objects;
 import net.axelwf.dinomod.entity.DinosaurAction;
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -36,6 +37,12 @@ public class HuntGoal extends Goal {
     private static final int RECENTLY = 100;
     /** Blocks per tick it speeds up for every block the target is ahead of the jaws, to not run past it. */
     private static final double PACING = 0.08;
+    /** Where it looks for room around a target below it, in degrees from the far side. */
+    private static final float[] TURNING_ANGLES = {0.0F, 45.0F, -45.0F, 90.0F, -90.0F};
+    /** How close it gets to that place, in blocks at scale 1, and how long it tries. */
+    private static final double TURNING_DISTANCE = 1.5;
+    private static final int TURNING_TICKS = 100;
+    private static final double GROUND_DEPTH = 0.5;
     /** Ticks from starting a running bite to the jaws arriving. */
     private static final int RUNNING_BITE_DELAY = 7;
 
@@ -48,6 +55,11 @@ public class HuntGoal extends Goal {
     private Vec3 ownPosition = Vec3.ZERO;
     private Vec3 ownVelocity = Vec3.ZERO;
     private final Quarry quarry = new Quarry();
+    /** Whether none of its bites got down to the target from the higher ground it came from. */
+    private boolean cameFromAbove;
+    /** Where it walks to have room for a bite on the ground of the target, or null. */
+    private @Nullable Vec3 turningPlace;
+    private int turnsUntil;
     private boolean clearRun;
     private int helplessTicks;
     private int nextRoar;
@@ -84,6 +96,8 @@ public class HuntGoal extends Goal {
         ownPosition = dinosaur.position();
         quarry.start(target);
         helplessTicks = 0;
+        cameFromAbove = false;
+        turningPlace = null;
         nextLook = 0;
         nextPath = 0;
         if (announces(target)) {
@@ -161,33 +175,41 @@ public class HuntGoal extends Goal {
     /**
      * Its closest point, unless that is too close for the jaws. Something huge can begin right here and still have enough body where the jaws
      * come down. If it does not, this is its middle: the closest point is somewhere else in every tick, so whoever turns towards that while
-     * backing up never gets anywhere.
+     * backing up never gets anywhere. For somebody small it is always the middle, or the jaws come down on the tip of a tail.
      */
     private Vec3 placeToBite(LivingEntity target) {
         Vec3 closest = dinosaur.placeToStrike(target);
-        Reach reach = Objects.requireNonNullElse(lungeReach(target), lunge);
+        Vec3 middle = new Vec3(target.getX(), closest.y, target.getZ());
+        if (standsStill() && dinosaur.striking().isMouthful(target)) {
+            return middle;
+        }
+        Bite bite = standsStill() ? biteFor(target) : null;
+        Reach reach = bite == null ? lunge : bite.reach;
         if (distance(closest) >= reach.min()) {
             return closest;
         }
         Vec3 way = target.position().subtract(dinosaur.position()).multiply(1.0, 0.0, 1.0).normalize();
         Vec3 jaws = new Vec3(dinosaur.getX(), closest.y, dinosaur.getZ()).add(way.scale(reach.middle() * dinosaur.getScale()));
         Vec3 inReach = DinosaurEntity.closestPoint(target, jaws);
-        return distance(inReach) >= reach.min() ? inReach : new Vec3(target.getX(), closest.y, target.getZ());
+        return distance(inReach) >= reach.min() ? inReach : middle;
     }
 
-    /** Where this target has to be for a standing bite to land. Null if the jaws do not get up or down to it from here. */
-    private @Nullable Reach lungeReach(LivingEntity target) {
-        return dinosaur.striking().reach(standingBite(target), target, lunge);
+    /** What it bites a target with that stands still, and where that has to be to get hit. Null if none of its bites get up or down to it from here. */
+    private @Nullable Bite biteFor(LivingEntity target) {
+        double top = (target.getBoundingBox().maxY - dinosaur.getY()) / dinosaur.getScale();
+        DinosaurAction heavy = top < lowBiteHeight ? dinosaur.attacks().low() : dinosaur.attacks().high();
+        Reach reach = dinosaur.striking().reach(heavy, target, lunge);
+        if (reach != null) {
+            return new Bite(heavy, reach);
+        }
+        // Some only get down to the ground with the quick one.
+        reach = dinosaur.striking().reach(dinosaur.attacks().running(), target, snap);
+        return reach == null ? null : new Bite(dinosaur.attacks().running(), reach);
     }
 
-    /** The same for a running bite. Whoever moves may be somewhere else by then, so only those who stand still have to be right under the jaws. */
+    /** Where a target has to be when a running bite lands. Whoever moves may be somewhere else by then, so only those who stand still have to be right under the jaws. */
     private @Nullable Reach snapReach(LivingEntity target) {
         return standsStill() ? dinosaur.striking().reach(dinosaur.attacks().running(), target, snap) : snap;
-    }
-
-    private DinosaurAction standingBite(LivingEntity target) {
-        double top = (target.getBoundingBox().maxY - dinosaur.getY()) / dinosaur.getScale();
-        return top < lowBiteHeight ? dinosaur.attacks().low() : dinosaur.attacks().high();
     }
 
     private boolean standsStill() {
@@ -201,18 +223,50 @@ public class HuntGoal extends Goal {
 
     /** Goes for the target. Runs every tick in which it is free to move. */
     protected void attack(LivingEntity target, Vec3 point) {
-        // Stopping in the middle of a running bite would leave it short.
-        if (standsStill() && !isSnapping() && isInLungeReach(target, point)) {
+        if (!standsStill()) {
+            cameFromAbove = false;
+            turningPlace = null;
+        }
+        if (turningPlace != null) {
+            walkAround(turningPlace);
+        } else if (standsStill() && !isSnapping() && isInBiteReach(target, point)) {
             corner(target, point);
         } else {
+            // Also in the middle of a running bite, because stopping there would leave it short.
+            cameFromAbove |= standsStill() && distance(point) <= lunge.max() && biteFor(target) == null;
             charge(target, point);
         }
     }
 
+    private void walkAround(Vec3 place) {
+        navigation().stop();
+        dinosaur.getMoveControl().setWantedPosition(place.x, place.y, place.z, speed());
+        if (dinosaur.tickCount >= turnsUntil || distance(place) < TURNING_DISTANCE) {
+            turningPlace = null;
+        }
+    }
+
+    /** Where there is room for a bite on the ground it stands on: on the far side of the target, or beside it. Null if nowhere. */
+    private @Nullable Vec3 findTurningPlace(LivingEntity target, Reach reach) {
+        Vec3 way = target.position().subtract(dinosaur.position()).multiply(1.0, 0.0, 1.0).normalize();
+        Vec3 middle = target.position().with(Direction.Axis.Y, dinosaur.getY());
+        for (float angle : TURNING_ANGLES) {
+            Vec3 place = middle.add(way.yRot(angle * Mth.DEG_TO_RAD).scale((reach.min() + TURNING_DISTANCE) * dinosaur.getScale()));
+            AABB body = dinosaur.getBoundingBox().move(place.subtract(dinosaur.position()));
+            if (dinosaur.level().noCollision(dinosaur, body) && !dinosaur.level().noCollision(dinosaur, body.move(0.0, -GROUND_DEPTH, 0.0))) {
+                return place;
+            }
+        }
+        return null;
+    }
+
     /** Whether it does not have to come any closer. Not if the target is below it: closer means down there, where the jaws get to it. */
-    private boolean isInLungeReach(LivingEntity target, Vec3 point) {
-        Reach reach = isTooHigh(target) ? lunge : lungeReach(target);
-        return reach != null && distance(point) <= reach.max();
+    private boolean isInBiteReach(LivingEntity target, Vec3 point) {
+        if (isTooHigh(target)) {
+            return distance(point) <= lunge.max();
+        }
+        Bite bite = biteFor(target);
+        return bite != null && distance(point) <= bite.reach.max();
     }
 
     /** Blocks per tick, level with the ground. */
@@ -227,7 +281,7 @@ public class HuntGoal extends Goal {
             return comesCloser;
         }
         return !isTooHigh(target) && dinosaur.cover().isExposed(target)
-            && (lungeReach(target) != null || comesCloser && (distance(point) >= lunge.min() || snapReach(target) != null));
+            && (biteFor(target) != null || comesCloser && distance(point) >= lunge.min());
     }
 
     protected boolean isTooHigh(LivingEntity target) {
@@ -242,13 +296,19 @@ public class HuntGoal extends Goal {
     protected void corner(LivingEntity target, Vec3 point) {
         dinosaur.getNavigation().stop();
         float angle = dinosaur.turnTowards(point);
-        Reach reach = lungeReach(target);
+        Bite bite = biteFor(target);
         if (isTooHigh(target)) {
             roar();
-        } else if (distance(point) < Objects.requireNonNullElse(reach, lunge).min()) {
+        } else if (distance(point) < (bite == null ? lunge : bite.reach).min()) {
             dinosaur.getMoveControl().strafe(BACK_UP_SPEED, 0.0F);
-        } else if (reach != null && angle <= MAX_ANGLE && canBite()) {
-            dinosaur.perform(standingBite(target));
+            if (cameFromAbove && bite != null && dinosaur.onGround()) {
+                // Backing up would only bring it up there again.
+                cameFromAbove = false;
+                turningPlace = findTurningPlace(target, bite.reach);
+                turnsUntil = dinosaur.tickCount + TURNING_TICKS;
+            }
+        } else if (bite != null && angle <= MAX_ANGLE && canBite()) {
+            dinosaur.perform(bite.action);
         }
     }
 
@@ -299,13 +359,9 @@ public class HuntGoal extends Goal {
         if (!standsStill()) {
             return snap.middle();
         }
-        Reach reach = lungeReach(target);
-        if (reach != null) {
-            return Math.min(reach.middle(), snap.middle());
-        }
-        reach = snapReach(target);
-        // Neither of its bites gets down there, so it walks on until it is on the same ground.
-        return reach == null ? 0.0 : reach.middle();
+        Bite bite = biteFor(target);
+        // If none of its bites get down there, it walks on until it is on the same ground.
+        return bite == null ? 0.0 : Math.min(bite.reach.middle(), snap.middle());
     }
 
     /** Multiple of its movement speed at which it runs after its target right now. */
@@ -335,6 +391,9 @@ public class HuntGoal extends Goal {
         return distance >= reach.min() && distance <= reach.max()
             && height > -1.5 && height < lowBiteHeight
             && facing >= Mth.cos(MAX_ANGLE * Mth.DEG_TO_RAD);
+    }
+
+    private record Bite(DinosaurAction action, Reach reach) {
     }
 
     /** Nearest and farthest distance from the dinosaur's centre, in blocks at scale 1. */

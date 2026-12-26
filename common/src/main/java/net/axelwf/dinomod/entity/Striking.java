@@ -45,8 +45,14 @@ public final class Striking {
         reach.forget();
     }
 
+    /** Whether this one is so small that an attack on land has to go for its middle. */
+    public boolean isMouthful(LivingEntity target) {
+        return !dinosaur.isFree() && reach.swallows(target);
+    }
+
     /**
-     * Where a target has to be on land when this attack starts, to be hit if it stays there.
+     * Where a target has to be on land when this attack starts, to be hit if it stays there. For a {@link #isMouthful mouthful} that is its middle, for
+     * all others their closest point.
      *
      * @param wanted where this species likes it to be
      * @return null if it is too low or too high for this attack

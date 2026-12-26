@@ -12,6 +12,7 @@ import net.axelwf.dinomod.entity.hitbox.DinosaurPart;
 import net.axelwf.dinomod.entity.hitbox.HitboxRig;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -38,36 +39,62 @@ final class BiteReach {
         known.clear();
     }
 
+    /** Whether the jaws close around all of it. Then they have to meet its middle, and not just the tip of its tail. */
+    boolean swallows(LivingEntity target) {
+        return target.getBbWidth() / 2.0F <= dinosaur.physique().biteMargin() * dinosaur.getScale();
+    }
+
     /**
-     * What is left of {@code wanted} for a target of this size at this height, or all that there is if they do not overlap.
+     * What is left of {@code wanted} for a target of this size at this height, or all that there is if they do not overlap. For small ones that is
+     * where their middle has to be, and for all others their closest point.
      *
      * @return null if the attack does not get to that height at all
      */
     @Nullable HuntGoal.Reach narrow(DinosaurAction attack, LivingEntity target, HuntGoal.Reach wanted) {
-        float scale = dinosaur.getScale();
-        AABB body = target.getBoundingBox();
-        double bottom = (body.minY - dinosaur.getY()) / scale;
-        double top = (body.maxY - dinosaur.getY()) / scale;
-        float nearest = Float.POSITIVE_INFINITY;
-        float farthest = Float.NEGATIVE_INFINITY;
-        for (Place place : known.computeIfAbsent(new Look(attack, Math.round(dinosaur.getXRot() / PITCH_STEP)), this::measure)) {
-            if (place.bottom <= top && place.top >= bottom) {
-                nearest = Math.min(nearest, place.near);
-                farthest = Math.max(farthest, place.far);
-            }
+        List<Place> places = known.computeIfAbsent(new Look(attack, Math.round(dinosaur.getXRot() / PITCH_STEP)), this::measure);
+        boolean small = swallows(target);
+        HuntGoal.Reach there = reach(places, target.getBoundingBox(), 0.0F);
+        if (there == null && small && target instanceof DinosaurEntity prey) {
+            there = reachOfParts(places, prey);
         }
-        if (nearest > farthest) {
+        if (there == null) {
             return null;
         }
-        // The jaws have to get to its middle, or as deep into somebody big as they already hurt beside them.
-        float half = target.getBbWidth() / 2.0F / scale;
         float margin = dinosaur.physique().biteMargin();
-        nearest -= Math.max(half - margin, 0.0F);
-        farthest -= Math.min(half, margin);
+        float nearest = there.min() + (small ? margin / 2.0F : margin - target.getBbWidth() / 2.0F / dinosaur.getScale());
+        float farthest = there.max() - (small ? margin / 2.0F : margin);
         if (nearest <= wanted.min() && farthest >= wanted.max()) {
             return wanted;
         }
         return nearest < wanted.max() && farthest > wanted.min() ? new HuntGoal.Reach(Math.max(nearest, wanted.min()), Math.min(farthest, wanted.max())) : new HuntGoal.Reach(nearest, farthest);
+    }
+
+    /** From the nearest to the farthest place where the attack is as high as this box. */
+    private @Nullable HuntGoal.Reach reach(List<Place> places, AABB box, float ahead) {
+        double bottom = (box.minY - dinosaur.getY()) / dinosaur.getScale();
+        double top = (box.maxY - dinosaur.getY()) / dinosaur.getScale();
+        float nearest = Float.POSITIVE_INFINITY;
+        float farthest = Float.NEGATIVE_INFINITY;
+        for (Place place : places) {
+            if (place.bottom <= top && place.top >= bottom) {
+                nearest = Math.min(nearest, place.near - ahead);
+                farthest = Math.max(farthest, place.far - ahead);
+            }
+        }
+        return nearest > farthest ? null : new HuntGoal.Reach(nearest, farthest);
+    }
+
+    /** The same for the middle of somebody small who stands so low that only its head or its tail is high enough. */
+    private @Nullable HuntGoal.Reach reachOfParts(List<Place> places, DinosaurEntity prey) {
+        Vec3 way = prey.position().subtract(dinosaur.position()).multiply(1.0, 0.0, 1.0).normalize();
+        HuntGoal.Reach best = null;
+        for (DinosaurPart part : prey.parts()) {
+            HuntGoal.Reach reach = reach(places, part.getBoundingBox(), (float) part.position().subtract(prey.position()).dot(way) / dinosaur.getScale());
+            if (reach != null && (best == null || reach.max() - reach.min() > best.max() - best.min())) {
+                best = reach;
+            }
+        }
+        return best;
     }
 
     /** Every place where something of it hurts during the attack. */
