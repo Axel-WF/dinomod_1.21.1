@@ -718,6 +718,13 @@ For another one that does this: `Grasp.Jaws` with a `DeathRoll`, the animations 
 - The Spinosaurus follows into deep water and bites there, from below if he has to (`SwimHuntGoal`). The [Deinosuchus](#giant-crocodiles) is at home there anyway. The others on land stay out of water more than 1 block deep, and go around or wait at the shore. Only tame ones swim, to follow their owner or to go home. If they end up in it, `LeaveWaterGoal` takes them to the nearest shore. They climb banks up to 2 blocks high.
 - While fighting or fleeing, grown ones that [break trees under a rider](#riding) also do it on their own (`TreeBreaker`). Only grown trees count, not placed leaves or log buildings, and the `mobGriefing` game rule turns it off.
 
+### At walls
+
+- **Heads and tails bend away from walls**, fences and trunks (`Elbowroom`). A Tyrannosaurus lays its tail along the wall behind it and turns its head aside.
+- They stop their strolls before their head is in a wall, and do not turn into one while they stand.
+- With a rider they stop when the head is about to touch the wall. Trunks do not count, so you still get through forests.
+- In narrow corners and while they hunt a bit of them can still get into a block.
+
 ### Hiding
 
 - **Nothing solid lets an attack through** (`Cover`): no bite, tail, stomp, leap or grab, with or without a rider. It counts from the middle of its body, so a head that reaches into a wall hurts nobody. One free line is enough, so whoever shoots out through a gap can be bitten through it.

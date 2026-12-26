@@ -83,7 +83,7 @@ The station says when a pen is too small for somebody.
 
 ### To solve first
 
-1. **Bodies pass through walls**, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md#1-bodies-pass-through-walls). In a pen the middle of a dinosaur stays `bodyRadius()` away from the fence. That needs no new collision.
+1. ~~Bodies pass through walls.~~ **Mostly done**, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md#1-bodies-pass-through-walls). In a pen also the middle of a dinosaur stays `bodyRadius()` away from the fence. That needs no new collision.
 2. ~~Blows go through walls.~~ **Done** for everything solid, see [hiding in the README](../README.md#hiding).
 3. **Wild hunters hunt tame dinosaurs.** They do not see them through the fence, but they smell them. Whoever is in a closed pen is no prey, and does not hunt what walks by outside.
 4. **Raptors jump** onto ledges 2 blocks high and leap 3 blocks up (`Footing`, `Pouncing`). In a pen they never jump over the fence.

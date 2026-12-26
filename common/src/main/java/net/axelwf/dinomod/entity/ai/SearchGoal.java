@@ -14,6 +14,8 @@ public final class SearchGoal extends Goal {
     private static final int PAUSE = 45;
     private static final int GLANCE = 15;
     private static final int LONGEST_WALK = 120;
+    /** The same for the first one. The chase may have ended on the other side of whatever the player hides in. */
+    private static final int LONGEST_WAY_BACK = 300;
     /** How far it walks around, in blocks and as a share of its size. */
     private static final double AROUND = 4.0;
     private static final double AROUND_SHARE = 0.8;
@@ -46,7 +48,7 @@ public final class SearchGoal extends Goal {
         middle = dinosaur.searching().place();
         stops = 0;
         pause = 0;
-        walkTo(middle);
+        walkTo(middle, LONGEST_WAY_BACK);
     }
 
     @Override
@@ -57,8 +59,8 @@ public final class SearchGoal extends Goal {
         }
     }
 
-    private void walkTo(Vec3 place) {
-        walkUntil = dinosaur.tickCount + LONGEST_WALK;
+    private void walkTo(Vec3 place, int longest) {
+        walkUntil = dinosaur.tickCount + longest;
         dinosaur.getNavigation().moveTo(place.x, place.y, place.z, SPEED);
     }
 
@@ -92,7 +94,7 @@ public final class SearchGoal extends Goal {
         if (--pause == 0 && ++stops < STOPS) {
             double angle = dinosaur.getRandom().nextDouble() * Mth.TWO_PI;
             double distance = AROUND + dinosaur.bodyRadius() * AROUND_SHARE;
-            walkTo(middle.add(Math.cos(angle) * distance, 0.0, Math.sin(angle) * distance));
+            walkTo(middle.add(Math.cos(angle) * distance, 0.0, Math.sin(angle) * distance), LONGEST_WALK);
         }
     }
 }

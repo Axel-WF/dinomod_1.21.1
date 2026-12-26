@@ -270,6 +270,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private final Cover cover = new Cover(this);
     private final Searching searching = new Searching(this);
     private final Browsing browsing;
+    private final Elbowroom elbowroom;
     private final Shaking shaking;
     private final Stations stations;
     private final Flying flying;
@@ -322,7 +323,9 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     protected DinosaurEntity(EntityType<? extends DinosaurEntity> type, Level level, DinosaurSpecies species) {
         super(type, level);
         this.species = species;
-        this.animator = new DinosaurAnimator(species.animations(), neckBones().stream().filter(species.skeleton()::has).mapToInt(species.skeleton()::index).toArray(),
+        int[] neck = neckBones().stream().filter(species.skeleton()::has).mapToInt(species.skeleton()::index).toArray();
+        this.elbowroom = new Elbowroom(this, neck);
+        this.animator = new DinosaurAnimator(species.animations(), neck,
             species.walkStride(), species.runStride(), species.charge() == null ? 0.0F : species.charge().stride(), species.swimStride(), species.dive() == null ? 0.0F : species.dive().stride(),
             species.flight() == null ? 0.0F : species.flight().motion().speed() / TICKS_PER_SECOND, hide() == null || hide().stalk() == null ? 0.0F : hide().stalk().stride(),
             hide() == null || hide().lurk() == null ? 0.0F : hide().lurk().stride());
@@ -851,6 +854,10 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     public @Nullable Hide hide() {
         return null;
+    }
+
+    public Elbowroom elbowroom() {
+        return elbowroom;
     }
 
     public Cover cover() {
@@ -1610,7 +1617,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
                 } else if (riding.rider() == null && !action().isWhip()) {
                     float before = yBodyRot;
                     super.clientTick();
-                    yBodyRot = Mth.approachDegrees(before, yBodyRot, physique().agility().turnSpeed() * CATCHING_UP);
+                    float turned = Mth.approachDegrees(before, yBodyRot, physique().agility().turnSpeed() * CATCHING_UP);
+                    yBodyRot = before;
+                    if (turned != before && elbowroom.mayTurnTo(turned)) {
+                        yBodyRot = turned;
+                    }
                 }
             }
         };
@@ -2180,6 +2191,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         animator.tickFlight((float) moved.length() / growth.pace(), (float) moved.y / growth.pace(), isAirborne());
         attitude.tick(moved, Mth.wrapDegrees(yBodyRot - yBodyRotO), isFree());
         rolling.turnOver();
+        elbowroom.tick();
         updateParts();
         ((DinosaurTracker) level()).dinomod$dinosaurs().add(this);
         if (footPlanter != null) {
@@ -2664,6 +2676,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     public void poseForRender(Pose pose, AnimationSet animations, float partialTick, float headYaw, float headPitch) {
         animator.pose(pose, animations, idleAge(), partialTick, headYaw, nod(headPitch, partialTick));
         browsing.bend(pose, partialTick);
+        elbowroom.apply(pose, partialTick);
         rolling.turn(pose, partialTick);
         adjust(pose, partialTick);
         grasping.openJaws(pose, partialTick);
@@ -2757,6 +2770,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         animator.pose(pose, species.animations(), idleAge(), 1.0F,
             Mth.wrapDegrees(yHeadRot - yBodyRot) * Mth.DEG_TO_RAD, nod(getXRot() * Mth.DEG_TO_RAD, 1.0F));
         browsing.bend(pose, 1.0F);
+        elbowroom.apply(pose, 1.0F);
         rolling.turn(pose, 1.0F);
         adjust(pose, 1.0F);
         grasping.openJaws(pose, 1.0F);

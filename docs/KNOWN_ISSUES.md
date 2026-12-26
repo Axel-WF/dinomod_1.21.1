@@ -2,13 +2,13 @@
 
 ## 1. Bodies pass through walls
 
-**Status:** open. Affects every dinosaur.
+**Status:** mostly solved. Affects every dinosaur.
 
-**What happens:** the movement box (the white one in F3+B) is 2.5 x 10 blocks for the Tyrannosaurus, 1 x 2.1 for the Utahraptor and 1.6 x 2.5 for the Pteranodon, and as big as the Tyrannosaurus' for the Spinosaurus, whose sail is 2 blocks higher, just wide enough to reach the middle of each foot. That keeps dinosaurs from floating at ledges, but the body, head and tail reach past it and clip through walls and hills. Trees are only cleared while he hunts, flees, runs with a rider or is stuck, so a calm dinosaur still clips through leaves. Only the Brachiosaurus walks small trees down all the time. Smaller ones like the Utahraptor never clear them: they find their way between trunks, but head and tail brush through. In the air the Pteranodon's wings pass through trees and walls next to it. The Megalodon's box is 3.4 x 5.9 blocks and he is 25 long, so his head and tail go into cliffs and beaches.
+**What happens:** the movement box (the white one in F3+B) is much smaller than the body, only as wide as the feet stand. That keeps dinosaurs from floating at ledges, but chest, neck, head and tail reach past it. `Elbowroom` keeps them out of walls: neck and tail bend away, a stroll ends before the head is in a wall, whoever stands does not turn into one, and a rider has to stop as well.
 
-**What we want:** dinosaurs only fit where their whole body fits.
+**What is left:** twelve species that stroll in pens for 7 minutes have their head in a wall for 5 % of the time, their body for 2 % and their tail for 7 % (17, 19 and 28 % before). It happens in corners, when they walk past an edge or turn around with their back to a wall, and when they hunt. Their chest can still get into trunks and steep hills, on purpose: otherwise the big ones would hardly get anywhere in a forest. In the air and in the water nothing bends, so the wings of a Pteranodon still pass through things. They cannot hurt anybody through a wall, see `Cover`.
 
-**How:** `Footing` and `DinosaurNodeEvaluator` check the space for the white box. They should also check the space the coloured parts (`DinosaurEntity.parts()`) need. Making the white box bigger again brings back floating.
+**How to go on:** `Footing` and `DinosaurNodeEvaluator` only plan with the white box. They could keep more distance from walls when there is enough room. A bigger white box brings back floating. `HitTest_elbowroom.java` measures it.
 
 ## 2. Targets right under the chest cannot be bitten
 
