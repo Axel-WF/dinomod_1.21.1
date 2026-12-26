@@ -361,7 +361,8 @@ The Smilodon, the Mammoth, the Megaloceros, the Doedicurus and the Megalodon lay
 | Smilodon | 40 | 3 in 20 |
 | Doedicurus | 30 | 3 in 20 |
 
-- The heart in her inventory stays full, and says how long it still takes. She does not mate again meanwhile, but you can ride her, and she can work.
+- In her inventory a pink heart with a small one in it takes the place of the breed mode, with the minutes it still takes. They turn yellow while her stomach is empty. The herd station, the work antenna and the paddock station show the same heart, so you find her among the others.
+- She does not mate again meanwhile, but you can ride her, and she can work.
 - **She gets hungry half again as fast.** With an empty stomach the young one waits, but it is not lost. The time in which she was more than 25% full gives it the same bonus as a [well kept egg](docs/EGGS.md#health-and-bonus), up to 10%.
 - **If she dies, the young one is lost.**
 - It is born beside her when she is not running and has room there, a Megalodon in the water. It belongs to her owner, stays if she was told to stay, and follows her until it is a juvenile.

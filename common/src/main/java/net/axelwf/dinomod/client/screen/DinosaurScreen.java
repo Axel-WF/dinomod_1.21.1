@@ -43,6 +43,13 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
     private static final int HEART_SIZE = 9;
     private static final ResourceLocation EMPTY_HEART = ResourceLocation.withDefaultNamespace("hud/heart/container");
     private static final ResourceLocation FULL_HEART = ResourceLocation.withDefaultNamespace("hud/heart/full");
+    /** The mark of a female that carries young ones, also in lists. */
+    static final ResourceLocation PREGNANT = DinoMod.id("pregnant");
+    static final int PREGNANT_WIDTH = 11;
+    static final int PREGNANT_HEIGHT = 10;
+    /** Around the mark and the time next to it. */
+    private static final int MARK_MARGIN = 5;
+    private static final int MARK_GAP = 3;
     /** The saddle slot's frame lies right of the background in the texture, first plain, then with a picture. */
     private static final int SLOT_U = 176;
     private static final int SLOT_SIZE = 18;
@@ -91,13 +98,19 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
         order.setMessage(Component.translatable("container.dinomod." + (!menu.takesOrders() ? "force_feed" : menu.isStaying() ? "follow" : "stay")));
         order.visible = menu.takesOrders() || !menu.isTame();
         order.active = menu.takesOrders() || menu.canForceFeed();
-        order.setWidth(!menu.isTame() ? BAR_WIDTH : breed.visible ? BUTTON_WIDTH - HEART_BUTTON_WIDTH - BUTTON_GAP : BUTTON_WIDTH);
+        order.setWidth(!menu.isTame() ? BAR_WIDTH : breed.visible ? BUTTON_WIDTH - breed.getWidth() - BUTTON_GAP : BUTTON_WIDTH);
     }
 
-    /** Turns the breed mode on and off. The heart is full while it is on or she carries young ones, and its tooltip says why there are none yet. */
+    /**
+     * Turns the breed mode on and off. The heart is full while it is on, and its tooltip says why there are no young ones yet.
+     * While she carries some there is nothing to press. Then it is a sign that says how long it still takes.
+     */
     private final class HeartButton extends AbstractButton {
+        private final int right;
+
         private HeartButton(int x, int y) {
             super(x, y, HEART_BUTTON_WIDTH, BUTTON_HEIGHT, Component.empty());
+            right = x + HEART_BUTTON_WIDTH;
         }
 
         private void update() {
@@ -107,6 +120,8 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
                 return;
             }
             active = !menu.isCarrying();
+            setWidth(active ? HEART_BUTTON_WIDTH : 2 * MARK_MARGIN + PREGNANT_WIDTH + MARK_GAP + font.width(timeLeft()));
+            setX(right - width);
             Component hint = switch (status) {
                 case RESTING, CARRYING -> Component.translatable("container.dinomod.breeding." + status.name().toLowerCase(Locale.ROOT), menu.minutesToBreed());
                 case ALONE -> Component.translatable("container.dinomod.breeding.alone." + (menu.isFemale() ? "female" : "male"));
@@ -116,6 +131,23 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
                 setMessage(hint);
                 setTooltip(Tooltip.create(hint));
             }
+        }
+
+        private Component timeLeft() {
+            return menu.breeding() == Breeding.Status.DUE ? Component.translatable("container.dinomod.breeding.due.short")
+                : Component.translatable("container.dinomod.breeding.carrying.short", menu.minutesToBreed());
+        }
+
+        @Override
+        protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+            if (active) {
+                super.renderWidget(graphics, mouseX, mouseY, partialTick);
+                return;
+            }
+            RosterScreen.slot(graphics, getX(), getY(), width, height, RosterScreen.SLOT);
+            graphics.blitSprite(PREGNANT, getX() + MARK_MARGIN, getY() + (height - PREGNANT_HEIGHT) / 2, PREGNANT_WIDTH, PREGNANT_HEIGHT);
+            graphics.drawString(font, timeLeft(), getX() + MARK_MARGIN + PREGNANT_WIDTH + MARK_GAP, getY() + (height - font.lineHeight) / 2 + 1,
+                menu.breeding() == Breeding.Status.CARRYING ? RosterScreen.LIGHT_TEXT : RosterScreen.WARNING);
         }
 
         @Override
