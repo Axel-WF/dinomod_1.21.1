@@ -4,8 +4,13 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.architectury.event.EventResult;
 import dev.architectury.event.events.common.EntityEvent;
+import java.util.ArrayDeque;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Queue;
+import java.util.Set;
 import net.axelwf.dinomod.egg.DinosaurEgg;
 import net.axelwf.dinomod.entity.DinosaurColor;
 import net.axelwf.dinomod.entity.DinosaurEntity;
@@ -22,6 +27,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -50,6 +56,8 @@ public record Remains(EntityType<?> species, Map<Integer, DinosaurColor> colors,
     public static final StreamCodec<RegistryFriendlyByteBuf, Remains> STREAM_CODEC = ByteBufCodecs.fromCodecWithRegistries(CODEC);
     /** How far to the side there may be a place for them, in blocks. */
     private static final int SEARCH = 6;
+    /** How far up it may be, in blocks. */
+    private static final int STEP = 2;
 
     public Remains {
         colors = Map.copyOf(colors);
@@ -124,14 +132,24 @@ public record Remains(EntityType<?> species, Map<Integer, DinosaurColor> colors,
         }
     }
 
-    /** The nearest free place on solid ground at this height or below, or null. */
-    private static @Nullable BlockPos findPlace(ServerLevel level, BlockPos from) {
-        for (int distance = 0; distance <= SEARCH; distance++) {
-            for (BlockPos column : BlockPos.betweenClosed(from.offset(-distance, 0, -distance), from.offset(distance, 0, distance))) {
-                if (Math.max(Math.abs(column.getX() - from.getX()), Math.abs(column.getZ() - from.getZ())) == distance && level.isLoaded(column)) {
-                    BlockPos ground = findGround(level, column);
-                    if (ground != null) {
-                        return ground;
+    /** The nearest free place on solid ground that is not behind walls, or null. It spreads from column to column, so it never ends up in a cave next to it or below. */
+    private static @Nullable BlockPos findPlace(ServerLevel level, BlockPos died) {
+        BlockPos from = died.atY(Math.min(died.getY(), level.getMaxBuildHeight() - 1 - STEP));
+        Queue<BlockPos> columns = new ArrayDeque<>(List.of(from));
+        Set<BlockPos> known = new HashSet<>(columns);
+        while (!columns.isEmpty()) {
+            BlockPos column = columns.remove();
+            BlockPos entrance = findEntrance(level, column);
+            BlockPos ground = entrance == null ? null : findGround(level, entrance);
+            if (ground != null) {
+                return ground;
+            }
+            // It may have died with its middle in a block, so that one is no wall.
+            if (entrance != null || column.equals(from)) {
+                for (Direction side : Direction.Plane.HORIZONTAL) {
+                    BlockPos next = column.relative(side);
+                    if (Math.max(Math.abs(next.getX() - from.getX()), Math.abs(next.getZ() - from.getZ())) <= SEARCH && level.isLoaded(next) && known.add(next)) {
+                        columns.add(next);
                     }
                 }
             }
@@ -139,11 +157,23 @@ public record Remains(EntityType<?> species, Map<Integer, DinosaurColor> colors,
         return null;
     }
 
+    /** Where one gets into this column, up to {@link #STEP} blocks higher, or null if it is a wall. */
+    private static @Nullable BlockPos findEntrance(ServerLevel level, BlockPos column) {
+        for (int up = 0; up <= STEP; up++) {
+            BlockPos pos = column.above(up);
+            if (isOpen(level, pos, level.getBlockState(pos))) {
+                return pos;
+            }
+        }
+        return null;
+    }
+
+    /** Where they land when they fall from here, or null if they cannot stay there. */
     private static @Nullable BlockPos findGround(ServerLevel level, BlockPos from) {
-        BlockPos.MutableBlockPos pos = from.mutable().setY(Math.min(from.getY() + 1, level.getMaxBuildHeight() - 1));
+        BlockPos.MutableBlockPos pos = from.mutable();
         for (; pos.getY() > level.getMinBuildHeight(); pos.move(Direction.DOWN)) {
             BlockState state = level.getBlockState(pos);
-            if (state.getFluidState().is(FluidTags.LAVA)) {
+            if (state.getFluidState().is(FluidTags.LAVA) || !isOpen(level, pos, state)) {
                 return null;
             }
             if (state.canBeReplaced() && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)) {
@@ -151,5 +181,10 @@ public record Remains(EntityType<?> species, Map<Integer, DinosaurColor> colors,
             }
         }
         return null;
+    }
+
+    /** Whether they fall through it: air, water, plants and the leaves of trees. Other remains are no wall either. */
+    private static boolean isOpen(ServerLevel level, BlockPos pos, BlockState state) {
+        return state.canBeReplaced() || state.is(BlockTags.LEAVES) || state.is(ModBlocks.REMAINS.get()) || state.getCollisionShape(level, pos).isEmpty();
     }
 }

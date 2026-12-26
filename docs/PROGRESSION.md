@@ -129,7 +129,7 @@ Helpers stay slower than a player who does it himself, or a farm built with reds
 - **Built:** when a tame dinosaur dies, it leaves its **remains**, a small pile of bones with its species, colors, sex, name and the bonus from its egg. Stats join them once they exist, see `Remains`.
   - Small ones leave it at once. The body of a big one has to go first: cut up, eaten or rotted. The owner gets a message with the place.
   - Sneak and right-click picks it up, and players can put it down anywhere, for example in a graveyard.
-  - Explosions, fire and pistons do nothing to it, and as an item it never disappears. Breaking the pile in creative mode or dropping the item into the void does destroy it, like any other item, and other players can take it. It lands on solid ground below or close by. Without any, as in the void or in the middle of a lava lake, its owner gets it, and when he is not there it waits at the spawn point of the world.
+  - Explosions, fire and pistons do nothing to it, and as an item it never disappears. Breaking the pile in creative mode or dropping the item into the void does destroy it, like any other item, and other players can take it. It falls onto the ground below, or lands up to 6 blocks beside it when that place is taken, but never in a cave under that ground. Without any, as in the void or in the middle of a lava lake, its owner gets it, and when he is not there it waits at the spawn point of the world.
 - The **cloning machine** is a big glass tank full of liquid, like the one Mewtwo comes from. The baby floats inside and grows until the tank opens.
 - It comes out as a **baby** and has to grow up again. So death costs time, but not the bloodline.
 - One set of remains makes one baby, so nobody can copy his best dinosaur.
