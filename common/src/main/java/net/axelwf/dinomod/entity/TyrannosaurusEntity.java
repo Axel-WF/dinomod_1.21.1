@@ -47,6 +47,14 @@ public class TyrannosaurusEntity extends DinosaurEntity {
         newborn(),
         Sexes.of(Look.scaled(0.9).sizes(Map.of("neck_lower", 0.95F, "head", 0.93F)), Look.SAME));
 
+    /** Once around with his tail over the ground, every 10 seconds at most. */
+    private static final Blow TAIL_SPIN = new Blow(DinosaurAction.TAIL_SPIN, null, null, new Blow.Sweep(HitRegion.TAIL), 1.0F, 1.4F, 0.42F, 200);
+    private static final List<Blow> BLOWS = List.of(TAIL_SPIN);
+    /** When he growls while winding up, and when he catches himself with a heavy step after it. */
+    private static final int SPIN_GROWL_TICK = 2;
+    private static final int SPIN_STEP_TICK = 34;
+    private static final Sound GROWL = new Sound(SoundEvents.ENDER_DRAGON_GROWL, 3.0F, 1.2F);
+
     public TyrannosaurusEntity(EntityType<? extends TyrannosaurusEntity> type, Level level) {
         super(type, level, SPECIES);
     }
@@ -136,6 +144,27 @@ public class TyrannosaurusEntity extends DinosaurEntity {
         targetSelector.addGoal(3, new HurtByTargetGoal(this));
         targetSelector.addGoal(4, new AttackOnSightGoal(this, 20.0));
         targetSelector.addGoal(5, new HuntPreyGoal(this));
+    }
+
+    @Override
+    public List<Blow> blows() {
+        return BLOWS;
+    }
+
+    /** Turns once around, if he has done with the last time. */
+    @Override
+    protected void pounce() {
+        striking().perform(TAIL_SPIN);
+    }
+
+    @Override
+    protected void onActionTick(DinosaurAction action, int tick) {
+        super.onActionTick(action, tick);
+        if (action == DinosaurAction.TAIL_SPIN && tick == SPIN_GROWL_TICK) {
+            play(GROWL);
+        } else if (action == DinosaurAction.TAIL_SPIN && tick == SPIN_STEP_TICK) {
+            play(species().sounds().impact());
+        }
     }
 
     @Override

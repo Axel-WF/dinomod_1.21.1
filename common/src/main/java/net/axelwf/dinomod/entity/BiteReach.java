@@ -10,6 +10,7 @@ import net.axelwf.dinomod.animation.Skeleton;
 import net.axelwf.dinomod.entity.ai.HuntGoal;
 import net.axelwf.dinomod.entity.hitbox.DinosaurPart;
 import net.axelwf.dinomod.entity.hitbox.HitboxRig;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -24,6 +25,10 @@ import org.joml.Vector3f;
 final class BiteReach {
     private static final float TICKS_PER_SECOND = 20.0F;
     private static final float BLOCKS_PER_PIXEL = 1.0F / 16.0F;
+    /** What turns around is measured this many times per tick, or somebody small would slip through in between. */
+    private static final int TURNING_STEPS = 5;
+    /** Ticks somebody might have been going another way when it bites. */
+    private static final float STRAYING_TICKS = 3.0F;
     /** It measures again when it looks this much further up or down, in degrees. */
     private static final float PITCH_STEP = 10.0F;
 
@@ -51,7 +56,7 @@ final class BiteReach {
      * @return null if the attack does not get to that height at all
      */
     @Nullable HuntGoal.Reach narrow(DinosaurAction attack, LivingEntity target, HuntGoal.Reach wanted) {
-        List<Place> places = known.computeIfAbsent(new Look(attack, Math.round(dinosaur.getXRot() / PITCH_STEP)), this::measure);
+        List<Place> places = places(attack);
         boolean small = swallows(target);
         HuntGoal.Reach there = reach(places, target.getBoundingBox(), 0.0F);
         if (there == null && small && target instanceof DinosaurEntity prey) {
@@ -77,8 +82,8 @@ final class BiteReach {
         float farthest = Float.NEGATIVE_INFINITY;
         for (Place place : places) {
             if (place.bottom <= top && place.top >= bottom) {
-                nearest = Math.min(nearest, place.near - ahead);
-                farthest = Math.max(farthest, place.far - ahead);
+                nearest = Math.min(nearest, place.ahead - place.half - ahead);
+                farthest = Math.max(farthest, place.ahead + place.half - ahead);
             }
         }
         return nearest > farthest ? null : new HuntGoal.Reach(nearest, farthest);
@@ -97,6 +102,59 @@ final class BiteReach {
         return best;
     }
 
+    /**
+     * Whether an attack that starts now would hit somebody who goes on like this. It turns towards him for as long as it can still aim.
+     *
+     * @param velocity blocks per tick
+     * @param aiming ticks it can aim, or 0 if it does not
+     */
+    boolean willHit(DinosaurAction attack, LivingEntity target, Vec3 velocity, int aiming) {
+        Vec3 aim = target.position().add(velocity.scale(aiming)).subtract(dinosaur.position());
+        float wanted = (float) (Mth.atan2(aim.z, aim.x) * Mth.RAD_TO_DEG) - 90.0F;
+        float yaw = aiming == 0 ? dinosaur.yBodyRot : Mth.approachDegrees(dinosaur.yBodyRot, wanted, dinosaur.physique().agility().turnSpeed() * aiming);
+        // Up to half of what hurts beside the jaws is left for whoever does not go on exactly like this. One who stands still has to count exactly
+        // where narrow() says so, or it would wait for him forever.
+        float spare = Math.min(dinosaur.physique().biteMargin() / 2.0F, (float) velocity.length() * STRAYING_TICKS);
+        for (Place place : places(attack)) {
+            if (place.box(dinosaur, yaw + place.turn, spare).intersects(target.getBoundingBox().move(velocity.scale(place.tick)))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether something of it has met this one since the last tick. {@code start} is where its body faced when the attack began. */
+    boolean meets(DinosaurAction attack, LivingEntity target, int tick, float start) {
+        for (Place place : places(attack)) {
+            if (place.tick > tick - 1 && place.tick <= tick) {
+                AABB box = place.box(dinosaur, start + place.turn, 0.0F);
+                if (target instanceof DinosaurEntity other ? other.touches(box) : box.intersects(target.getBoundingBox())) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** To which side an attack turns its body while it hurts. */
+    boolean turnsRight(DinosaurAction attack) {
+        List<Place> places = places(attack);
+        return places.getLast().turn > places.getFirst().turn;
+    }
+
+    /** From its middle to the farthest place where it hurts, in blocks. */
+    double farthest(DinosaurAction attack) {
+        double farthest = 0.0;
+        for (Place place : places(attack)) {
+            farthest = Math.max(farthest, Mth.length(place.side, place.ahead) + place.half);
+        }
+        return farthest * dinosaur.getScale();
+    }
+
+    private List<Place> places(DinosaurAction attack) {
+        return known.computeIfAbsent(new Look(attack, attack.isWhip() ? 0 : Math.round(dinosaur.getXRot() / PITCH_STEP)), this::measure);
+    }
+
     /** Every place where something of it hurts during the attack. */
     private List<Place> measure(Look look) {
         DinosaurSpecies species = dinosaur.species();
@@ -107,7 +165,9 @@ final class BiteReach {
         Vector3f center = new Vector3f();
         float margin = dinosaur.physique().biteMargin();
         List<Place> places = new ArrayList<>();
-        for (int tick = look.attack.firstBiteTick(); tick <= look.attack.lastBiteTick(); tick++) {
+        int steps = animation.turns() ? TURNING_STEPS : 1;
+        for (int step = (look.attack.firstBiteTick() - 1) * steps + 1; step <= look.attack.lastBiteTick() * steps; step++) {
+            float tick = (float) step / steps;
             dinosaur.poseForAttack(pose, look.attack, tick, look.pitch * PITCH_STEP);
             skeleton.apply(pose, frames);
             float lunge = look.attack.isRooted() ? animation.forwardMotion(tick / TICKS_PER_SECOND) * BLOCKS_PER_PIXEL : 0.0F;
@@ -119,7 +179,7 @@ final class BiteReach {
                     frames[box.bone()].transformPosition(box.center(), center).mul(BLOCKS_PER_PIXEL);
                     float width = box.standing().width() * size + margin;
                     float height = box.standing().height() * size + margin;
-                    places.add(new Place(lunge - center.z - width, lunge - center.z + width, center.y - height, center.y + height));
+                    places.add(new Place(tick, animation.turn(tick / TICKS_PER_SECOND), center.x, lunge - center.z, width, center.y - height, center.y + height));
                 }
             }
         }
@@ -130,7 +190,21 @@ final class BiteReach {
     private record Look(DinosaurAction attack, int pitch) {
     }
 
-    /** From where its middle was at the start of the attack, in blocks at scale 1. */
-    private record Place(float near, float far, float bottom, float top) {
+    /**
+     * A box around something that hurts, from where the middle of its body was at the start of the attack, in blocks at scale 1.
+     *
+     * @param turn how far the attack has turned its body by then, in degrees to its right
+     * @param side to its right
+     */
+    private record Place(float tick, float turn, float side, float ahead, float half, float bottom, float top) {
+        /** @param spare how much smaller it is than that */
+        private AABB box(DinosaurEntity dinosaur, float yaw, float spare) {
+            float scale = dinosaur.getScale();
+            Vec3 forward = Vec3.directionFromRotation(0.0F, yaw);
+            double x = dinosaur.getX() + (forward.x * ahead - forward.z * side) * scale;
+            double z = dinosaur.getZ() + (forward.z * ahead + forward.x * side) * scale;
+            double width = (half - spare) * scale;
+            return new AABB(x - width, dinosaur.getY() + (bottom + spare) * scale, z - width, x + width, dinosaur.getY() + (top - spare) * scale, z + width);
+        }
     }
 }

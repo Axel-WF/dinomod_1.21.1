@@ -12,15 +12,17 @@
 
 ## 2. Targets right under the chest cannot be bitten
 
-**Status:** open. Affects every dinosaur.
+**Status:** solved for the Tyrannosaurus, the Spinosaurus and the Allosaurus, open for everybody else. Those three have `bite_near` for whoever stands 2 to 6 blocks from their middle, and the Tyrannosaurus also has his tail spin. Only between their legs, closer than about 2 blocks, they still have to back up, the Tyrannosaurus just until he can spin again.
 
-**What happens:** bites land about 5 to 13 blocks from the centre of the Tyrannosaurus, and 7 to 16 from that of the Spinosaurus. When a target stands closer than 7 blocks, 9 for the Spinosaurus or 6 for the Triceratops, he backs up first, so someone who stays between his legs is hard to hit. The smaller it is, the further back he has to go, because his jaws only get to the ground at the end of a bite: 9 blocks for a Compsognathus. In a pit that is too narrow for that, one this small is mostly safe from him, even if the pit is only one block deep. For the Utahraptor and the Pteranodon it is 2 to 4 blocks, but the Utahraptor can also circle away and come back. The Megalodon swims on and turns around instead.
+**What happens:** when a target stands closer than 6 blocks to a Triceratops, he backs up first, so someone who stays between his legs is hard to hit. For the Utahraptor and the Pteranodon it is 2 to 4 blocks, but the Utahraptor can also circle away and come back. The Megalodon swims on and turns around instead.
 
 Two giants do not stop each other, so they end up with their heads next to each other's bodies. The jaws of the Tyrannosaurus then come down behind a Mammoth, which is shorter than he is: in tests he lost without hitting it once. A Deinosuchus and a Spinosaurus overlap as well when they fight, and the front of a Deinosuchus sinks into the bank when it lies right at it.
 
-**What we want:** a stomp or tail attack for targets that are too close. The Parasaurolophus has both: `DinosaurAction.STOMP` and `Attacks.Whip`. The Ankylosaurus hits in front and behind, but steps aside first when somebody stands closer than 3 blocks to his middle.
+**What we want:** the same for the others: a `bite_near`, or a stomp or tail attack. The Parasaurolophus has both: `DinosaurAction.STOMP` and `Attacks.Whip`. The Ankylosaurus hits in front and behind, but steps aside first when somebody stands closer than 3 blocks to his middle.
 
 The Brachiosaurus has no such gap: his stomp hits what stands between the neck and the tail.
+
+A gap of the same kind is left at the Spinosaurus: whoever runs around him about 7 blocks from his middle is too close for his running bite and too far for `bite_near`. He keeps starting the running bite and misses every time, 0 of 117 in `HitTest_crowd.java`. `HuntGoal.snapWouldLand` takes the target for somebody who runs straight on, and does not measure the animation. Asking `Striking.willHit` there did not help him, and kept the Allosaurus from biting at that distance at all.
 
 ## 3. Deep water is safe from most dinosaurs
 

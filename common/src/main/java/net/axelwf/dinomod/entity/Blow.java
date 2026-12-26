@@ -1,5 +1,6 @@
 package net.axelwf.dinomod.entity;
 
+import net.axelwf.dinomod.entity.hitbox.HitRegion;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -12,8 +13,13 @@ import org.jetbrains.annotations.Nullable;
  * @param damage as a multiple of its attack damage
  * @param push how fast whoever it hits flies away, in blocks per tick
  * @param lift the same upwards
+ * @param pause ticks until it can do this again, or 0
  */
-public record Blow(DinosaurAction action, @Nullable DinosaurAction ridden, @Nullable Ticks ticks, Reach reach, float damage, float push, float lift) {
+public record Blow(DinosaurAction action, @Nullable DinosaurAction ridden, @Nullable Ticks ticks, Reach reach, float damage, float push, float lift, int pause) {
+    public Blow(DinosaurAction action, @Nullable DinosaurAction ridden, @Nullable Ticks ticks, Reach reach, float damage, float push, float lift) {
+        this(action, ridden, ticks, reach, damage, push, lift, 0);
+    }
+
     public Blow(DinosaurAction action, Reach reach, float damage, float push, float lift) {
         this(action, null, null, reach, damage, push, lift);
     }
@@ -26,7 +32,7 @@ public record Blow(DinosaurAction action, @Nullable DinosaurAction ridden, @Null
         return some == action || some == ridden;
     }
 
-    public sealed interface Reach permits Arc, Ring {
+    public sealed interface Reach permits Arc, Ring, Sweep {
     }
 
     /** The first and the last tick of the animation in which it hurts. */
@@ -55,5 +61,11 @@ public record Blow(DinosaurAction action, @Nullable DinosaurAction ridden, @Null
      * @param height how far above the ground it still throws somebody over
      */
     public record Ring(float ahead, float full, float far, float height) implements Reach {
+    }
+    /**
+     * Whatever this part of its body meets while the animation turns it around, measured from the animation. Whoever it meets flies along with it: the
+     * smaller compared to itself, the farther.
+     */
+    public record Sweep(HitRegion region) implements Reach {
     }
 }
