@@ -1,0 +1,74 @@
+{
+  "type": "minecraft:flat_cache",
+  "argument": {
+    "type": "minecraft:spline",
+    "spline": {
+      "coordinate": {
+        "type": "minecraft:shifted_noise",
+        "noise": "minecraft:continentalness",
+        "shift_x": "minecraft:shift_x",
+        "shift_y": 0.0,
+        "shift_z": "minecraft:shift_z",
+        "xz_scale": 0.062,
+        "y_scale": 0.0
+      },
+      "points": [
+        {
+          "location": -1.2,
+          "value": -1.2,
+          "derivative": 0.5
+        },
+        {
+          "location": -0.92,
+          "value": -1.06,
+          "derivative": 0.6842
+        },
+        {
+          "location": -0.8,
+          "value": -0.93,
+          "derivative": 1.3131
+        },
+        {
+          "location": -0.65,
+          "value": -0.68,
+          "derivative": 1.5217
+        },
+        {
+          "location": -0.5,
+          "value": -0.47,
+          "derivative": 1.4483
+        },
+        {
+          "location": -0.4,
+          "value": -0.32,
+          "derivative": 1.5
+        },
+        {
+          "location": -0.3,
+          "value": -0.17,
+          "derivative": 1.4483
+        },
+        {
+          "location": -0.2,
+          "value": -0.03,
+          "derivative": 1.2627
+        },
+        {
+          "location": 0.0,
+          "value": 0.2,
+          "derivative": 1.0698
+        },
+        {
+          "location": 0.25,
+          "value": 0.45,
+          "derivative": 0.8462
+        },
+        {
+          "location": 1.0,
+          "value": 1.0,
+          "derivative": 0.7333
+        }
+      ]
+    }
+  }
+}

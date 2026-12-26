@@ -55,7 +55,8 @@ Vanilla's generator with other numbers, made and tested outside of the game with
 | Width of a biome | 340 | 1100 to 2100 |
 | Highest peaks | Up to 256 | Up to 312 |
 
-- **To change it:** edit `LAND` or `RULES` in the script, run `world_lab.install()`, and all files in `data/dinomod/worldgen` are written again. `HitTest_land.java` checks that the game makes the land from the maps. Worlds that exist already get walls where old and new land meet.
+- **To change it:** run `world/biomes.py` after editing `RULES` or `NEAR_SEAS` in `world_lab.py`, and all files in `data/dinomod/worldgen` are written again. `HitTest_land.java` checks that the game makes the land from the maps.
+- **Never change what existing worlds use,** or they get walls where old and new land meet. That is `LAND`, and since 26.12.2026 also `NEAR_SEAS`, as soon as somebody plays with it. The next change needs settings of its own, like [the seas](#the-seas).
 - **Rivers** follow the valleys of the ridge noise. That one is five times as wide as in vanilla in flat land, and only twice as wide in the mountains, or they would be gentle hills.
 - **Flat land** comes from bending the erosion noise, and from a higher `factor`, which makes the ground follow the 3D noise less.
 - **Peaks:** vanilla fades everything into air between 240 and 256, ours between 296 and 312.
@@ -65,6 +66,23 @@ Vanilla's generator with other numbers, made and tested outside of the game with
 - The river biome comes from `biome_erosion` and `biome_ridges`, which only choose the biome. Otherwise a river in the mountains would have the biome of a peak.
 - Rivers this wide need dinosaurs that swim across.
 - All water is at sea level. Lakes and waterfalls high up would have to be features, like trees.
+
+## The seas
+
+**Decided by the owner:** the sea has to be in reach, with land that is still much larger than vanilla's.
+
+| 20 worlds, in blocks from the spawn | Before | Now | Vanilla |
+|---|---|---|---|
+| Nearest sea: typical, and in the worst world | 1400, 5600 | 1000, 3700 | 150, 800 |
+| Nearest deep sea: typical, and in the worst world | 3300, 13100 | 1800, 8600 | 400, 2200 |
+| Kinds of sea within 6400, of 10 | 4 to 5 | 8 | 9 of 9 |
+| Width of the land, times vanilla's | 3.7 | 2.9 | 1 |
+
+- **How:** the continents are smaller (0.062 instead of 0.042), and the ground falls faster below the coast, so more of the sea is deep. The biomes on land are as wide as before: a random place lies in one of about 1100 blocks.
+- **The sea has a temperature of its own** that changes faster than the one on land. Before, a whole part of the world had only one kind of sea. So now and then there is ice not far from a jungle: 3% of the frozen sea is within 400 blocks of hot land.
+- **Only new worlds have them.** A world saves the name of its settings. Old ones say `dinomod:land` and stay as they were, new ones say `dinomod:near_seas`. In the menu both are the world type DinoMod.
+- `near_seas` only has files for what depends on the continents. The rest, like rivers and hills, it takes from `land`, so **`land` must never be deleted or changed**.
+- The numbers and maps come from `world/ocean` in the tools folder. `HitTest_seas.java` checks a new world, and `HitTest_edges.java` with `compare.py` checks that an old one goes on without walls.
 
 ## The biomes
 
@@ -138,4 +156,4 @@ Vanilla's trees are chopped as always.
 4. Biomes of our own. Done.
 5. [Wild nests](SPAWNING.md#in-the-world) with parents that guard them. Done.
 
-All of this only changes new land. A world that already exists would get walls where old and new land meet, so it needs a world type of its own.
+A change of the land needs settings of its own, so that worlds that already exist stay as they are. See [the seas](#the-seas).
