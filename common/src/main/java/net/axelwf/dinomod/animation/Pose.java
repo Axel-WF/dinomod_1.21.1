@@ -36,6 +36,28 @@ public final class Pose {
         Arrays.fill(sizes, 1.0F);
     }
 
+    /** Becomes the same as another one of the same skeleton. */
+    public void set(Pose other) {
+        System.arraycopy(other.rotations, 0, rotations, 0, rotations.length);
+        System.arraycopy(other.positions, 0, positions, 0, positions.length);
+        System.arraycopy(other.sizes, 0, sizes, 0, sizes.length);
+    }
+
+    /** The same pose for a model that has bones of the same names. Those that only one of them has stay as they are. */
+    public Pose on(Skeleton other, Skeleton own) {
+        Pose pose = new Pose(other);
+        for (int i = 0; i < own.bones().size(); i++) {
+            String bone = own.bones().get(i).name();
+            if (other.has(bone)) {
+                int to = other.index(bone);
+                System.arraycopy(rotations, i * 3, pose.rotations, to * 3, 3);
+                System.arraycopy(positions, i * 3, pose.positions, to * 3, 3);
+                pose.sizes[to] = sizes[i];
+            }
+        }
+        return pose;
+    }
+
     public void rotate(int bone, float x, float y, float z) {
         rotations[bone * 3] += x;
         rotations[bone * 3 + 1] += y;

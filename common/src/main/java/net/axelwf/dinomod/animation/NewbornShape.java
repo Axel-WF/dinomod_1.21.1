@@ -95,6 +95,19 @@ public final class NewbornShape {
         return bone.startsWith("left_") ? bone.substring(5) : bone.startsWith("right_") ? bone.substring(6) : bone;
     }
 
+    /** From its last foot to its first one, in pixels, or 0 without any. */
+    float stride(Matrix4f[] frames) {
+        float front = Float.POSITIVE_INFINITY;
+        float back = Float.NEGATIVE_INFINITY;
+        Vector3f foot = new Vector3f();
+        for (int sole : soles) {
+            float z = frames[sole].transformPosition(skeleton.bones().get(sole).pivot(), foot).z;
+            front = Math.min(front, z);
+            back = Math.max(back, z);
+        }
+        return Math.max(back - front, 0.0F);
+    }
+
     private int[] find(IntPredicate wanted) {
         return IntStream.range(0, sizes.length).filter(wanted).toArray();
     }

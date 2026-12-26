@@ -1,6 +1,6 @@
 # Zoo
 
-**Status:** the [fence](#fence) and the [paddock station](#paddock-station) are built. Everything else is planned with the owner.
+**Status:** the [fence](#fence), the [paddock station](#paddock-station) and the [skeleton stand](#skeleton-stand) are built. Everything else is planned with the owner.
 
 Pens, glass cases, aquariums and a museum: a place to show what a player has raised, alive or not.
 
@@ -94,28 +94,26 @@ The station says when a pen is too small for somebody: its ground has to be as b
 
 ## Skeleton stand
 
-A museum piece for a dinosaur that died.
+Built, in the package `zoo`. How players use it is in the [README](../README.md#skeleton-stands).
 
-- **One slot** for [remains](PROGRESSION.md#remains-and-cloning) or a [fossil](#fossils) of any species. What is in there stays in there, so whoever wants to clone the dinosaur later can take the remains out again.
-- **Two looks,** to switch at any time:
-  - **Skeleton:** the bones of the species, always in the same color.
-  - **Embalmed:** the animal itself, with its colors and mutations, sex and size. Only with remains, because a fossil knows nothing about that.
-- A fossil is always a grown one, and a male where the sexes look different, so a Megaloceros has its antlers.
-- **Pose:** one moment of its own animations, such as standing, roaring, running or sleeping. Skeletons use the same ones.
-- **Turning** in small steps.
-- **A sign** with name, species and sex.
-- **Always in its real size**, so a Tyrannosaurus needs a hall 23 blocks long.
-- Nothing explodes, burns or pushes the stand. Breaking it drops the remains.
+- **One slot** for [remains](PROGRESSION.md#remains-and-cloning) of any species, later also for a [fossil](#fossils). It keeps the item as it is, so whoever wants to clone the dinosaur later can take it out again.
+- **The stand is one block and very low:** a plate 2 pixels high with a small brass sign. Whoever wants a pedestal builds one below.
+- **On the plate or behind it.** Below a giant nobody finds the sign, so whoever is longer or wider than 2 blocks stands behind the plate when it is put in: on the ground, centered, with its nearest point half a block behind the plate. The player can change that. What hangs is always centered.
+- **Always in its real size.**
 
-### How to build it
+### How it works
 
-- **`Remains` has no age yet.** Without it a dead baby would stand there as an adult. Add the grown share, with adult as the default for remains that exist already.
-- **Embalmed:** a `DinosaurEntity` that only the client has and that never joins the world, with everything from the remains, drawn by the normal `DinosaurRenderer`. It stands still, so its pose is calculated once and not in every frame.
-- **Skeletons:** one model and one skin per species. The bones of the model have the same names and pivots as in the living one. Then poses, the shape of babies and the antlers of a stag work without extra code.
-- **The middle of what one sees stands on the stand**, and it turns around that, not around the origin of the model. The jaws of the Megalodon keep their place in the living model, so their middle is 114 pixels in front of it. Measure the bounds of all cubes once per model, in the resting pose. With those of the current pose it would jump whenever somebody picks another one.
-- It is much bigger than its block, like a nest. `NestRenderer` shows how it stays in view on both loaders.
-- `RemainsBlockEntity` only tells the server what is in it. The stand has to tell the clients.
-- **A museum full of giants is expensive.** Measure 10 of them before all skeletons are made.
+- **`Exhibit.from` is the only place that knows which items fit.** A fossil gets its line there: an adult male in the usual colors. Because a fossil knows nothing about colors, `SkeletonStandBlockEntity.setEmbalmed` has to refuse it.
+- **`Remains` have an age** (`grown`). Those from before that count as adults.
+- **`StandPose`** picks one moment from the animations of a species: the longest stride for walking and running, the loudest moment of a roar, right before an attack hits. A species only has the poses it has animations for.
+- **`StandFigure` works out everything once** and is thrown away when something changes: the pose, the size, the wires, and for a skeleton every corner of the model (`FigureMesh`). Drawing it is only moving those corners.
+- **Embalmed** is a `DinosaurEntity` that only the client has (`Likeness`) and that never joins the world. It holds still (`DinosaurEntity.holdStill`), and the normal `DinosaurRenderer` draws it.
+- **Skeletons** take the pose of the living model by the names of the bones. So the shape of babies and the antlers of a stag work without extra code.
+- **The middle of what one sees** comes from the resting pose, and it turns around that. The jaws of the Megalodon keep their place in the living model, so their middle is 114 pixels in front of it. With the middle of the current pose it would jump whenever somebody picks another one. Only the height belongs to the pose, so that something always touches the ground.
+- **The game asks twice per frame** for everything that is bigger than its block. `StandFigure.isWanted` draws it once, and not at all when nothing of it is in view.
+- **The screen needs no packets of its own.** Its buttons are those of vanilla's menus, and `SkeletonStandBlockEntity` checks every setting.
+- It is no container for hoppers, only for its own menu.
+- `HitTest_stand.java` tests it, and `ClientShow_stand.java` makes pictures.
 
 ### Skeleton models
 
@@ -125,7 +123,7 @@ One per species, made by the session for the dinosaurs. The steps are those in [
 - **The same bone names, parents, pivots and size** as in the living model. Bones may be missing or empty.
 - **Done for all 54 species**, see the section "Skeleton" in [MODEL_GUIDE.md](MODEL_GUIDE.md). A new one is only offered embalmed until it has its own.
 - What only one sex has, has the same bone names as in the living model.
-- **Pteranodon and Argentavis** can also hang from the ceiling, in flight.
+- **Everybody with an animation `glide` or `fly`** can also hang from the ceiling, in flight.
 - **Chimerarachne, Pulmonoscorpius** and all other insects, crabs and trilobites have no bones, so theirs is an empty, pale shell. It is open, so both sides of its faces have to be drawn.
 - **Megalodon:** only his giant jaws, because sharks have cartilage instead of bones.
 
@@ -188,7 +186,7 @@ From its wiki, [fossils](https://wiki.cobblemon.com/index.php/Fossil) and [dig s
 
 1. Fence, gate, lamps, warning signs and clear glass. **Done**
 2. Paddock station with the four problems above, and the trough. **Done**
-3. Skeleton stand with the embalmed look, for all species at once
+3. Skeleton stand with the embalmed look, for all species at once. **Done**
 4. Skeletons. **Done**
 5. Fossils and dig sites
 6. Aquarium glass and a tank for the Megalodon

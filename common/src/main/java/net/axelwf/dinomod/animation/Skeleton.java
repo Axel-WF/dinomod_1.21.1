@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
@@ -116,6 +117,32 @@ public final class Skeleton {
             }
         }
         return lowest;
+    }
+
+    /**
+     * Hands over all corners of the cubes that are there, always in the same vector.
+     *
+     * @param frames of a pose, see {@link #apply}
+     * @param place what to do with them after that
+     */
+    public void corners(Matrix4f[] frames, Matrix4f place, Consumer<Vector3f> use) {
+        Matrix4f whole = new Matrix4f();
+        Vector3f corner = new Vector3f();
+        for (int i = 0; i < frames.length; i++) {
+            Matrix4f frame = frames[i];
+            // Bones without a size are not there.
+            if (frame.m00() == 0.0F && frame.m01() == 0.0F && frame.m02() == 0.0F) {
+                continue;
+            }
+            place.mul(frame, whole);
+            for (Cube cube : bones.get(i).cubes()) {
+                Vector3f from = cube.from();
+                Vector3f size = cube.size();
+                for (int number = 0; number < 8; number++) {
+                    use.accept(whole.transformPosition(from.x + (number & 1) * size.x, from.y + (number >> 1 & 1) * size.y, from.z + (number >> 2) * size.z, corner));
+                }
+            }
+        }
     }
 
     public record Bone(String name, int parent, Vector3f pivot, Vector3f rotation, List<Cube> cubes) {

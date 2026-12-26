@@ -14,10 +14,12 @@ import net.axelwf.dinomod.client.renderer.FallingTreeRenderer;
 import net.axelwf.dinomod.client.renderer.NestRenderer;
 import net.axelwf.dinomod.client.renderer.Overlay;
 import net.axelwf.dinomod.client.renderer.PaddockStationRenderer;
+import net.axelwf.dinomod.client.renderer.SkeletonStandRenderer;
 import net.axelwf.dinomod.client.renderer.SteelGateRenderer;
 import net.axelwf.dinomod.client.renderer.TranquilizerArrowRenderer;
 import net.axelwf.dinomod.client.screen.DinosaurScreen;
 import net.axelwf.dinomod.client.screen.RosterScreen;
+import net.axelwf.dinomod.client.screen.SkeletonStandScreen;
 import net.axelwf.dinomod.egg.DinosaurEgg;
 import net.axelwf.dinomod.entity.AllosaurusEntity;
 import net.axelwf.dinomod.entity.AnkylosaurusEntity;
@@ -103,6 +105,7 @@ public final class DinoModClient {
         ModBlocks.NEST_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, NestRenderer::new));
         ModBlocks.STEEL_GATE_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, SteelGateRenderer::new));
         ModBlocks.PADDOCK_STATION_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PaddockStationRenderer::new));
+        ModBlocks.SKELETON_STAND_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, SkeletonStandRenderer::new));
         ColorHandlerRegistry.registerItemColors((stack, layer) -> {
             DinosaurEgg egg = DinosaurEgg.from(stack);
             return FastColor.ARGB32.opaque(egg == null ? DinosaurColor.CREAM.rgb() : egg.shellColor(layer + 1).rgb());
@@ -125,5 +128,6 @@ public final class DinoModClient {
         // NeoForge creates the menu type after this runs, but still in time for screens.
         ModMenus.DINOSAUR.listen(type -> MenuRegistry.registerScreenFactory(type, DinosaurScreen::new));
         ModMenus.ROSTER.listen(type -> MenuRegistry.registerScreenFactory(type, RosterScreen::new));
+        ModMenus.SKELETON_STAND.listen(type -> MenuRegistry.registerScreenFactory(type, SkeletonStandScreen::new));
     }
 }

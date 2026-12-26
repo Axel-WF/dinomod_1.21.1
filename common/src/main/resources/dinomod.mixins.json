@@ -35,6 +35,7 @@
   ],
   "client": [
     "client.AbstractClientPlayerMixin",
+    "client.BlockEntityRenderDispatcherMixin",
     "client.CameraMixin",
     "client.EntityRenderDispatcherMixin",
     "client.EntityRendererMixin",

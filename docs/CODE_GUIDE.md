@@ -108,6 +108,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `GuardNestGoal` | Warning, and then attacking, whoever stays at its [wild nest](SPAWNING.md#the-family) | none | All, added by `DinosaurEntity` |
 | `BaskGoal`, `ReturnToWaterGoal`, `Shore` | Lying in the sun at the bank, going back into the water, and finding it | how far it goes, and how often | Deinosuchus; Diplocaulus; Priosphenodon anywhere; Keichousaurus, who swims ashore for it |
 | `Residing`, `Pen`, `PaddockStationBlockEntity` | In which pen it lives. `Pen` spreads over the ground behind the station until something is 3 blocks high. `PaddockHomeGoal` brings it back, `TroughGoal` feeds it. Ask `residing().mayGoTo(place)` before a calm one goes somewhere, and `roams()` instead of `!isTame()` | none | everybody |
+| `Exhibit`, `StandPose`, `StandFigure` | Somebody on a [skeleton stand](ZOO.md#skeleton-stand). `Likeness` makes a dinosaur that is only drawn, and `holdStill` keeps it in one pose | none: its animations, and the files `<species>_skeleton` | everybody |
 | `Elbowroom`, `Bends` | Neck and tail bend away from walls, and where it has to stop to have room for its head. `Bends` works out once per species where its boxes are for each angle, from bones named `tail_1`, `tail_2` and so on and from `neckBones()` | none | everybody but the tiny ones |
 | `Cover` | Whether something solid is in the way, and smashing glass. **Everything that hurts somebody asks `letsHit` right before it does,** and only then, because it breaks glass. Goals ask `isExposed`. `HuntGoal` and `Victims` do both for whoever uses them | none, the size of its body decides who smashes glass | everybody |
 | `Searching`, `SearchGoal` | Looking for a player it has lost | none | all wild meat eaters, added by `DinosaurEntity` |
@@ -172,6 +173,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | Test | For |
 |---|---|
 | `HitTest_paddock.java` | `Pen` with holes, gates and glass, life in a pen, coming home, hunters at the fence, the trough with a hopper, one duty at a time, saving, a herd and an open park, how much of a small pen ten Aurochs use, the way through the gate, twenty holes, giants at the fence and on ordinary steps. `DINO_CASE` picks one, all of them take more than 5 minutes |
+| `HitTest_stand.java` | The skeleton stand with every species: putting in and taking out, old remains, breaking, explosions, pistons, hoppers, saving, every setting, hanging. `ClientShow_stand.java` shows all skeletons |
 | `HitTest_elbowroom.java` | How much of twelve species is in walls: in pens, turned step by step right next to a wall, and with a rider in front of a wall and in a gate |
 | `HitTest_cover.java` | `Cover` with 13 kinds of attackers in the open and behind stone, glass, zoo glass and leaves, `Searching` alone and in a pack, the gate from its posts |
 | `HitTest_hold.java` | `Pouncing` and `Holding`: every digit of 22 leaps, nothing by chance. Compare with a run from before the change |

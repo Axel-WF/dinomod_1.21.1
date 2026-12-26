@@ -148,9 +148,24 @@ public record DinosaurSpecies(String name, float walkStride, float runStride, fl
         return mammal != null ? mammal.herdPoints() : offspring != null ? offspring.herdPoints() : MOST_HERD_POINTS;
     }
 
+    /** What males or females attack with once they are grown. */
+    public Attacks attacks(boolean female) {
+        Attacks own = sexes == null ? null : sexes.look(female).attacks();
+        return own == null ? attacks : own;
+    }
+
     /** Whether there is a saddle or a basket for it. */
     public boolean wearsSaddle() {
-        return DinosaurSpecies.class.getResource("/assets/" + DinoMod.MOD_ID + "/" + saddleGeometryPath(name)) != null;
+        return isBundled(saddleGeometryPath(name));
+    }
+
+    /** Whether there is a skeleton of it for the {@link net.axelwf.dinomod.zoo.SkeletonStandBlockEntity}. Without one that only shows it embalmed. */
+    public boolean hasSkeleton() {
+        return isBundled(skeletonGeometryPath(name)) && isBundled(skeletonTexturePath(name));
+    }
+
+    private static boolean isBundled(String asset) {
+        return DinosaurSpecies.class.getResource("/assets/" + DinoMod.MOD_ID + "/" + asset) != null;
     }
 
     /**
@@ -195,6 +210,15 @@ public record DinosaurSpecies(String name, float walkStride, float runStride, fl
 
     public static String saddleTexturePath(String name) {
         return texturePath(name + "_saddle");
+    }
+
+    /** Its bones, or its empty shell. Those named like the dinosaur's stand like them. */
+    public static String skeletonGeometryPath(String name) {
+        return geometryPath(name + "_skeleton");
+    }
+
+    public static String skeletonTexturePath(String name) {
+        return texturePath(name + "_skeleton");
     }
 
     /** The net it carries others in, open at the top. Only for those who have one. */

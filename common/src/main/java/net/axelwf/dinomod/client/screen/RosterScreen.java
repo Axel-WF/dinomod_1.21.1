@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.Likeness;
 import net.axelwf.dinomod.network.RosterMovePayload;
 import net.axelwf.dinomod.roster.Member;
 import net.axelwf.dinomod.roster.RosterMenu;
@@ -67,7 +68,7 @@ public final class RosterScreen extends AbstractContainerScreen<RosterMenu> {
     private static final int HOVERED = 0xFFA5B0C8;
     private static final int UNAVAILABLE = 0xFF757575;
     private static final int SCROLLER = 0xFFDDDDDD;
-    private static final int TEXT = 0x404040;
+    static final int TEXT = 0x404040;
     static final int LIGHT_TEXT = 0xFFFFFF;
     private static final int DIM_TEXT = 0xD0D0D0;
     static final int WARNING = 0xFFE070;
@@ -149,19 +150,19 @@ public final class RosterScreen extends AbstractContainerScreen<RosterMenu> {
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         scroll = Mth.clamp(scroll, 0, maxScroll());
-        panel(graphics);
+        panel(graphics, leftPos, topPos, WIDTH, imageHeight);
         renderPlaces(graphics, mouseX, mouseY);
         renderList(graphics, mouseX, mouseY);
     }
 
-    private void panel(GuiGraphics graphics) {
-        int right = leftPos + WIDTH;
-        int bottom = topPos + imageHeight;
-        graphics.fill(leftPos + 1, topPos, right - 1, bottom, OUTLINE);
-        graphics.fill(leftPos, topPos + 1, right, bottom - 1, OUTLINE);
-        graphics.fill(leftPos + 1, topPos + 1, right - 1, bottom - 1, DARK);
-        graphics.fill(leftPos + 1, topPos + 1, right - 3, bottom - 3, BRIGHT);
-        graphics.fill(leftPos + 3, topPos + 3, right - 3, bottom - 3, BODY);
+    static void panel(GuiGraphics graphics, int x, int y, int width, int height) {
+        int right = x + width;
+        int bottom = y + height;
+        graphics.fill(x + 1, y, right - 1, bottom, OUTLINE);
+        graphics.fill(x, y + 1, right, bottom - 1, OUTLINE);
+        graphics.fill(x + 1, y + 1, right - 1, bottom - 1, DARK);
+        graphics.fill(x + 1, y + 1, right - 3, bottom - 3, BRIGHT);
+        graphics.fill(x + 3, y + 3, right - 3, bottom - 3, BODY);
     }
 
     static void slot(GuiGraphics graphics, int x, int y, int width, int height, int color) {
@@ -204,8 +205,8 @@ public final class RosterScreen extends AbstractContainerScreen<RosterMenu> {
                     // They all look to the right, so this hides no head.
                     mark(graphics, x + 2, y + 2);
                 }
-                small(graphics, entry.dinosaur().name(), x + 3, y + height - 20, width - 6, LIGHT_TEXT);
-                entry.note().ifPresent(note -> small(graphics, note, x + 3, y + height - 10, width - 6, DIM_TEXT));
+                small(graphics, font, entry.dinosaur().name(), x + 3, y + height - 20, width - 6, LIGHT_TEXT, true);
+                entry.note().ifPresent(note -> small(graphics, font, note, x + 3, y + height - 10, width - 6, DIM_TEXT, true));
             } else {
                 graphics.drawCenteredString(font, "+", x + width / 2, y + height / 2 - 4, DIM_TEXT);
             }
@@ -342,13 +343,13 @@ public final class RosterScreen extends AbstractContainerScreen<RosterMenu> {
     // ---- drawing dinosaurs
 
     /** Text that shrinks until it fits, but not so much that nobody can read it. */
-    private void small(GuiGraphics graphics, Component text, int x, int y, int width, int color) {
+    static void small(GuiGraphics graphics, Font font, Component text, int x, int y, int width, int color, boolean shadow) {
         float scale = Mth.clamp((float) width / font.width(text), SMALLEST_TEXT, 1.0F);
         String visible = cut(font, text, Mth.floor(width / scale));
         graphics.pose().pushPose();
         graphics.pose().translate(x + (width - font.width(visible) * scale) / 2.0F, y + (font.lineHeight - font.lineHeight * scale) / 2.0F, 0.0F);
         graphics.pose().scale(scale, scale, 1.0F);
-        graphics.drawString(font, visible, 0, 0, color);
+        graphics.drawString(font, visible, 0, 0, color, shadow);
         graphics.pose().popPose();
     }
 
@@ -375,12 +376,10 @@ public final class RosterScreen extends AbstractContainerScreen<RosterMenu> {
         private static final float YAW = 115.0F;
 
         private static Picture of(Member member, Level level) {
-            if (!(member.species().create(level) instanceof DinosaurEntity dinosaur)) {
+            DinosaurEntity dinosaur = Likeness.of(member.species(), member.female(), member.colors(), member.grown(), level);
+            if (dinosaur == null) {
                 return new Picture(member, null);
             }
-            dinosaur.setFemale(member.female());
-            member.colors().forEach(dinosaur::setColor);
-            dinosaur.growth().set(member.grown());
             dinosaur.setYRot(YAW);
             dinosaur.yRotO = YAW;
             dinosaur.yBodyRot = YAW;

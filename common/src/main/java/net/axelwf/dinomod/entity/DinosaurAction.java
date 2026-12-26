@@ -306,7 +306,7 @@ public enum DinosaurAction {
         };
     }
 
-    int firstBiteTick() {
+    public int firstBiteTick() {
         return firstBiteTick;
     }
 
