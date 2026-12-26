@@ -107,7 +107,7 @@ public class TyrannosaurusEntity extends DinosaurEntity {
         Map<String, HitRegion> regions = new HashMap<>();
         List.of("head", "muzzle", "jaw", "chin").forEach(bone -> regions.put(bone, HitRegion.HEAD));
         List.of("neck_upper", "neck_lower", "chest", "torso", "body").forEach(bone -> regions.put(bone, HitRegion.BODY));
-        List.of("tail_1", "tail_2", "tail_3", "tail_4", "tail_5", "tail_6", "tail_tip").forEach(bone -> regions.put(bone, HitRegion.TAIL));
+        List.of("tail_1", "tail_2", "tail_3", "tail_4", "tail_5", "tail_6", "tail_tip", "tail_end").forEach(bone -> regions.put(bone, HitRegion.TAIL));
         for (String side : List.of("left_", "right_")) {
             List.of("thigh", "shin", "metatarsus", "foot").forEach(bone -> regions.put(side + bone, HitRegion.LEG));
         }
