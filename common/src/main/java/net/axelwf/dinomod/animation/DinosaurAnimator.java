@@ -352,7 +352,7 @@ public final class DinosaurAnimator {
     }
 
     /** Overwrites the pose with the one in the middle of an attack that starts from a stand. For whoever has to know before where that comes down. */
-    public void poseForAttack(Pose pose, AnimationSet set, DinosaurAction attack, int tick, float headPitch) {
+    public void poseForAttack(Pose pose, AnimationSet set, DinosaurAction attack, float tick, float headPitch) {
         pose.clear();
         set.get(attack.animation()).replace(pose, tick / TICKS_PER_SECOND, 1.0F);
         turnHead(pose, headPitch * (1.0F - ACTION_FOCUS), 0.0F);

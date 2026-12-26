@@ -1,8 +1,12 @@
 package net.axelwf.dinomod.entity;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.Predicate;
 import net.axelwf.dinomod.entity.ai.HuntGoal;
+import net.axelwf.dinomod.entity.hitbox.DinosaurPart;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -28,12 +32,23 @@ public final class Striking {
     private static final double OUTWARDS = 0.4;
     /** What is left of a ring at its edge. */
     private static final float WEAKEST = 0.33F;
+    /** How far something as big as itself flies from a {@link Blow.Sweep}, compared to somebody small. Everybody else by the root of how much bigger or smaller they are. */
+    private static final double EQUAL_HEFT = 0.45;
+    private static final double LEAST_HEFT = 0.1;
+    /** Whoever flies less far than somebody small, but at least this far, gets out of step. */
+    private static final double STAGGER_HEFT = 0.3;
+    /** Ticks from the first in which a sweep hurts to the whoosh. */
+    private static final int WHOOSH_DELAY = 2;
+    /** Parts that sweep lower than this over the ground whirl up dust, in blocks at scale 1. */
+    private static final double DUST_HEIGHT = 1.5;
     private static final int DUST_RINGS = 3;
     private static final int DUST_PLACES = 14;
     private static final int DUST_PER_PLACE = 5;
 
     private final DinosaurEntity dinosaur;
     private final BiteReach reach;
+    /** The tick from which it can do a blow with a pause again. */
+    private final Map<Blow, Integer> readyAt = new HashMap<>();
 
     Striking(DinosaurEntity dinosaur) {
         this.dinosaur = dinosaur;
@@ -60,6 +75,16 @@ public final class Striking {
     public @Nullable HuntGoal.Reach reach(DinosaurAction attack, LivingEntity target, HuntGoal.Reach wanted) {
         // Tails and blows have areas of their own.
         return dinosaur.isFree() || attack.lastBiteTick() < 0 || attack.isWhip() || blowOf(attack) != null ? wanted : reach.narrow(attack, target, wanted);
+    }
+
+    /** The bite for whoever stands right in front of its toes, or null if it has none. */
+    public @Nullable DinosaurAction nearBite() {
+        return dinosaur.species().animations().has(DinosaurAction.BITE_NEAR.animation()) ? DinosaurAction.BITE_NEAR : null;
+    }
+
+    /** Whether an attack from where it stands would hit somebody who moves on like this. It turns towards him for this many ticks, or not at all. */
+    public boolean willHit(DinosaurAction attack, LivingEntity target, Vec3 velocity, int aiming) {
+        return reach.willHit(attack, target, velocity, aiming);
     }
 
     public boolean isAble() {
@@ -97,6 +122,24 @@ public final class Striking {
         return tick >= firstTick() && tick <= lastTick();
     }
 
+    boolean isSweeping() {
+        return current() instanceof Blow blow && blow.reach() instanceof Blow.Sweep;
+    }
+
+    /** The blow that sweeps all around it, or null if it has none or has to wait before the next. */
+    public @Nullable Blow sweep() {
+        for (Blow blow : dinosaur.blows()) {
+            if (blow.reach() instanceof Blow.Sweep && isReady(blow)) {
+                return blow;
+            }
+        }
+        return null;
+    }
+
+    private boolean isReady(Blow blow) {
+        return dinosaur.tickCount >= readyAt.getOrDefault(blow, 0);
+    }
+
     /** Whether it swings to a side without turning there. */
     public boolean isAside() {
         return current() instanceof Blow blow && blow.reach() instanceof Blow.Arc arc && arc.angle() != 0.0F;
@@ -110,7 +153,13 @@ public final class Striking {
 
     /** Starts a blow. With somebody on its back it takes more care. */
     public boolean perform(Blow blow) {
-        return dinosaur.perform(blow.ridden() != null && dinosaur.isVehicle() ? blow.ridden() : blow.action());
+        if (!isReady(blow) || !dinosaur.perform(blow.ridden() != null && dinosaur.isVehicle() ? blow.ridden() : blow.action())) {
+            return false;
+        }
+        if (blow.pause() > 0) {
+            readyAt.put(blow, dinosaur.tickCount + blow.pause());
+        }
+        return true;
     }
 
     // ---- for its rider
@@ -149,7 +198,15 @@ public final class Striking {
                 yield dinosaur.level().getEntitiesOfClass(LivingEntity.class, area, target -> dinosaur.canBite(target) && Math.abs(target.getY() - dinosaur.getY()) <= ring.height() * scale
                     && distance(target, middle) <= ring.far() * scale);
             }
+            case Blow.Sweep sweep -> around(blow.action(), target -> willHit(blow.action(), target, Vec3.ZERO, 0));
         };
+    }
+
+    /** Everybody it may hit who is no farther away than this attack gets. */
+    private List<LivingEntity> around(DinosaurAction attack, Predicate<LivingEntity> filter) {
+        double farthest = 2.0 * reach.farthest(attack);
+        AABB area = AABB.ofSize(dinosaur.position(), farthest, farthest, farthest);
+        return dinosaur.level().getEntitiesOfClass(LivingEntity.class, area, target -> dinosaur.canBite(target) && filter.test(target));
     }
 
     private Vec3 direction(Blow.Arc arc) {
@@ -174,6 +231,8 @@ public final class Striking {
             sweep(blow, arc);
         } else if (blow.reach() instanceof Blow.Ring ring) {
             shake(blow, ring);
+        } else if (blow.reach() instanceof Blow.Sweep sweep) {
+            whirl(blow, sweep);
         }
         return true;
     }
@@ -193,6 +252,36 @@ public final class Striking {
         }
     }
 
+    /** Hits whoever it has met since the last tick, and takes him along the way it turns. */
+    private void whirl(Blow blow, Blow.Sweep sweep) {
+        int tick = dinosaur.actionTicks();
+        for (LivingEntity target : around(blow.action(), target -> !dinosaur.hasBitten(target) && reach.meets(blow.action(), target, tick, dinosaur.actionYaw()))) {
+            Vec3 outwards = target.position().subtract(dinosaur.position()).multiply(1.0, 0.0, 1.0).normalize();
+            Vec3 way = new Vec3(-outwards.z, 0.0, outwards.x).scale(reach.turnsRight(blow.action()) ? 1.0 : -1.0);
+            double heft = Mth.clamp(EQUAL_HEFT * Math.sqrt(Ramming.bulk(dinosaur) / Ramming.bulk(target)), LEAST_HEFT, 1.0);
+            if (hit(target, blow, 1.0F, heft * dinosaur.strength(), way.add(outwards.scale(OUTWARDS)).normalize()) && heft < 1.0 && heft >= STAGGER_HEFT) {
+                Ramming.stagger(target);
+            }
+        }
+        if (tick == firstTick() + WHOOSH_DELAY) {
+            dinosaur.playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 3.0F * dinosaur.growth().loudness(), 0.4F);
+        }
+        if (dinosaur.level() instanceof ServerLevel level) {
+            for (DinosaurPart part : dinosaur.parts()) {
+                if (part.region() == sweep.region() && part.getY() - dinosaur.getY() < DUST_HEIGHT * dinosaur.getScale()) {
+                    dust(level, new Vec3(part.getX(), dinosaur.getY(), part.getZ()));
+                }
+            }
+        }
+    }
+
+    private static void dust(ServerLevel level, Vec3 place) {
+        BlockState ground = level.getBlockState(BlockPos.containing(place).below());
+        if (!ground.isAir()) {
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), place.x, place.y + 0.2, place.z, DUST_PER_PLACE, 0.4, 0.1, 0.4, 0.25);
+        }
+    }
+
     private void shake(Blow blow, Blow.Ring ring) {
         Vec3 middle = middle(ring);
         float scale = dinosaur.getScale();
@@ -207,31 +296,36 @@ public final class Striking {
             for (int i = 0; i < DUST_RINGS * DUST_PLACES; i++) {
                 double distance = ring.far() * scale * (i / DUST_PLACES + 1.0) / DUST_RINGS;
                 double angle = Math.TAU * i / DUST_PLACES;
-                Vec3 place = middle.add(Math.cos(angle) * distance, 0.0, Math.sin(angle) * distance);
-                BlockState ground = level.getBlockState(BlockPos.containing(place).below());
-                if (!ground.isAir()) {
-                    level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), place.x, place.y + 0.2, place.z, DUST_PER_PLACE, 0.4, 0.1, 0.4, 0.25);
-                }
+                dust(level, middle.add(Math.cos(angle) * distance, 0.0, Math.sin(angle) * distance));
             }
         }
     }
 
     private void hit(LivingEntity target, Blow blow, float share, Vec3 way) {
+        hit(target, blow, share, (1.0 - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)) * share * dinosaur.strength(), way);
+    }
+
+    /**
+     * @param share of the damage
+     * @param weight share of the push
+     * @return whether it hurt
+     */
+    private boolean hit(LivingEntity target, Blow blow, float share, double weight, Vec3 way) {
         if (dinosaur.hasBitten(target) || !dinosaur.cover().letsHit(target)) {
-            return;
+            return false;
         }
         dinosaur.setStruck(target);
         DamageSource source = dinosaur.damageSources().mobAttack(dinosaur);
         float damage = (float) dinosaur.getAttributeValue(Attributes.ATTACK_DAMAGE) * blow.damage() * share;
         if (!target.hurt(source, damage)) {
-            return;
+            return false;
         }
         dinosaur.setLastHurtMob(target);
         dinosaur.playSound(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 2.0F, 0.5F);
-        double weight = (1.0 - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)) * share * dinosaur.strength();
         target.setDeltaMovement(target.getDeltaMovement().scale(0.5).add(way.scale(blow.push() * weight)).add(0.0, blow.lift() * weight, 0.0));
         target.hurtMarked = !(target instanceof Player player && player.getAbilities().flying);
         dinosaur.concuss(target, damage);
         dinosaur.afterStrike(target);
+        return true;
     }
 }

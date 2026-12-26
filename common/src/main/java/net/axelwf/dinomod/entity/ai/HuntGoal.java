@@ -1,11 +1,15 @@
 package net.axelwf.dinomod.entity.ai;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.List;
+import net.axelwf.dinomod.entity.Blow;
 import net.axelwf.dinomod.entity.DinosaurAction;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -46,6 +50,17 @@ public class HuntGoal extends Goal {
     /** Ticks from starting a running bite to the jaws arriving. */
     private static final int RUNNING_BITE_DELAY = 7;
 
+    /** Ticks after any attack before it bites at its feet again, among several enemies and with only one. He would have no chance otherwise. */
+    private static final int NEAR_BITE_INTERVAL = 20;
+    private static final int LONE_BITE_INTERVAL = 30;
+    /** Where it looks for others who are after it, in blocks at scale 1. */
+    private static final double CROWD_RADIUS = 8.0;
+    /** So many have to be close to it before it turns on all of them at once. */
+    private static final int CROWD = 2;
+    /** It does the same to one it would have to turn this far for, in degrees. */
+    private static final float BEHIND = 75.0F;
+    private static final Reach ANYWHERE = new Reach(0.0F, Float.MAX_VALUE);
+
     protected final DinosaurEntity dinosaur;
     protected final double speed;
     private final Reach lunge;
@@ -55,6 +70,8 @@ public class HuntGoal extends Goal {
     private Vec3 ownPosition = Vec3.ZERO;
     private Vec3 ownVelocity = Vec3.ZERO;
     private final Quarry quarry = new Quarry();
+    /** The one it has been watching. */
+    private @Nullable LivingEntity watched;
     /** Whether none of its bites got down to the target from the higher ground it came from. */
     private boolean cameFromAbove;
     /** Where it walks to have room for a bite on the ground of the target, or null. */
@@ -64,6 +81,8 @@ public class HuntGoal extends Goal {
     private int helplessTicks;
     private int nextRoar;
     private int nextBite;
+    /** The last tick in which it was still attacking. */
+    private int lastAttack;
     private int nextLook;
     private int nextPath;
 
@@ -94,7 +113,7 @@ public class HuntGoal extends Goal {
         LivingEntity target = dinosaur.getTarget();
         dinosaur.setAggressive(true);
         ownPosition = dinosaur.position();
-        quarry.start(target);
+        watch(target);
         helplessTicks = 0;
         cameFromAbove = false;
         turningPlace = null;
@@ -103,6 +122,11 @@ public class HuntGoal extends Goal {
         if (announces(target)) {
             roar();
         }
+    }
+
+    private void watch(LivingEntity target) {
+        watched = target;
+        quarry.start(target);
     }
 
     /** Whether it roars before going after a new target. */
@@ -119,6 +143,7 @@ public class HuntGoal extends Goal {
     @Override
     public void stop() {
         dinosaur.setAggressive(false);
+        watched = null;
         dinosaur.getNavigation().stop();
     }
 
@@ -133,6 +158,10 @@ public class HuntGoal extends Goal {
         if (target == null) {
             return;
         }
+        if (target != watched) {
+            // Where the last one was says nothing about how fast this one is.
+            watch(target);
+        }
         quarry.watch(target);
         ownVelocity = dinosaur.position().subtract(ownPosition).multiply(1.0, 0.0, 1.0);
         ownPosition = dinosaur.position();
@@ -141,8 +170,10 @@ public class HuntGoal extends Goal {
         if (dinosaur.isRooted()) {
             dinosaur.getNavigation().stop();
             if (isAiming()) {
-                dinosaur.turnTowards(point);
+                dinosaur.turnTowards(dinosaur.action() == dinosaur.striking().nearBite() ? target.position() : point);
             }
+        } else if (fightsAtItsFeet(target, point)) {
+            dinosaur.getNavigation().stop();
         } else if (isBehindWall(target, point)) {
             // Looks for a way around instead of biting the wall.
             charge(target, point);
@@ -154,11 +185,132 @@ public class HuntGoal extends Goal {
         }
         if (dinosaur.isActing()) {
             nextBite = dinosaur.tickCount + BITE_INTERVAL;
+            if (dinosaur.action().isAttack()) {
+                lastAttack = dinosaur.tickCount;
+            }
         }
         if (helplessTicks >= PATIENCE && dinosaur.getLastHurtByMob() == target
             && dinosaur.tickCount - dinosaur.getLastHurtByMobTimestamp() < RECENTLY) {
             dinosaur.fleeFrom(target);
         }
+    }
+
+    // ---- whoever is too close for its long bites
+
+    /** Takes whoever it can reach best right now, or waits for the target to get in front of its jaws. Only for those with a bite for that. */
+    private boolean fightsAtItsFeet(LivingEntity target, Vec3 point) {
+        DinosaurAction bite = dinosaur.striking().nearBite();
+        if (bite == null || dinosaur.isFree() || isSnapping() || dinosaur.stealing().isAfter(target) || dinosaur.isActing() && !dinosaur.action().isIdle()) {
+            return false;
+        }
+        if (dinosaur.tickCount >= nextBite) {
+            List<LivingEntity> enemies = enemies(target);
+            if (sweeps(enemies, bite)) {
+                return true;
+            }
+            if ((snapWouldLand(target, point) || lungeReaches(target, point) && angle(target) <= BEHIND) && dinosaur.cover().isExposed(target)) {
+                return false;
+            }
+            boolean ready = dinosaur.tickCount >= lastAttack + (enemies.size() > 1 ? NEAR_BITE_INTERVAL : LONE_BITE_INTERVAL);
+            for (LivingEntity enemy : enemies) {
+                // Lunges at the target come from corner() and stopping for one is nothing for somebody it runs after.
+                if (ready && attack(enemy, bite) || enemy != target && attack(enemy, heavyBite(enemy))) {
+                    return true;
+                }
+            }
+        }
+        return !lungeReaches(target, point) && waits(target, bite);
+    }
+
+    /** Whether the target stands where one of its long bites gets it. */
+    private boolean lungeReaches(LivingEntity target, Vec3 point) {
+        Bite bite = standsStill() ? biteFor(target) : null;
+        return bite != null && distance(point) >= bite.reach.min() && distance(point) <= bite.reach.max();
+    }
+
+    /** The target first, and then everybody else around it who is after it. */
+    private List<LivingEntity> enemies(LivingEntity target) {
+        List<LivingEntity> enemies = new ArrayList<>();
+        AABB around = dinosaur.getBoundingBox().inflate(CROWD_RADIUS * dinosaur.getScale());
+        if (dinosaur.cover().isExposed(target)) {
+            enemies.add(target);
+        }
+        for (Mob mob : dinosaur.level().getEntitiesOfClass(Mob.class, around, mob -> mob != target && mob.getTarget() == dinosaur && dinosaur.canBite(mob) && dinosaur.canAttack(mob))) {
+            if (dinosaur.cover().isExposed(mob)) {
+                enemies.add(mob);
+            }
+        }
+        return enemies;
+    }
+
+    private Vec3 velocity(LivingEntity enemy) {
+        return enemy == watched ? targetVelocity() : enemy.position().subtract(enemy.xo, enemy.yo, enemy.zo).multiply(1.0, 0.0, 1.0);
+    }
+
+    /** Knocks all of them away at once if there are several, or one whom it would have to turn around for. */
+    private boolean sweeps(List<LivingEntity> enemies, DinosaurAction bite) {
+        Blow sweep = dinosaur.striking().sweep();
+        if (sweep == null) {
+            return false;
+        }
+        int close = 0;
+        boolean unreachable = false;
+        for (LivingEntity enemy : enemies) {
+            if (distance(DinosaurEntity.closestPoint(enemy, dinosaur.position())) < lunge.min() && dinosaur.striking().willHit(sweep.action(), enemy, velocity(enemy), 0)) {
+                close++;
+                unreachable |= isAtItsLegs(enemy, bite) || angle(enemy) > BEHIND;
+            }
+        }
+        return (close >= CROWD || unreachable) && dinosaur.striking().perform(sweep);
+    }
+
+    private boolean isAtItsLegs(LivingEntity enemy, DinosaurAction bite) {
+        Reach reach = dinosaur.striking().reach(bite, enemy, ANYWHERE);
+        return reach != null && distance(place(enemy)) < reach.min();
+    }
+
+    /** What has to be under the jaws to hit it. */
+    private Vec3 place(LivingEntity enemy) {
+        return dinosaur.striking().isMouthful(enemy) ? enemy.position() : DinosaurEntity.closestPoint(enemy, dinosaur.position());
+    }
+
+    /** How far it would have to turn for this one, in degrees. */
+    private float angle(LivingEntity enemy) {
+        Vec3 way = enemy.position().subtract(dinosaur.position());
+        return Mth.degreesDifferenceAbs(dinosaur.yBodyRot, (float) (Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG) - 90.0F);
+    }
+
+    /** Goes for this one from now on, if this attack would hit it. */
+    private boolean attack(LivingEntity enemy, DinosaurAction attack) {
+        if (!dinosaur.striking().willHit(attack, enemy, velocity(enemy), AIM_TICKS) || !dinosaur.perform(attack)) {
+            return false;
+        }
+        dinosaur.setTarget(enemy);
+        return true;
+    }
+
+    private DinosaurAction heavyBite(LivingEntity enemy) {
+        return (enemy.getBoundingBox().maxY - dinosaur.getY()) / dinosaur.getScale() < lowBiteHeight ? dinosaur.attacks().low() : dinosaur.attacks().high();
+    }
+
+    /** Turns to a target at its feet, so that the next bite gets it. It only backs up from one whom not even that would reach. */
+    private boolean waits(LivingEntity target, DinosaurAction bite) {
+        Reach reach = dinosaur.striking().reach(bite, target, ANYWHERE);
+        double distance = distance(place(target));
+        if (reach == null || distance > reach.max() || !dinosaur.cover().isExposed(target)) {
+            return false;
+        }
+        Vec3 way = target.position().subtract(dinosaur.position()).multiply(1.0, 0.0, 1.0);
+        double circling = Math.abs(way.cross(targetVelocity()).y) / Math.max(way.lengthSqr(), 1.0) * Mth.RAD_TO_DEG;
+        // Whoever runs around it faster than it can turn comes past its jaws by himself.
+        if (circling <= dinosaur.physique().agility().turnSpeed()) {
+            dinosaur.turnTowards(target.position());
+        }
+        // Backing up while it still turns would lead it around somebody this close in circles.
+        if (distance < reach.min() && angle(target) <= MAX_ANGLE) {
+            dinosaur.getMoveControl().strafe(BACK_UP_SPEED, 0.0F);
+        }
+        return true;
     }
 
     /** Whether it is close enough, but something solid is in between. */

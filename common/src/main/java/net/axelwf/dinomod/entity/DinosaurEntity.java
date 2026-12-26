@@ -2347,6 +2347,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         }
     }
 
+    /** Where its body faced when it started its action, in degrees. */
+    float actionYaw() {
+        return actionYaw;
+    }
+
     /** Turns as far as its action says. Both sides do this for themselves, because it is too fast for what the server sends to look smooth. */
     private void turnWithAction() {
         if (!isActing() || !currentAnimation().turns()) {
@@ -2390,7 +2395,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         if (striking.isHurting(tick) && !pickingUp) {
             bite();
         }
-        if (tick == striking.lastTick()) {
+        if (tick == striking.lastTick() && !striking.isSweeping()) {
             playBiteSound();
         } else if (action == DinosaurAction.ROAR && tick == ROAR_SOUND_TICK) {
             play(species.sounds().roar());
@@ -2803,7 +2808,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     }
 
     /** The pose it will have in one tick of an attack from a stand, for whoever has to know that before. */
-    void poseForAttack(Pose pose, DinosaurAction attack, int tick, float headPitch) {
+    void poseForAttack(Pose pose, DinosaurAction attack, float tick, float headPitch) {
         animator.poseForAttack(pose, species.animations(), attack, tick, headPitch * Mth.DEG_TO_RAD);
         proportions.apply(pose, 1.0F);
     }

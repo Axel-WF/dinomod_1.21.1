@@ -181,7 +181,11 @@ public enum DinosaurAction {
     /** Sleeping at night. {@link #FALL} and what follows it are for those that are knocked out. */
     ROOST("roost", true),
     /** Sitting or hanging where nothing solid holds it, see {@link Flitting}. */
-    PERCH("perch", true);
+    PERCH("perch", true),
+    /** Pulling its head in and biting whoever stands right in front of its toes. */
+    BITE_NEAR("bite_near", true, 8, 11),
+    /** Turning all the way around with its tail over the ground, see {@link Blow.Sweep}. */
+    TAIL_SPIN("tail_spin", true, 11, 27);
 
     /** When the body hits the ground while passing out. */
     public static final int FALL_IMPACT_TICK = 31;
@@ -285,7 +289,7 @@ public enum DinosaurAction {
 
     /** Whether it hits what is behind it instead of what is in front. In a spin, that is what was in front before. */
     public boolean isWhip() {
-        return this == TAIL_WHIP || this == TAIL_WHIP_RUN || this == SPIN || this == TAIL_WHIP_LEFT || this == TAIL_WHIP_RIGHT;
+        return this == TAIL_WHIP || this == TAIL_WHIP_RUN || this == SPIN || this == TAIL_WHIP_LEFT || this == TAIL_WHIP_RIGHT || this == TAIL_SPIN;
     }
 
     /** Whether this part of its body hurts what it touches. */
@@ -301,7 +305,7 @@ public enum DinosaurAction {
     /** How old it has to be to do this by itself. */
     GrowthStage from() {
         return switch (this) {
-            case ROAR, CALL, POUNCE, TAKE_OFF, SCRAPE, GRAB, SILK, SILK_RUN, SEIZE, DIG_IN, LUNGE, DEATH_ROLL_START, RAM_TREE -> GrowthStage.ADOLESCENT;
+            case ROAR, CALL, POUNCE, TAKE_OFF, SCRAPE, GRAB, SILK, SILK_RUN, SEIZE, DIG_IN, LUNGE, DEATH_ROLL_START, RAM_TREE, TAIL_SPIN -> GrowthStage.ADOLESCENT;
             default -> isAttack() ? GrowthStage.JUVENILE : GrowthStage.BABY;
         };
     }

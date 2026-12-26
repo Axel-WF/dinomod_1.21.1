@@ -152,7 +152,7 @@ final class Ramming {
     }
 
     /** Too big to move, but not to feel it. */
-    private static void stagger(LivingEntity target) {
+    static void stagger(LivingEntity target) {
         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, STAGGER_TICKS, 3, false, false));
         if (target instanceof DinosaurEntity other) {
             other.flinch();
