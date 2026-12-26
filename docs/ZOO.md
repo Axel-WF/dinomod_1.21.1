@@ -62,7 +62,7 @@ Built, in the package `zoo`. How players use it is in the [README](../README.md#
 
 Built, in the package `zoo`. How players use it is in the [README](../README.md#paddocks).
 
-- **It stands in front of the fence** and not in it, so it never has to hold cables. The board towards the visitors is `PaddockStationRenderer`.
+- **It stands in front of the fence** and not in it, so it never has to hold cables. The board towards the visitors is `PaddockStationRenderer`, and `PaddockBoard` decides what it says.
 - **`Pen` measures the ground** column by column, starting behind the fence, every 10 seconds and whenever somebody opens the screen. Steps of up to 3 blocks are no border, because a Tyrannosaurus, Triceratops, Brachiosaurus, Spinosaurus and Mammoth get up those. Everything higher is, so there is no list of fence blocks. Only posts, cables, gates and the station are different: nobody steps or jumps onto the tag `not_stepped_on` (`DinosaurEntity.move`, `Footing`, `DinosaurNodeEvaluator`). They still have to be 3 high, because a raptor may leap onto lower ones. Gates always count as closed. Trees do not close a pen.
 - **The side of the visitors is never in the pen.** When the ground behind the fence leads there, there is a hole. The same when it is more than 128 x 128 blocks.
 - **A pen that has been closed is remembered**, also over a restart, and everybody stays on that ground. So the hole is where the way out leaves it. If it never was closed, it is where that way climbs over a fence, or where it is narrowest.

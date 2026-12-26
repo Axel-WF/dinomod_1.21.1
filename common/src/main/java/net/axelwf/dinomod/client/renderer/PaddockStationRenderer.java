@@ -2,24 +2,18 @@ package net.axelwf.dinomod.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import java.util.ArrayList;
 import java.util.List;
-import net.axelwf.dinomod.entity.Diet;
-import net.axelwf.dinomod.entity.GrowthStage;
-import net.axelwf.dinomod.roster.Member;
 import net.axelwf.dinomod.zoo.PaddockStationBlock;
 import net.axelwf.dinomod.zoo.PaddockStationBlockEntity;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 
-/** Writes on the sign who lives in the pen, one after the other. */
+/** Writes on the board who lives in the pen, one page after the other. */
 public final class PaddockStationRenderer implements BlockEntityRenderer<PaddockStationBlockEntity> {
-    /** How long it shows each of them, in ticks. */
+    /** How long it shows each page, in ticks. */
     private static final int PAGE_TICKS = 100;
     private static final float PIXEL = 1.0F / 16.0F;
     /** How far the board leans back, and where its middle and its front are, in pixels from the middle of the block. */
@@ -44,7 +38,9 @@ public final class PaddockStationRenderer implements BlockEntityRenderer<Paddock
         if (station.getLevel() == null) {
             return;
         }
-        List<Component> lines = lines(station);
+        List<List<Component>> pages = station.board();
+        // By the time of the world, so everybody sees the same one.
+        List<Component> lines = pages.get((int) (station.getLevel().getGameTime() / PAGE_TICKS % pages.size()));
         pose.pushPose();
         pose.translate(0.5F, 0.5F, 0.5F);
         pose.mulPose(Axis.YP.rotationDegrees(-station.getBlockState().getValue(PaddockStationBlock.FACING).toYRot()));
@@ -62,28 +58,5 @@ public final class PaddockStationRenderer implements BlockEntityRenderer<Paddock
             pose.popPose();
         }
         pose.popPose();
-    }
-
-    private static List<Component> lines(PaddockStationBlockEntity station) {
-        List<Member> members = station.members();
-        if (members.isEmpty()) {
-            return List.of(Component.translatable("zoo.dinomod.sign.title"), Component.translatable("zoo.dinomod.sign.empty"));
-        }
-        int page = (int) (station.getLevel().getGameTime() / PAGE_TICKS % members.size());
-        Member member = members.get(page);
-        Component species = member.species().getDescription();
-        List<Component> lines = new ArrayList<>();
-        lines.add(member.name());
-        if (!member.name().getString().equals(species.getString())) {
-            lines.add(species);
-        }
-        lines.add(Component.translatable("zoo.dinomod.sign." + (member.female() ? "female" : "male"),
-            Component.translatable("growth.dinomod.stage." + GrowthStage.of(Mth.clamp(member.grown(), 0.0F, 1.0F)).getSerializedName())));
-        BuiltInRegistries.ITEM.getOrCreateTag(Diet.favorites(BuiltInRegistries.ENTITY_TYPE.getKey(member.species()).getPath())).stream().findFirst()
-            .ifPresent(food -> lines.add(Component.translatable("zoo.dinomod.sign.food", food.value().getDescription())));
-        if (members.size() > 1) {
-            lines.add(Component.translatable("zoo.dinomod.sign.page", page + 1, members.size()));
-        }
-        return lines;
     }
 }

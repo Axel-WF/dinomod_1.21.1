@@ -353,7 +353,7 @@ For pens like in Jurassic Park. The rest of the zoo is planned in [docs/ZOO.md](
 - **Whoever is outside walks in** when a gate is open, also all around the fence. If all gates are closed, it turns up inside. So you can also choose one that stands next to the fence.
 - **Hunters leave them alone** while the pen is closed, and they do not hunt what walks by outside. Nobody hurts anybody across the fence, not even a giant that reaches over it.
 - **Feeding Trough** (5 planks): put food in it by hand or with a hopper. Everybody in the pen eats from it when hungry. It may also be a part of the fence, so that you can fill it from outside. Without one, meat eaters starve in there.
-- **The board on the station** shows visitors who lives there, one after the other: name, species, sex, age and favorite food.
+- **The board on the station** shows visitors who lives there, one species after the other: how many there are, males, females and young ones, and their favorite food. Everybody you gave a name gets a page as well, with species, sex and age.
 - A dinosaur is in your herd, at an antenna or in a pen, never in two of them. Animals that never leave the water need a tank, which does not exist yet.
 
 ## Skeleton stands

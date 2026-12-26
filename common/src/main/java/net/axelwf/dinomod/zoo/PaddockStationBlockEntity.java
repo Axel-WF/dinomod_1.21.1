@@ -45,6 +45,8 @@ public final class PaddockStationBlockEntity extends BlockEntity implements Rost
     private int distance = DISTANCES[1];
     private @Nullable Pen pen;
     private long nextMeasure;
+    /** Null until somebody looks at it, and again whenever clients hear about the residents. */
+    private @Nullable List<List<Component>> board;
 
     public PaddockStationBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlocks.PADDOCK_STATION_ENTITY.get(), pos, state);
@@ -53,6 +55,14 @@ public final class PaddockStationBlockEntity extends BlockEntity implements Rost
     /** Null on clients, and until it has been measured. */
     public @Nullable Pen pen() {
         return pen;
+    }
+
+    /** The pages of its board, for clients. */
+    public List<List<Component>> board() {
+        if (board == null) {
+            board = PaddockBoard.pages(members);
+        }
+        return board;
     }
 
     private void measure() {
@@ -256,6 +266,7 @@ public final class PaddockStationBlockEntity extends BlockEntity implements Rost
         pen = tag.contains(PEN_TAG) ? Pen.load(tag.getCompound(PEN_TAG)) : pen;
         members.clear();
         Member.CODEC.listOf().parse(registries.createSerializationContext(NbtOps.INSTANCE), tag.get(MEMBERS_TAG)).result().ifPresent(members::addAll);
+        board = null;
     }
 
     @Override
