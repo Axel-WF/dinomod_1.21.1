@@ -50,12 +50,21 @@ public class PteranodonEntity extends DinosaurEntity {
             new Mount.BiteArea(0.6F, 6.0F, 4.0F, 3.5F, 1.5F), LOW_BITE_HEIGHT, 2.2F, 7.5F), Attacks.BITES,
         null, new Flight(new FreeMotion(14.0F, 24.0F, 4.0F, 14.0F, 20.0F, 8.0F, 130.0F, 110.0F), 40.0F,
             new Flight.Slam(6.0F, 20.0F, 3.0F), new Sound(SoundEvents.PHANTOM_FLAP, 1.0F, 0.75F)), null, null, false, hitRegions(),
-        // He walks on his wings as well. They are longer than his legs, so they shrink less to keep his back level.
-        new NewbornShape.Parts(Map.of("head", 1.4F, "eye", 1.75F, "eyelid", 1.75F, "crest", 0.5F, "neck_lower", 0.85F, "thigh", 0.8F, "arm", 0.844F, "tail_1", 0.75F)),
+        newborn(),
         Sexes.of(Look.scaled(1.05), Look.scaled(0.85).without("crest_tip").sizes(Map.of("crest", 0.6F))));
 
     public PteranodonEntity(EntityType<? extends PteranodonEntity> type, Level level) {
         super(type, level, SPECIES);
+    }
+
+    private static NewbornShape.Parts newborn() {
+        return new NewbornShape.Parts(Map.ofEntries(
+            Map.entry("head", 1.5F), Map.entry("eye", 2.05F), Map.entry("eyelid", 2.05F), Map.entry("crest", 0.42F),
+            // A short beak. Both halves shrink around the same place, so it still closes.
+            Map.entry("snout", 0.88F), Map.entry("jaw_front", 0.88F), Map.entry("tongue", 0.88F),
+            Map.entry("neck_lower", 0.85F), Map.entry("thigh", 0.8F),
+            // He walks on his wings as well. They are longer than his legs, so they shrink less to keep his back level.
+            Map.entry("arm", 0.844F), Map.entry("tail_1", 0.75F)));
     }
 
     private static DinosaurSounds sounds() {
@@ -90,8 +99,8 @@ public class PteranodonEntity extends DinosaurEntity {
 
     private static Map<String, HitRegion> hitRegions() {
         Map<String, HitRegion> regions = new HashMap<>();
-        List.of("head", "snout", "beak", "jaw").forEach(bone -> regions.put(bone, HitRegion.HEAD));
-        List.of("neck_upper", "neck_lower", "chest", "torso", "body").forEach(bone -> regions.put(bone, HitRegion.BODY));
+        List.of("head", "snout", "beak", "jaw", "jaw_front").forEach(bone -> regions.put(bone, HitRegion.HEAD));
+        List.of("neck_upper", "neck_lower", "breast", "chest", "keel", "torso", "belly", "body").forEach(bone -> regions.put(bone, HitRegion.BODY));
         List.of("tail_1", "tail_2").forEach(bone -> regions.put(bone, HitRegion.TAIL));
         for (String side : List.of("left_", "right_")) {
             List.of("thigh", "shin", "metatarsus", "foot").forEach(bone -> regions.put(side + bone, HitRegion.LEG));

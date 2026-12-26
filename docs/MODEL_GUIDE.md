@@ -35,7 +35,7 @@ They live in `C:\Users\Axt_e\Documents\Blockbench-models\tools`, outside the rep
 | `build_triceratops.py`, `paint_triceratops.py`, `animate_triceratops.py` | The shortest ones, because they import the parts of the Spinosaurus scripts that do not depend on the animal. **Start from these for anything on four legs**, and look at how they set the `kit` values before using it. |
 | `build_parasaurolophus.py`, `paint_parasaurolophus.py`, `animate_parasaurolophus.py` | On top of those of the Triceratops. Start from these for anything that walks on four legs and runs on two. |
 | `build_ankylosaurus.py`, `paint_ankylosaurus.py`, `animate_ankylosaurus.py` | The ones to start from for something low, wide and covered in spikes. |
-| `ptera/` | The same for the Pteranodon, who flies. |
+| `build_`, `paint_pteranodon.py`, `wounds_pteranodon.py`, `build_pteranodon_saddle.py`, `icons_pteranodon.py` | The Pteranodon, who flies. The skin of his wings is made of strips that slide over each other like a fan, and `build_pteranodon.py` works out their tracks for every animation. His first scripts, also those of his animations, are in `ptera/`. |
 | `build_*_saddle.py`, `paint_*_saddle.py` | Saddles. The Ankylosaurus' ones have wood, wicker, ores and glass. |
 | `build_nest.py` | The three nests: shape, paint, egg colors, Blockbench files and pictures in one script. Not an animal, but a good start for other things in the world. |
 | `build_`, `paint_`, `animate_pulmonoscorpius.py`, `build_`, `paint_pulmonoscorpius_saddle.py` | Eight legs, claws and a tail that reaches over the rider. |
@@ -165,6 +165,7 @@ What replaces an animal of vanilla is small and simple, like the Dodo with 43 cu
 | Doedicurus | 94 (shown at scale 0.7) | 98 | 183 | 256 x 512 | 512 x 1024 |
 | Deinosuchus | 323 (shown at scale 1.2) | 125 | 304 | 512 x 1024 | 1024 x 2048 |
 | Pachycephalosaurus | 194 (shown at scale 0.7) | 105 | 205 | 512 x 512 | 1024 x 1024 |
+| Pteranodon | 101, wings 213 wide | 100 | 221 | 256 x 512 | 512 x 1024 |
 | Quetzalcoatlus | 154, wings 322 wide | 127 | 244 | 512 x 512 | 1024 x 1024 |
 | Doedicurus | 94 (shown at scale 0.7) | 98 | 183 | 256 x 512 | 512 x 1024 |
 | Dodo | 32 (shown at scale 0.7) | 38 | 43 | 128 x 64 | 256 x 128 |
