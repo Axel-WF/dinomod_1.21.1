@@ -29,6 +29,9 @@ public final class Herding {
     /** What it was told to attack. */
     private @Nullable LivingEntity target;
     private boolean homeBound;
+    /** What it does in a moment, and in which of its ticks. */
+    private @Nullable Runnable order;
+    private int orderAt;
     /** For how many checks it has been lost. */
     private int lost;
 
@@ -43,10 +46,12 @@ public final class Herding {
 
     /** Looks up whether it is in one. */
     public void refresh() {
+        Herd before = herd;
         Herd owners = dinosaur.isTame() && dinosaur.getOwnerUUID() != null && dinosaur.getServer() != null ? Herds.of(dinosaur.getServer()).herd(dinosaur.getOwnerUUID()) : null;
         herd = owners != null && owners.contains(dinosaur.getUUID()) ? owners : null;
         if (herd == null) {
-            target = null;
+            // Those without a herd are told whom to attack as well.
+            target = before == null ? target : null;
             homeBound = false;
             lost = 0;
         }
@@ -61,6 +66,11 @@ public final class Herding {
 
     /** Runs on the server. */
     public void tick() {
+        if (order != null && dinosaur.tickCount >= orderAt) {
+            Runnable now = order;
+            order = null;
+            now.run();
+        }
         if (target != null && !target.isAlive()) {
             target = null;
         }
@@ -76,8 +86,24 @@ public final class Herding {
 
     // ---- orders
 
+    /** Does this so many ticks later, unless it is told something else until then. */
+    public void soon(int ticks, Runnable order) {
+        this.order = order;
+        orderAt = dinosaur.tickCount + ticks;
+    }
+
+    public void forgetOrder() {
+        order = null;
+    }
+
     public void attack(LivingEntity target) {
         this.target = target;
+    }
+
+    /** The same, but if it was told to stay it comes back afterwards. One that wanders does that anyway. */
+    public void attackAndReturn(LivingEntity target) {
+        dinosaur.residing().leavePost();
+        attack(target);
     }
 
     public void stopFighting() {
@@ -98,6 +124,12 @@ public final class Herding {
         dinosaur.getNavigation().stop();
     }
 
+    public void wander() {
+        stopFighting();
+        homeBound = false;
+        dinosaur.residing().wander();
+    }
+
     public void goHome() {
         stopFighting();
         homeBound = !dinosaur.diving().isAquatic();
@@ -115,6 +147,7 @@ public final class Herding {
         return home != null && home.dimension() == dinosaur.level().dimension() ? home.pos() : null;
     }
 
+    /** What it was told to attack, or null. */
     @Nullable LivingEntity target() {
         return target;
     }

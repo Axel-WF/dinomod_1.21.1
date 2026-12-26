@@ -29,7 +29,7 @@ public final class JoinPackGoal extends TargetGoal {
 
     @Override
     public boolean canUse() {
-        if (dinosaur.isOrderedToSit() || !dinosaur.growth().hasReached(GrowthStage.ADOLESCENT) || dinosaur.getRandom().nextInt(reducedTickDelay(LISTEN_INTERVAL)) != 0) {
+        if (dinosaur.isOrderedToSit() || dinosaur.residing().hasSpot() || !dinosaur.growth().hasReached(GrowthStage.ADOLESCENT) || dinosaur.getRandom().nextInt(reducedTickDelay(LISTEN_INTERVAL)) != 0) {
             return false;
         }
         targetMob = dinosaur.pack().mates(Pack.CALL_DISTANCE).stream().filter(mate -> isSeen(enemy(mate), mate)).map(JoinPackGoal::enemy)

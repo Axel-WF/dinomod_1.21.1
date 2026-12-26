@@ -59,7 +59,7 @@ public final class ShakeTreeGoal extends Goal {
         BlockPos center = dinosaur.blockPosition();
         for (BlockPos column : BlockPos.betweenClosed(center.offset(-DISTANCE, 0, -DISTANCE), center.offset(DISTANCE, 0, DISTANCE))) {
             BlockPos trunk = dinosaur.level().isLoaded(column) ? TreeBreaker.trunk(dinosaur.level(), dinosaur.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column).below()) : null;
-            if (trunk != null && Math.abs(trunk.getY() - dinosaur.getY()) <= CLIMB && (owner == null || company.leavesRoom(owner, Vec3.atBottomCenterOf(trunk)))) {
+            if (trunk != null && Math.abs(trunk.getY() - dinosaur.getY()) <= CLIMB && dinosaur.residing().mayGoTo(Vec3.atBottomCenterOf(trunk)) && (owner == null || company.leavesRoom(owner, Vec3.atBottomCenterOf(trunk)))) {
                 trunks.add(trunk);
             }
         }

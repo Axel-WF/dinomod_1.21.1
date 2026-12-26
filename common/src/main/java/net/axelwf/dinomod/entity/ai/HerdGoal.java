@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
  * Moves calm wild ones as a group, without a leader. Each only looks at the mates around it and follows the three rules of a flock:
  * keep apart, walk the way the others walk, and stay with them. Now and then one sets off, the ones next to it join in,
  * and after a while they all stop to rest. In between it catches up when it was left behind, and steps aside when it stands in another one.
- * In a pen it only does the latter, because there everybody goes its own way, see {@link StrollGoal}.
+ * In a pen, or when it was told to wander, it only does the latter, because there everybody goes its own way, see {@link StrollGoal}.
  */
 public final class HerdGoal extends Goal {
     /** In blocks. */
@@ -87,7 +87,7 @@ public final class HerdGoal extends Goal {
             return false;
         }
         reason = Reason.WALK;
-        boolean penned = dinosaur.residing().isResident();
+        boolean penned = dinosaur.residing().isSettled();
         DinosaurEntity walking = penned ? null : mates.stream().filter(mate -> mate.pack().way() != null).findAny().orElse(null);
         RandomSource random = dinosaur.getRandom();
         if (walking != null) {
@@ -230,7 +230,7 @@ public final class HerdGoal extends Goal {
     private @Nullable Vec3 findWay(Vec3 wish) {
         DinosaurNavigation navigation = (DinosaurNavigation) dinosaur.getNavigation();
         // There is not that much room in a pen.
-        double distance = dinosaur.residing().isResident() ? dinosaur.bodyRadius() * 2.0 : LOOK_AHEAD * dinosaur.getScale();
+        double distance = dinosaur.residing().isSettled() ? dinosaur.bodyRadius() * 2.0 : LOOK_AHEAD * dinosaur.getScale();
         for (float turn : TURNS) {
             Vec3 direction = wish.yRot(turn * Mth.DEG_TO_RAD);
             Vec3 ahead = dinosaur.position().add(direction.scale(distance));

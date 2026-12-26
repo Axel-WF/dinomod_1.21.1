@@ -25,7 +25,7 @@ import net.axelwf.dinomod.entity.ai.HerdGuardGoal;
 import net.axelwf.dinomod.entity.ai.HerdHomeGoal;
 import net.axelwf.dinomod.entity.ai.HerdTargetGoal;
 import net.axelwf.dinomod.entity.ai.Herding;
-import net.axelwf.dinomod.entity.ai.NestHomeGoal;
+import net.axelwf.dinomod.entity.ai.HomeGoal;
 import net.axelwf.dinomod.entity.ai.PaddockHomeGoal;
 import net.axelwf.dinomod.entity.ai.SearchGoal;
 import net.axelwf.dinomod.entity.ai.TroughGoal;
@@ -391,7 +391,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             goalSelector.addGoal(HERD_PRIORITY, new PaddockHomeGoal(this));
             goalSelector.addGoal(HERD_PRIORITY, new TroughGoal(this));
             targetSelector.addGoal(NEST_PRIORITY, new GuardNestGoal(this));
-            goalSelector.addGoal(HERD_PRIORITY, new NestHomeGoal(this));
+            goalSelector.addGoal(HERD_PRIORITY, new HomeGoal(this));
             goalSelector.addGoal(HERD_PRIORITY, new SearchGoal(this));
         }
     }
@@ -1354,9 +1354,9 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return residing;
     }
 
-    /** Whether it goes where its owner goes: not when it is wild, told to stay, on a leash, at work, in a zoo or on its way home. */
+    /** Whether it goes where its owner goes: not when it is wild, told to stay or to wander, on a leash, at work, in a zoo or on its way home. */
     public boolean followsOwner() {
-        return isTame() && !species.isTiny() && !unableToMoveToOwner() && !work.isEmployed() && !residing.isResident() && !herding.isHomeBound();
+        return isTame() && !species.isTiny() && !unableToMoveToOwner() && !work.isEmployed() && !residing.isSettled() && !herding.isHomeBound();
     }
 
     public SimpleContainer inventory() {
@@ -1459,9 +1459,9 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         }
     }
 
-    /** Switches between waiting here and following its owner. */
+    /** Switches between waiting here and following its owner. One that wanders follows. */
     public void toggleStaying(Player player) {
-        setOrderedToSit(!super.isOrderedToSit());
+        setOrderedToSit(!super.isOrderedToSit() && !residing.hasSpot());
         getNavigation().stop();
         player.displayClientMessage(Component.translatable("taming.dinomod." + (isOrderedToSit() ? "stay" : residing.isResident() ? "roam" : "follow"), getName()), true);
     }
@@ -1863,10 +1863,10 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return false;
     }
 
-    /** Leaves its owner's other animals alone. One with a job or in a zoo only defends itself. */
+    /** Leaves its owner's other animals alone. One with a job or a place of its own only defends itself. */
     @Override
     public boolean wantsToAttack(LivingEntity target, LivingEntity owner) {
-        return !work.isEmployed() && !residing.isResident() && !hasSameOwner(target);
+        return !work.isEmployed() && !residing.isSettled() && !hasSameOwner(target);
     }
 
     public boolean hasSameOwner(LivingEntity other) {
@@ -2045,6 +2045,14 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     @Override
     public boolean isOrderedToSit() {
         return super.isOrderedToSit() || riding.isWaiting();
+    }
+
+    /** Every order ends what it was told before. */
+    @Override
+    public void setOrderedToSit(boolean orderedToSit) {
+        super.setOrderedToSit(orderedToSit);
+        residing.forgetSpot();
+        herding.forgetOrder();
     }
 
     /** Hits do not stop it in the middle of a leap, or lift it off what it holds down. */

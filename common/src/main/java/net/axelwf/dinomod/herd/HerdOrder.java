@@ -2,7 +2,7 @@ package net.axelwf.dinomod.herd;
 
 import org.jetbrains.annotations.Nullable;
 
-/** What a player can tell their herd, in the order of the wheel: clockwise from the top. */
+/** What a player can tell their dinosaurs. Which of it is for whom is in {@link Audience}. */
 public enum HerdOrder {
     ATTACK(null, 1.6F),
     AGGRESSIVE(Mood.AGGRESSIVE, 1.4F),
@@ -12,7 +12,8 @@ public enum HerdOrder {
     HOME(null, 0.8F),
     /** Takes the dinosaur the player looks at into the herd, or out of it. */
     MEMBER(null, 1.0F),
-    FOLLOW(null, 0.9F);
+    FOLLOW(null, 0.9F),
+    WANDER(null, 1.1F);
 
     private final @Nullable Mood mood;
     private final float pitch;

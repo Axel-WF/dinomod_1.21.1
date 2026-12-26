@@ -7,7 +7,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/** Never stops: one long way after another through its waters, mostly deep down, at times with its fin out, and now and then with a leap. */
+/** Never stops: one long way after another through its waters, mostly deep down, at times with its fin out, and now and then with a leap. A tame one does that while it wanders, but without leaps, which would take it too far. */
 public final class CruiseGoal extends Goal {
     /** Share of its normal speed when nothing hurries it. */
     private static final float CALM = 0.65F;
@@ -34,7 +34,7 @@ public final class CruiseGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        return !dinosaur.isTame() && dinosaur.isDiving();
+        return dinosaur.residing().roamsFreely() && dinosaur.isDiving();
     }
 
     @Override
@@ -68,7 +68,7 @@ public final class CruiseGoal extends Goal {
         Vec3 center = dinosaur.diving().center();
         place = null;
         until = dinosaur.tickCount + PATIENCE;
-        if (dinosaur.getRandom().nextFloat() < LEAP_CHANCE && SwimRoute.surface(dinosaur, center) - center.y >= RUN_UP) {
+        if (!dinosaur.isTame() && dinosaur.getRandom().nextFloat() < LEAP_CHANCE && SwimRoute.surface(dinosaur, center) - center.y >= RUN_UP) {
             leapUntil = dinosaur.tickCount + LEAP_TICKS;
             return;
         }

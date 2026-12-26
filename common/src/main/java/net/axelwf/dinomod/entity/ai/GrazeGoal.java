@@ -17,7 +17,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Eats grass when it is hungry, mouthful after mouthful until it is full, and walks to the next one. Then it rests until it is hungry again.
- * Leaves dirt behind like a sheep, but not in a pen, or soon no grass would be left there. Stops for anything more important.
+ * Leaves dirt behind like a sheep, but not in a pen or while it wanders, or soon no grass would be left there. Stops for anything more important.
  */
 public final class GrazeGoal extends Goal {
     private static final int PAUSE = 40;
@@ -158,7 +158,7 @@ public final class GrazeGoal extends Goal {
             return;
         }
         Level level = dinosaur.level();
-        if (!dinosaur.residing().isResident() && level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+        if (!dinosaur.residing().isSettled() && level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
             if (isPlant(level.getBlockState(pos))) {
                 level.destroyBlock(pos, false, dinosaur);
             } else {
