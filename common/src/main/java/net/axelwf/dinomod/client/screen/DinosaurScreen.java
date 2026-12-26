@@ -184,17 +184,35 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
                 : Component.translatable("container.dinomod.basket.hint", DinosaurEntity.INVENTORY_SIZE - menu.openSlots()), mouseX, mouseY);
         } else if (menu.grown() < 1.0F && isHovering(growthX(), titleLabelY, font.width(growth()), font.lineHeight, mouseX, mouseY)) {
             graphics.renderTooltip(font, font.split(growthHint(), BAR_WIDTH), mouseX, mouseY);
+        } else if (titleWidth() < font.width(title) && isHovering(titleLabelX, titleLabelY, titleWidth(), font.lineHeight, mouseX, mouseY)) {
+            graphics.renderTooltip(font, font.split(title, BAR_WIDTH), mouseX, mouseY);
         }
     }
 
     /** After its name comes whether it is male or female, and on the right its age, as long as it is not grown up. */
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        super.renderLabels(graphics, mouseX, mouseY);
-        graphics.drawString(font, menu.isFemale() ? "\u2640" : "\u2642", titleLabelX + font.width(title) + 3, titleLabelY, menu.isFemale() ? FEMALE_COLOR : MALE_COLOR, false);
+        int titleWidth = titleWidth();
+        if (titleWidth < font.width(title)) {
+            graphics.drawString(font, RosterScreen.cut(font, title, titleWidth), titleLabelX, titleLabelY, TEXT_COLOR, false);
+        } else {
+            graphics.drawString(font, title, titleLabelX, titleLabelY, TEXT_COLOR, false);
+        }
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TEXT_COLOR, false);
+        graphics.drawString(font, sex(), titleLabelX + titleWidth + RosterScreen.SIGN_GAP, titleLabelY, menu.isFemale() ? FEMALE_COLOR : MALE_COLOR, false);
         if (menu.grown() < 1.0F) {
             graphics.drawString(font, growth(), growthX(), titleLabelY, menu.lacksRoom() ? WARNING_COLOR : TEXT_COLOR, false);
         }
+    }
+
+    /** Long names are cut, so that the sign behind them and the age always have room. */
+    private int titleWidth() {
+        int right = menu.grown() < 1.0F ? growthX() - RosterScreen.SIGN_GAP : BAR_X + BAR_WIDTH;
+        return Math.min(font.width(title), right - titleLabelX - RosterScreen.SIGN_GAP - font.width(sex()));
+    }
+
+    private String sex() {
+        return menu.isFemale() ? "\u2640" : "\u2642";
     }
 
     private Component growth() {
