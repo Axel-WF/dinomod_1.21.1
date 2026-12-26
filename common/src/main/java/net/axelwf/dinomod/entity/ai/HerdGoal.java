@@ -10,9 +10,10 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Moves calm wild ones and those in a pen as a group, without a leader. Each only looks at the mates around it and follows the three rules of a flock:
+ * Moves calm wild ones as a group, without a leader. Each only looks at the mates around it and follows the three rules of a flock:
  * keep apart, walk the way the others walk, and stay with them. Now and then one sets off, the ones next to it join in,
  * and after a while they all stop to rest. In between it catches up when it was left behind, and steps aside when it stands in another one.
+ * In a pen it only does the latter, because there everybody goes its own way, see {@link StrollGoal}.
  */
 public final class HerdGoal extends Goal {
     /** In blocks. */
@@ -86,7 +87,8 @@ public final class HerdGoal extends Goal {
             return false;
         }
         reason = Reason.WALK;
-        DinosaurEntity walking = mates.stream().filter(mate -> mate.pack().way() != null).findAny().orElse(null);
+        boolean penned = dinosaur.residing().isResident();
+        DinosaurEntity walking = penned ? null : mates.stream().filter(mate -> mate.pack().way() != null).findAny().orElse(null);
         RandomSource random = dinosaur.getRandom();
         if (walking != null) {
             if (dinosaur.tickCount < restUntil || random.nextInt(JOIN_CHANCE) != 0) {
@@ -96,7 +98,7 @@ public final class HerdGoal extends Goal {
             until = dinosaur.tickCount + walking.pack().ticksToWalk() + random.nextInt(STRAGGLE);
             return true;
         }
-        if (center(mates).subtract(dinosaur.position()).horizontalDistance() > comfort(mates) * LEFT_BEHIND) {
+        if (!penned && center(mates).subtract(dinosaur.position()).horizontalDistance() > comfort(mates) * LEFT_BEHIND) {
             reason = Reason.CATCH_UP;
             until = dinosaur.tickCount + CATCH_UP_TICKS;
             return true;
@@ -107,7 +109,7 @@ public final class HerdGoal extends Goal {
             return true;
         }
         // Each of them may be the first, so the chance is shared.
-        if (dinosaur.tickCount < restUntil || random.nextInt(Math.max(REST_TICKS * (mates.size() + 1) / LOOK_INTERVAL, 1)) != 0) {
+        if (penned || dinosaur.tickCount < restUntil || random.nextInt(Math.max(REST_TICKS * (mates.size() + 1) / LOOK_INTERVAL, 1)) != 0) {
             return false;
         }
         way = Vec3.directionFromRotation(0.0F, random.nextFloat() * 360.0F);
@@ -227,7 +229,8 @@ public final class HerdGoal extends Goal {
     /** A place ahead that it can walk to in a straight line, as close to its wish as possible. When it has to turn a lot, that is its new way. */
     private @Nullable Vec3 findWay(Vec3 wish) {
         DinosaurNavigation navigation = (DinosaurNavigation) dinosaur.getNavigation();
-        double distance = LOOK_AHEAD * dinosaur.getScale();
+        // There is not that much room in a pen.
+        double distance = dinosaur.residing().isResident() ? dinosaur.bodyRadius() * 2.0 : LOOK_AHEAD * dinosaur.getScale();
         for (float turn : TURNS) {
             Vec3 direction = wish.yRot(turn * Mth.DEG_TO_RAD);
             Vec3 ahead = dinosaur.position().add(direction.scale(distance));

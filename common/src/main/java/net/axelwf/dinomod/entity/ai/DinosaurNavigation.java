@@ -3,6 +3,7 @@ package net.axelwf.dinomod.entity.ai;
 import java.util.Set;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.Path;
@@ -20,6 +21,9 @@ public final class DinosaurNavigation extends GroundPathNavigation {
     /** How far the ground may be off a path point for a straight walk to count as reaching it. */
     private static final double SAME_HEIGHT = 1.5;
     private static final int LEVEL_LOOKS = 6;
+    /** Longest way it looks for with {@link #findLongWay}, in blocks, and how many places it looks at for that. */
+    private static final float LONG_WAY = 160.0F;
+    private static final float LONG_WAY_NODES = 8000.0F;
 
     private final Footing footing;
     private boolean searching;
@@ -43,6 +47,17 @@ public final class DinosaurNavigation extends GroundPathNavigation {
             return super.createPath(targets, regionOffset, offsetUpward, accuracy, followRange);
         } finally {
             searching = false;
+        }
+    }
+
+    /** A way there that may be much longer than normal, like all around a fence to its gate. Null if there is none. Costs too much to do it often. */
+    @Nullable Path findLongWay(BlockPos place) {
+        setMaxVisitedNodesMultiplier(LONG_WAY_NODES / (float) (mob.getAttributeValue(Attributes.FOLLOW_RANGE) * 16.0));
+        try {
+            Path way = createPath(Set.of(place), 8, false, 1, LONG_WAY);
+            return way != null && way.canReach() ? way : null;
+        } finally {
+            resetMaxVisitedNodesMultiplier();
         }
     }
 

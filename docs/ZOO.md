@@ -63,8 +63,11 @@ Built, in the package `zoo`. How players use it is in the [README](../README.md#
 Built, in the package `zoo`. How players use it is in the [README](../README.md#paddocks).
 
 - **It stands in front of the fence** and not in it, so it never has to hold cables. The board towards the visitors is `PaddockStationRenderer`.
-- **`Pen` measures the ground** column by column, starting behind the fence, every 10 seconds, or every minute while it is open, and whenever somebody opens the screen. Steps of up to 2 blocks are no border, because a raptor gets up those. Everything higher is, so there is no list of fence blocks. Gates always count as closed. Trees do not close a pen.
-- **More than 128 x 128 blocks** means that it is open. The hole is where the shortest way out climbs over a fence, or else where that way is narrowest.
+- **`Pen` measures the ground** column by column, starting behind the fence, every 10 seconds and whenever somebody opens the screen. Steps of up to 2 blocks are no border, because a raptor gets up those. Everything higher is, so there is no list of fence blocks. Gates always count as closed. Trees do not close a pen.
+- **The side of the visitors is never in the pen.** When the ground behind the fence leads there, there is a hole. The same when it is more than 128 x 128 blocks.
+- **A pen that has been closed is remembered**, also over a restart, and everybody stays on that ground. So the hole is where the way out leaves it. If it never was closed, it is where that way climbs over a fence, or where it is narrowest.
+- **In a pen everybody goes its own way** (`StrollGoal`): mostly to where nobody is, and one time in three to one of its kind. The rules of a wild herd (`HerdGoal`) would keep them in a heap.
+- **The way in** may be up to 160 blocks long, around the whole fence to an open gate (`DinosaurNavigation.findLongWay`). Only without one they turn up inside.
 - **`Residing` is the dinosaur's side**, like `Work` is for the antenna. A dinosaur is in the herd, at an antenna or in a pen, never in two of them.
 - **Hunting across the fence** is decided in `Residing.allows`. `DinosaurEntity.canAttack` asks it before a hunt, and `Cover` before every hit, because giants reach over a fence.
 - **In the open park** nothing keeps hunters away.

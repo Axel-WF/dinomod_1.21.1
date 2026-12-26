@@ -33,14 +33,13 @@ public final class PaddockStationBlockEntity extends BlockEntity implements Rost
     private static final int ROWS = 2;
     private static final int INTERVAL = 20;
     private static final int MEASURE_INTERVAL = 200;
-    /** An open one is much more work. */
-    private static final int OPEN_INTERVAL = 1200;
     /** How far they may go when nothing closes the pen, in blocks. */
     private static final int[] DISTANCES = {16, 24, 32, 48};
     /** The sign does not have to know every bit that somebody grows. */
     private static final float GROWN = 0.02F;
     private static final String MEMBERS_TAG = "Members";
     private static final String DISTANCE_TAG = "Distance";
+    private static final String PEN_TAG = "Pen";
 
     private final List<Member> members = new ArrayList<>();
     private int distance = DISTANCES[1];
@@ -57,10 +56,10 @@ public final class PaddockStationBlockEntity extends BlockEntity implements Rost
     }
 
     private void measure() {
-        Pen measured = Pen.measure((ServerLevel) level, worldPosition, getBlockState().getValue(PaddockStationBlock.FACING).getOpposite(), distance);
+        Pen measured = Pen.measure((ServerLevel) level, worldPosition, getBlockState().getValue(PaddockStationBlock.FACING).getOpposite(), distance, pen);
         // While a part of it is not loaded, the old one still counts.
         pen = measured == null ? pen : measured;
-        nextMeasure = level.getGameTime() + (pen == null || pen.isClosed() ? MEASURE_INTERVAL : OPEN_INTERVAL);
+        nextMeasure = level.getGameTime() + MEASURE_INTERVAL;
     }
 
     /** Runs on the server. */
@@ -131,13 +130,14 @@ public final class PaddockStationBlockEntity extends BlockEntity implements Rost
         RosterMenu.open(player, this, getBlockState().getBlock().getName());
     }
 
-    /** The next one, for a pen that is not closed. */
+    /** The next one, for a pen that is not closed. If it was, that is forgotten. */
     void changeDistance(Player player) {
         int next = 0;
         while (next < DISTANCES.length - 1 && DISTANCES[next] <= distance) {
             next++;
         }
         distance = distance >= DISTANCES[DISTANCES.length - 1] ? DISTANCES[0] : DISTANCES[next];
+        pen = null;
         measure();
         setChanged();
         player.displayClientMessage(Component.translatable("zoo.dinomod.distance", distance), true);
@@ -170,9 +170,12 @@ public final class PaddockStationBlockEntity extends BlockEntity implements Rost
                 Component.translatable("zoo.dinomod.troughs", pen.troughs().size()).withStyle(pen.troughs().isEmpty() ? ChatFormatting.RED : ChatFormatting.DARK_GRAY));
         }
         BlockPos hole = pen.hole();
-        return List.of(hole == null ? Component.translatable("zoo.dinomod.pen.open").withStyle(ChatFormatting.DARK_GRAY)
-            : Component.translatable("zoo.dinomod.pen.hole", hole.getX(), hole.getY(), hole.getZ()).withStyle(ChatFormatting.RED),
-            Component.translatable("zoo.dinomod.pen.distance", distance));
+        if (hole == null) {
+            return List.of(Component.translatable("zoo.dinomod.pen.open").withStyle(ChatFormatting.DARK_GRAY), Component.translatable("zoo.dinomod.pen.distance", distance));
+        }
+        return List.of(Component.translatable("zoo.dinomod.pen." + (pen.isTooLow() ? "low" : "hole"), hole.getX(), hole.getY(), hole.getZ()).withStyle(ChatFormatting.RED),
+            pen.isTooLow() ? Component.translatable("zoo.dinomod.pen.height") : pen.isFenced() ? Component.translatable("zoo.dinomod.pen.give_up")
+                : Component.translatable("zoo.dinomod.pen.distance", distance));
     }
 
     @Override
@@ -239,6 +242,10 @@ public final class PaddockStationBlockEntity extends BlockEntity implements Rost
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putInt(DISTANCE_TAG, distance);
+        // A closed one is measured again in no time, but not where it was closed before.
+        if (pen != null && pen.isFenced() && !pen.isClosed()) {
+            tag.put(PEN_TAG, pen.save());
+        }
         tag.put(MEMBERS_TAG, Member.CODEC.listOf().encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), members).getOrThrow());
     }
 
@@ -246,13 +253,16 @@ public final class PaddockStationBlockEntity extends BlockEntity implements Rost
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         distance = tag.contains(DISTANCE_TAG) ? tag.getInt(DISTANCE_TAG) : distance;
+        pen = tag.contains(PEN_TAG) ? Pen.load(tag.getCompound(PEN_TAG)) : pen;
         members.clear();
         Member.CODEC.listOf().parse(registries.createSerializationContext(NbtOps.INSTANCE), tag.get(MEMBERS_TAG)).result().ifPresent(members::addAll);
     }
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveCustomOnly(registries);
+        CompoundTag tag = saveCustomOnly(registries);
+        tag.remove(PEN_TAG);
+        return tag;
     }
 
     @Override

@@ -328,10 +328,10 @@ For pens like in Jurassic Park. The rest of the zoo is planned in [docs/ZOO.md](
 
 - **Build a fence that is at least 3 blocks high.** It does not matter what it is made of: posts and cables, glass, walls and cliffs all count. A gate counts as closed, even while it is open.
 - **Paddock Station** (5 planks, 1 green dye, 2 iron ingots): put it outside, with its back to the fence and at most 4 blocks away from it. Right-click it and choose up to 12 of your dinosaurs, like at the work antenna.
-- It tells you whether the pen is closed. If not, it says where the hole is, and sparks show you the place. It also says who needs more room.
+- It tells you whether the pen is closed. If somebody makes a hole, it says where, and sparks show you the place. Sneak and right-click if you do not want a fence any more. It also says who needs more room.
 - **Without a fence** it is an open park: they stay within 24 blocks. Sneak and right-click to change that to 16, 32 or 48.
-- **Who lives there** strolls, grazes and rests, keeps together with its own kind, and does not follow you or fight for you. Grass in a pen stays as it is.
-- **Whoever is outside walks back in.** If it does not get any closer for 10 seconds, it turns up inside. So you can also choose one that stands next to the fence.
+- **Who lives there** strolls all over the pen, alone or with others, grazes and rests, and does not follow you or fight for you. Grass in a pen stays as it is.
+- **Whoever is outside walks in** when a gate is open, also all around the fence. If all gates are closed, it turns up inside. So you can also choose one that stands next to the fence.
 - **Hunters leave them alone** while the pen is closed, and they do not hunt what walks by outside. Nobody hurts anybody across the fence, not even a giant that reaches over it.
 - **Feeding Trough** (5 planks): put food in it by hand or with a hopper. Everybody in the pen eats from it when hungry. It may also be a part of the fence, so that you can fill it from outside. Without one, meat eaters starve in there.
 - **The board on the station** shows visitors who lives there, one after the other: name, species, sex, age and favorite food.

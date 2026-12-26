@@ -5,20 +5,28 @@ import java.util.List;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
 import net.axelwf.dinomod.zoo.Pen;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/** Walks back into the pen it lives in. Whoever cannot get in turns up inside, because somebody may have closed the gate. */
+/**
+ * Walks back into the pen it lives in, however far it is around the fence to an open gate, and waits there while others are in the way.
+ * Only whoever has no way in turns up inside.
+ */
 public final class PaddockHomeGoal extends Goal {
     private static final double SPEED = 1.2;
     private static final int LOOK_INTERVAL = 20;
+    /** So long after it has stopped it looks for a way again, in ticks. */
     private static final int PATH_INTERVAL = 20;
+    /** So often it has to find no way before it gives up. The first place in the pen may have been a bad one. */
+    private static final int LOOKS = 2;
     /** It goes on this long once it is in, to get away from the gate, in ticks. */
-    private static final int SETTLE_TICKS = 60;
-    /** It is stuck when it does not get this many blocks closer in that many ticks. */
+    private static final int SETTLE_TICKS = 100;
+    /** With a way in it only gives up when it has not moved this many blocks in that many ticks, like when it is too big for the gate. */
     private static final double PROGRESS = 2.0;
-    private static final int STUCK_TICKS = 200;
+    private static final int STUCK_TICKS = 600;
     private static final int TRIES = 60;
     /** Ground that it wants around it where it turns up, and how far apart two of them stand, as a share of their size. */
     private static final double ROOM = 0.6;
@@ -29,7 +37,8 @@ public final class PaddockHomeGoal extends Goal {
     private int nextLook;
     private int nextPath;
     private int inside;
-    private double closest;
+    private int noWay;
+    private Vec3 lastPlace = Vec3.ZERO;
     private int lastProgress;
 
     public PaddockHomeGoal(DinosaurEntity dinosaur) {
@@ -58,16 +67,20 @@ public final class PaddockHomeGoal extends Goal {
 
     @Override
     public void start() {
+        ((DinosaurNavigation) dinosaur.getNavigation()).setMaySwim(true);
         place = null;
-        nextPath = 0;
+        // Not all of them in the same tick.
+        nextPath = dinosaur.tickCount + dinosaur.getRandom().nextInt(PATH_INTERVAL);
         inside = 0;
-        closest = Double.POSITIVE_INFINITY;
+        noWay = 0;
+        lastPlace = dinosaur.position();
         lastProgress = dinosaur.tickCount;
     }
 
     @Override
     public void stop() {
         dinosaur.getNavigation().stop();
+        ((DinosaurNavigation) dinosaur.getNavigation()).setMaySwim(false);
     }
 
     @Override
@@ -81,25 +94,36 @@ public final class PaddockHomeGoal extends Goal {
         if (pen == null) {
             return;
         }
-        if (place == null) {
-            place = findRoom(pen);
-        }
-        double distance = place.subtract(dinosaur.position()).horizontalDistance();
-        if (distance < closest - PROGRESS) {
-            closest = distance;
-            lastProgress = dinosaur.tickCount;
-        }
         if (pen.contains(dinosaur.position())) {
             inside++;
+        } else if (dinosaur.position().distanceTo(lastPlace) > PROGRESS) {
+            lastPlace = dinosaur.position();
+            lastProgress = dinosaur.tickCount;
         } else if (dinosaur.tickCount - lastProgress > STUCK_TICKS) {
-            dinosaur.appearAt(place);
-            inside = SETTLE_TICKS;
+            turnUp(pen);
             return;
         }
-        if (dinosaur.tickCount >= nextPath) {
+        if (dinosaur.tickCount >= nextPath && (place == null || dinosaur.getNavigation().isDone())) {
             nextPath = dinosaur.tickCount + PATH_INTERVAL;
-            dinosaur.getNavigation().moveTo(place.x, place.y, place.z, SPEED);
+            walkIn(pen);
         }
+    }
+
+    private void walkIn(Pen pen) {
+        place = findRoom(pen);
+        boolean open = !pen.isClosed() || inside > 0 || !pen.entrances(dinosaur.level()).isEmpty();
+        Path way = open ? ((DinosaurNavigation) dinosaur.getNavigation()).findLongWay(BlockPos.containing(place)) : null;
+        if (way != null) {
+            noWay = 0;
+            dinosaur.getNavigation().moveTo(way, SPEED);
+        } else if (inside == 0 && (!open || ++noWay >= LOOKS)) {
+            turnUp(pen);
+        }
+    }
+
+    private void turnUp(Pen pen) {
+        dinosaur.appearAt(findRoom(pen));
+        inside = SETTLE_TICKS;
     }
 
     /** Somewhere in the pen where its body fits, or at least its feet. */

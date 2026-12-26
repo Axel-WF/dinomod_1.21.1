@@ -7,28 +7,34 @@ import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongList;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.LongStream;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The ground that the dinosaurs of one {@link PaddockStationBlockEntity} live on. It spreads from the station until something is in the way that is at
- * least 3 blocks high, or goes down as deep. So it does not matter what a fence is made of. Gates count as closed all the time.
+ * The ground that the dinosaurs of one {@link PaddockStationBlockEntity} live on. It spreads from the station until something is in the way that is
+ * too high even for giants, or goes down as deep. So it does not matter what a fence is made of. Gates count as closed all the time. When it gets to the
+ * visitors in front of the station there is a hole, and that is easy to find if the pen has been closed before.
  */
 public final class Pen {
     /** Highest step that anybody gets up by itself, in blocks. */
-    private static final int CLIMB = 2;
+    private static final int JUMP = 2;
     /** In which order it looks for the ground next to a place. */
     private static final int[] STEPS = {0, 1, -1, 2, -2};
     private static final int NO_GROUND = Integer.MIN_VALUE;
@@ -43,19 +49,33 @@ public final class Pen {
     private static final double DEPTH = 3.0;
     /** One needs a square with sides of this many times its own radius. */
     private static final double ROOM = 3.2;
+    /** No column is that far away. */
+    private static final long NOWHERE = Long.MIN_VALUE;
+    private static final String COLUMNS_TAG = "Columns";
+    private static final String GROUND_TAG = "Ground";
+    private static final String START_TAG = "Start";
+    private static final String TROUGHS_TAG = "Troughs";
+    private static final String GATES_TAG = "Gates";
 
     /** The height of the feet in each column. */
     private final Long2IntOpenHashMap ground;
     private final LongList columns;
     private final List<BlockPos> troughs;
+    private final List<BlockPos> gates;
+    private final BlockPos start;
     private final boolean closed;
-    private final @Nullable BlockPos hole;
+    /** Whether it is closed or has been. Then everybody stays on that ground. */
+    private final boolean fenced;
+    private final @Nullable Hole hole;
 
-    private Pen(Long2IntOpenHashMap ground, List<BlockPos> troughs, boolean closed, @Nullable BlockPos hole) {
+    private Pen(Long2IntOpenHashMap ground, List<BlockPos> troughs, List<BlockPos> gates, BlockPos start, boolean closed, boolean fenced, @Nullable Hole hole) {
         this.ground = ground;
         this.columns = new LongArrayList(ground.keySet());
         this.troughs = troughs;
+        this.gates = gates;
+        this.start = start;
         this.closed = closed;
+        this.fenced = fenced;
         this.hole = hole;
     }
 
@@ -63,53 +83,31 @@ public final class Pen {
      * Null while a part of it is not loaded, or when there is no ground.
      *
      * @param behind the side of the station that the pen is on
-     * @param distance how far from the station it goes when nothing closes it, in blocks
+     * @param distance how far from the station it goes when there never was a fence, in blocks
+     * @param before what was here last time
      */
-    static @Nullable Pen measure(ServerLevel level, BlockPos station, Direction behind, int distance) {
+    static @Nullable Pen measure(ServerLevel level, BlockPos station, Direction behind, int distance, @Nullable Pen before) {
+        long front = column(station.relative(behind, -1));
         BlockPos start = start(level, station, behind);
-        if (start == null) {
+        Flood flood = start == null ? null : new Flood(level, start, front, station, Integer.MAX_VALUE);
+        if (flood != null && flood.end == End.CLOSED) {
+            return flood.close();
+        }
+        BlockPos inside = before == null || !before.fenced ? null : before.placeInside(level);
+        if (inside != null) {
+            // Whoever cut the fence right behind the station has moved the start out of the pen.
+            Flood out = new Flood(level, inside, front, station, Integer.MAX_VALUE);
+            if (out.end == End.CLOSED) {
+                return out.close();
+            }
+            Hole hole = out.findHole(before.ground);
+            return hole == null ? null : new Pen(before.ground, before.troughs, before.gates, before.start, false, true, hole);
+        }
+        if (flood == null || flood.end == End.UNLOADED) {
             return null;
         }
-        Long2IntOpenHashMap ground = new Long2IntOpenHashMap();
-        ground.defaultReturnValue(NO_GROUND);
-        Long2LongOpenHashMap from = new Long2LongOpenHashMap();
-        LongArrayFIFOQueue open = new LongArrayFIFOQueue();
-        List<BlockPos> troughs = new ArrayList<>();
-        long first = ChunkPos.asLong(start.getX(), start.getZ());
-        ground.put(first, start.getY());
-        open.enqueue(first);
-        long last = first;
-        while (!open.isEmpty() && ground.size() <= MOST) {
-            last = open.dequeueLong();
-            int y = ground.get(last);
-            for (Direction side : Direction.Plane.HORIZONTAL) {
-                int x = ChunkPos.getX(last) + side.getStepX();
-                int z = ChunkPos.getZ(last) + side.getStepZ();
-                long next = ChunkPos.asLong(x, z);
-                if (ground.containsKey(next)) {
-                    continue;
-                }
-                if (!level.hasChunk(x >> 4, z >> 4)) {
-                    return null;
-                }
-                int feet = step(level, x, z, y);
-                if (feet != y || isTrough(level, new BlockPos(x, y - 1, z))) {
-                    findTrough(level, x, z, y, troughs);
-                }
-                if (feet != NO_GROUND) {
-                    ground.put(next, feet);
-                    from.put(next, last);
-                    open.enqueue(next);
-                }
-            }
-        }
-        if (ground.size() <= MOST) {
-            return new Pen(ground, troughs, true, null);
-        }
-        BlockPos hole = findHole(level, ground, from, first, last);
-        ground.long2IntEntrySet().removeIf(column -> horizontal(station, column.getLongKey()) > distance);
-        troughs.removeIf(trough -> horizontal(station, ChunkPos.asLong(trough.getX(), trough.getZ())) > distance);
-        return ground.isEmpty() ? null : new Pen(ground, troughs, false, hole);
+        Flood park = new Flood(level, start, NOWHERE, station, distance);
+        return park.end == End.CLOSED ? new Pen(park.ground, park.troughs, park.gates, start, false, false, flood.findHole(null)) : null;
     }
 
     /** The first ground behind the fence that the station stands at, or right behind the station if there is none. */
@@ -122,7 +120,8 @@ public final class Pen {
                 return null;
             }
             int feet = step(level, pos.getX(), pos.getZ(), station.getY());
-            if (feet == NO_GROUND) {
+            // Also where only the base is left of it, or nothing between two posts.
+            if (feet == NO_GROUND || hasFence(level, pos) || !fence && width(level, pos.atY(Math.min(feet, pos.getY())), behind.getClockWise()) != Integer.MAX_VALUE) {
                 fence = true;
             } else if (fence) {
                 return pos.atY(feet);
@@ -133,14 +132,36 @@ public final class Pen {
         return nearest;
     }
 
-    /** There may be a hopper on it, and it may also be a part of the fence. */
-    private static void findTrough(ServerLevel level, int x, int z, int y, List<BlockPos> troughs) {
-        for (int step : STEPS) {
-            BlockPos pos = new BlockPos(x, y + step, z);
-            if (isTrough(level, pos) && !troughs.contains(pos)) {
-                troughs.add(pos);
+    private static boolean hasFence(ServerLevel level, BlockPos pos) {
+        for (int up = -1; up <= JUMP; up++) {
+            if (isFence(level.getBlockState(pos.above(up)))) {
+                return true;
             }
         }
+        return false;
+    }
+
+    private static boolean isFence(BlockState state) {
+        return isGate(state) || state.getBlock() instanceof CrossCollisionBlock || state.getBlock() instanceof WallBlock || state.getBlock() instanceof SteelCableBlock;
+    }
+
+    /** Where it started last time, or any other ground that is still there. */
+    private @Nullable BlockPos placeInside(ServerLevel level) {
+        if (level.isLoaded(start) && step(level, start.getX(), start.getZ(), start.getY()) != NO_GROUND) {
+            return start.atY(step(level, start.getX(), start.getZ(), start.getY()));
+        }
+        for (long column : columns) {
+            BlockPos pos = new BlockPos(ChunkPos.getX(column), ground.get(column), ChunkPos.getZ(column));
+            int feet = level.isLoaded(pos) ? step(level, pos.getX(), pos.getZ(), pos.getY()) : NO_GROUND;
+            if (feet != NO_GROUND) {
+                return pos.atY(feet);
+            }
+        }
+        return null;
+    }
+
+    private static long column(BlockPos pos) {
+        return ChunkPos.asLong(pos.getX(), pos.getZ());
     }
 
     private static boolean isTrough(ServerLevel level, BlockPos pos) {
@@ -178,29 +199,6 @@ public final class Pen {
 
     // ---- where it is open
 
-    /** On the shortest way out: where that climbs over a fence, or where it is narrowest. Null if there is nothing like that. */
-    private static @Nullable BlockPos findHole(ServerLevel level, Long2IntOpenHashMap ground, Long2LongOpenHashMap from, long first, long last) {
-        BlockPos hole = null;
-        int least = Integer.MAX_VALUE;
-        for (long column = last; column != first; column = from.get(column)) {
-            BlockPos feet = new BlockPos(ChunkPos.getX(column), ground.get(column), ChunkPos.getZ(column));
-            // From the ground in front of it, because one can climb higher from the sill of a window.
-            BlockPos low = feet.atY(Math.min(feet.getY(), ground.get(from.get(column))));
-            Direction side = width(level, low, Direction.EAST) <= width(level, low, Direction.SOUTH) ? Direction.EAST : Direction.SOUTH;
-            int width = width(level, low, side);
-            BlockPos middle = width == Integer.MAX_VALUE ? feet : feet.relative(side, (distanceToFence(level, low, side) - distanceToFence(level, low, side.getOpposite())) / 2);
-            BlockState below = level.getBlockState(feet.below());
-            if (isGate(below) || below.getBlock() instanceof CrossCollisionBlock || below.getBlock() instanceof SteelCableBlock) {
-                return middle;
-            }
-            if (width <= least && width != Integer.MAX_VALUE) {
-                least = width;
-                hole = middle;
-            }
-        }
-        return hole;
-    }
-
     /** Between the fence on one side of this place and that on the other. */
     private static int width(ServerLevel level, BlockPos feet, Direction side) {
         int one = distanceToFence(level, feet, side);
@@ -215,8 +213,8 @@ public final class Pen {
             if (!level.isLoaded(pos)) {
                 break;
             }
-            if (step(level, pos.getX(), pos.getZ(), feet.getY()) == NO_GROUND) {
-                return level.getBlockState(pos).is(BlockTags.LOGS) ? Integer.MAX_VALUE : i;
+            if (step(level, pos.getX(), pos.getZ(), feet.getY()) == NO_GROUND && !level.getBlockState(pos).is(BlockTags.LOGS)) {
+                return i;
             }
         }
         return Integer.MAX_VALUE;
@@ -224,6 +222,124 @@ public final class Pen {
 
     private static double horizontal(BlockPos from, long column) {
         return Mth.length(ChunkPos.getX(column) - from.getX(), ChunkPos.getZ(column) - from.getZ());
+    }
+
+    /** Of the gap that this place is in. */
+    private static BlockPos middle(ServerLevel level, BlockPos feet) {
+        Direction side = width(level, feet, Direction.EAST) <= width(level, feet, Direction.SOUTH) ? Direction.EAST : Direction.SOUTH;
+        return width(level, feet, side) == Integer.MAX_VALUE ? feet
+            : feet.relative(side, (distanceToFence(level, feet, side) - distanceToFence(level, feet, side.getOpposite())) / 2);
+    }
+
+    /** @param low whether one has to climb there, at least as high as a raptor jumps */
+    private record Hole(BlockPos place, boolean low) {
+    }
+
+    private enum End {
+        CLOSED,
+        /** It got to the side of the visitors, or too far away. */
+        OPEN,
+        UNLOADED
+    }
+
+    /** Spreads over the ground from one place, until it cannot get any further. */
+    private static final class Flood {
+        private final ServerLevel level;
+        private final BlockPos start;
+        private final Long2IntOpenHashMap ground = new Long2IntOpenHashMap();
+        private final Long2LongOpenHashMap from = new Long2LongOpenHashMap();
+        private final List<BlockPos> troughs = new ArrayList<>();
+        private final List<BlockPos> gates = new ArrayList<>();
+        private final End end;
+        private long last;
+
+        /**
+         * @param outside a column that is not in the pen
+         * @param distance how far from the station it goes at most, in blocks
+         */
+        private Flood(ServerLevel level, BlockPos start, long outside, BlockPos station, int distance) {
+            this.level = level;
+            this.start = start;
+            ground.defaultReturnValue(NO_GROUND);
+            ground.put(column(start), start.getY());
+            end = spread(outside, station, distance);
+        }
+
+        private End spread(long outside, BlockPos station, int distance) {
+            LongArrayFIFOQueue open = new LongArrayFIFOQueue();
+            open.enqueue(column(start));
+            while (!open.isEmpty()) {
+                last = open.dequeueLong();
+                if (last == outside || ground.size() > MOST) {
+                    return End.OPEN;
+                }
+                int y = ground.get(last);
+                for (Direction side : Direction.Plane.HORIZONTAL) {
+                    int x = ChunkPos.getX(last) + side.getStepX();
+                    int z = ChunkPos.getZ(last) + side.getStepZ();
+                    long next = ChunkPos.asLong(x, z);
+                    if (ground.containsKey(next) || horizontal(station, next) > distance) {
+                        continue;
+                    }
+                    if (!level.hasChunk(x >> 4, z >> 4)) {
+                        return End.UNLOADED;
+                    }
+                    int feet = step(level, x, z, y);
+                    if (feet != y || isTrough(level, new BlockPos(x, y - 1, z))) {
+                        look(x, y, z);
+                    }
+                    if (feet != NO_GROUND) {
+                        ground.put(next, feet);
+                        from.put(next, last);
+                        open.enqueue(next);
+                    }
+                }
+            }
+            return End.CLOSED;
+        }
+
+        /** For troughs and gates. A trough may have a hopper on it, or be a part of the fence. */
+        private void look(int x, int y, int z) {
+            for (int step : STEPS) {
+                BlockPos pos = new BlockPos(x, y + step, z);
+                if (isTrough(level, pos) && !troughs.contains(pos)) {
+                    troughs.add(pos);
+                } else if (step == 0 && isGate(level.getBlockState(pos)) && !gates.contains(pos)) {
+                    gates.add(pos);
+                }
+            }
+        }
+
+        private Pen close() {
+            return new Pen(ground, troughs, gates, start, true, true, null);
+        }
+
+        /**
+         * On the shortest way out. Null if there is nothing like that.
+         *
+         * @param before the ground while the pen was closed: it is open where one leaves that. Without it, it is where the way climbs over a fence,
+         *     or where it is narrowest
+         */
+        private @Nullable Hole findHole(@Nullable Long2IntOpenHashMap before) {
+            Hole hole = null;
+            int least = Integer.MAX_VALUE;
+            for (long column = last; column != column(start); column = from.get(column)) {
+                BlockPos feet = new BlockPos(ChunkPos.getX(column), ground.get(column), ChunkPos.getZ(column));
+                // From the ground in front of it, because one can climb higher from the sill of a window.
+                BlockPos low = feet.atY(Math.min(feet.getY(), ground.get(from.get(column))));
+                boolean climbs = feet.getY() - low.getY() >= JUMP;
+                if (before != null) {
+                    hole = before.containsKey(column) ? hole : new Hole(middle(level, low).atY(feet.getY()), climbs);
+                    continue;
+                }
+                int width = isFence(level.getBlockState(feet.below())) ? 0 : Math.min(width(level, low, Direction.EAST), width(level, low, Direction.SOUTH));
+                if (width <= least && width != Integer.MAX_VALUE) {
+                    least = width;
+                    hole = new Hole(middle(level, low).atY(feet.getY()), climbs);
+                }
+            }
+            return hole;
+        }
     }
 
     // ---- what is in it
@@ -235,7 +351,31 @@ public final class Pen {
 
     /** Where somebody could get out, or null. */
     @Nullable BlockPos hole() {
-        return hole;
+        return hole == null ? null : hole.place();
+    }
+
+    /** Whether something is there, but giants step over it. */
+    boolean isTooLow() {
+        return hole != null && hole.low();
+    }
+
+    /** Whether it is closed, or was until somebody made a hole. */
+    boolean isFenced() {
+        return fenced;
+    }
+
+    /** Where one gets in right now: gates that are open, and the hole. */
+    public List<BlockPos> entrances(Level level) {
+        List<BlockPos> open = new ArrayList<>();
+        for (BlockPos gate : gates) {
+            if (level.isLoaded(gate) && isGate(level.getBlockState(gate)) && level.getBlockState(gate).getValue(BlockStateProperties.OPEN)) {
+                open.add(gate);
+            }
+        }
+        if (hole != null) {
+            open.add(hole.place());
+        }
+        return open;
     }
 
     /** In blocks of ground. */
@@ -255,6 +395,32 @@ public final class Pen {
     /** An open one has room for everybody. */
     boolean hasRoomFor(DinosaurEntity dinosaur) {
         return !closed || size() >= Mth.square(dinosaur.bodyRadius() * ROOM);
+    }
+
+    CompoundTag save() {
+        CompoundTag tag = new CompoundTag();
+        tag.putLongArray(COLUMNS_TAG, columns.toLongArray());
+        tag.putIntArray(GROUND_TAG, columns.longStream().mapToInt(ground::get).toArray());
+        tag.putLong(START_TAG, start.asLong());
+        tag.putLongArray(TROUGHS_TAG, troughs.stream().map(BlockPos::asLong).toList());
+        tag.putLongArray(GATES_TAG, gates.stream().map(BlockPos::asLong).toList());
+        return tag;
+    }
+
+    /** One that has a hole, which it does not know until it is measured. */
+    static @Nullable Pen load(CompoundTag tag) {
+        long[] columns = tag.getLongArray(COLUMNS_TAG);
+        int[] heights = tag.getIntArray(GROUND_TAG);
+        if (columns.length == 0 || columns.length != heights.length) {
+            return null;
+        }
+        Long2IntOpenHashMap ground = new Long2IntOpenHashMap(columns, heights);
+        ground.defaultReturnValue(NO_GROUND);
+        return new Pen(ground, places(tag, TROUGHS_TAG), places(tag, GATES_TAG), BlockPos.of(tag.getLong(START_TAG)), false, true, null);
+    }
+
+    private static List<BlockPos> places(CompoundTag tag, String name) {
+        return LongStream.of(tag.getLongArray(name)).mapToObj(BlockPos::of).toList();
     }
 
     /** Any place on its ground. */
