@@ -29,7 +29,7 @@ They live in `C:\Users\Axt_e\Documents\Blockbench-models\tools`, outside the rep
 
 | File | What it does |
 |---|---|
-| `build_spinosaurus.py`, `build_utahraptor.py` | Build the model from a table of bones and cubes, pack the UV, run the checks, draw previews. Copy one as the start for a new species. |
+| `build_spinosaurus.py`, `utahraptor/build_utahraptor.py` | Build the model from a table of bones and cubes, pack the UV, run the checks, draw previews. Copy one as the start for a new species. |
 | `paint_spinosaurus.py`, `paint_utahraptor.py` | Paint the texture and the region map, with checks and previews. |
 | `animate_spinosaurus.py`, `animate_utahraptor.py`, `raptor_rig.py` | Animations with leg IK, contact sheets and checks. |
 | `build_triceratops.py`, `paint_triceratops.py`, `animate_triceratops.py` | The shortest ones, because they import the parts of the Spinosaurus scripts that do not depend on the animal. **Start from these for anything on four legs**, and look at how they set the `kit` values before using it. |
@@ -64,6 +64,7 @@ They live in `C:\Users\Axt_e\Documents\Blockbench-models\tools`, outside the rep
 | `dino_tools.py` | Blockbench files, a sheet with the finished look, frames of an animation, a flicker check. Run it without arguments for help. |
 | `spinosaurus_contract.md` | Length and key moments of every animation. |
 | `server_test.py`, `client_show.py` | Test servers, and a client on a hidden desktop for screenshots, see [CODE_GUIDE.md](CODE_GUIDE.md#testing). |
+| `utahraptor/` | All scripts for the body of the Utahraptor, his coat, saddle, wounds and pictures. The older ones with his name in the folder above are only the kit of other species. |
 | `examples/` | References and finished pictures to compare with. |
 
 The older build, paint and animate scripts write straight into the repo. In a copy, change the species name in every path first. With `images` as argument they also draw previews. A full run takes 30 to 60 seconds.
@@ -148,7 +149,7 @@ What replaces an animal of vanilla is small and simple, like the Dodo with 43 cu
 
 | | Length in pixels | Bones | Cubes | UV size | Texture |
 |---|---|---|---|---|---|
-| Utahraptor | 194 with tail feathers (shown at scale 0.7) | 75 | 107 | 256 x 256 | 512 x 512 |
+| Utahraptor | 193 with tail feathers (shown at scale 0.7) | 161 | 240 | 512 x 256 | 1024 x 512 |
 | Spinosaurus | 433 | 81 | 179 | 512 x 1024 | 1024 x 2048 |
 | Triceratops | 257, and 28 more for the horns | 104 | 200 | 512 x 1024 | 1024 x 2048 |
 | Parasaurolophus | 229 (shown at scale 0.7) | 72 | 136 | 512 x 512 | 1024 x 1024 |
