@@ -129,6 +129,9 @@ public class HuntGoal extends Goal {
             if (isAiming()) {
                 dinosaur.turnTowards(point);
             }
+        } else if (isBehindWall(target, point)) {
+            // Looks for a way around instead of biting the wall.
+            charge(target, point);
         } else {
             attack(target, point);
         }
@@ -142,6 +145,12 @@ public class HuntGoal extends Goal {
             && dinosaur.tickCount - dinosaur.getLastHurtByMobTimestamp() < RECENTLY) {
             dinosaur.fleeFrom(target);
         }
+    }
+
+    /** Whether it is close enough, but something solid is in between. */
+    private boolean isBehindWall(LivingEntity target, Vec3 point) {
+        return distance(point) <= lunge.max() && !dinosaur.isFree() && !dinosaur.isActing() && !dinosaur.charging().isActive() && dinosaur.grasping().prey() == null
+            && !dinosaur.cover().isExposed(target);
     }
 
     /** Whether its body still follows the target during its action. */
@@ -181,7 +190,7 @@ public class HuntGoal extends Goal {
 
     /** False once it stands right under the target, or as close as any path leads. */
     protected boolean canReach(LivingEntity target, Vec3 point) {
-        return distance(point) <= lunge.max() ? !isTooHigh(target) && !isTooLow(target) : clearRun || !navigation().isDone();
+        return distance(point) <= lunge.max() ? !isTooHigh(target) && !isTooLow(target) && dinosaur.cover().isExposed(target) : clearRun || !navigation().isDone();
     }
 
     protected boolean isTooHigh(LivingEntity target) {
@@ -213,7 +222,8 @@ public class HuntGoal extends Goal {
 
     /** Whoever only wants to steal waits for a chance to leap instead. */
     protected boolean canBite() {
-        return !dinosaur.isActing() && dinosaur.tickCount >= nextBite && !dinosaur.stealing().isAfter(dinosaur.getTarget());
+        return !dinosaur.isActing() && dinosaur.tickCount >= nextBite && !dinosaur.stealing().isAfter(dinosaur.getTarget())
+            && dinosaur.getTarget() != null && dinosaur.cover().isExposed(dinosaur.getTarget());
     }
 
     /** Runs at the target, or at where it is heading, and snaps at it on the way. */

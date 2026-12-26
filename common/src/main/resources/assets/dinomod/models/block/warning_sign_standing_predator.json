@@ -1,0 +1,6 @@
+{
+  "parent": "dinomod:block/warning_sign_standing",
+  "textures": {
+    "sign": "dinomod:block/warning_sign_predator"
+  }
+}

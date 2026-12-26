@@ -309,6 +309,20 @@ When a tame dinosaur dies, it leaves a small pile of bones that remembers its sp
 - Sneak and right-click with empty hands picks it up. Right-click says who it was.
 - It never disappears, and fire, lava and explosions do nothing to it. Only the void destroys it, and breaking the pile in creative mode.
 
+## Fences and gates
+
+For pens like in Jurassic Park. The rest of the zoo is planned in [docs/ZOO.md](docs/ZOO.md).
+
+- **Steel posts** string cables to each other by themselves, when they stand in a straight line with at most 5 blocks between them. 3 iron ingots make 16 posts.
+- Use a post on another one to make it higher. Sneak to place it next to it instead.
+- Break one piece of cable, and that whole row is gone. Right-click a post with an empty hand, and it strings all of its cables again.
+- Nobody gets through the cables, but arrows and thrown food do.
+- **Concrete base** is the low wall below the posts. They stand on anything else as well.
+- **Steel gate:** put panels next to each other and on top of each other, and they are one gate. Right-click it or a post next to it with an empty hand, or use redstone. It rolls up into its top row, which stays closed, so build it one block higher than you need. It waits while somebody stands below it. A Tyrannosaurus fits through 7 blocks wide and 12 high.
+- **Post lamps** go on top of a post, and shine at night or with redstone.
+- **Warning signs** go on top of a post or on its side. Right-click with an empty hand for another picture.
+- **Clear glass** shows no edges between two blocks, and no dinosaur breaks it. Melt normal glass once more in a furnace. Six blocks make 16 panes.
+
 ## Breeding
 
 A tame, grown male and female of the same species have young. The heart in the inventory turns on the breed mode, for each of them on its own. Most lay an egg, the others [carry their young](#pregnancy).
@@ -703,6 +717,21 @@ For another one that does this: `Grasp.Jaws` with a `DeathRoll`, the animations 
 - The Utahraptor jumps onto ledges up to 2 blocks high, and over fences and walls, when they are in his way (`Footing`, `DinosaurMoveControl`).
 - The Spinosaurus follows into deep water and bites there, from below if he has to (`SwimHuntGoal`). The [Deinosuchus](#giant-crocodiles) is at home there anyway. The others on land stay out of water more than 1 block deep, and go around or wait at the shore. Only tame ones swim, to follow their owner or to go home. If they end up in it, `LeaveWaterGoal` takes them to the nearest shore. They climb banks up to 2 blocks high.
 - While fighting or fleeing, grown ones that [break trees under a rider](#riding) also do it on their own (`TreeBreaker`). Only grown trees count, not placed leaves or log buildings, and the `mobGriefing` game rule turns it off.
+
+### At walls
+
+- **Heads and tails bend away from walls**, fences and trunks (`Elbowroom`). A Tyrannosaurus lays its tail along the wall behind it and turns its head aside.
+- They stop their strolls before their head is in a wall, and do not turn into one while they stand.
+- With a rider they stop when the head is about to touch the wall. Trunks do not count, so you still get through forests.
+- In narrow corners and while they hunt a bit of them can still get into a block.
+
+### Hiding
+
+- **Nothing solid lets an attack through** (`Cover`): no bite, tail, stomp, leap or grab, with or without a rider. It counts from the middle of its body, so a head that reaches into a wall hurts nobody. One free line is enough, so whoever shoots out through a gap can be bitten through it.
+- Leaves protect nobody, they only hide you. Neither do trees that it runs down.
+- **Glass:** they see you through it and smash it. That takes the force out of the attack, so it is a second until the next one can hurt. A Compsognathus is too small for that, and with the game rule `mobGriefing` off nobody does it. The [clear glass](#fences-and-gates) of the zoo always holds.
+- Wild meat eaters that lose sight of a player give up after 10 seconds, also a whole pack. Then they search: they go to where they saw you last, look around and growl, and leave after about 25 seconds (`Searching`, `SearchGoal`).
+- Hollow trunks are good places to hide. Go to the middle, because they reach in at the ends.
 
 ## Pouncing and packs
 

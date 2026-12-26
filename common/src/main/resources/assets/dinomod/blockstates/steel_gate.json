@@ -1,0 +1,61 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "axis": "x",
+        "top": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/steel_gate_drum"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "rail_before": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/steel_gate_rail_before"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "rail_after": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/steel_gate_rail_after"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "top": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/steel_gate_drum",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "rail_before": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/steel_gate_rail_before",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "rail_after": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/steel_gate_rail_after",
+        "y": 90
+      }
+    }
+  ]
+}

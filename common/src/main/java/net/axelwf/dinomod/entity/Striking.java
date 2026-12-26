@@ -192,7 +192,7 @@ public final class Striking {
     }
 
     private void hit(LivingEntity target, Blow blow, float share, Vec3 way) {
-        if (dinosaur.hasBitten(target)) {
+        if (dinosaur.hasBitten(target) || !dinosaur.cover().letsHit(target)) {
             return;
         }
         dinosaur.setStruck(target);

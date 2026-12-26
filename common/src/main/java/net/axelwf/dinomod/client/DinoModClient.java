@@ -4,6 +4,7 @@ import dev.architectury.networking.NetworkManager;
 import dev.architectury.registry.client.level.entity.EntityRendererRegistry;
 import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
 import dev.architectury.registry.client.rendering.ColorHandlerRegistry;
+import dev.architectury.registry.client.rendering.RenderTypeRegistry;
 import dev.architectury.registry.item.ItemPropertiesRegistry;
 import dev.architectury.registry.menu.MenuRegistry;
 import net.axelwf.dinomod.DinoMod;
@@ -12,6 +13,7 @@ import net.axelwf.dinomod.client.renderer.EggRenderer;
 import net.axelwf.dinomod.client.renderer.FallingTreeRenderer;
 import net.axelwf.dinomod.client.renderer.NestRenderer;
 import net.axelwf.dinomod.client.renderer.Overlay;
+import net.axelwf.dinomod.client.renderer.SteelGateRenderer;
 import net.axelwf.dinomod.client.renderer.TranquilizerArrowRenderer;
 import net.axelwf.dinomod.client.screen.DinosaurScreen;
 import net.axelwf.dinomod.client.screen.RosterScreen;
@@ -48,6 +50,7 @@ import net.axelwf.dinomod.registry.ModEntityTypes;
 import net.axelwf.dinomod.registry.ModItems;
 import net.axelwf.dinomod.registry.ModMenus;
 import net.axelwf.dinomod.roster.RosterMenu;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.util.FastColor;
 
@@ -93,8 +96,11 @@ public final class DinoModClient {
         EntityRendererRegistry.register(ModEntityTypes.TRANQUILIZER_ARROW, TranquilizerArrowRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.SILK_BALL, ThrownItemRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.FALLING_TREE, FallingTreeRenderer::new);
+        ModBlocks.CLEAR_GLASS.listen(glass -> RenderTypeRegistry.register(RenderType.translucent(), glass));
+        ModBlocks.CLEAR_GLASS_PANE.listen(pane -> RenderTypeRegistry.register(RenderType.translucent(), pane));
         ModBlocks.EGG_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, EggRenderer::new));
         ModBlocks.NEST_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, NestRenderer::new));
+        ModBlocks.STEEL_GATE_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, SteelGateRenderer::new));
         ColorHandlerRegistry.registerItemColors((stack, layer) -> {
             DinosaurEgg egg = DinosaurEgg.from(stack);
             return FastColor.ARGB32.opaque(egg == null ? DinosaurColor.CREAM.rgb() : egg.shellColor(layer + 1).rgb());

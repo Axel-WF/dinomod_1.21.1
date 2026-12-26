@@ -372,6 +372,9 @@ public final class Flying {
     }
 
     private void strike(LivingEntity target, float share) {
+        if (!dinosaur.cover().letsHit(target)) {
+            return;
+        }
         struck.add(target);
         Flight.Slam slam = flight.slam();
         float slowest = motion.speed() * DIVE_PACE;

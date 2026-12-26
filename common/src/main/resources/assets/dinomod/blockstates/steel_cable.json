@@ -1,0 +1,21 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "along_z": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/steel_cable"
+      }
+    },
+    {
+      "when": {
+        "along_x": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/steel_cable",
+        "y": 90
+      }
+    }
+  ]
+}

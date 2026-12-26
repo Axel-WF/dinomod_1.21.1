@@ -1,0 +1,6 @@
+{
+  "parent": "dinomod:block/warning_sign_hanging",
+  "textures": {
+    "sign": "dinomod:block/warning_sign_claws"
+  }
+}

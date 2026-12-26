@@ -22,6 +22,9 @@ public final class RiderControl {
     /** Ticks into a lunge during which it still turns to where the rider looks, until the jaws come down. */
     private static final int AIM_TICKS = 8;
 
+    /** How far ahead it looks for walls. */
+    private static final double LOOK_TICKS = 2.0;
+
     private final DinosaurEntity dinosaur;
     private final Mount mount;
     private float speed;
@@ -73,6 +76,10 @@ public final class RiderControl {
             float pace = ahead < 0.0F ? BACK_UP_SPEED : dinosaur.riding().isSprinting() ? mount.runSpeed() : mount.walkSpeed();
             wanted = pace * (float) dinosaur.getAttributeValue(Attributes.MOVEMENT_SPEED) * dinosaur.vigor()
                 * Math.max(Mth.cos(missing * Mth.DEG_TO_RAD), DinosaurMoveControl.MIN_SPEED_WHILE_TURNING);
+        }
+        if (wanted > 0.0F && dinosaur.elbowroom().runsIntoWall(dinosaur.getDeltaMovement().horizontalDistance() * LOOK_TICKS)) {
+            wanted = 0.0F;
+            speed = 0.0F;
         }
         speed = Mth.clamp(wanted, speed - agility.braking(), speed + agility.acceleration());
         if (((LivingEntityAccessor) rider).dinomod$isJumping()) {

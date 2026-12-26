@@ -26,6 +26,7 @@ import net.axelwf.dinomod.entity.ai.HerdHomeGoal;
 import net.axelwf.dinomod.entity.ai.HerdTargetGoal;
 import net.axelwf.dinomod.entity.ai.Herding;
 import net.axelwf.dinomod.entity.ai.NestHomeGoal;
+import net.axelwf.dinomod.entity.ai.SearchGoal;
 import net.axelwf.dinomod.entity.ai.Pack;
 import net.axelwf.dinomod.entity.ai.TreeBreaker;
 import net.axelwf.dinomod.entity.hitbox.DinosaurPart;
@@ -268,7 +269,10 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private final Stealing stealing = new Stealing(this);
     private final Perching perching = new Perching(this);
     private final Striking striking = new Striking(this);
+    private final Cover cover = new Cover(this);
+    private final Searching searching = new Searching(this);
     private final Browsing browsing;
+    private final Elbowroom elbowroom;
     private final Shaking shaking;
     private final Stations stations;
     private final Flying flying;
@@ -323,7 +327,9 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     protected DinosaurEntity(EntityType<? extends DinosaurEntity> type, Level level, DinosaurSpecies species) {
         super(type, level);
         this.species = species;
-        this.animator = new DinosaurAnimator(species.animations(), neckBones().stream().filter(species.skeleton()::has).mapToInt(species.skeleton()::index).toArray(),
+        int[] neck = neckBones().stream().filter(species.skeleton()::has).mapToInt(species.skeleton()::index).toArray();
+        this.elbowroom = new Elbowroom(this, neck);
+        this.animator = new DinosaurAnimator(species.animations(), neck,
             species.walkStride(), species.runStride(), species.charge() == null ? 0.0F : species.charge().stride(), species.swimStride(), species.dive() == null ? 0.0F : species.dive().stride(),
             species.flight() != null ? species.flight().motion().speed() / TICKS_PER_SECOND : flit() != null ? flit().motion().speed() / TICKS_PER_SECOND : 0.0F, hide() == null || hide().stalk() == null ? 0.0F : hide().stalk().stride(),
             hide() == null || hide().lurk() == null ? 0.0F : hide().lurk().stride());
@@ -375,6 +381,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             goalSelector.addGoal(HERD_PRIORITY, new HerdHomeGoal(this));
             targetSelector.addGoal(NEST_PRIORITY, new GuardNestGoal(this));
             goalSelector.addGoal(HERD_PRIORITY, new NestHomeGoal(this));
+            goalSelector.addGoal(HERD_PRIORITY, new SearchGoal(this));
         }
     }
 
@@ -854,6 +861,24 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     public @Nullable Hide hide() {
         return null;
+    }
+
+    public Elbowroom elbowroom() {
+        return elbowroom;
+    }
+
+    public Cover cover() {
+        return cover;
+    }
+
+    public Searching searching() {
+        return searching;
+    }
+
+    /** Also through glass. */
+    @Override
+    public boolean hasLineOfSight(Entity entity) {
+        return cover.sees(entity);
     }
 
     public Hiding hiding() {
@@ -1620,7 +1645,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
                 } else if (riding.rider() == null && !action().isWhip()) {
                     float before = yBodyRot;
                     super.clientTick();
-                    yBodyRot = Mth.approachDegrees(before, yBodyRot, physique().agility().turnSpeed() * CATCHING_UP);
+                    float turned = Mth.approachDegrees(before, yBodyRot, physique().agility().turnSpeed() * CATCHING_UP);
+                    yBodyRot = before;
+                    if (turned != before && elbowroom.mayTurnTo(turned)) {
+                        yBodyRot = turned;
+                    }
                 }
             }
         };
@@ -2191,6 +2220,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         animator.tickFlight((float) moved.length() / growth.pace(), (float) moved.y / growth.pace(), isAirborne());
         attitude.tick(moved, Mth.wrapDegrees(yBodyRot - yBodyRotO), isFree());
         rolling.turnOver();
+        elbowroom.tick();
         updateParts();
         ((DinosaurTracker) level()).dinomod$dinosaurs().add(this);
         if (footPlanter != null) {
@@ -2238,6 +2268,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             if (isActing()) {
                 tickAction();
             }
+            searching.tick();
             holding.tick();
             pouncing.tick();
             hiding.tick();
@@ -2438,7 +2469,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     }
 
     void biteOnce(LivingEntity target) {
-        if (!bitten.add(target) || !doHurtTarget(target)) {
+        if (hasBitten(target) || !cover.letsHit(target)) {
+            return;
+        }
+        bitten.add(target);
+        if (!doHurtTarget(target)) {
             return;
         }
         if (action().isWhip()) {
@@ -2690,6 +2725,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     public void poseForRender(Pose pose, AnimationSet animations, float partialTick, float headYaw, float headPitch) {
         animator.pose(pose, animations, idleAge(), partialTick, headYaw, nod(headPitch, partialTick));
         browsing.bend(pose, partialTick);
+        elbowroom.apply(pose, partialTick);
         rolling.turn(pose, partialTick);
         adjust(pose, partialTick);
         grasping.openJaws(pose, partialTick);
@@ -2730,7 +2766,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     /** Whether nothing goes on with it that has to be exact. */
     private boolean isCalm() {
-        return getTarget() == null && threat() == null && hurtTime == 0 && isAlive() && !isKnockedOut() && (!isAirborne() || flitting.canFly()) && !isVehicle() && !isPassenger();
+        return getTarget() == null && threat() == null && searching.place() == null && hurtTime == 0 && isAlive() && !isKnockedOut() && (!isAirborne() || flitting.canFly()) && !isVehicle() && !isPassenger();
     }
 
     /** For calm wild ones that no player gets to see, time runs {@link #UNSEEN_PACE} times slower. There may be a hundred of them around him. */
@@ -2784,6 +2820,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         animator.pose(pose, species.animations(), idleAge(), 1.0F,
             Mth.wrapDegrees(yHeadRot - yBodyRot) * Mth.DEG_TO_RAD, nod(getXRot() * Mth.DEG_TO_RAD, 1.0F));
         browsing.bend(pose, 1.0F);
+        elbowroom.apply(pose, 1.0F);
         rolling.turn(pose, 1.0F);
         adjust(pose, 1.0F);
         grasping.openJaws(pose, 1.0F);

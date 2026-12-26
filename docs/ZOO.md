@@ -1,0 +1,191 @@
+# Zoo
+
+**Status:** the [fence](#fence) is built. Everything else is planned with the owner.
+
+Pens, glass cases, aquariums and a museum: a place to show what a player has raised, alive or not.
+
+## Decided by the owner
+
+- Fences like in Jurassic Park: a concrete base, steel posts and cables. **Not electric.**
+- A block registers the dinosaurs. They roam, take it easy and do not wander off.
+- Glass cases for small live animals.
+- Aquarium glass.
+- Lamps and warning signs for the top of the posts.
+- [Skeleton stands](#skeleton-stand) with a slot that takes the remains of any dinosaur. They show it as a skeleton, or embalmed, looking exactly like it did alive.
+- Skeletons are a new model for each species, and all have the same color.
+- [Fossils](#fossils) are found by brushing, like in vanilla's archaeology. They are rare, everywhere in the world, and more common in the bone desert.
+- Every species has a fossil of its own, which decides what the stand shows.
+- They lie in suspicious sand where the land is sandy, and in suspicious gravel everywhere else. Both are vanilla's, there is no new block. Cobblemon is the example.
+- **Fossils are only there to collect and to show.** They never bring an animal back, also not the Megalodon.
+- The skeleton models come from the session that makes the dinosaurs, for all species that exist and for every new one, the small animals too. They should look good, but nobody has to go to great lengths for them. The Tyrannosaurus is the sample, and he approved its look.
+- **No toys:** no goat lift, mud pool, scratching post or ball.
+
+He liked the first draft as a whole, and these suggestions in it were not discussed one by one:
+
+- Nobody breaks out.
+- Grazing in a pen leaves the grass as it is, and still feeds.
+- Only tame dinosaurs can be registered.
+- Villagers as [visitors](#later), last.
+
+Everything with a number is a first value, to tune by playing.
+
+## Fence
+
+Built, in the package `zoo`. How players use it is in the [README](../README.md#fences-and-gates).
+
+| Block | What it does |
+|---|---|
+| Concrete base | A low wall with a rounded top. Optional, posts stand anywhere |
+| Steel post | Use a post on another one, and it goes on top. Strings its cables by itself (`Cables`) |
+| Steel cable | Has no item |
+| Steel gate | Panels that make one gate together, in any size. It rolls up into its top row, which stays. The owner chose this for the pens over doors that swing or slide |
+| Post lamp | Shines when it is dark outside, or with redstone |
+| Warning sign | On top of a post or on its side, with six pictures |
+| Clear glass, and panes of it | No visible edges between two blocks. Bulletproof: dinosaurs smash other glass, but not this. For small live animals and for windows |
+
+- 3 iron ingots make 16 posts. A pen of 48 x 48 blocks, 8 high, takes about 256 of them, so 48 ingots.
+- **Cables are real blocks** with a thin model, so they cost nothing to draw. Every one needs something to hold on to at both ends (`updateShape`). That is why a whole row goes when one is cut.
+- **On a slope** the lower post also strings cables that end at the ground, if the next post stands higher. Otherwise there would be a hole.
+- **A cable stops every body, no matter how small**, but no arrows and no items (`Bars`). Hunters do not see through it either, because vanilla asks the same shape.
+- Using a post opens and closes the gate next to it, because of an open gate there is hardly anything left to click.
+- **A gate knows where it should end up** (`OPENS`), and each panel whether it is open now (`OPEN`). So redstone may change its mind while it moves. The rows go one after the other, and a row waits while somebody is below it, also only with his tail.
+- **Its bars are only for the eye** (`SteelGateBlockEntity`, `SteelGateRenderer`): they follow the panels that are closed, so nothing has to be sent.
+- Everything is painted and written by `build_zoo_fence.py` in the tools folder. `HitTest_zoo_fence.java` tests it, and `ClientShow_zoo.java` makes pictures.
+
+## Aquarium glass
+
+- Thick, and does not show the surface of the water behind it, so one looks right in.
+- A Megalodon is 25 blocks long. How big his tank has to be needs a test: `SeaHuntGoal`, `CruiseGoal` and `Diving` were made for the open sea. For the Spinosaurus and the Deinosuchus a pool with one glass side is enough.
+- How to get a Megalodon is still open, see [PROGRESSION.md](PROGRESSION.md#open).
+
+## Paddock station
+
+Stands in the fence. The side to the visitors is a sign: name, species, sex, age and food.
+
+- **Choosing:** the [same screen](PROGRESSION.md#choosing-dinosaurs) as for the work antenna, so a new `RosterHost`. A dinosaur is in the herd, at an antenna or in a pen, never in two of them.
+- **It measures the pen** behind it, from wall to wall. When there is a hole it says so and shows where.
+- **Without a closed pen** the player sets a distance instead, for an open park.
+- **What they do:** stroll, graze, rest, and stay with their own kind. `HerdGoal` only works for wild ones so far. They do not follow their owner, do not teleport to him and do not join his fights.
+- **Outside of the pen** they walk back. Whoever is stuck turns up inside, like in `HerdHomeGoal`.
+- **Feeding trough:** everybody in the pen eats from it, and hoppers fill it. It is needed from the start: the stomach of a plant eater lasts 1 hour and that of a meat eater 2, and tame ones starve.
+
+### How big a pen has to be
+
+| Animal | Length | Smallest pen |
+|---|---|---|
+| Compsognathus | 2 | 5 x 5 |
+| Utahraptor | 8.5 | 16 x 16 |
+| Triceratops | 17.8 | 32 x 32 |
+| Tyrannosaurus | 22.6 | 40 x 40 |
+| Brachiosaurus | 33.2 | 56 x 56 |
+
+The station says when a pen is too small for somebody.
+
+### To solve first
+
+1. ~~Bodies pass through walls.~~ **Mostly done**, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md#1-bodies-pass-through-walls). In a pen also the middle of a dinosaur stays `bodyRadius()` away from the fence. That needs no new collision.
+2. ~~Blows go through walls.~~ **Done** for everything solid, see [hiding in the README](../README.md#hiding).
+3. **Wild hunters hunt tame dinosaurs.** They do not see them through the fence, but they smell them. Whoever is in a closed pen is no prey, and does not hunt what walks by outside.
+4. **Raptors jump** onto ledges 2 blocks high and leap 3 blocks up (`Footing`, `Pouncing`). In a pen they never jump over the fence.
+
+## Skeleton stand
+
+A museum piece for a dinosaur that died.
+
+- **One slot** for [remains](PROGRESSION.md#remains-and-cloning) or a [fossil](#fossils) of any species. What is in there stays in there, so whoever wants to clone the dinosaur later can take the remains out again.
+- **Two looks,** to switch at any time:
+  - **Skeleton:** the bones of the species, always in the same color.
+  - **Embalmed:** the animal itself, with its colors and mutations, sex and size. Only with remains, because a fossil knows nothing about that.
+- A fossil is always a grown one, and a male where the sexes look different, so a Megaloceros has its antlers.
+- **Pose:** one moment of its own animations, such as standing, roaring, running or sleeping. Skeletons use the same ones.
+- **Turning** in small steps.
+- **A sign** with name, species and sex.
+- **Always in its real size**, so a Tyrannosaurus needs a hall 23 blocks long.
+- Nothing explodes, burns or pushes the stand. Breaking it drops the remains.
+
+### How to build it
+
+- **`Remains` has no age yet.** Without it a dead baby would stand there as an adult. Add the grown share, with adult as the default for remains that exist already.
+- **Embalmed:** a `DinosaurEntity` that only the client has and that never joins the world, with everything from the remains, drawn by the normal `DinosaurRenderer`. It stands still, so its pose is calculated once and not in every frame.
+- **Skeletons:** one model and one skin per species. The bones of the model have the same names and pivots as in the living one. Then poses, the shape of babies and the antlers of a stag work without extra code.
+- **The middle of what one sees stands on the stand**, and it turns around that, not around the origin of the model. The jaws of the Megalodon keep their place in the living model, so their middle is 114 pixels in front of it. Measure the bounds of all cubes once per model, in the resting pose. With those of the current pose it would jump whenever somebody picks another one.
+- It is much bigger than its block, like a nest. `NestRenderer` shows how it stays in view on both loaders.
+- `RemainsBlockEntity` only tells the server what is in it. The stand has to tell the clients.
+- **A museum full of giants is expensive.** Measure 10 of them before all skeletons are made.
+
+### Skeleton models
+
+One per species, made by the session for the dinosaurs. The steps are those in [MODEL_GUIDE.md](MODEL_GUIDE.md), without color regions, animations and saddle.
+
+- **Files:** `geo/entity/<species>_skeleton.geo.json` and `textures/entity/<species>_skeleton.png`. The stand looks for these files, and there is no list of species in the code. Both have to be there.
+- **The same bone names, parents, pivots and size** as in the living model. Bones may be missing or empty.
+- **Done for all 54 species**, see the section "Skeleton" in [MODEL_GUIDE.md](MODEL_GUIDE.md). A new one is only offered embalmed until it has its own.
+- What only one sex has, has the same bone names as in the living model.
+- **Pteranodon and Argentavis** can also hang from the ceiling, in flight.
+- **Chimerarachne, Pulmonoscorpius** and all other insects, crabs and trilobites have no bones, so theirs is an empty, pale shell. It is open, so both sides of its faces have to be drawn.
+- **Megalodon:** only his giant jaws, because sharks have cartilage instead of bones.
+
+## Fossils
+
+So that a museum does not need a dead pet for every piece.
+
+### How Cobblemon does it
+
+From its wiki, [fossils](https://wiki.cobblemon.com/index.php/Fossil) and [dig sites](https://wiki.cobblemon.com/index.php/Fossil_Dig_Sites):
+
+- One item for each fossil, 15 in all.
+- They are in vanilla's suspicious sand and gravel, and only at small dig sites that fit into their biome: a fallen birch, a frozen pond, a den in the jungle. There are 23 kinds.
+- Each kind of site has one fossil that is always there, and a few others by chance. The rest of the blocks give bones, coal, ores and so on.
+
+### Ours
+
+- **One item per species**, with an icon of its own: a plate of rock with the skull in it. It must not look like the [trophies](LOOT.md#what-each-one-drops), which are teeth and horns too. That of the Chimerarachne is a piece of amber with the spider inside, which is how the real ones were found.
+- **A dig site** is a small place with bones sticking out of the ground, so that one can spot it, and 4 to 6 blocks to brush.
+- **One fossil is always there.** The others give bones, flint, clay, coal and seldom an emerald.
+- **Which species** depends on the land. Mostly those that live there, now and then any other one.
+- **Breaking a block instead of brushing it destroys what is inside**, like in vanilla.
+
+| Land | Looks like | Blocks | Fossils |
+|---|---|---|---|
+| Deserts, badlands, beaches | Ribs in the sand | Sand | Allosaurus, Ankylosaurus, Pulmonoscorpius, Priosphenodon, Lystrosaurus, Proganochelys |
+| Plains, savannas | A hollow in the grass | Gravel | Triceratops, Stegosaurus, Parasaurolophus, Brachiosaurus, Tyrannosaurus, Doedicurus, Aurochs, Dodo, Ceratogaulus, Kalligramma, Titanomyrma |
+| Forests, taigas | Under the roots of a fallen tree | Gravel | Utahraptor, Compsognathus, Stegosaurus, Allosaurus, Tyrannosaurus, Pachycephalosaurus, Leptictidium, Ailuravus, Confuciusornis, Deinogalerix, Anurognathus, Protoluciola |
+| Swamps, jungles, rivers | A washed out bank | Gravel | Spinosaurus, Deinosuchus, Parasaurolophus, Quetzalcoatlus, Geiseltaliellus, Diplocaulus, Beelzebufo, Arthropleura, Meganeura, Cephalaspis, Eurypterus |
+| Snow lands | Bones in the ice | Gravel | Mammoth, Smilodon, Megaloceros |
+| Mountains, stony shores | A crack in the rock | Gravel | Pteranodon, Argentavis, Ankylosaurus, Myotragus, Nuralagus |
+| Oceans | A giant jaw on the sea floor | Gravel, sand in warm seas | Megalodon, Leptolepis, Walliserops, Dactylioceras, Passaloteuthis, Anomalocaris, Opabinia, Stethacanthus, Macropoma, Keichousaurus |
+| Caves | A dry corner | Gravel | Chimerarachne, Pulmonoscorpius |
+| Bone desert | The giant skeletons that are there already | Sand | **All of them** |
+
+### How often
+
+- About one site every 450 blocks, as rare as [nests](SPAWNING.md#in-the-world).
+- **The bone desert has no sites of its own.** Its giant skeletons stand about 110 blocks apart, each with up to 6 blocks of suspicious sand (`SkeletonFeature`). With a chance of 1 in 10 per block, about every third skeleton has a fossil. That is roughly 7 times as many as elsewhere.
+- **New sites only appear in new land,** not where somebody has already been. The skeletons in the bone desert work at once, also those that stand there already, as long as nobody has brushed their sand.
+
+### How to build it
+
+- **A structure like the nests**, not a feature. Then a biome tag is enough to have it in all biomes, also in vanilla's world types and in those of other mods, and `/locate` finds it. For the bone desert, `archaeology/skeleton.json` is all that changes.
+- Not on top of a nest: `NestStructure.isNear`.
+- The blocks are vanilla's, as in `SkeletonFeature`.
+- Suspicious sand and gravel fall and break when nothing is below them, and what is inside is lost. So the site always puts something solid under them.
+- One loot table for each land, plus one for the block with the fossil that is always there. Data packs can change them.
+- **The game rolls the loot when somebody starts brushing.** So a new species only joins the tables when its skeleton is finished, and sites that exist already have it from then on.
+
+## Later
+
+- **The main entrance:** two big doors that swing, like the gate in Jurassic Park, with torches and a sign on top. An idea, not decided.
+- **Visitors:** villagers come to look and pay emeralds, more for rare species, colors and good pens.
+- **Small flyers** leave a pen that is open on top. Until there is an aviary, birds and butterflies need glass above them. Tame insects stay around their place anyway.
+- **Aviary** with a net as a roof. `FlyGoal` takes the highest block as the ground, so it would see the net as the ground.
+- Catching wild ones with tranquilizer arrows, only for the zoo.
+
+## Order
+
+1. Fence, gate, lamps, warning signs and clear glass. **Done**
+2. Paddock station with the four problems above, and the trough
+3. Skeleton stand with the embalmed look, for all species at once
+4. Skeletons. **Done**
+5. Fossils and dig sites
+6. Aquarium glass and a tank for the Megalodon
+7. Aviary and visitors

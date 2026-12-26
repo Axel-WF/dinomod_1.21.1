@@ -1,0 +1,130 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "steel": "dinomod:block/steel",
+    "cable": "dinomod:block/steel_cable",
+    "particle": "dinomod:block/steel"
+  },
+  "elements": [
+    {
+      "from": [
+        7.25,
+        7.25,
+        0
+      ],
+      "to": [
+        8.75,
+        8.75,
+        5.2
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            5.2,
+            1.5
+          ],
+          "texture": "#cable"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            5.2,
+            1.5
+          ],
+          "texture": "#cable"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            5.2,
+            1.5
+          ],
+          "texture": "#cable",
+          "rotation": 90
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            5.2,
+            1.5
+          ],
+          "texture": "#cable",
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        6.5,
+        3.9
+      ],
+      "to": [
+        9.5,
+        9.5,
+        5.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            3,
+            11.0,
+            6.0
+          ],
+          "texture": "#steel"
+        },
+        "south": {
+          "uv": [
+            8,
+            3,
+            11.0,
+            6.0
+          ],
+          "texture": "#steel"
+        },
+        "east": {
+          "uv": [
+            8,
+            3,
+            9.7,
+            6.0
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            8,
+            3,
+            9.7,
+            6.0
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            8,
+            3,
+            11.0,
+            4.7
+          ],
+          "texture": "#steel"
+        },
+        "down": {
+          "uv": [
+            8,
+            3,
+            11.0,
+            4.7
+          ],
+          "texture": "#steel"
+        }
+      }
+    }
+  ]
+}

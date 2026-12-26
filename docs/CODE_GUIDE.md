@@ -107,6 +107,9 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `RivalGoal` | Two species that fight when they meet, until one gives up | entity type tag `<species>_rivals`, and how close | Spinosaurus, Deinosuchus |
 | `GuardNestGoal` | Warning, and then attacking, whoever stays at its [wild nest](SPAWNING.md#the-family) | none | All, added by `DinosaurEntity` |
 | `BaskGoal`, `ReturnToWaterGoal`, `Shore` | Lying in the sun at the bank, going back into the water, and finding it | how far it goes, and how often | Deinosuchus; Diplocaulus; Priosphenodon anywhere; Keichousaurus, who swims ashore for it |
+| `Elbowroom`, `Bends` | Neck and tail bend away from walls, and where it has to stop to have room for its head. `Bends` works out once per species where its boxes are for each angle, from bones named `tail_1`, `tail_2` and so on and from `neckBones()` | none | everybody but the tiny ones |
+| `Cover` | Whether something solid is in the way, and smashing glass. **Everything that hurts somebody asks `letsHit` right before it does,** and only then, because it breaks glass. Goals ask `isExposed`. `HuntGoal` and `Victims` do both for whoever uses them | none, the size of its body decides who smashes glass | everybody |
+| `Searching`, `SearchGoal` | Looking for a player it has lost | none | all wild meat eaters, added by `DinosaurEntity` |
 | `Striking`, `BlowGoal` | Blows that hit everything in an area once: arcs of a neck, jaws or a tail in any direction, rings around the feet. `Striking.start` takes whatever reaches a target, and a rider swings to where he looks. The goal is for those that have nothing else, all others call `start` in their own | `blows()`, with damage as a multiple of its attack damage, and `Ticks` if the same animation hits at another moment | Brachiosaurus; Deinosuchus; Pachycephalosaurus, who only has them for whoever stands beside him |
 | `Browsing`, `BrowseGoal` | Eating leaves from treetops, and bending the neck for each height. `NeckReach` measures where the mouth gets to | `browse()`, `neckBones()` | Brachiosaurus |
 | `Stations` | Chest, crafting table, furnace and bed on a saddle, and changing seats: what somebody looks at, using, saving and dropping it. `StationAim` is the player's side | `saddleStations()` | Brachiosaurus, Quetzalcoatlus (chest) |
@@ -167,6 +170,8 @@ One system, one file, one test. The class of an animal only says what it uses, w
 
 | Test | For |
 |---|---|
+| `HitTest_elbowroom.java` | How much of twelve species is in walls: in pens, turned step by step right next to a wall, and with a rider in front of a wall and in a gate |
+| `HitTest_cover.java` | `Cover` with 13 kinds of attackers in the open and behind stone, glass, zoo glass and leaves, `Searching` alone and in a pack, the gate from its posts |
 | `HitTest_hold.java` | `Pouncing` and `Holding`: every digit of 22 leaps, nothing by chance. Compare with a run from before the change |
 | `HitTest_deinosuchus.java` | `Lunging`, `Drowning` and `Hiding` in the water, every way out of the jaws, `RivalGoal`, `GuardNestGoal`. `ONLY` picks cases |
 | `HitTest_scorpion.java` | `Stinging`, `Venom`, `Hiding`, `Victims`, and `Holding` with `SEIZE` |
@@ -181,6 +186,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `HitTest_megaloceros.java` | `Sexes`, `Shedding`, `males` in a spawn rule, `RearguardGoal`, `DefendYoungGoal`, `SparGoal`, charge, kick, jump and fall with a rider |
 | `HitTest_pachycephalosaurus.java` | `Concussion`, `Dizziness`, `Shaking`, `ShakeTreeGoal`, `WarnOffGoal`, `SparGoal` without antlers, charge and `ram`, how many blows knock whom out. `ONLY` picks cases |
 | `HitTest_doedicurus.java` | `Rolling` on flat ground, slopes, walls, edges and in water, pins, every way out with a rider, `Sheltering`, the shell, `Mining`, `MineChore` with hills, water, houses and two workers, `HandFeeding`. `ONLY` picks cases |
+| `HitTest_together.java` | The critters with the zoo: in a pen, a tiny one beside the edge of a wall, long tails and necks at walls |
 | `HitTest_critters.java` | Crawling, rolling up, flying by day and by night, birds in a tree, lines, a tame tiny one, biting back in the water. `ONLY` picks cases |
 | `HitTest_reach_food.java` | `ScavengeGoal`: how long every species needs to reach food, as an adult and as a newborn. Compare with a run from before the change |
 | `HitTest_giant_trip.java` | Walks through plains and savannas until a whole herd of the rare giants has come by itself, and counts everybody. Needs `DINO_LEVEL=normal` |

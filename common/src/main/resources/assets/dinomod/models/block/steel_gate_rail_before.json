@@ -1,0 +1,61 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "steel": "dinomod:block/dark_steel",
+    "rail": "dinomod:block/steel",
+    "drum": "dinomod:block/steel_gate_drum",
+    "particle": "dinomod:block/dark_steel"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        5
+      ],
+      "to": [
+        2,
+        16,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            0,
+            6,
+            16
+          ],
+          "texture": "#rail"
+        },
+        "south": {
+          "uv": [
+            4,
+            0,
+            6,
+            16
+          ],
+          "texture": "#rail"
+        },
+        "east": {
+          "uv": [
+            4,
+            0,
+            10,
+            16
+          ],
+          "texture": "#rail"
+        },
+        "west": {
+          "uv": [
+            4,
+            0,
+            10,
+            16
+          ],
+          "texture": "#rail"
+        }
+      }
+    }
+  ]
+}

@@ -18,9 +18,18 @@ import net.axelwf.dinomod.remains.RemainsBlock;
 import net.axelwf.dinomod.remains.RemainsBlockEntity;
 import net.axelwf.dinomod.work.WorkAntennaBlock;
 import net.axelwf.dinomod.work.WorkAntennaBlockEntity;
+import net.axelwf.dinomod.zoo.ConcreteBaseBlock;
+import net.axelwf.dinomod.zoo.PostLampBlock;
+import net.axelwf.dinomod.zoo.SteelCableBlock;
+import net.axelwf.dinomod.zoo.SteelGateBlock;
+import net.axelwf.dinomod.zoo.SteelGateBlockEntity;
+import net.axelwf.dinomod.zoo.SteelPostBlock;
+import net.axelwf.dinomod.zoo.WarningSignBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -62,6 +71,32 @@ public final class ModBlocks {
     public static final RegistrySupplier<GeyserBlock> GEYSER = BLOCKS.register("geyser", () -> new GeyserBlock(BlockBehaviour.Properties.of()
         .mapColor(MapColor.TERRACOTTA_WHITE).strength(1.5F).requiresCorrectToolForDrops().sound(SoundType.CALCITE).randomTicks()));
 
+    private static final int LAMP_LIGHT = 15;
+
+    public static final RegistrySupplier<ConcreteBaseBlock> CONCRETE_BASE = BLOCKS.register("concrete_base", () -> new ConcreteBaseBlock(BlockBehaviour.Properties.of()
+        .mapColor(MapColor.STONE).strength(1.8F, 6.0F).sound(SoundType.STONE).forceSolidOn()));
+
+    public static final RegistrySupplier<SteelPostBlock> STEEL_POST = BLOCKS.register("steel_post", () -> new SteelPostBlock(steel(SoundType.METAL)));
+
+    /** There is no item for it, see {@link net.axelwf.dinomod.zoo.SteelCableBlock}. */
+    public static final RegistrySupplier<SteelCableBlock> STEEL_CABLE = BLOCKS.register("steel_cable", () -> new SteelCableBlock(steel(SoundType.CHAIN).noLootTable()));
+
+    public static final RegistrySupplier<SteelGateBlock> STEEL_GATE = BLOCKS.register("steel_gate", () -> new SteelGateBlock(steel(SoundType.METAL)));
+
+    public static final RegistrySupplier<PostLampBlock> POST_LAMP = BLOCKS.register("post_lamp", () -> new PostLampBlock(BlockBehaviour.Properties.of()
+        .mapColor(MapColor.METAL).strength(1.0F).sound(SoundType.LANTERN).noOcclusion().lightLevel(state -> state.getValue(PostLampBlock.LIT) ? LAMP_LIGHT : 0).pushReaction(PushReaction.DESTROY)));
+
+    public static final RegistrySupplier<WarningSignBlock> WARNING_SIGN = BLOCKS.register("warning_sign", () -> new WarningSignBlock(BlockBehaviour.Properties.of()
+        .mapColor(MapColor.COLOR_YELLOW).strength(1.0F).sound(SoundType.METAL).noOcclusion().noCollission().pushReaction(PushReaction.DESTROY)));
+
+    /** One does not see where one block ends and the next one begins. */
+    public static final RegistrySupplier<Block> CLEAR_GLASS = BLOCKS.register("clear_glass", () -> new TransparentBlock(glass()
+        .isValidSpawn((state, level, pos, type) -> false).isRedstoneConductor((state, level, pos) -> false).isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)) {
+    });
+
+    public static final RegistrySupplier<Block> CLEAR_GLASS_PANE = BLOCKS.register("clear_glass_pane", () -> new IronBarsBlock(glass()) {
+    });
+
     public static final RegistrySupplier<BlockEntityType<EggBlockEntity>> EGG_ENTITY = ENTITIES.register("egg",
         () -> BlockEntityType.Builder.of(EggBlockEntity::new, EGG.get()).build(null));
 
@@ -74,7 +109,18 @@ public final class ModBlocks {
     public static final RegistrySupplier<BlockEntityType<RemainsBlockEntity>> REMAINS_ENTITY = ENTITIES.register("remains",
         () -> BlockEntityType.Builder.of(RemainsBlockEntity::new, REMAINS.get()).build(null));
 
+    public static final RegistrySupplier<BlockEntityType<SteelGateBlockEntity>> STEEL_GATE_ENTITY = ENTITIES.register("steel_gate",
+        () -> BlockEntityType.Builder.of(SteelGateBlockEntity::new, STEEL_GATE.get()).build(null));
+
     private ModBlocks() {
+    }
+
+    private static BlockBehaviour.Properties steel(SoundType sound) {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(sound).noOcclusion().forceSolidOn();
+    }
+
+    private static BlockBehaviour.Properties glass() {
+        return BlockBehaviour.Properties.of().strength(0.3F).sound(SoundType.GLASS).noOcclusion();
     }
 
     public static void register() {

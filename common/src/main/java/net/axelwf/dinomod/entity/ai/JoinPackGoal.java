@@ -8,7 +8,10 @@ import net.minecraft.world.entity.ai.goal.target.TargetGoal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import org.jetbrains.annotations.Nullable;
 
-/** Comes to help when a mate nearby hunts something, or when somebody is after a baby. The young stay out of it. */
+/**
+ * Comes to help when a mate nearby hunts something, or when somebody is after a baby. The young stay out of it.
+ * One of them has to see the enemy, or a pack would never lose anybody who hides.
+ */
 public final class JoinPackGoal extends TargetGoal {
     private static final TargetingConditions CONDITIONS = TargetingConditions.forCombat().ignoreLineOfSight().ignoreInvisibilityTesting();
     private static final int LISTEN_INTERVAL = 10;
@@ -29,9 +32,13 @@ public final class JoinPackGoal extends TargetGoal {
         if (dinosaur.isOrderedToSit() || !dinosaur.growth().hasReached(GrowthStage.ADOLESCENT) || dinosaur.getRandom().nextInt(reducedTickDelay(LISTEN_INTERVAL)) != 0) {
             return false;
         }
-        targetMob = dinosaur.pack().mates(Pack.CALL_DISTANCE).stream().map(JoinPackGoal::enemy)
+        targetMob = dinosaur.pack().mates(Pack.CALL_DISTANCE).stream().filter(mate -> isSeen(enemy(mate), mate)).map(JoinPackGoal::enemy)
             .filter(this::wants).findFirst().orElse(null);
         return targetMob != null;
+    }
+
+    private boolean isSeen(@Nullable LivingEntity enemy, DinosaurEntity mate) {
+        return enemy != null && (mate.getSensing().hasLineOfSight(enemy) || dinosaur.getSensing().hasLineOfSight(enemy));
     }
 
     /** Babies do not fight, they run. */

@@ -133,6 +133,7 @@ Helpers stay slower than a player who does it himself, or a farm built with reds
 - The **cloning machine** is a big glass tank full of liquid, like the one Mewtwo comes from. The baby floats inside and grows until the tank opens.
 - It comes out as a **baby** and has to grow up again. So death costs time, but not the bloodline.
 - One set of remains makes one baby, so nobody can copy his best dinosaur.
+- Until then they can stand in a museum, see the [skeleton stand](ZOO.md#skeleton-stand).
 - It costs a lot of power and material, and belongs to the end of stage 4.
 
 ## The Great Hunt
