@@ -10,6 +10,7 @@ import net.axelwf.dinomod.item.DinosaurSaddleItem;
 import net.axelwf.dinomod.item.FoodEggItem;
 import net.axelwf.dinomod.item.TranquilizerArrowItem;
 import net.axelwf.dinomod.remains.RemainsItem;
+import net.axelwf.dinomod.zoo.HintItem;
 import net.axelwf.dinomod.zoo.StackingItem;
 import net.axelwf.dinomod.zoo.SteelGateBlock;
 import net.minecraft.core.registries.Registries;
@@ -151,6 +152,12 @@ public final class ModItems {
 
     public static final RegistrySupplier<Item> CLEAR_GLASS = ITEMS.register(
         "clear_glass", () -> new BlockItem(ModBlocks.CLEAR_GLASS.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> PADDOCK_STATION = ITEMS.register(
+        "paddock_station", () -> new HintItem(ModBlocks.PADDOCK_STATION.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> FEEDING_TROUGH = ITEMS.register(
+        "feeding_trough", () -> new HintItem(ModBlocks.FEEDING_TROUGH.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
     public static final RegistrySupplier<Item> CLEAR_GLASS_PANE = ITEMS.register(
         "clear_glass_pane", () -> new BlockItem(ModBlocks.CLEAR_GLASS_PANE.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));

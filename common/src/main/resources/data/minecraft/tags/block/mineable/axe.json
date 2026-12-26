@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "#dinomod:nests",
-    "dinomod:herd_station"
+    "dinomod:herd_station",
+    "dinomod:feeding_trough"
   ]
 }

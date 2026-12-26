@@ -71,7 +71,7 @@ public final class Perching {
 
     private boolean canStart(Player player) {
         return dinosaur.perch() != null && !isActive() && dinosaur.isAlive() && dinosaur.growth().isAdult() && dinosaur.isOwnedBy(player) && !dinosaur.isKnockedOut()
-            && dinosaur.threat() == null && !dinosaur.isLeashed() && !dinosaur.isPassenger() && !dinosaur.work().isEmployed() && holds(player) && on(player) == null;
+            && dinosaur.threat() == null && !dinosaur.isLeashed() && !dinosaur.isPassenger() && !dinosaur.work().isEmployed() && !dinosaur.residing().isResident() && holds(player) && on(player) == null;
     }
 
     /** Whether a player can carry somebody right now. */

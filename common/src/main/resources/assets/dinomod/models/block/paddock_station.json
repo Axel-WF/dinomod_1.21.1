@@ -1,0 +1,206 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "board": "dinomod:block/paddock_board",
+    "back": "dinomod:block/paddock_board_back",
+    "leg": "dinomod:block/dark_steel",
+    "particle": "dinomod:block/paddock_board_back"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        5,
+        7
+      ],
+      "to": [
+        16,
+        16,
+        8.5
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "x",
+        "angle": 22.5
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            11
+          ],
+          "texture": "#board"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            11
+          ],
+          "texture": "#back"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1.5,
+            11
+          ],
+          "texture": "#back"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1.5,
+            11
+          ],
+          "texture": "#back"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            1.5
+          ],
+          "texture": "#back"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            1.5
+          ],
+          "texture": "#back"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        7
+      ],
+      "to": [
+        4,
+        6,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            0,
+            5,
+            6
+          ],
+          "texture": "#leg"
+        },
+        "south": {
+          "uv": [
+            3,
+            0,
+            5,
+            6
+          ],
+          "texture": "#leg"
+        },
+        "east": {
+          "uv": [
+            3,
+            0,
+            5,
+            6
+          ],
+          "texture": "#leg"
+        },
+        "west": {
+          "uv": [
+            3,
+            0,
+            5,
+            6
+          ],
+          "texture": "#leg"
+        },
+        "down": {
+          "uv": [
+            3,
+            0,
+            5,
+            2
+          ],
+          "texture": "#leg"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        0,
+        7
+      ],
+      "to": [
+        14,
+        6,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            0,
+            5,
+            6
+          ],
+          "texture": "#leg"
+        },
+        "south": {
+          "uv": [
+            3,
+            0,
+            5,
+            6
+          ],
+          "texture": "#leg"
+        },
+        "east": {
+          "uv": [
+            3,
+            0,
+            5,
+            6
+          ],
+          "texture": "#leg"
+        },
+        "west": {
+          "uv": [
+            3,
+            0,
+            5,
+            6
+          ],
+          "texture": "#leg"
+        },
+        "down": {
+          "uv": [
+            3,
+            0,
+            5,
+            2
+          ],
+          "texture": "#leg"
+        }
+      }
+    }
+  ]
+}

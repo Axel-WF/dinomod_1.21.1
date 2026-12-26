@@ -10,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Moves calm wild ones as a group, without a leader. Each only looks at the mates around it and follows the three rules of a flock:
+ * Moves calm wild ones and those in a pen as a group, without a leader. Each only looks at the mates around it and follows the three rules of a flock:
  * keep apart, walk the way the others walk, and stay with them. Now and then one sets off, the ones next to it join in,
  * and after a while they all stop to rest. In between it catches up when it was left behind, and steps aside when it stands in another one.
  */
@@ -77,7 +77,7 @@ public final class HerdGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (dinosaur.isTame() || dinosaur.tickCount < nextLook) {
+        if (!dinosaur.residing().roams() || dinosaur.tickCount < nextLook) {
             return false;
         }
         nextLook = dinosaur.tickCount + LOOK_INTERVAL + dinosaur.getRandom().nextInt(LOOK_INTERVAL);
@@ -117,7 +117,7 @@ public final class HerdGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        return !dinosaur.isTame() && dinosaur.tickCount < until;
+        return dinosaur.residing().roams() && dinosaur.tickCount < until;
     }
 
     @Override
@@ -231,7 +231,7 @@ public final class HerdGoal extends Goal {
         for (float turn : TURNS) {
             Vec3 direction = wish.yRot(turn * Mth.DEG_TO_RAD);
             Vec3 ahead = dinosaur.position().add(direction.scale(distance));
-            if (navigation.canWalkStraightTo(ahead)) {
+            if (dinosaur.residing().mayGoTo(ahead) && navigation.canWalkStraightTo(ahead)) {
                 if (turn != 0.0F) {
                     way = direction;
                 }
@@ -243,7 +243,8 @@ public final class HerdGoal extends Goal {
 
     /** The ones around it that are not busy with something else. */
     private List<DinosaurEntity> mates() {
-        return dinosaur.pack().mates(SIGHT).stream().filter(mate -> mate.getTarget() == null && mate.threat() == null).toList();
+        return dinosaur.pack().mates(SIGHT).stream().filter(mate -> mate.getTarget() == null && mate.threat() == null && mate.residing().roams()
+            && dinosaur.residing().mayGoTo(mate.position())).toList();
     }
 
     private static Vec3 center(List<DinosaurEntity> mates) {

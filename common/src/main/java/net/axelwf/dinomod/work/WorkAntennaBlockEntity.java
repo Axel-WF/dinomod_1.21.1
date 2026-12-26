@@ -167,7 +167,7 @@ public final class WorkAntennaBlockEntity extends BlockEntity implements RosterH
 
     @Override
     public @Nullable Component duty(DinosaurEntity dinosaur) {
-        String duty = dinosaur.herding().isMember() ? "herd" : dinosaur.work().isEmployed() && !dinosaur.work().isAt(this) ? "works" : null;
+        String duty = dinosaur.herding().isMember() ? "herd" : dinosaur.work().isEmployed() && !dinosaur.work().isAt(this) ? "works" : dinosaur.residing().isResident() ? "paddock" : null;
         return duty == null ? null : Component.translatable("container.dinomod.roster." + duty);
     }
 

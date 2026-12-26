@@ -108,6 +108,7 @@ public final class Herd {
 
     void add(DinosaurEntity dinosaur) {
         dinosaur.work().leave();
+        dinosaur.residing().leave();
         members.add(Member.of(dinosaur));
         herds.changed(this);
         dinosaur.herding().refresh();

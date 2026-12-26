@@ -19,6 +19,10 @@ import net.axelwf.dinomod.remains.RemainsBlockEntity;
 import net.axelwf.dinomod.work.WorkAntennaBlock;
 import net.axelwf.dinomod.work.WorkAntennaBlockEntity;
 import net.axelwf.dinomod.zoo.ConcreteBaseBlock;
+import net.axelwf.dinomod.zoo.FeedingTroughBlock;
+import net.axelwf.dinomod.zoo.FeedingTroughBlockEntity;
+import net.axelwf.dinomod.zoo.PaddockStationBlock;
+import net.axelwf.dinomod.zoo.PaddockStationBlockEntity;
 import net.axelwf.dinomod.zoo.PostLampBlock;
 import net.axelwf.dinomod.zoo.SteelCableBlock;
 import net.axelwf.dinomod.zoo.SteelGateBlock;
@@ -89,6 +93,12 @@ public final class ModBlocks {
     public static final RegistrySupplier<WarningSignBlock> WARNING_SIGN = BLOCKS.register("warning_sign", () -> new WarningSignBlock(BlockBehaviour.Properties.of()
         .mapColor(MapColor.COLOR_YELLOW).strength(1.0F).sound(SoundType.METAL).noOcclusion().noCollission().pushReaction(PushReaction.DESTROY)));
 
+    public static final RegistrySupplier<PaddockStationBlock> PADDOCK_STATION = BLOCKS.register("paddock_station", () -> new PaddockStationBlock(BlockBehaviour.Properties.of()
+        .mapColor(MapColor.COLOR_GREEN).strength(2.0F, 6.0F).sound(SoundType.METAL).noOcclusion()));
+
+    public static final RegistrySupplier<FeedingTroughBlock> FEEDING_TROUGH = BLOCKS.register("feeding_trough", () -> new FeedingTroughBlock(BlockBehaviour.Properties.of()
+        .mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD).noOcclusion()));
+
     /** One does not see where one block ends and the next one begins. */
     public static final RegistrySupplier<Block> CLEAR_GLASS = BLOCKS.register("clear_glass", () -> new TransparentBlock(glass()
         .isValidSpawn((state, level, pos, type) -> false).isRedstoneConductor((state, level, pos) -> false).isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)) {
@@ -111,6 +121,12 @@ public final class ModBlocks {
 
     public static final RegistrySupplier<BlockEntityType<SteelGateBlockEntity>> STEEL_GATE_ENTITY = ENTITIES.register("steel_gate",
         () -> BlockEntityType.Builder.of(SteelGateBlockEntity::new, STEEL_GATE.get()).build(null));
+
+    public static final RegistrySupplier<BlockEntityType<PaddockStationBlockEntity>> PADDOCK_STATION_ENTITY = ENTITIES.register("paddock_station",
+        () -> BlockEntityType.Builder.of(PaddockStationBlockEntity::new, PADDOCK_STATION.get()).build(null));
+
+    public static final RegistrySupplier<BlockEntityType<FeedingTroughBlockEntity>> FEEDING_TROUGH_ENTITY = ENTITIES.register("feeding_trough",
+        () -> BlockEntityType.Builder.of(FeedingTroughBlockEntity::new, FEEDING_TROUGH.get()).build(null));
 
     private ModBlocks() {
     }

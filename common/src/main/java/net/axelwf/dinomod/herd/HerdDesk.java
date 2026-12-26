@@ -52,7 +52,8 @@ record HerdDesk(ServerPlayer player, Herd herd, BlockPos station) implements Ros
 
     @Override
     public @Nullable Component duty(DinosaurEntity dinosaur) {
-        return dinosaur.work().isEmployed() ? Component.translatable("container.dinomod.roster.works") : null;
+        String duty = dinosaur.work().isEmployed() ? "works" : dinosaur.residing().isResident() ? "paddock" : null;
+        return duty == null ? null : Component.translatable("container.dinomod.roster." + duty);
     }
 
     /** Everyone leads their own. */

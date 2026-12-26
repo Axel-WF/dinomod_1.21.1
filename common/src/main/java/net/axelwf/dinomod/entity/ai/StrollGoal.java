@@ -7,7 +7,8 @@ import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/** Strolls around, and stops before its head is in a wall. A tame one that follows its owner stays near, but never walks over them or into another one. */
+/** Strolls around, and stops before its head is in a wall. A tame one that follows its owner stays near, but never walks over them or into another one.
+ * One in a pen stays in there. */
 public class StrollGoal extends WaterAvoidingRandomStrollGoal {
     private static final int TRIES = 6;
 
@@ -39,7 +40,7 @@ public class StrollGoal extends WaterAvoidingRandomStrollGoal {
         for (int i = 0; i < TRIES; i++) {
             Vec3 wish = super.getPosition();
             Vec3 place = wish == null ? null : dinosaur.elbowroom().stopBefore(wish);
-            if (place != null && (owner == null || company.leavesRoom(owner, place))) {
+            if (place != null && dinosaur.residing().mayGoTo(place) && (owner == null || company.leavesRoom(owner, place))) {
                 return place;
             }
         }

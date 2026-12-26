@@ -85,6 +85,10 @@ public final class Cover {
 
     /** The best line to somebody: a free one, or else one through glass that it can smash. Null if there is none. */
     private @Nullable Line findLine(LivingEntity target) {
+        // Giants reach over the fence of a pen.
+        if (!dinosaur.residing().allows(target)) {
+            return null;
+        }
         Glass glass = canSmash() ? Glass.SMASHED : Glass.SOLID;
         Vec3 feet = dinosaur.position();
         Line best = null;

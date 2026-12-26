@@ -26,7 +26,9 @@ import net.axelwf.dinomod.entity.ai.HerdHomeGoal;
 import net.axelwf.dinomod.entity.ai.HerdTargetGoal;
 import net.axelwf.dinomod.entity.ai.Herding;
 import net.axelwf.dinomod.entity.ai.NestHomeGoal;
+import net.axelwf.dinomod.entity.ai.PaddockHomeGoal;
 import net.axelwf.dinomod.entity.ai.SearchGoal;
+import net.axelwf.dinomod.entity.ai.TroughGoal;
 import net.axelwf.dinomod.entity.ai.Pack;
 import net.axelwf.dinomod.entity.ai.TreeBreaker;
 import net.axelwf.dinomod.entity.hitbox.DinosaurPart;
@@ -260,6 +262,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private final HandFeeding handFeeding;
     private final Work work = new Work(this);
     private final Herding herding = new Herding(this);
+    private final Residing residing = new Residing(this);
     private final Riding riding;
     private final Pouncing pouncing;
     private final Holding holding = new Holding(this);
@@ -379,6 +382,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             targetSelector.addGoal(0, new HerdTargetGoal(this));
             targetSelector.addGoal(HERD_PRIORITY, new HerdGuardGoal(this));
             goalSelector.addGoal(HERD_PRIORITY, new HerdHomeGoal(this));
+            goalSelector.addGoal(HERD_PRIORITY, new PaddockHomeGoal(this));
+            goalSelector.addGoal(HERD_PRIORITY, new TroughGoal(this));
             targetSelector.addGoal(NEST_PRIORITY, new GuardNestGoal(this));
             goalSelector.addGoal(HERD_PRIORITY, new NestHomeGoal(this));
             goalSelector.addGoal(HERD_PRIORITY, new SearchGoal(this));
@@ -480,6 +485,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         handFeeding.save(tag);
         work.save(tag);
         herding.save(tag);
+        residing.save(tag);
         riding.save(tag);
         flying.save(tag);
         territory.save(tag);
@@ -514,6 +520,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         handFeeding.load(tag);
         work.load(tag);
         herding.load(tag);
+        residing.load(tag);
         riding.load(tag);
         flying.load(tag);
         territory.load(tag);
@@ -1331,9 +1338,13 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return herding;
     }
 
-    /** Whether it goes where its owner goes: not when it is wild, told to stay, on a leash, at work or on its way home. */
+    public Residing residing() {
+        return residing;
+    }
+
+    /** Whether it goes where its owner goes: not when it is wild, told to stay, on a leash, at work, in a zoo or on its way home. */
     public boolean followsOwner() {
-        return isTame() && !species.isTiny() && !unableToMoveToOwner() && !work.isEmployed() && !herding.isHomeBound();
+        return isTame() && !species.isTiny() && !unableToMoveToOwner() && !work.isEmployed() && !residing.isResident() && !herding.isHomeBound();
     }
 
     public SimpleContainer inventory() {
@@ -1440,7 +1451,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     public void toggleStaying(Player player) {
         setOrderedToSit(!super.isOrderedToSit());
         getNavigation().stop();
-        player.displayClientMessage(Component.translatable("taming.dinomod." + (isOrderedToSit() ? "stay" : "follow"), getName()), true);
+        player.displayClientMessage(Component.translatable("taming.dinomod." + (isOrderedToSit() ? "stay" : residing.isResident() ? "roam" : "follow"), getName()), true);
     }
 
     public Riding riding() {
@@ -1731,6 +1742,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         stealing.drop();
         work.leave();
         herding.leave();
+        residing.leave();
         inventory.removeAllItems().forEach(this::spawnAtLocation);
         stations.drop();
         riding.saddle().removeAllItems().forEach(this::spawnAtLocation);
@@ -1839,10 +1851,10 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return false;
     }
 
-    /** Leaves its owner's other animals alone. One with a job only defends itself. */
+    /** Leaves its owner's other animals alone. One with a job or in a zoo only defends itself. */
     @Override
     public boolean wantsToAttack(LivingEntity target, LivingEntity owner) {
-        return !work.isEmployed() && !hasSameOwner(target);
+        return !work.isEmployed() && !residing.isResident() && !hasSameOwner(target);
     }
 
     public boolean hasSameOwner(LivingEntity other) {
@@ -1925,7 +1937,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     @Override
     public boolean canAttack(LivingEntity target) {
-        return threat == null && !attacks().isNone() && !isTimid() && !isTooBig(target) && herding.allows(target) && hiding.notices(target) && super.canAttack(target);
+        return threat == null && !attacks().isNone() && !isTimid() && !isTooBig(target) && herding.allows(target) && residing.allows(target) && hiding.notices(target) && super.canAttack(target);
     }
 
     void passOut() {
@@ -2261,6 +2273,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             food.tick();
             work.tick();
             herding.tick();
+            residing.tick();
             breeding.tick();
             foodLaying.tick();
             entityData.set(MAY_BREAK_TREES, DinoModConfig.get().world().breakTrees() && level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING));

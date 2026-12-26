@@ -1,6 +1,6 @@
 # Zoo
 
-**Status:** the [fence](#fence) is built. Everything else is planned with the owner.
+**Status:** the [fence](#fence) and the [paddock station](#paddock-station) are built. Everything else is planned with the owner.
 
 Pens, glass cases, aquariums and a museum: a place to show what a player has raised, alive or not.
 
@@ -60,14 +60,15 @@ Built, in the package `zoo`. How players use it is in the [README](../README.md#
 
 ## Paddock station
 
-Stands in the fence. The side to the visitors is a sign: name, species, sex, age and food.
+Built, in the package `zoo`. How players use it is in the [README](../README.md#paddocks).
 
-- **Choosing:** the [same screen](PROGRESSION.md#choosing-dinosaurs) as for the work antenna, so a new `RosterHost`. A dinosaur is in the herd, at an antenna or in a pen, never in two of them.
-- **It measures the pen** behind it, from wall to wall. When there is a hole it says so and shows where.
-- **Without a closed pen** the player sets a distance instead, for an open park.
-- **What they do:** stroll, graze, rest, and stay with their own kind. `HerdGoal` only works for wild ones so far. They do not follow their owner, do not teleport to him and do not join his fights.
-- **Outside of the pen** they walk back. Whoever is stuck turns up inside, like in `HerdHomeGoal`.
-- **Feeding trough:** everybody in the pen eats from it, and hoppers fill it. It is needed from the start: the stomach of a plant eater lasts 1 hour and that of a meat eater 2, and tame ones starve.
+- **It stands in front of the fence** and not in it, so it never has to hold cables. The board towards the visitors is `PaddockStationRenderer`.
+- **`Pen` measures the ground** column by column, starting behind the fence, every 10 seconds, or every minute while it is open, and whenever somebody opens the screen. Steps of up to 2 blocks are no border, because a raptor gets up those. Everything higher is, so there is no list of fence blocks. Gates always count as closed. Trees do not close a pen.
+- **More than 128 x 128 blocks** means that it is open. The hole is where the shortest way out climbs over a fence, or else where that way is narrowest.
+- **`Residing` is the dinosaur's side**, like `Work` is for the antenna. A dinosaur is in the herd, at an antenna or in a pen, never in two of them.
+- **Hunting across the fence** is decided in `Residing.allows`. `DinosaurEntity.canAttack` asks it before a hunt, and `Cover` before every hit, because giants reach over a fence.
+- **In the open park** nothing keeps hunters away.
+- **Flying animals** stay on the ground, as long as nobody scares them. An aviary comes [later](#later).
 
 ### How big a pen has to be
 
@@ -79,14 +80,14 @@ Stands in the fence. The side to the visitors is a sign: name, species, sex, age
 | Tyrannosaurus | 22.6 | 40 x 40 |
 | Brachiosaurus | 33.2 | 56 x 56 |
 
-The station says when a pen is too small for somebody.
+The station says when a pen is too small for somebody: its ground has to be as big as a square with sides of 3.2 times `bodyRadius()`. The player may ignore that.
 
-### To solve first
+### What had to be solved
 
 1. ~~Bodies pass through walls.~~ **Mostly done**, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md#1-bodies-pass-through-walls). In a pen also the middle of a dinosaur stays `bodyRadius()` away from the fence. That needs no new collision.
 2. ~~Blows go through walls.~~ **Done** for everything solid, see [hiding in the README](../README.md#hiding).
-3. **Wild hunters hunt tame dinosaurs.** They do not see them through the fence, but they smell them. Whoever is in a closed pen is no prey, and does not hunt what walks by outside.
-4. **Raptors jump** onto ledges 2 blocks high and leap 3 blocks up (`Footing`, `Pouncing`). In a pen they never jump over the fence.
+3. ~~Wild hunters hunt tame dinosaurs.~~ **Done.** Whoever is in a closed pen is no prey, and does not hunt what walks by outside.
+4. ~~Raptors jump.~~ **Done:** they get up 2 blocks, so a fence has to be 3 high. They only leap further at prey, and there is none for them in a pen.
 
 ## Skeleton stand
 
@@ -183,7 +184,7 @@ From its wiki, [fossils](https://wiki.cobblemon.com/index.php/Fossil) and [dig s
 ## Order
 
 1. Fence, gate, lamps, warning signs and clear glass. **Done**
-2. Paddock station with the four problems above, and the trough
+2. Paddock station with the four problems above, and the trough. **Done**
 3. Skeleton stand with the embalmed look, for all species at once
 4. Skeletons. **Done**
 5. Fossils and dig sites

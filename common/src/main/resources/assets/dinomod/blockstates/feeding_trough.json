@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "content=empty,facing=north": {
+      "model": "dinomod:block/feeding_trough_empty"
+    },
+    "content=plants,facing=north": {
+      "model": "dinomod:block/feeding_trough_plants"
+    },
+    "content=meat,facing=north": {
+      "model": "dinomod:block/feeding_trough_meat"
+    },
+    "content=empty,facing=east": {
+      "model": "dinomod:block/feeding_trough_empty",
+      "y": 90
+    },
+    "content=plants,facing=east": {
+      "model": "dinomod:block/feeding_trough_plants",
+      "y": 90
+    },
+    "content=meat,facing=east": {
+      "model": "dinomod:block/feeding_trough_meat",
+      "y": 90
+    },
+    "content=empty,facing=south": {
+      "model": "dinomod:block/feeding_trough_empty",
+      "y": 180
+    },
+    "content=plants,facing=south": {
+      "model": "dinomod:block/feeding_trough_plants",
+      "y": 180
+    },
+    "content=meat,facing=south": {
+      "model": "dinomod:block/feeding_trough_meat",
+      "y": 180
+    },
+    "content=empty,facing=west": {
+      "model": "dinomod:block/feeding_trough_empty",
+      "y": 270
+    },
+    "content=plants,facing=west": {
+      "model": "dinomod:block/feeding_trough_plants",
+      "y": 270
+    },
+    "content=meat,facing=west": {
+      "model": "dinomod:block/feeding_trough_meat",
+      "y": 270
+    }
+  }
+}

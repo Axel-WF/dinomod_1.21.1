@@ -217,9 +217,31 @@ public final class Food {
     /** Eats as many of these as it has room for, in one bite. */
     public void eat(ItemEntity item) {
         ItemStack left = item.getItem().copy();
-        float value = diet.value(left);
-        ItemStack food = left.split(Math.max(Mth.ceil((FULL * max() - amount) / value), 1));
+        eatFrom(left);
         item.setItem(left);
+    }
+
+    /** Whether anything in there is food for it. */
+    public boolean likesAnyOf(Container container) {
+        return container.hasAnyMatching(stack -> diet.value(stack) > 0.0F);
+    }
+
+    /** Eats as much of the best food in there as it has room for, in one bite. */
+    public void eatFrom(Container container) {
+        ItemStack best = ItemStack.EMPTY;
+        for (int slot = 0; slot < container.getContainerSize(); slot++) {
+            ItemStack stack = container.getItem(slot);
+            best = diet.value(stack) > diet.value(best) ? stack : best;
+        }
+        if (!best.isEmpty()) {
+            eatFrom(best);
+            container.setChanged();
+        }
+    }
+
+    private void eatFrom(ItemStack stack) {
+        float value = diet.value(stack);
+        ItemStack food = stack.split(Math.max(Mth.ceil((FULL * max() - amount) / value), 1));
         eat(food, food.getCount() * value);
     }
 
