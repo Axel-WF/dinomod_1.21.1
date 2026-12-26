@@ -218,7 +218,7 @@ Watch one in-game with `/dinomod animate @e[type=dinomod:tyrannosaurus,limit=1,s
 - The Tyrannosaurus needs 30 meals, about 15 minutes, and the Utahraptor 10, about 5 minutes. The Pteranodon needs 10 as well, the Spinosaurus 25 and the Megalodon 35. Beef, porkchop and mutton are whole meals, other raw or cooked meat is half of one. The Pteranodon only eats fish: raw cod and salmon are whole meals, tropical and cooked fish half of one. The same goes for the Spinosaurus, who also takes raw meat for half a meal. For the Megalodon fish is only half a meal. The Triceratops needs 25 and eats plants: hay bales, pumpkins and melons are whole meals, wheat, carrots, potatoes, beetroots, melon slices and apples half of one. The Parasaurolophus needs 12: hay bales, apples and pumpkins are whole meals, wheat, carrots, potatoes, beetroots, melon slices, berries and kelp half of one. The lists are the item tags `dinomod:<species>_favorites` and `dinomod:<species>_foods`. The Ankylosaurus needs 20: hay bales, sweet berries and beetroots are whole meals, wheat, carrots, potatoes, apples, melon slices, glow berries, pumpkins and mushrooms half of one. The Stegosaurus also needs 20, and eats the same as the Triceratops. The Allosaurus needs 18 and the Argentavis 15, and both eat the same as the Tyrannosaurus. The Chimerarachne needs 10. It only takes raw meat, and spider eyes are whole meals, rotten flesh half of one. The Deinosuchus needs 30: beef, porkchop, mutton and prime meat are whole meals, fish and other meat half of one. The Brachiosaurus needs 35: hay bales, pumpkins, melons and apples are whole meals, leaves, wheat, carrots, potatoes, beetroots, melon slices, berries and bamboo half of one. The Quetzalcoatlus needs 25: raw cod, salmon, chicken, rabbit and prime meat are whole meals, other fish and meat half of one.
 - They only sleep for 10 minutes, so the Tyrannosaurus needs narcotics: use the button in his inventory, or right-click him with one. Each adds 90 torpor, one more minute for him and more for smaller animals.
 - Hurting him sets the taming back, and waking up undoes it. He goes to the player who last fed him or opened his inventory.
-- Once tame, right-click switches between staying and following, and sneaking + right-click opens his inventory. With a saddle on, right-click gets on him instead. He fights for his owner, and eats from his inventory when he is [hungry](#food) or hurt. He never teleports to his owner, because looking after him is part of the game. Only those in [your herd](#your-herd) do, when they are lost.
+- Once tame, right-click switches between staying and following (one key tells [all of them](#everyone-else) at once, or lets them wander), and sneaking + right-click opens his inventory. With a saddle on, right-click gets on him instead. He fights for his owner, and eats from his inventory when he is [hungry](#food) or hurt. He never teleports to his owner, because looking after him is part of the game. Only those in [your herd](#your-herd) do, when they are lost.
 - Following, he keeps a distance that fits his size, counted from the end of his body: 4 to 7 blocks of room between him and you. He runs as fast as you ride, a bit faster to catch up, and heads for where you are going. Several of them spread out around you, each in a place of its own, and stroll without walking over you. Stand under one for more than a second or two and he steps aside. He waits longer while you look at him, and stays while you use his inventory (`FollowGoal`, `Company`).
 - The Pulmonoscorpius and the Compsognathus cannot be tamed like this, only by hatching their [eggs](docs/EGGS.md). Knocked out such a one eats nothing and shows nobody its inventory, but narcotics still keep it asleep. The same goes for the Smilodon, the Mammoth, the Megaloceros and the Doedicurus, whose young are won over [by hand](#feeding-by-hand), and for the Dodo, who trusts you at any age.
 - `/dinomod tame <targets>` tames dinosaurs right away.
@@ -300,6 +300,24 @@ A herd travels close around you and fights when you say so.
 - They swim after you through rivers and lakes, and the big ones break trees when they fall behind. The others go around the trunks.
 - Whoever is stuck or far behind for about 10 seconds turns up near you. Never in a fight, and not in another dimension, in the air or in the water.
 - A dinosaur is either in the herd or at a work antenna.
+
+### Everyone else
+
+**The key J is for all your other dinosaurs within 64 blocks,** however many there are. Babies and those that fly or swim listen as well.
+
+- **Tap J** and everybody stays where they are. That is the quick way out of a crowd that follows you.
+- **Hold J** for the wheel:
+
+| Order | What they do |
+|---|---|
+| Attack | All that can fight go for what you were looking at, and then back to what they did before. Never for villagers, golems, pets or your own dinosaurs |
+| Wander | Stroll, graze and rest within 24 blocks of where they were told, without following you. They leave the grass as it is |
+| Stay | Wait right there |
+| Follow | Come with you |
+
+- Whoever wanders does not hunt or fight for you, and only defends itself, like one that stays. Right-click it and it follows again.
+- Ride one, lead it on a leash or carry it in a net, and it wanders around wherever you leave it.
+- Those in your herd, at an antenna or in a pen do not listen, and neither do the [tiny ones](#critters), which take no orders, or whoever is knocked out, ridden or carried.
 
 ## Remains
 

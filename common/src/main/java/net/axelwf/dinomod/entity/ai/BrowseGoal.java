@@ -164,7 +164,8 @@ public final class BrowseGoal extends Goal {
                 continue;
             }
             double walk = Math.abs(distance(found) - reach.ahead());
-            if (walk >= least || staying && walk > SLACK || owner != null && !company.leavesRoom(owner, dinosaur.position().add(direction.scale(distance(found) - reach.ahead())))) {
+            Vec3 place = dinosaur.position().add(direction.scale(distance(found) - reach.ahead()));
+            if (walk >= least || (staying ? walk > SLACK : !dinosaur.residing().mayGoTo(place)) || owner != null && !company.leavesRoom(owner, place)) {
                 continue;
             }
             nearest = found;

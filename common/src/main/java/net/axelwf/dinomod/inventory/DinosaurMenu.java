@@ -99,7 +99,7 @@ public final class DinosaurMenu extends AbstractContainerMenu {
                 return switch (index) {
                     case TAME_DATA -> dinosaur.isTame() ? 1 : 0;
                     case KNOCKED_OUT_DATA -> dinosaur.isKnockedOut() ? 1 : 0;
-                    case STAYING_DATA -> dinosaur.isOrderedToSit() ? 1 : 0;
+                    case STAYING_DATA -> dinosaur.isOrderedToSit() || dinosaur.residing().hasSpot() ? 1 : 0;
                     case FEMALE_DATA -> dinosaur.isFemale() ? 1 : 0;
                     case BREEDING_DATA -> dinosaur.breeding().isPossible() ? dinosaur.breeding().status().ordinal() + 1 : 0;
                     case BREAK_DATA -> Math.min(dinosaur.breeding().minutesLeft(), Short.MAX_VALUE);
@@ -188,6 +188,7 @@ public final class DinosaurMenu extends AbstractContainerMenu {
         return isTame() && data.get(KNOCKED_OUT_DATA) == 0 && !DinosaurSpecies.of(BuiltInRegistries.ENTITY_TYPE.byId(data.get(SPECIES_DATA))).isTiny();
     }
 
+    /** Whether it stays or wanders, so that the next click makes it follow. */
     public boolean isStaying() {
         return data.get(STAYING_DATA) != 0;
     }

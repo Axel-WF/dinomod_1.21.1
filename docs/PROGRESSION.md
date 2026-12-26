@@ -15,7 +15,7 @@ From the first night to the Great Hunt: which dinosaur a player gets when, what 
 - Tame dinosaurs can die for good there. A [cloning machine](#remains-and-cloning) brings them back as babies.
 - The helpers start with the Parasaurolophus.
 - One [screen to choose dinosaurs](#choosing-dinosaurs) for everything that needs some: the antenna and the herd station now, the altar later.
-- A herd has 12 points: small ones cost 1, medium ones 2, giants 3. Only those in a herd teleport to their owner, when they are lost.
+- A herd has 12 points: small ones cost 1, medium ones 2, giants 3. Only those in a herd teleport to their owner, when they are lost. All others are told together to stay, follow, wander or attack, see [everyone else](../README.md#everyone-else).
 
 Everything with a number below is a first value, to tune by playing. What is not in this list is a suggestion.
 

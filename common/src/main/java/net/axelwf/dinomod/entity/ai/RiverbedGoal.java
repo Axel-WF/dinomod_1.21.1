@@ -7,7 +7,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/** Small wild ones that live in shallow water: a short way, and then a long rest flat on the bottom, with the animation {@code sunbathe}. */
+/** Small ones that live in shallow water, wild or told to wander: a short way, and then a long rest flat on the bottom, with the animation {@code sunbathe}. */
 public final class RiverbedGoal extends Goal {
     private static final SwimRoute ROUTE = new SwimRoute(3.0, 12.0, 0.3, 0.5, 0.1F);
     private static final double ARRIVAL_DISTANCE = 1.0;
@@ -31,7 +31,7 @@ public final class RiverbedGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        return !dinosaur.isTame() && dinosaur.threat() == null && dinosaur.diving().isSwimming();
+        return dinosaur.residing().roamsFreely() && dinosaur.threat() == null && dinosaur.diving().isSwimming();
     }
 
     @Override

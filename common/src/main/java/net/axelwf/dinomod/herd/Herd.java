@@ -25,7 +25,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.animal.AbstractGolem;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -204,7 +207,7 @@ public final class Herd {
     }
 
     /** Never the player, their friends, or anyone's pet of them. */
-    private static boolean isFairGame(ServerPlayer player, LivingEntity target) {
+    static boolean isFairGame(ServerPlayer player, LivingEntity target) {
         if (!target.isAlive() || target == player || target instanceof ArmorStand || !target.closerThan(player, EARSHOT * 1.5)) {
             return false;
         }
@@ -212,6 +215,12 @@ public final class Herd {
             return player.canHarmPlayer(other) && !Party.shares(player, other.getUUID());
         }
         return !(target instanceof OwnableEntity pet) || pet.getOwnerUUID() == null || !Party.shares(player, pet.getOwnerUUID());
+    }
+
+    /** Whether nobody would be sorry for this one. To attack villagers, golems and pets, the herd has to be told so on the wheel. Known on both sides. */
+    public static boolean isEnemy(Player player, @Nullable LivingEntity target) {
+        return target != null && target.isAlive() && !(target instanceof AbstractVillager) && !(target instanceof AbstractGolem) && !(target instanceof ArmorStand)
+            && !(target instanceof OwnableEntity pet && pet.getOwnerUUID() != null) && !player.isAlliedTo(target);
     }
 
     private @Nullable String problemWithHome(ServerPlayer player) {
@@ -245,11 +254,11 @@ public final class Herd {
         whistle(player, HerdOrder.MEMBER);
     }
 
-    private static void whistle(ServerPlayer player, HerdOrder order) {
+    static void whistle(ServerPlayer player, HerdOrder order) {
         player.level().playSound(null, player, SoundEvents.NOTE_BLOCK_FLUTE.value(), SoundSource.PLAYERS, 1.5F, order.pitch());
     }
 
-    private static void say(ServerPlayer player, String message, Object... details) {
+    static void say(ServerPlayer player, String message, Object... details) {
         player.displayClientMessage(Component.translatable("herd.dinomod." + message, details), true);
     }
 

@@ -39,7 +39,7 @@ public final class CrawlGoal extends Goal {
         place = null;
         for (int i = 0; i < TRIES && place == null; i++) {
             Vec3 there = dinosaur.position().add(Vec3.directionFromRotation(0.0F, dinosaur.getRandom().nextFloat() * 360.0F).scale(NEAREST + FURTHER * dinosaur.getRandom().nextDouble()));
-            place = dinosaur.level().isWaterAt(net.minecraft.core.BlockPos.containing(there)) && ((DinosaurNavigation) dinosaur.getNavigation()).canWalkStraightTo(there) ? there : null;
+            place = dinosaur.level().isWaterAt(net.minecraft.core.BlockPos.containing(there)) && dinosaur.residing().mayGoTo(there) && ((DinosaurNavigation) dinosaur.getNavigation()).canWalkStraightTo(there) ? there : null;
         }
         return place != null;
     }

@@ -33,7 +33,7 @@ import org.jetbrains.annotations.Nullable;
  * too high even for giants, or goes down as deep. So it does not matter what a fence is made of. Gates count as closed all the time. When it gets to the
  * visitors in front of the station there is a hole, and that is easy to find if the pen has been closed before.
  */
-public final class Pen {
+public final class Pen implements Grounds {
     /** Highest that anybody jumps, in blocks. Giants step up one more, but not onto {@link ModTags#NOT_STEPPED_ON}. A leap at prey still gets onto those. */
     private static final int JUMP = 2;
     /** In which order it looks for the ground next to a place. */
@@ -181,12 +181,12 @@ public final class Pen {
         return NO_GROUND;
     }
 
-    private static boolean isFree(ServerLevel level, BlockPos pos) {
+    static boolean isFree(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         return state.isAir() || state.getFluidState().isEmpty() && !isSolid(level, pos, state);
     }
 
-    private static boolean isGround(ServerLevel level, BlockPos pos) {
+    static boolean isGround(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         return state.getFluidState().is(FluidTags.WATER) || isSolid(level, pos, state);
     }
@@ -389,6 +389,7 @@ public final class Pen {
         return troughs;
     }
 
+    @Override
     public boolean contains(Vec3 place) {
         int feet = ground.get(ChunkPos.asLong(Mth.floor(place.x), Mth.floor(place.z)));
         return feet != NO_GROUND && place.y > feet - DEPTH && place.y < feet + HEIGHT;
@@ -425,7 +426,13 @@ public final class Pen {
         return LongStream.of(tag.getLongArray(name)).mapToObj(BlockPos::of).toList();
     }
 
-    /** Any place on its ground. */
+    @Override
+    public boolean isConnected() {
+        return true;
+    }
+
+    /** Always finds one. */
+    @Override
     public Vec3 randomPlace(RandomSource random) {
         long column = columns.getLong(random.nextInt(columns.size()));
         return new Vec3(ChunkPos.getX(column) + 0.5, ground.get(column), ChunkPos.getZ(column) + 0.5);

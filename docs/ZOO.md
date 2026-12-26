@@ -68,6 +68,7 @@ Built, in the package `zoo`. How players use it is in the [README](../README.md#
 - **A pen that has been closed is remembered**, also over a restart, and everybody stays on that ground. So the hole is where the way out leaves it. If it never was closed, it is where that way climbs over a fence, or where it is narrowest.
 - **In a pen everybody goes its own way** (`StrollGoal`): mostly to where nobody is, and one time in three to one of its kind. The rules of a wild herd (`HerdGoal`) would keep them in a heap.
 - **The way in** may be up to 160 blocks long, around the whole fence to an open gate (`DinosaurNavigation.findLongWay`). Only without one they turn up inside.
+- **Strolling works the same for those told to [wander](../README.md#everyone-else):** `Grounds` is either a `Pen` or a `Range`, the 24 blocks around one spot, which nobody measures.
 - **`Residing` is the dinosaur's side**, like `Work` is for the antenna. A dinosaur is in the herd, at an antenna or in a pen, never in two of them.
 - **Hunting across the fence** is decided in `Residing.allows`. `DinosaurEntity.canAttack` asks it before a hunt, and `Cover` before every hit, because giants reach over a fence.
 - **In the open park** nothing keeps hunters away.

@@ -1,23 +1,37 @@
 package net.axelwf.dinomod.entity;
 
+import net.axelwf.dinomod.zoo.Grounds;
 import net.axelwf.dinomod.zoo.PaddockStationBlockEntity;
 import net.axelwf.dinomod.zoo.Pen;
+import net.axelwf.dinomod.zoo.Range;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/** In which pen of a zoo a tame dinosaur lives. There it does what it likes instead of following its owner. Only known on the server. */
+/**
+ * Where a tame dinosaur lives while it does what it likes instead of following its owner: in a pen of a zoo, or around the spot where it was told to
+ * wander. Also remembers where one that was told to stay goes back to after a fight. Only known on the server.
+ */
 public final class Residing {
     private static final int CHECK_INTERVAL = 20;
     private static final String PLACE_TAG = "Paddock";
+    private static final String SPOT_TAG = "Spot";
+    private static final String WANDERING_TAG = "Wandering";
 
     private final DinosaurEntity dinosaur;
     private @Nullable GlobalPos place;
     private boolean penned;
+    /** Where it wanders around, or if it does not, where it goes back to and stays. Every other order ends that. */
+    private @Nullable GlobalPos spot;
+    private boolean wandering;
+    /** The land around its spot, made when somebody asks for it. */
+    private @Nullable Range range;
 
     Residing(DinosaurEntity dinosaur) {
         this.dinosaur = dinosaur;
@@ -58,8 +72,78 @@ public final class Residing {
         dinosaur.getNavigation().stop();
     }
 
+    // ---- a spot of its own
+
+    /** Strolls around here from now on. */
+    public void wander() {
+        dinosaur.setOrderedToSit(false);
+        dinosaur.getNavigation().stop();
+        settle(true);
+    }
+
+    /** One that was told to stay gets up, and goes back as soon as it has nothing else to do, see {@link net.axelwf.dinomod.entity.ai.HomeGoal}. */
+    public void leavePost() {
+        if (dinosaur.isOrderedToSit()) {
+            dinosaur.setOrderedToSit(false);
+            settle(false);
+        }
+    }
+
+    /** It is back at its spot, or does not get there. */
+    public void arrive() {
+        if (spot != null && !wandering) {
+            dinosaur.herding().stay();
+        }
+    }
+
+    private void settle(boolean wandering) {
+        BlockPos here = dinosaur.blockPosition();
+        spot = GlobalPos.of(dinosaur.level().dimension(), dinosaur.isAirborne() ? dinosaur.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, here) : here);
+        this.wandering = wandering;
+        range = null;
+    }
+
+    void forgetSpot() {
+        spot = null;
+        wandering = false;
+        range = null;
+    }
+
+    public boolean isWandering() {
+        return wandering;
+    }
+
+    /** Whether it wanders, or was told to stay and has not got back yet. */
+    public boolean hasSpot() {
+        return spot != null;
+    }
+
+    public @Nullable Vec3 spot() {
+        return spot == null ? null : Vec3.atBottomCenterOf(spot.pos());
+    }
+
+    /** How far away from its spot it may be, in blocks. */
+    public double range() {
+        return wandering ? Range.DISTANCE : 0.0;
+    }
+
+    private @Nullable Range surroundings() {
+        if (range == null && wandering && dinosaur.level() instanceof ServerLevel level) {
+            range = new Range(level, spot.pos());
+        }
+        return range;
+    }
+
+    /** Whoever rides, carries or leads it decides where it is from now on. */
+    private boolean isTakenAway() {
+        return dinosaur.riding().rider() != null || dinosaur.isPassenger() || dinosaur.isLeashed() || spot.dimension() != dinosaur.level().dimension();
+    }
+
+    // ---- both
+
     /** Follows its owner again. */
     public void leave() {
+        forgetSpot();
         PaddockStationBlockEntity station = station();
         place = null;
         penned = false;
@@ -70,7 +154,15 @@ public final class Residing {
 
     /** Runs on the server. */
     void tick() {
-        if (place == null || dinosaur.tickCount % CHECK_INTERVAL != 0) {
+        if (dinosaur.tickCount % CHECK_INTERVAL != 0) {
+            return;
+        }
+        if (wandering && isTakenAway()) {
+            settle(true);
+        } else if (spot != null && isTakenAway()) {
+            arrive();
+        }
+        if (place == null) {
             return;
         }
         PaddockStationBlockEntity station = station();
@@ -82,15 +174,30 @@ public final class Residing {
         }
     }
 
-    /** Whether it goes where it likes: wild ones, and those that live in a pen. */
+    /** Whether it has a place of its own, so that it neither follows its owner nor fights for them. */
+    public boolean isSettled() {
+        return isResident() || hasSpot();
+    }
+
+    /** Whether it goes where it likes: wild ones, those that live in a pen, and those that wander. */
     public boolean roams() {
-        return !dinosaur.isTame() || isResident();
+        return !dinosaur.isTame() || isResident() || wandering;
+    }
+
+    /** The same without those in a pen, for whoever swims. One that wanders has to get back first when it is too far away. */
+    public boolean roamsFreely() {
+        return !dinosaur.isTame() || wandering && (surroundings() == null || surroundings().distance(dinosaur.position()) <= Range.DISTANCE);
+    }
+
+    /** Where it strolls around, or null if it goes anywhere. */
+    public @Nullable Grounds grounds() {
+        return wandering ? surroundings() : pen();
     }
 
     /** Whether it may go there by itself. */
     public boolean mayGoTo(Vec3 goal) {
-        Pen pen = pen();
-        return pen == null || pen.contains(goal);
+        Grounds grounds = grounds();
+        return grounds == null || grounds.contains(goal);
     }
 
     /** Whether no closed fence is between it and this enemy. They would smell each other otherwise. */
@@ -106,9 +213,16 @@ public final class Residing {
         if (place != null) {
             GlobalPos.CODEC.encodeStart(NbtOps.INSTANCE, place).result().ifPresent(pos -> tag.put(PLACE_TAG, pos));
         }
+        if (spot != null) {
+            GlobalPos.CODEC.encodeStart(NbtOps.INSTANCE, spot).result().ifPresent(pos -> tag.put(SPOT_TAG, pos));
+            tag.putBoolean(WANDERING_TAG, wandering);
+        }
     }
 
     void load(CompoundTag tag) {
         place = tag.contains(PLACE_TAG) ? GlobalPos.CODEC.parse(NbtOps.INSTANCE, tag.get(PLACE_TAG)).result().orElse(null) : null;
+        spot = tag.contains(SPOT_TAG) ? GlobalPos.CODEC.parse(NbtOps.INSTANCE, tag.get(SPOT_TAG)).result().orElse(null) : null;
+        wandering = spot != null && tag.getBoolean(WANDERING_TAG);
+        range = null;
     }
 }

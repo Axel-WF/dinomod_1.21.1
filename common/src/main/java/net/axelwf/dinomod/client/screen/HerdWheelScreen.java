@@ -8,6 +8,7 @@ import java.util.Locale;
 import java.util.Map;
 import net.axelwf.dinomod.client.HerdKeys;
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.herd.Audience;
 import net.axelwf.dinomod.herd.Herd;
 import net.axelwf.dinomod.herd.HerdOrder;
 import net.minecraft.client.KeyMapping;
@@ -25,16 +26,15 @@ import net.minecraft.world.item.Items;
 import org.joml.Matrix4f;
 import org.jetbrains.annotations.Nullable;
 
-/** The orders for the herd in a ring around the mouse. Letting go of the key, or a click, gives the one the mouse points at. The player keeps walking. */
+/** The orders for the herd, or for everyone else, in a ring around the mouse. Letting go of the key, or a click, gives the one the mouse points at. The player keeps walking. */
 public final class HerdWheelScreen extends Screen {
-    private static final HerdOrder[] ORDERS = HerdOrder.values();
-    private static final float STEP = Mth.TWO_PI / ORDERS.length;
     private static final float INNER = 44.0F;
     private static final float OUTER = 92.0F;
     /** How much further out the chosen one reaches, in pixels, and the gap between two of them, in radians. */
     private static final float RAISED = 5.0F;
     private static final float GAP = 0.02F;
-    private static final int ARC_STEPS = 10;
+    /** Corners of a full circle. */
+    private static final int CIRCLE_STEPS = 80;
     /** This close to the middle the mouse points at nothing. */
     private static final float DEAD_ZONE = 18.0F;
     private static final int LINE = 11;
@@ -51,12 +51,29 @@ public final class HerdWheelScreen extends Screen {
     private static final int GREY = 0xFF7A8088;
     private static final Map<HerdOrder, ItemStack> ICONS = new EnumMap<>(HerdOrder.class);
 
+    private final Audience audience;
+    private final KeyMapping key;
     private final @Nullable LivingEntity target;
+    private final List<HerdOrder> orders;
+    /** How wide each of them is, in radians. */
+    private final float step;
 
-    /** @param target what the player looked at when the wheel opened */
-    public HerdWheelScreen(@Nullable LivingEntity target) {
-        super(Component.translatable("herd.dinomod.wheel"));
+    /**
+     * @param key the one that is held down for it
+     * @param target what the player looked at when the wheel opened
+     */
+    public HerdWheelScreen(Audience audience, KeyMapping key, @Nullable LivingEntity target) {
+        super(Component.translatable(audience == Audience.HERD ? "herd.dinomod.wheel" : "herd.dinomod.everyone"));
+        this.audience = audience;
+        this.key = key;
         this.target = target;
+        this.orders = audience.orders();
+        this.step = Mth.TWO_PI / orders.size();
+    }
+
+    /** Where its middle is, in radians. The first one is at the top. */
+    private float angle(int order) {
+        return order * step - Mth.HALF_PI;
     }
 
     private static ItemStack icon(HerdOrder order) {
@@ -69,6 +86,7 @@ public final class HerdWheelScreen extends Screen {
             case HOME -> Items.OAK_DOOR;
             case MEMBER -> Items.NAME_TAG;
             case FOLLOW -> Items.LEAD;
+            case WANDER -> Items.GRASS_BLOCK;
         }));
     }
 
@@ -105,11 +123,13 @@ public final class HerdWheelScreen extends Screen {
         if (Mth.length(x, y) < DEAD_ZONE) {
             return null;
         }
-        // The first one is in the middle at the top.
-        return ORDERS[Math.floorMod((int) Math.round((Math.atan2(y, x) + Mth.HALF_PI) / STEP), ORDERS.length)];
+        return orders.get(Math.floorMod((int) Math.round((Math.atan2(y, x) + Mth.HALF_PI) / step), orders.size()));
     }
 
     private boolean isAvailable(HerdOrder order) {
+        if (audience == Audience.EVERYONE) {
+            return order != HerdOrder.ATTACK || Herd.isEnemy(minecraft.player, target);
+        }
         if (order == HerdOrder.MEMBER) {
             return target instanceof DinosaurEntity dinosaur && dinosaur.isOwnedBy(minecraft.player);
         }
@@ -120,7 +140,7 @@ public final class HerdWheelScreen extends Screen {
         HerdOrder order = orderAt(mouseX, mouseY);
         if (order != null && isAvailable(order)) {
             minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.2F));
-            HerdKeys.tell(order, order.needsTarget() ? target : null);
+            HerdKeys.tell(audience, order, order.needsTarget() ? target : null);
         }
         onClose();
     }
@@ -131,17 +151,17 @@ public final class HerdWheelScreen extends Screen {
     }
 
     @Override
-    public boolean keyReleased(int key, int scanCode, int modifiers) {
-        if (HerdKeys.HERD.matches(key, scanCode)) {
+    public boolean keyReleased(int released, int scanCode, int modifiers) {
+        if (key.matches(released, scanCode)) {
             chooseAtMouse();
             return true;
         }
-        return super.keyReleased(key, scanCode, modifiers);
+        return super.keyReleased(released, scanCode, modifiers);
     }
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (HerdKeys.HERD.matchesMouse(button)) {
+        if (key.matchesMouse(button)) {
             choose(mouseX, mouseY);
             return true;
         }
@@ -166,18 +186,19 @@ public final class HerdWheelScreen extends Screen {
         super.render(graphics, mouseX, mouseY, partialTick);
         HerdOrder chosen = orderAt(mouseX, mouseY);
         arc(graphics, 0.0F, Mth.TWO_PI, 0.0F, INNER - 2.0F, MIDDLE);
-        for (HerdOrder order : ORDERS) {
+        for (int i = 0; i < orders.size(); i++) {
+            HerdOrder order = orders.get(i);
             boolean available = isAvailable(order);
             float raised = order == chosen && available ? RAISED : 0.0F;
-            float middle = order.ordinal() * STEP - Mth.HALF_PI;
-            arc(graphics, middle, STEP - 2.0F * GAP, INNER, OUTER + raised, !available ? UNAVAILABLE : order == chosen ? CHOSEN : PLAIN);
+            arc(graphics, angle(i), step - 2.0F * GAP, INNER, OUTER + raised, !available ? UNAVAILABLE : order == chosen ? CHOSEN : PLAIN);
             if (order.mood() != null && order.mood() == HerdKeys.herd().mood() && available) {
-                arc(graphics, middle, STEP - 2.0F * GAP, INNER, INNER + 3.0F, CURRENT);
+                arc(graphics, angle(i), step - 2.0F * GAP, INNER, INNER + 3.0F, CURRENT);
             }
         }
         graphics.flush();
-        for (HerdOrder order : ORDERS) {
-            float middle = order.ordinal() * STEP - Mth.HALF_PI;
+        for (int i = 0; i < orders.size(); i++) {
+            HerdOrder order = orders.get(i);
+            float middle = angle(i);
             int x = Math.round(width / 2.0F + Mth.cos(middle) * (INNER + OUTER) / 2.0F);
             int y = Math.round(height / 2.0F + Mth.sin(middle) * (INNER + OUTER) / 2.0F);
             graphics.renderItem(icon(order), x - 8, y - 13);
@@ -191,13 +212,17 @@ public final class HerdWheelScreen extends Screen {
         return Component.translatable("herd.dinomod.order." + (leaves ? "remove" : order.name().toLowerCase(Locale.ROOT)));
     }
 
-    /** What the chosen one does, or what the herd is like. */
+    /** What the chosen one does, or whom the wheel is for. */
     private void renderMiddle(GuiGraphics graphics, @Nullable HerdOrder chosen) {
         Component text;
-        if (HerdKeys.herd().members().isEmpty() && chosen != HerdOrder.MEMBER) {
+        if (audience == Audience.HERD && HerdKeys.herd().members().isEmpty() && chosen != HerdOrder.MEMBER) {
             text = Component.translatable("herd.dinomod.empty");
+        } else if (chosen == null && audience == Audience.EVERYONE) {
+            text = title;
         } else if (chosen == null) {
             text = Component.translatable("herd.dinomod.size", HerdKeys.herd().members().size(), HerdKeys.herd().points(), Herd.POINTS);
+        } else if (audience == Audience.EVERYONE && target != null && !isAvailable(chosen)) {
+            text = Component.translatable("herd.dinomod.everyone.no_target");
         } else if (chosen.needsTarget()) {
             text = isAvailable(chosen) ? target.getName() : Component.translatable("herd.dinomod.hint." + chosen.name().toLowerCase(Locale.ROOT));
         } else {
@@ -224,14 +249,14 @@ public final class HerdWheelScreen extends Screen {
     private void arc(GuiGraphics graphics, float middle, float size, float inner, float outer, int color) {
         VertexConsumer corners = graphics.bufferSource().getBuffer(RenderType.gui());
         Matrix4f pose = graphics.pose().last().pose();
-        int steps = Mth.ceil(size / STEP * ARC_STEPS);
+        int steps = Mth.ceil(size / Mth.TWO_PI * CIRCLE_STEPS);
         float from = middle - size / 2.0F;
-        float step = size / steps;
+        float width = size / steps;
         for (int i = 0; i < steps; i++) {
-            float start = from + i * step;
+            float start = from + i * width;
             corner(corners, pose, start, inner, color);
-            corner(corners, pose, start + step, inner, color);
-            corner(corners, pose, start + step, outer, color);
+            corner(corners, pose, start + width, inner, color);
+            corner(corners, pose, start + width, outer, color);
             corner(corners, pose, start, outer, color);
         }
     }

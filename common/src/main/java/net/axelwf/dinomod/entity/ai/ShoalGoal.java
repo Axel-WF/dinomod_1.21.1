@@ -9,7 +9,10 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/** Calm wild fish swim as one. The oldest of those nearby knows the way, and each of the others keeps its own place around it. */
+/**
+ * Calm wild fish swim as one. The oldest of those nearby knows the way, and each of the others keeps its own place around it. Tame ones that were told
+ * to wander go their own ways instead.
+ */
 public final class ShoalGoal extends Goal {
     private static final SwimRoute ANYWHERE = new SwimRoute(6.0, 20.0, 0.6, 0.7, 0.0F);
     /** For those that stay close to the ground. */
@@ -57,7 +60,7 @@ public final class ShoalGoal extends Goal {
     @Override
     public boolean canUse() {
         // One that can also walk goes down again from the surface.
-        return !dinosaur.isTame() && (dinosaur.isDiving() || !dinosaur.diving().isAquatic() && dinosaur.diving().isSwimming());
+        return dinosaur.residing().roamsFreely() && (dinosaur.isDiving() || !dinosaur.diving().isAquatic() && dinosaur.diving().isSwimming());
     }
 
     @Override
@@ -74,7 +77,7 @@ public final class ShoalGoal extends Goal {
     public void tick() {
         if (dinosaur.tickCount >= nextLook) {
             nextLook = dinosaur.tickCount + LOOK_INTERVAL + dinosaur.getRandom().nextInt(LOOK_INTERVAL);
-            leader = dinosaur.pack().mates(SIGHT).stream().filter(mate -> mate.isDiving() && mate.getId() < dinosaur.getId()).min(Comparator.comparingInt(DinosaurEntity::getId)).orElse(null);
+            leader = dinosaur.isTame() ? null : dinosaur.pack().mates(SIGHT).stream().filter(mate -> mate.isDiving() && mate.getId() < dinosaur.getId()).min(Comparator.comparingInt(DinosaurEntity::getId)).orElse(null);
         }
         FreeMotion motion = dinosaur.diving().motion();
         if (leader != null && leader.isAlive()) {

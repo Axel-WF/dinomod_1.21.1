@@ -135,6 +135,9 @@ final class Carrying implements Delivery {
             if (owner != null) {
                 young.taming().finish(owner);
                 young.setOrderedToSit(mother.isOrderedToSit());
+                if (mother.residing().isWandering()) {
+                    young.residing().wander();
+                }
             }
         }
         MutableComponent news = Component.translatable("breeding.dinomod.born" + (children.size() > 1 ? ".twins" : ""), mother.getName());
