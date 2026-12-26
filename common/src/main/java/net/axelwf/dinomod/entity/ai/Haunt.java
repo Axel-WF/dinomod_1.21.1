@@ -14,6 +14,9 @@ public final class Haunt {
     private static final int DIRECTIONS = 8;
     private static final double RING_WIDTH = 8.0;
     private static final int RINGS = 6;
+    /** How far it sees the nearest water, in blocks, and how exactly. */
+    private static final double CLOSE = 12.0;
+    private static final double STEP = 2.0;
     /** Ticks between two rings, and between two rounds: at least, and at most that much longer. */
     private static final int RING_INTERVAL = 10;
     private static final int ROUND_INTERVAL = 1200;
@@ -22,8 +25,13 @@ public final class Haunt {
     private static final int MIN_DEPTH = 3;
     /** Water this much deeper than its swimming line is worth diving in. */
     private static final double DIVING_ROOM = 2.0;
+    /** From this much deeper on the water carries it, also when its surface is a bit lower than a full block. */
+    private static final double SWIMMING_ROOM = 1.0;
     /** Highest place above or below it that still counts as near. */
     private static final double MAX_CLIMB = 16.0;
+    /** Room around its body in the water, so that it also fits when it stops a bit short, in blocks. */
+    private static final double MARGIN = 0.5;
+    private static final int CORNERS = 4;
 
     private final DinosaurEntity dinosaur;
     private @Nullable Spot water;
@@ -47,6 +55,29 @@ public final class Haunt {
     /** Dry ground next to it. */
     public @Nullable Spot shore() {
         return shore;
+    }
+
+    /** Where it gets into the water from here: close by with nothing in between, or else the deepest place it knows. */
+    @Nullable Spot nearest() {
+        DinosaurNavigation navigation = (DinosaurNavigation) dinosaur.getNavigation();
+        for (double away = STEP; away <= CLOSE; away += STEP) {
+            for (int i = 0; i < DIRECTIONS; i++) {
+                Vec3 place = dinosaur.position().add(Vec3.directionFromRotation(0.0F, i * 360.0F / DIRECTIONS).scale(away));
+                Spot spot = spotAt(place.x, place.z);
+                if (spot != null && isGood(spot) && navigation.canWalkStraightTo(spot.place())) {
+                    return spot;
+                }
+            }
+        }
+        return water;
+    }
+
+    /** Looks for other water as soon as it can, because this one is no good. */
+    void forget() {
+        water = null;
+        shore = null;
+        ring = 0;
+        nextLook = 0;
     }
 
     /** Looks at a few places if it is time for that. */
@@ -80,9 +111,25 @@ public final class Haunt {
         }
         if (spot.depth() == 0) {
             driest = driest == null ? spot : driest;
-        } else if (spot.depth() >= MIN_DEPTH && (deepest == null || spot.depth() > deepest.depth())) {
+        } else if ((deepest == null || spot.depth() > deepest.depth()) && isGood(spot)) {
             deepest = spot;
         }
+    }
+
+    /** Whether that is more than a puddle, and its whole body gets into the water there. On a ledge beside it, it would stand in the dry. */
+    private boolean isGood(Spot spot) {
+        if (spot.depth() < MIN_DEPTH) {
+            return false;
+        }
+        double shallow = dinosaur.crawls() ? 0.0 : dinosaur.paddleDepth();
+        double half = dinosaur.getBbWidth() / 2.0 + MARGIN;
+        for (int corner = 0; corner < CORNERS; corner++) {
+            Spot beside = spotAt(spot.place().x + (corner % 2 == 0 ? -half : half), spot.place().z + (corner < 2 ? -half : half));
+            if (beside == null || beside.depth() <= shallow) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** The last dry place on the way from land to water. */
@@ -104,6 +151,11 @@ public final class Haunt {
     /** Whether it could go under there. */
     boolean isDeep(Spot spot) {
         return spot.depth() >= dinosaur.swimDepth() + DIVING_ROOM;
+    }
+
+    /** Whether it could swim there, and not only stand in it. */
+    boolean canSwimIn(Spot spot) {
+        return !dinosaur.crawls() && spot.depth() >= dinosaur.swimDepth() + SWIMMING_ROOM;
     }
 
     /** What the sky sees at a place, or null where nothing is loaded. */

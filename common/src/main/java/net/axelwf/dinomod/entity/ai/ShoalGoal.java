@@ -4,6 +4,7 @@ import java.util.Comparator;
 import java.util.EnumSet;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.FreeMotion;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
@@ -70,11 +71,24 @@ public final class ShoalGoal extends Goal {
         return true;
     }
 
+    /** Whether the straight way to it is all water. Those that can walk would follow it over land into the next pond. */
+    private boolean isInSameWater(DinosaurEntity mate) {
+        Vec3 from = dinosaur.diving().center();
+        Vec3 way = mate.diving().center().subtract(from);
+        double distance = way.length();
+        for (double step = 1.0; step < distance; step++) {
+            if (!dinosaur.level().isWaterAt(BlockPos.containing(from.add(way.scale(step / distance))))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     @Override
     public void tick() {
         if (dinosaur.tickCount >= nextLook) {
             nextLook = dinosaur.tickCount + LOOK_INTERVAL + dinosaur.getRandom().nextInt(LOOK_INTERVAL);
-            leader = dinosaur.pack().mates(SIGHT).stream().filter(mate -> mate.isDiving() && mate.getId() < dinosaur.getId()).min(Comparator.comparingInt(DinosaurEntity::getId)).orElse(null);
+            leader = dinosaur.pack().mates(SIGHT).stream().filter(mate -> mate.isDiving() && mate.getId() < dinosaur.getId() && isInSameWater(mate)).min(Comparator.comparingInt(DinosaurEntity::getId)).orElse(null);
         }
         FreeMotion motion = dinosaur.diving().motion();
         if (leader != null && leader.isAlive()) {

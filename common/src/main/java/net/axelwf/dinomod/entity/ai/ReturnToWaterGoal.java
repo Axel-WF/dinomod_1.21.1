@@ -11,7 +11,8 @@ public final class ReturnToWaterGoal extends Goal {
     private static final int PATH_INTERVAL = 30;
     private static final int PATIENCE = 600;
     private static final int HURT_TICKS = 100;
-    private static final double ARRIVAL_DISTANCE = 3.0;
+    /** It stops walking a bit closer than this. The water has room for its body all the way out to here. */
+    private static final double ARRIVAL_DISTANCE = 0.5;
     private static final double WALK = 1.2;
 
     private final DinosaurEntity dinosaur;
@@ -19,6 +20,8 @@ public final class ReturnToWaterGoal extends Goal {
     private final double speed;
     private final double far;
     private Vec3 place = Vec3.ZERO;
+    /** Whether the water there carries it. Someone big only stands in some. */
+    private boolean swims;
     private int nextLook;
     private int nextPath;
     private int giveUpAt;
@@ -39,23 +42,41 @@ public final class ReturnToWaterGoal extends Goal {
         return dinosaur.threat() != null || dinosaur.tickCount - dinosaur.getLastHurtByMobTimestamp() < HURT_TICKS && dinosaur.getLastHurtByMob() != null;
     }
 
+    private boolean isInWater() {
+        return dinosaur.crawls() ? dinosaur.isInWater() : dinosaur.isInDeepWater();
+    }
+
+    /** One that can swim there goes on until it does. In the shallows at the edge it would be back on land with the next step. */
+    private boolean isHome() {
+        return swims ? dinosaur.diving().isSwimming() : isInWater();
+    }
+
+    private boolean isThere() {
+        return dinosaur.onGround() && place.subtract(dinosaur.position()).horizontalDistance() <= ARRIVAL_DISTANCE;
+    }
+
     @Override
     public boolean canUse() {
-        if (dinosaur.isTame() || dinosaur.tickCount < nextLook || dinosaur.isInDeepWater()) {
+        if (dinosaur.isTame() || dinosaur.tickCount < nextLook || isInWater()) {
             return false;
         }
         nextLook = dinosaur.tickCount + LOOK_INTERVAL;
         haunt.lookAround();
-        if (haunt.water() == null || !isHurried() && Shore.isNear(dinosaur.level(), dinosaur.position(), far)) {
+        if (!isHurried() && Shore.isNear(dinosaur.level(), dinosaur.position(), far)) {
             return false;
         }
-        place = haunt.water().place();
+        Haunt.Spot water = haunt.nearest();
+        if (water == null) {
+            return false;
+        }
+        place = water.place();
+        swims = haunt.canSwimIn(water);
         return true;
     }
 
     @Override
     public boolean canContinueToUse() {
-        return !dinosaur.isTame() && !dinosaur.isInDeepWater() && dinosaur.tickCount < giveUpAt && place.subtract(dinosaur.position()).horizontalDistance() > ARRIVAL_DISTANCE;
+        return !dinosaur.isTame() && !isHome() && dinosaur.tickCount < giveUpAt && !isThere();
     }
 
     @Override
@@ -68,6 +89,10 @@ public final class ReturnToWaterGoal extends Goal {
     @Override
     public void stop() {
         nextLook = dinosaur.tickCount + LOOK_INTERVAL;
+        if (isThere() && !isInWater()) {
+            // Since it last looked, the water has gone.
+            haunt.forget();
+        }
         dinosaur.getNavigation().stop();
     }
 
