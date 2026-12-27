@@ -14,6 +14,7 @@ Every dinosaur is one of a kind: born with its own strengths, trained by its own
 - **A mutation gives a level.** The baby starts at level 2 with it, and has 2 points instead of 1.
 - **Three limits:** 100 points per stat from birth, **50 levels** of training, and **30 mutations** in a line. So nobody grows without end.
 - **Levels cost the same experience as those of a player** in vanilla.
+- A player may give an animal his own experience, for example with bottles o' enchanting.
 - Weight like in ARK does not fit, unless it opens more slots in the inventory.
 
 Everything else here is a suggestion, and every number a first value to tune by playing.
@@ -56,6 +57,7 @@ Everything else here is a suggestion, and every number a first value to tune by 
 
 - High levels are rare: about half are below 30, and 1 in 20 is above 80.
 - **Talents:** every animal is good at something. Dealt out evenly the 100 points of a wild one would never give 40 in one stat (none in 200 000), and all would be alike. So each one first rolls what it is good at (a Dirichlet roll with 2 for every stat). Of those with level 100 then 1 in 28 has 40 or more in some stat, and 1 in 5000 has 60. 80 did not turn up in 200 000.
+- **The talent has nothing to do with the species.** A Triceratops may be born for attack, and a Utahraptor for health. What a species is good at is in its own values already, and the points are a share of those.
 - So the 100 in one stat is a limit on paper. What counts is to find a 45 or 50, and to bring the best of many animals together.
 - Both parents of a nest have a level, and their eggs come from them. So the nest of a strong pair is worth more, and harder to rob.
 - One can see the level before trying: through a spyglass, or with the [camera](COMPENDIUM.md#camera).
@@ -92,5 +94,5 @@ Everything else here is a suggestion, and every number a first value to tune by 
 ## Open
 
 - Whether the player chooses where the points of level 1 and of a mutation go, or they are rolled. Suggestion: he chooses that of the level, and the mutation is rolled.
-- Whether a player may feed his own experience to an animal, for example with bottles o' enchanting.
+- How giving experience feels: a bottle holds 3 to 11, so level 50 takes about 760 of them. Suggestion: a button on the inventory screen as well, that moves one level of the player over.
 - Whether the bonus of the egg stays 10%, or turns into levels.
