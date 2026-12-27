@@ -66,7 +66,7 @@ Everything else here is a suggestion, and every number a first value to tune by 
 
 ## Natures
 
-A name for what an animal was born to be. The owner's idea, with Violent and Glutton as his examples. The other names are suggestions.
+A name for what an animal was born to be. The owner's idea, and he approved these names.
 
 | Best at | Nature |
 |---|---|
