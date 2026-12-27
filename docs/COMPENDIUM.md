@@ -87,7 +87,7 @@ Called statues here, because the teeth, horns and claws in [LOOT.md](LOOT.md#wha
 - **So it is the skull,** the owner's idea: big eye holes, teeth and horns stay readable, and it has one color anyway. All 58 skeleton models have a bone `head`, so nobody has to make 58 new models. The Megalodon gets his jaws.
 - **In metal,** so that nobody takes it for a fossil. Those stay the color of bone.
 - **Three per species:** a [page](#a-page) has six steps, so copper comes after two of them, silver after four and gold after all six.
-- **Amber is open.** Suggestion: not a fourth metal, but a clear block of amber with the skull inside, like an insect in resin, for a mutation he has bred. The owner decides by a picture.
+- No amber statue, decided by the owner.
 - **A few special ones made by hand** for the big moments: the first stolen egg, the first ride, the last Hunt, a full museum.
 - As an item it has a flat icon: the base with the trophy of that species on it.
 - The compendium hands out each one once. It is only there to show, nothing needs it. When it is broken it drops.
@@ -108,7 +108,3 @@ Called statues here, because the teeth, horns and claws in [LOOT.md](LOOT.md#wha
 4. Computer
 5. Hologram
 6. Statues, the special ones last
-
-## Open
-
-- Whether there is an amber statue, and how it looks.
