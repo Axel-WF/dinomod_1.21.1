@@ -10,7 +10,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * For the wild young of a species that is fed by hand, while no grown one is around: it stays where it is, looks for them and whimpers. It lets
- * players come who take their time, and runs from those who sprint. The rest is up to {@link net.axelwf.dinomod.entity.HandFeeding}.
+ * players come who take their time, and runs from those who sprint. One that lives in the water drifts there.
+ * The rest is up to {@link net.axelwf.dinomod.entity.HandFeeding}.
  */
 public final class LostGoal extends Goal {
     private static final int LOOK_INTERVAL = 20;
@@ -46,7 +47,7 @@ public final class LostGoal extends Goal {
             nextLook = dinosaur.tickCount + LOOK_INTERVAL;
             alone = dinosaur.handFeeding().isAlone();
         }
-        return alone && dinosaur.threat() == null && !dinosaur.isInWater() && !dinosaur.isLeashed();
+        return alone && dinosaur.threat() == null && dinosaur.diving().isAtHome() && !dinosaur.isLeashed();
     }
 
     @Override
@@ -54,6 +55,11 @@ public final class LostGoal extends Goal {
         dinosaur.getNavigation().stop();
         nextGlance = 0;
         nextWhimper = dinosaur.tickCount + dinosaur.getRandom().nextInt(WHIMPER_INTERVAL);
+    }
+
+    @Override
+    public boolean requiresUpdateEveryTick() {
+        return dinosaur.diving().isAquatic();
     }
 
     @Override
@@ -68,8 +74,12 @@ public final class LostGoal extends Goal {
         }
         if (player != null) {
             dinosaur.getLookControl().setLookAt(player, dinosaur.getHeadRotSpeed(), dinosaur.getMaxHeadXRot());
+            glance = FreeSteering.yawOf(player.position().subtract(dinosaur.position()));
         } else {
             lookAround();
+        }
+        if (dinosaur.isDiving()) {
+            dinosaur.diving().swim(new Course(glance, 0.0F, 0.0F, true), 0.0);
         }
         if (dinosaur.tickCount >= nextWhimper) {
             nextWhimper = dinosaur.tickCount + WHIMPER_INTERVAL + dinosaur.getRandom().nextInt(WHIMPER_VARIATION);

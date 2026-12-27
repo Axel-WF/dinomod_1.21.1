@@ -26,6 +26,8 @@ public final class ShoalGoal extends Goal {
     private static final SwimRoute DEEP = new SwimRoute(4.0, 14.0, 0.6, 0.7, 0.0F).upTo(2.0);
     private static final int LOOK_INTERVAL = 20;
     private static final double ARRIVAL_DISTANCE = 1.5;
+    /** The same for a big one, which cannot turn on the spot, in lengths of its body. */
+    private static final double BIG_ARRIVAL = 1.5;
     /** Gives up getting somewhere after this. */
     private static final int PATIENCE = 400;
     /** Those close to the ground hang in the water now and then, for this many ticks. */
@@ -36,8 +38,9 @@ public final class ShoalGoal extends Goal {
     private static final float TRAVELLING = 1.0F;
     /** How flat a shoal is, as a share of its width. */
     private static final double FLATNESS = 0.4;
-    /** It heads for a point this far ahead of its place, so that it swims beside the others and not at them. */
+    /** It heads for a point this far ahead of its place, so that it swims beside the others and not at them. In blocks, or in lengths of a big one. */
     private static final double AHEAD = 2.0;
+    private static final double BIG_AHEAD = 2.5;
     /** Share of its normal speed it gains for every block it is behind, and the most it does. */
     private static final double CATCH_UP = 0.35;
     private static final float MAX_PACE = 2.4F;
@@ -114,7 +117,7 @@ public final class ShoalGoal extends Goal {
         Vec3 forward = leader.forward();
         Vec3 wanted = placeBeside(leader, shoal.spread());
         double behind = wanted.subtract(dinosaur.diving().center()).dot(forward);
-        dinosaur.diving().swimThrough(wanted.add(forward.scale(AHEAD)), dinosaur.diving().motion().speed() * (float) Math.clamp(leader.diving().speed() / dinosaur.diving().motion().speed() + behind * CATCH_UP, CALM * 0.5, MAX_PACE));
+        dinosaur.diving().swimThrough(wanted.add(forward.scale(Math.max(AHEAD, BIG_AHEAD * dinosaur.bodyRadius()))), dinosaur.diving().motion().speed() * (float) Math.clamp(leader.diving().speed() / dinosaur.diving().motion().speed() + behind * CATCH_UP, CALM * 0.5, MAX_PACE));
     }
 
     /** Its place in the shoal. Where that is not in the water, like in a narrow stream, it swims right behind the first one. */
@@ -142,7 +145,7 @@ public final class ShoalGoal extends Goal {
             place = null;
             return;
         }
-        if (place == null || dinosaur.tickCount >= until || place.distanceTo(dinosaur.diving().center()) < ARRIVAL_DISTANCE) {
+        if (place == null || dinosaur.tickCount >= until || place.distanceTo(dinosaur.diving().center()) < Math.max(ARRIVAL_DISTANCE, BIG_ARRIVAL * dinosaur.bodyRadius())) {
             place = next();
             until = dinosaur.tickCount + PATIENCE;
         }

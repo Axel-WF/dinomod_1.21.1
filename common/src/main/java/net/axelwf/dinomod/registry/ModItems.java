@@ -44,6 +44,10 @@ public final class ModItems {
         "megalodon_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.MEGALODON, 0x39485A, 0xE4E3D4,
             new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
+    public static final RegistrySupplier<Item> ICHTHYOSAURUS_SPAWN_EGG = ITEMS.register(
+        "ichthyosaurus_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.ICHTHYOSAURUS, 0x1F7F80, 0xE8EEF0,
+            new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
     public static final RegistrySupplier<Item> TRICERATOPS_SPAWN_EGG = ITEMS.register(
         "triceratops_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.TRICERATOPS, 0x7A5A40, 0xD0582A,
             new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
@@ -203,6 +207,9 @@ public final class ModItems {
     public static final RegistrySupplier<Item> MEGALODON_SADDLE = ITEMS.register(
         "megalodon_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.MEGALODON, new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
 
+    public static final RegistrySupplier<Item> ICHTHYOSAURUS_SADDLE = ITEMS.register(
+        "ichthyosaurus_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.ICHTHYOSAURUS, new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
+
     public static final RegistrySupplier<Item> TRICERATOPS_SADDLE = ITEMS.register(
         "triceratops_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.TRICERATOPS, new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
 
@@ -291,6 +298,9 @@ public final class ModItems {
 
     public static final RegistrySupplier<Item> MEGALODON_TOOTH = ITEMS.register(
         "megalodon_tooth", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> ICHTHYOSAURUS_EYE_RING = ITEMS.register(
+        "ichthyosaurus_eye_ring", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
     public static final RegistrySupplier<Item> PARASAUROLOPHUS_CREST = ITEMS.register(
         "parasaurolophus_crest", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));

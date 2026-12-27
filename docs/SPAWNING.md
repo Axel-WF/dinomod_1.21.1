@@ -91,7 +91,7 @@ One look every 2 seconds per player, instead of vanilla's look into every chunk 
 |---|---|---|---|---|
 | `SMALL` | `small`, `sea` | 450 | 72 blocks | Leptolepis, Passaloteuthis, Dactylioceras, Stethacanthus, Anomalocaris, Keichousaurus |
 | `FLOOR` | `small`, `sea_floor` | 30 | 72 | Walliserops, Opabinia, Macropoma, Eurypterus |
-| `MEDIUM` | `medium`, `sea` | 14 | 192 | nobody yet |
+| `MEDIUM` | `medium`, `sea` | 14 | 192 | Ichthyosaurus |
 | `LARGE` | `large`, `sea` | 3 | 192 | Megalodon |
 
 - **The room is for a player with nothing but sea around him.** At a coast there are as many fewer as there is less sea (`Census.seaAround`), so they are never all in one bay. Beaches count as sea where there is water.
@@ -113,17 +113,17 @@ Each kind of sea has a character of its own. A species can have several files, a
 | Deep sea | Leptolepis in shoals of up to 40, on the ground Macropoma and Opabinia | |
 | Coasts | Leptolepis, Keichousaurus | |
 
-**A new one** only needs its file, for example `ichthyosaurus.json`:
+**A new one** only needs its file, for example `ichthyosaurus.json`, here without its young:
 
 ```json
 {
   "species": "dinomod:ichthyosaurus",
-  "biomes": ["#minecraft:is_ocean"],
+  "biomes": ["minecraft:ocean", "minecraft:warm_ocean", "dinomod:shallow_sea"],
   "weight": 8,
   "group": {"min": 4, "max": 8},
   "realm": "medium",
   "place": "sea",
-  "depth": {"min": 1, "max": 8}
+  "depth": {"min": 1.5, "max": 6}
 }
 ```
 
@@ -133,7 +133,7 @@ The room for the next ones is there. What they should get:
 
 | Species | `realm` | Weight | Group | `young` | `depth` | Biomes |
 |---|---|---|---|---|---|---|
-| Ichthyosaurus | `medium` | 8 | 4 to 8 | with every second group, 1 to 2 | 1 to 8 | `#minecraft:is_ocean` |
+| Ichthyosaurus, in the mod | `medium` | 8 | 4 to 8 | with 3 of 4 groups, 1 to 2 | 1.5 to 6 | all but the frozen oceans |
 | Dunkleosteus | `medium` | 5 | 1 to 2 | none, it nests | 4 to 20 | all oceans but the shallow sea |
 | Archelon | `medium` | 5 | 1 to 2 | none, it nests | 1 to 10 | warm and lukewarm oceans, `dinomod:shallow_sea`, `#minecraft:is_beach` |
 | Elasmosaurus | `large` | 3 | 1 to 2 | with every second pair, 1 | 3 to 20 | `#minecraft:is_ocean` |
@@ -141,14 +141,14 @@ The room for the next ones is there. What they should get:
 
 Together the weights of the medium ones are 18 of 20, so somebody nearly always comes. Those of the large ones with the Megalodon (3) are 8 of 8.
 
-**Young ones at sea** (decided by the owner on 27.12.2026, not built yet). Players feed the young of these four by hand, so there have to be some in the wild:
+**Young ones at sea** (decided by the owner on 27.12.2026, built for the Ichthyosaurus). Players feed the young of these four by hand, so there have to be some in the wild:
 
 - **Ichthyosaurus and Elasmosaurus** bring them along. `young` in the rule does that already: `{"chance": 0.5, "count": {"min": 1, "max": 2}, "youngest": 0.1, "oldest": 0.4}`. It takes a group of at least two, and `oldest` has to stay under 0.5.
 - **Megalodon and Mosasaurus:** their young live in shallow water near the coast, away from the mother. A rule cannot say that yet. It takes three small things:
   1. **A rule for young ones alone.** `young` only comes on top of a pair. A field like `"grown": {"min": 0.05, "max": 0.35}` would say how far everybody in the group is grown, and `ArrivingGroup.placeNext` would set it with `grow`.
   2. **A place.** Either the biomes `dinomod:shallow_sea` and `#minecraft:is_beach` are enough, or `Place` gets a `COAST`: `sea` with at most 10 blocks of water and land within 24 blocks, which `hasWater` in `SpawnPlaces` already looks for the other way round.
   3. **Room.** They should be `medium` there, or one of them would take the place of a grown one. Two files of one species with different sizes are fine, but `Census.home` takes the first of its rules in the sea, so it has to ask how far it is grown as well.
-- `LostGoal`, which lets a player come close to a young one alone, ends in the water today (`isInWater`). A swimmer needs its own version that drifts instead of standing.
+- `LostGoal` lets those of the sea drift instead of standing, and `SwimForFoodGoal` brings them to whoever holds their food. Whose grown ones do not mind says `trusting()` on its `Mammal`.
 - **Nests:** the Dunkleosteus lays on the sea floor. `NestSpot.SEABED` finds places there and digs sites use it, but `NestBlock.fits` wants no water, its parts cannot hold any, and the parents are put on land (`WildNest.settle`, `Place.LAND`), which has to be `SEA` for a swimmer. The Archelon lays on beaches: `OPEN` with the beaches as biomes. Its parents have to appear in the sea next to it, and only come ashore for the eggs. Neither needs anything from the spawner.
 
 ### What they cost
@@ -240,6 +240,7 @@ One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs
 | Argentavis | Mountains, meadows, windswept hills | 1 to 2 | 3 |
 | Quetzalcoatlus | Plains, savannas, swamps, beaches, rivers, only in open land | 1 to 2 | 2 |
 | Spinosaurus | Swamps, mangroves, jungles, rivers | 1 | 3 |
+| Ichthyosaurus | All oceans but the frozen ones, shallow sea | 4 to 8, and 1 or 2 young ones with 3 of 4 groups | 8 |
 | Megalodon | Deep oceans, shallow sea | 1 | 3 |
 | Deinosuchus | Swamps, mangroves, rivers, in the water | 1 | 2 |
 | Tyrannosaurus | Forests, taigas, plains | 1, seldom 2 | 2, and 4 in redwood forests (a second file, weights add up) |

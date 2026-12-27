@@ -185,7 +185,11 @@ public enum DinosaurAction {
     /** Pulling its head in and biting whoever stands right in front of its toes. */
     BITE_NEAR("bite_near", true, 8, 11),
     /** Turning all the way around with its tail over the ground, see {@link Blow.Sweep}. */
-    TAIL_SPIN("tail_spin", true, 11, 27);
+    TAIL_SPIN("tail_spin", true, 11, 27),
+    /** A young one takes food out of a hand, see {@link HandFeeding}. */
+    TAKE_FOOD("take_food", true),
+    /** A young one backs off from somebody it does not trust yet, and peeks at him. */
+    SHY("shy", true);
 
     /** When the body hits the ground while passing out. */
     public static final int FALL_IMPACT_TICK = 31;
@@ -254,7 +258,7 @@ public enum DinosaurAction {
     /** Whether it stops doing this for anything else. */
     public boolean isIdle() {
         return this == GRAZE || this == SHED || this == LEAP || this == SPAR_START || this == SPAR || this == SPAR_END || this == SUNBATHE || this == GRAZE_LOW || this == BROWSE || this == SOMERSAULT
-            || this == STARE || this == DANCE || this == SIT || this == ROOST || this == PERCH;
+            || this == STARE || this == SHY || this == DANCE || this == SIT || this == ROOST || this == PERCH;
     }
 
     /** Whether it turns its body around its own length. */

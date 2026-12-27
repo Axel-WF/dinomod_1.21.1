@@ -19,6 +19,7 @@ public final class Pack {
     private @Nullable PackHunt hunt;
     private SparGoal.@Nullable Bout bout;
     private @Nullable Shoal shoal;
+    private LeapTogetherGoal.@Nullable Turn turn;
     /** Where it walks with the others while they are calm, and until when. */
     private @Nullable Vec3 way;
     private int walkUntil;
@@ -88,6 +89,15 @@ public final class Pack {
 
     void setShoal(@Nullable Shoal shoal) {
         this.shoal = shoal;
+    }
+
+    /** When it leaps out of the water with the others, or null. */
+    LeapTogetherGoal.@Nullable Turn turn() {
+        return turn;
+    }
+
+    void setTurn(LeapTogetherGoal.@Nullable Turn turn) {
+        this.turn = turn;
     }
 
     /** The hunt for this target. Joins the one its mates have started, or starts one. */

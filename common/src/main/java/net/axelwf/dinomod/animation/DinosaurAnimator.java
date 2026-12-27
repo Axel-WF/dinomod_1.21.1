@@ -23,6 +23,10 @@ public final class DinosaurAnimator {
     private static final float RESTLESS_BREATHING = 1.2F;
     private static final float GROGGY_BLEND_SPEED = 0.05F;
     private static final float LIFT_BLEND_SPEED = 1.0F / 6.0F;
+    /** When the snout is back in the water in the animation of a leap, in seconds. Its highest point is in the middle. */
+    private static final float SPLASH = 1.7F;
+    /** A leap that takes longer than this has ended somewhere else, in ticks. */
+    private static final int LONGEST_LEAP = 80;
 
     private final AnimationSet animations;
     /** Null for species without legs. */
@@ -62,6 +66,11 @@ public final class DinosaurAnimator {
     private DinosaurAction action = DinosaurAction.NONE;
     private boolean acting;
     private int actionTicks;
+    /** How far the animation of a leap is, in seconds, and how fast it went up at first, in blocks per tick. */
+    private float breach;
+    private float breachO;
+    private float launch;
+    private boolean splashed;
     private float jumpSpeed = 1.0F;
     private int landingTicks;
     private float landing;
@@ -91,6 +100,10 @@ public final class DinosaurAnimator {
         if (acting) {
             action = next;
             actionTicks = next.firstTick();
+            breach = 0.0F;
+            breachO = 0.0F;
+            launch = 0.0F;
+            splashed = false;
         }
     }
 
@@ -124,7 +137,7 @@ public final class DinosaurAnimator {
         if (acting) {
             actionTicks++;
         }
-        boolean ending = action != DinosaurAction.NONE && !action.isEndless() && !action.leadsOn() && actionTicks >= animations.get(action.animation()).length() * TICKS_PER_SECOND - FADE_OUT_TICKS;
+        boolean ending = action != DinosaurAction.NONE && !action.isEndless() && !action.leadsOn() && (action == DinosaurAction.BREACH ? breach * TICKS_PER_SECOND : actionTicks) >= animations.get(action.animation()).length() * TICKS_PER_SECOND - FADE_OUT_TICKS;
         actionWeight = acting && !ending
             ? Math.min(actionWeight + 1.0F / FADE_IN_TICKS, 1.0F)
             : Math.max(actionWeight - 1.0F / FADE_OUT_TICKS, 0.0F);
@@ -153,6 +166,26 @@ public final class DinosaurAnimator {
             landingTicks = 0;
             landing = Math.min(airtime.impact() / jumpSpeed, 1.0F);
         }
+    }
+
+    /**
+     * A leap out of the water plays by the share of the flight that is over, so high and low ones both fit. Has to run before {@link #tick}.
+     *
+     * @param rise blocks it went up this tick
+     * @param held whether the water or the ground has it
+     */
+    public void tickBreach(float rise, boolean held) {
+        breachO = breach;
+        if (!acting || action != DinosaurAction.BREACH) {
+            return;
+        }
+        launch = Math.max(launch, rise);
+        splashed |= held && rise <= 0.0F || actionTicks > LONGEST_LEAP;
+        breach = splashed ? breach + 1.0F / TICKS_PER_SECOND : Math.max(breach, Mth.clamp(0.5F - 0.5F * rise / Math.max(launch, 1.0E-3F), 0.0F, 1.0F) * SPLASH);
+    }
+
+    public boolean isBreachOver() {
+        return breach >= animations.get(DinosaurAction.BREACH.animation()).length();
     }
 
     /**
@@ -334,7 +367,7 @@ public final class DinosaurAnimator {
         if (weight > 0.0F) {
             weight = weight * weight * (3.0F - 2.0F * weight);
             Animation movement = set.get(action.animation());
-            float time = Math.max(actionTicks - 1 + partialTick, 0.0F) / TICKS_PER_SECOND;
+            float time = action == DinosaurAction.BREACH ? Mth.lerp(partialTick, breachO, breach) : Math.max(actionTicks - 1 + partialTick, 0.0F) / TICKS_PER_SECOND;
             movement.replace(pose, action.isPose() ? 0.0F : action.isEndless() ? time % movement.length() : time, weight);
         }
         if (lying) {

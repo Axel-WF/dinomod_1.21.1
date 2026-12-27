@@ -8,6 +8,16 @@ package net.axelwf.dinomod.entity;
  * @param herdPoints what one of them costs in a herd. For everybody else that is the size of their eggs
  * @param whimper what a young one sounds like that has lost its parents
  * @param gestation how long a mother carries her young, and how often there are two
+ * @param guarded whether nobody gets to feed the young while a grown one is around
  */
-public record Mammal(int meals, int pause, int herdPoints, DinosaurSounds.Sound whimper, Gestation gestation) {
+public record Mammal(int meals, int pause, int herdPoints, DinosaurSounds.Sound whimper, Gestation gestation, boolean guarded) {
+    /** One whose grown ones keep everybody away. */
+    public Mammal(int meals, int pause, int herdPoints, DinosaurSounds.Sound whimper, Gestation gestation) {
+        this(meals, pause, herdPoints, whimper, gestation, true);
+    }
+
+    /** The same, but its grown ones only watch. */
+    public Mammal trusting() {
+        return new Mammal(meals, pause, herdPoints, whimper, gestation, false);
+    }
 }

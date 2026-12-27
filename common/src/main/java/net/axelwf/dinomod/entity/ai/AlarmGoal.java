@@ -127,7 +127,7 @@ public final class AlarmGoal extends Goal {
 
     private Stream<DinosaurEntity> hunters(double distance) {
         return ((DinosaurTracker) dinosaur.level()).dinomod$dinosaurs().stream().filter(other -> other != dinosaur && other.isScary()
-            && isNear(other, other.diving().isAquatic() ? SHORE : distance) && !(dinosaur.isTame() && other.isTame()));
+            && isNear(other, other.diving().isAquatic() && !dinosaur.diving().isAquatic() ? SHORE : distance) && !(dinosaur.isTame() && other.isTame()));
     }
 
     private boolean notices(LivingEntity hunter) {

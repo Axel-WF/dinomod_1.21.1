@@ -20,6 +20,7 @@ import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.DoedicurusEntity;
 import net.axelwf.dinomod.entity.DodoEntity;
 import net.axelwf.dinomod.entity.FallingTreeEntity;
+import net.axelwf.dinomod.entity.IchthyosaurusEntity;
 import net.axelwf.dinomod.entity.MammothEntity;
 import net.axelwf.dinomod.entity.MegalocerosEntity;
 import net.axelwf.dinomod.entity.MegalodonEntity;
@@ -90,6 +91,15 @@ public final class ModEntityTypes {
             .nameTagOffset(8.8F)
             .clientTrackingRange(10)
             .build("megalodon"));
+
+    /** Its trunk without the ends, and higher than its back, like the box of the Megalodon. */
+    public static final RegistrySupplier<EntityType<IchthyosaurusEntity>> ICHTHYOSAURUS = ENTITY_TYPES.register(
+        "ichthyosaurus", () -> EntityType.Builder.of(IchthyosaurusEntity::new, MobCategory.CREATURE)
+            .sized(1.4F, 2.5F)
+            .eyeHeight(1.25F)
+            .nameTagOffset(3.4F)
+            .clientTrackingRange(8)
+            .build("ichthyosaurus"));
 
     /** Reaches the middle of each foot and up to its back. The frill is higher, and so is the name. */
     public static final RegistrySupplier<EntityType<TriceratopsEntity>> TRICERATOPS = ENTITY_TYPES.register(
@@ -298,7 +308,7 @@ public final class ModEntityTypes {
     }
 
     private static final List<RegistrySupplier<? extends EntityType<? extends DinosaurEntity>>> DINOSAURS = Stream.concat(
-        Stream.<RegistrySupplier<? extends EntityType<? extends DinosaurEntity>>>of(TYRANNOSAURUS, UTAHRAPTOR, PTERANODON, SPINOSAURUS, MEGALODON, TRICERATOPS, PARASAUROLOPHUS, ANKYLOSAURUS, STEGOSAURUS, ALLOSAURUS, ARGENTAVIS, CHIMERARACHNE, PULMONOSCORPIUS, COMPSOGNATHUS, SMILODON, MAMMOTH, MEGALOCEROS, DEINOSUCHUS, BRACHIOSAURUS, QUETZALCOATLUS, PACHYCEPHALOSAURUS, DOEDICURUS, DODO),
+        Stream.<RegistrySupplier<? extends EntityType<? extends DinosaurEntity>>>of(TYRANNOSAURUS, UTAHRAPTOR, PTERANODON, SPINOSAURUS, MEGALODON, TRICERATOPS, PARASAUROLOPHUS, ANKYLOSAURUS, STEGOSAURUS, ALLOSAURUS, ARGENTAVIS, CHIMERARACHNE, PULMONOSCORPIUS, COMPSOGNATHUS, SMILODON, MAMMOTH, MEGALOCEROS, DEINOSUCHUS, BRACHIOSAURUS, QUETZALCOATLUS, PACHYCEPHALOSAURUS, DOEDICURUS, DODO, ICHTHYOSAURUS),
         SIMPLE_ANIMALS.values().stream()).toList();
 
     public static List<RegistrySupplier<? extends EntityType<? extends DinosaurEntity>>> dinosaurs() {
@@ -333,6 +343,7 @@ public final class ModEntityTypes {
         EntityAttributeRegistry.register(PACHYCEPHALOSAURUS, PachycephalosaurusEntity::createAttributes);
         EntityAttributeRegistry.register(DOEDICURUS, DoedicurusEntity::createAttributes);
         EntityAttributeRegistry.register(DODO, DodoEntity::createAttributes);
+        EntityAttributeRegistry.register(ICHTHYOSAURUS, IchthyosaurusEntity::createAttributes);
         SimpleAnimals.ALL.forEach(animal -> EntityAttributeRegistry.register(of(animal), animal::attributes));
     }
 }

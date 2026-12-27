@@ -1339,7 +1339,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** How it is won over by hand, or null if nobody can. Mammals have this from their {@link Mammal}. */
     protected @Nullable HandTaming handTaming() {
         Mammal mammal = species.mammal();
-        return mammal == null ? null : new HandTaming(mammal.meals(), mammal.pause(), false, mammal.whimper());
+        return mammal == null ? null : new HandTaming(mammal.meals(), mammal.pause(), false, mammal.guarded(), mammal.whimper());
     }
 
     public HandFeeding handFeeding() {
@@ -2301,6 +2301,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         boolean afloat = isAfloat();
         float distance = coveredDistance(moved, afloat) / getScale();
         animator.tickAir((float) moved.y, onGround() || isInWater() || perching.isActive() || isBundled(), (float) jumpSpeed());
+        animator.tickBreach((float) moved.y, isInWater() || onGround());
         animator.tickWater(distance, afloat, afloat && horizontalCollision, diving.submersion(), hiding.isStalking());
         animator.tick(afloat ? 0.0F : distance / legSize(), isCharging(), hiding.isStalking(), isKnockedOut() || isBundled(), isAlive(), torporShare(), stranding.breath());
         turnWithAction();
@@ -2462,7 +2463,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             return;
         }
         onActionTick(action, tick);
-        boolean over = action == DinosaurAction.SLAM && flying.hasStruck() ? tick >= SHORT_SLAM_TICKS
+        boolean over = action == DinosaurAction.SLAM && flying.hasStruck() ? tick >= SHORT_SLAM_TICKS : action == DinosaurAction.BREACH ? animator.isBreachOver()
             : !action.isEndless() && tick >= currentAnimation().length() * TICKS_PER_SECOND;
         if (!isAlive() && !isCarcass() || over) {
             entityData.set(ACTION, (byte) (isAlive() ? action.next() : DinosaurAction.NONE).ordinal());

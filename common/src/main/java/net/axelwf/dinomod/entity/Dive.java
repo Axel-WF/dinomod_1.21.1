@@ -11,6 +11,12 @@ package net.axelwf.dinomod.entity;
  * @param bankHeight highest bank it climbs out of the water
  * @param biteStrength what its bites do in deep water, as a multiple of what they do on land
  * @param aquatic whether it lives in the water: it has no legs, never comes out by itself, and dies on land
+ * @param leap how far above the water the middle of its body gets when it shoots out at full speed, in blocks in the world. Only aquatic ones do that
  */
-public record Dive(FreeMotion motion, float stride, float belly, float middle, float snout, float top, float bankHeight, float biteStrength, boolean aquatic) {
+public record Dive(FreeMotion motion, float stride, float belly, float middle, float snout, float top, float bankHeight, float biteStrength, boolean aquatic, float leap) {
+    private static final float NORMAL_LEAP = 6.0F;
+
+    public Dive(FreeMotion motion, float stride, float belly, float middle, float snout, float top, float bankHeight, float biteStrength, boolean aquatic) {
+        this(motion, stride, belly, middle, snout, top, bankHeight, biteStrength, aquatic, NORMAL_LEAP);
+    }
 }

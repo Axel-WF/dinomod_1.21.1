@@ -1,7 +1,9 @@
 package net.axelwf.dinomod.entity.ai;
 
 import java.util.Comparator;
+import java.util.List;
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.GrowthStage;
 import org.jetbrains.annotations.Nullable;
 
 /** Swimmers of one kind that keep together. One of them knows the way, and the others only keep their places around it, so a big one costs hardly more than a small one. */
@@ -13,6 +15,9 @@ public final class Shoal {
     private static final double SIGHT = 16.0;
     /** From this far on it is on its own, in blocks. */
     private static final double LOST = 40.0;
+    /** The same two for big ones, who are further apart, in lengths of a body from its middle. */
+    private static final double BIG_SIGHT = 14.0;
+    private static final double BIG_LOST = 18.0;
     /** Blocks to the edge for each of them, and how much more that is for bigger ones. */
     private static final double ROOM = 0.8;
     private static final double BODY_ROOM = 1.6;
@@ -29,6 +34,10 @@ public final class Shoal {
         return (ROOM + BODY_ROOM * dinosaur.bodyRadius()) * Math.cbrt(size);
     }
 
+    private static double lost(DinosaurEntity dinosaur) {
+        return Math.max(LOST, BIG_LOST * dinosaur.bodyRadius());
+    }
+
     DinosaurEntity leader() {
         return leader;
     }
@@ -41,7 +50,12 @@ public final class Shoal {
     static Shoal of(DinosaurEntity dinosaur) {
         Shoal shoal = dinosaur.pack().shoal();
         if (shoal != null && shoal.leader == dinosaur) {
-            shoal.size = 1 + (int) dinosaur.pack().mates(LOST).stream().filter(mate -> mate.pack().shoal() == shoal).count();
+            List<DinosaurEntity> others = dinosaur.pack().mates(lost(dinosaur)).stream().filter(mate -> mate.pack().shoal() == shoal).toList();
+            shoal.size = 1 + others.size();
+            if (!dinosaur.growth().hasReached(GrowthStage.ADOLESCENT)) {
+                // The young follow the old.
+                others.stream().filter(mate -> mate.isDiving() && mate.growth().hasReached(GrowthStage.ADOLESCENT)).findFirst().ifPresent(mate -> shoal.leader = mate);
+            }
             Shoal other = shoal.size < FEW ? shoal.findOther(dinosaur) : null;
             return other == null ? shoal : other.join();
         }
@@ -64,12 +78,12 @@ public final class Shoal {
 
     /** Whether this one still finds its way with the leader. */
     private boolean leads(DinosaurEntity dinosaur) {
-        return leader.isAlive() && leader.isDiving() && leader.pack().shoal() == this && leader.closerThan(dinosaur, LOST) && (dinosaur.diving().isAquatic() || isInSameWater(dinosaur, leader));
+        return leader.isAlive() && leader.isDiving() && leader.pack().shoal() == this && leader.closerThan(dinosaur, lost(dinosaur)) && (dinosaur.diving().isAquatic() || isInSameWater(dinosaur, leader));
     }
 
     /** The closest one around that is at least as big and has room, or null. */
     private @Nullable Shoal findOther(DinosaurEntity dinosaur) {
-        return dinosaur.pack().mates(SIGHT).stream()
+        return dinosaur.pack().mates(Math.max(SIGHT, BIG_SIGHT * dinosaur.bodyRadius())).stream()
             .filter(mate -> mate.isDiving() && mate.pack().shoal() != null && mate.pack().shoal() != this && mate.pack().shoal().size >= size && mate.pack().shoal().size < MOST && mate.pack().shoal().leads(dinosaur))
             .sorted(Comparator.comparingDouble(dinosaur::distanceToSqr)).filter(mate -> isInSameWater(dinosaur, mate)).findFirst().map(mate -> mate.pack().shoal()).orElse(null);
     }

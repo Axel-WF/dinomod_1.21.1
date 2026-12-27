@@ -66,12 +66,12 @@ public final class Diving {
     /** An aquatic one swims from this depth on, and strands on the ground when there is less than the other, in blocks at scale 1. A small one, whose water is never measured that deep, only has to be covered by it. */
     private static final double SWIMMING_DEPTH = 2.5;
     private static final double STRANDING_DEPTH = 2.0;
-    /** Coming up faster than this while it sprints, it leaps out of the water that many times as fast, in blocks per tick. */
+    /** Coming up faster than this while it sprints it leaps out of the water, and from the other on as high as it can. In blocks per tick. */
     private static final double LEAP_FROM = 0.26;
-    private static final double LEAP_BOOST = 2.4;
-    private static final double MAX_LEAP = 0.95;
-    /** This much of it is already out when it takes off, measured from its swimming depth, in blocks. */
+    private static final double FULL_LEAP_FROM = 0.396;
+    /** This much of it is already out when it takes off, measured from its swimming depth, in blocks. For a small one only this share of that depth. */
     private static final double LEAP_DEPTH = 0.8;
+    private static final double SMALL_LEAP_DEPTH = 0.6;
     private static final double LEAP_GRAVITY = 0.055;
     /** The same for a little jump: from how deep down, how high, and how fast ahead, in blocks and blocks per tick. */
     private static final double DEEPEST_SKIP = 1.5;
@@ -92,6 +92,8 @@ public final class Diving {
     private boolean steered;
     private boolean sinking;
     private boolean leaping;
+    /** How high a goal wants it to leap, in blocks, or 0 for as high as it can. */
+    private double leapHeight;
     private @Nullable Course course;
     /** Blocks per tick straight up that go with the course. */
     private float rise;
@@ -114,6 +116,11 @@ public final class Diving {
     /** Whether its species lives in the water, and has no legs to leave it with. */
     public boolean isAquatic() {
         return dive != null && dive.aquatic();
+    }
+
+    /** Whether it is where its species lives: swimming in the sea, or out of the water. */
+    public boolean isAtHome() {
+        return isAquatic() ? dinosaur.isDiving() : !dinosaur.isInWater();
     }
 
     /** Whether it is in its element: in water too deep to stand in, at the surface or under it. */
@@ -300,21 +307,43 @@ public final class Diving {
         }
     }
 
-    boolean isLeaping() {
+    /** Whether it flies through the air right now, because it leaped out of the water. */
+    public boolean isLeaping() {
         return leaping;
+    }
+
+    /** Its next leap takes the middle of its body about this far above the water, in blocks, unless somebody rides it. For goals. */
+    public void limitLeap(double height) {
+        leapHeight = height;
+    }
+
+    /** How fast it shoots out of the water when it comes up like this, in blocks per tick. */
+    private double leapSpeed(double rise) {
+        double fastest = speedFor(dive.leap()) * Math.min(rise / FULL_LEAP_FROM, 1.0);
+        return leapHeight == 0.0 || dinosaur.riding().rider() != null ? fastest : Math.min(fastest, speedFor(leapHeight));
+    }
+
+    private double speedFor(double height) {
+        double depth = dinosaur.swimDepth() - dive.middle() * dinosaur.getScale() + leapDepth();
+        return Math.sqrt(2.0 * LEAP_GRAVITY * (height + depth));
+    }
+
+    private double leapDepth() {
+        return Math.min(LEAP_DEPTH, dinosaur.swimDepth() * SMALL_LEAP_DEPTH);
     }
 
     /** Shoots out of the water when it comes up fast enough, and flies until it falls back in. */
     private boolean leap() {
         double depth = depth();
         if (!leaping) {
-            leaping = isHurrying(velocity) && velocity.y > LEAP_FROM && depth < LEAP_DEPTH && dinosaur.isInWater() && dinosaur.isAlive();
+            leaping = isHurrying(velocity) && velocity.y > LEAP_FROM && depth < leapDepth() && !isDeep() && dinosaur.isInWater() && dinosaur.isAlive();
             if (!leaping) {
                 return false;
             }
-            velocity = velocity.with(Direction.Axis.Y, Math.min(velocity.y * LEAP_BOOST, MAX_LEAP));
+            velocity = velocity.with(Direction.Axis.Y, leapSpeed(velocity.y));
         } else if (dinosaur.onGround() || dinosaur.verticalCollision || velocity.y < 0.0 && dinosaur.isInWater() && depth > 0.0) {
             leaping = false;
+            leapHeight = 0.0;
             lift = 0.0F;
             steering.start(velocity);
             return false;
@@ -464,7 +493,7 @@ public final class Diving {
             }
         } else if (dinosaur.onGround() && water < STRANDING_DEPTH && !isDeep()) {
             dinosaur.setDiving(false);
-        } else if (dinosaur.moved().y > LEAP_FROM && depth() < -LEAP_DEPTH) {
+        } else if (dinosaur.moved().y > LEAP_FROM && depth() < -leapDepth()) {
             dinosaur.perform(DinosaurAction.BREACH);
         }
     }

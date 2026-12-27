@@ -407,7 +407,7 @@ public record SimpleAnimal(DinosaurSpecies species, Box box, Life life, HandTami
                 Mth.ceil(30.0F * box.width * scale), false, agility);
             DinosaurSpecies species = DinosaurSpecies.load(name, walkStride, runStride, swimStride, torpor, stamina, food, growthMinutes, offspring, 0, palette, physique, sounds,
                 mount == null ? Mount.none("body", run) : mount, attacks, null, null, dive, null, true, regions(), newborn, sexes);
-            HandTaming taming = new HandTaming(meals, pause * 20, true, new DinosaurSounds.Sound(voice.ambient, 0.8F, voice.pitch * 1.4F));
+            HandTaming taming = new HandTaming(meals, pause * 20, true, true, new DinosaurSounds.Sound(voice.ambient, 0.8F, voice.pitch * 1.4F));
             return new SimpleAnimal(species, box, new Life(health, speed, run, newbornSize), taming, voice, spawnEgg, fight, harvest, new Habits(habits, flit, lantern));
         }
 

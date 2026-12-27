@@ -11,6 +11,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -32,6 +33,11 @@ public final class HandFeeding {
     /** Allows for rounding. */
     private static final float ENOUGH = 0.999F;
     private static final byte SMOKE_EVENT = 6;
+    /** For those with an animation for it: when the jaws close around the food, and how close the hand still has to be, in blocks. */
+    private static final int TAKING_TICK = 21;
+    private static final double TAKING_DISTANCE = 4.0;
+    /** Ticks between two times that it shies away. */
+    private static final int SHY_INTERVAL = 140;
     private static final float TICKS_PER_SECOND = 20.0F;
     private static final String TAG = "HandFeeding";
     private static final String TRUST_TAG = "Trust";
@@ -48,6 +54,10 @@ public final class HandFeeding {
     /** When it takes the next meal, and when it forgets one, in game time. */
     private long readyAt;
     private long forgetsAt;
+    /** Whose hand it takes something out of right now. */
+    private @Nullable Player giver;
+    private boolean joyful;
+    private int nextShy;
 
     HandFeeding(DinosaurEntity dinosaur, @Nullable HandTaming taming) {
         this.dinosaur = dinosaur;
@@ -59,7 +69,12 @@ public final class HandFeeding {
         return taming != null && !dinosaur.isTame() && (taming.atAnyAge() || !trust.isEmpty() || !dinosaur.growth().hasReached(GrowthStage.ADOLESCENT));
     }
 
-    /** The same, and there is no grown one of its kind around. */
+    /** The same, and grown ones nearby do not keep it from eating. */
+    public boolean isApproachable() {
+        return isPossible() && !(taming.guarded() && isGuarded());
+    }
+
+    /** Whether it can still be won over, and there is no grown one of its kind around. */
     public boolean isAlone() {
         return isPossible() && !isGuarded();
     }
@@ -86,16 +101,41 @@ public final class HandFeeding {
         if (taming == null || dinosaur.isTame() || !dinosaur.isAlive() || dinosaur.isKnockedOut() || dinosaur.species().diet().value(stack) <= 0.0F) {
             return false;
         }
-        if (!dinosaur.level().isClientSide) {
+        if (!dinosaur.level().isClientSide && dinosaur.action() != DinosaurAction.TAKE_FOOD) {
             Component refusal = refusal(stack);
-            if (refusal == null) {
-                eat(player, stack.consumeAndReturn(1, player));
-            } else {
+            if (refusal != null) {
                 player.displayClientMessage(refusal, true);
                 dinosaur.level().broadcastEntityEvent(dinosaur, SMOKE_EVENT);
+                shyAway();
+            } else if (!dinosaur.species().animations().has(DinosaurAction.TAKE_FOOD.animation())) {
+                eat(player, stack.consumeAndReturn(1, player));
+            } else if (dinosaur.animate(DinosaurAction.TAKE_FOOD)) {
+                giver = player;
             }
         }
         return true;
+    }
+
+    /** Backs off if its species does that, but not all the time. */
+    public void shyAway() {
+        if (dinosaur.tickCount >= nextShy && dinosaur.animate(DinosaurAction.SHY)) {
+            nextShy = dinosaur.tickCount + SHY_INTERVAL;
+        }
+    }
+
+    /** Its jaws close. By now the food may be gone, or whoever held it. */
+    private void take(Player player) {
+        if (!player.isAlive() || !dinosaur.closestPoint(player.getEyePosition()).closerThan(player.getEyePosition(), TAKING_DISTANCE)) {
+            return;
+        }
+        for (InteractionHand hand : InteractionHand.values()) {
+            ItemStack stack = player.getItemInHand(hand);
+            if (dinosaur.food().isFavorite(stack)) {
+                eat(player, stack.consumeAndReturn(1, player));
+                joyful = dinosaur.isTame();
+                return;
+            }
+        }
     }
 
     /** Why it does not eat, or null if it does. */
@@ -106,7 +146,7 @@ public final class HandFeeding {
         if (dinosaur.threat() != null) {
             return message("scared");
         }
-        if (isGuarded()) {
+        if (taming.guarded() && isGuarded()) {
             return message("guarded");
         }
         if (dinosaur.species().diet().value(stack) < 1.0F) {
@@ -164,6 +204,14 @@ public final class HandFeeding {
 
     /** Runs on the server. */
     void tick() {
+        if (giver != null && dinosaur.action() != DinosaurAction.TAKE_FOOD) {
+            giver = null;
+        } else if (giver != null && dinosaur.actionTicks() == TAKING_TICK) {
+            take(giver);
+        } else if (joyful && !dinosaur.isActing()) {
+            joyful = false;
+            dinosaur.animate(DinosaurAction.LEAP);
+        }
         if (trust.isEmpty()) {
             return;
         }

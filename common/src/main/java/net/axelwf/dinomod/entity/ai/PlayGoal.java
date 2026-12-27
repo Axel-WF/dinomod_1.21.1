@@ -22,7 +22,7 @@ public final class PlayGoal extends Goal {
     @Override
     public boolean canUse() {
         return !dinosaur.growth().hasReached(GrowthStage.ADOLESCENT) && dinosaur.getRandom().nextInt(reducedTickDelay(CHANCE)) == 0
-            && !dinosaur.isActing() && dinosaur.threat() == null && dinosaur.getTarget() == null && !dinosaur.isOrderedToSit() && !dinosaur.isInWater() && !dinosaur.handFeeding().isAlone();
+            && !dinosaur.isActing() && dinosaur.threat() == null && dinosaur.getTarget() == null && !dinosaur.isOrderedToSit() && dinosaur.diving().isAtHome() && !dinosaur.handFeeding().isAlone();
     }
 
     @Override
