@@ -26,13 +26,13 @@ A gap of the same kind is left at the Spinosaurus: whoever runs around him about
 
 ## 3. Deep water is safe from most dinosaurs
 
-**Status:** by design. Only the Spinosaurus and the Deinosuchus follow a player into a lake, and dive after them, and the Megalodon lives in the sea. The others only wade by choice: about 1 block deep at most, the Brachiosaurus 4. Tame ones do when they follow their owner or go home (`DinosaurNavigation.setMaySwim`), but not to fight, so a herd does not attack anything on the other side of a river.
+**Status:** by design. Only the Spinosaurus and the Deinosuchus follow a player into a lake, and dive after them, and the Megalodon and the Ichthyosaurus live in the sea. The others only wade by choice: about 1 block deep at most, the Brachiosaurus 4. Tame ones do when they follow their owner or go home (`DinosaurNavigation.setMaySwim`), but not to fight, so a herd does not attack anything on the other side of a river.
 
 ## 4. A sleeping dinosaur ignores the shape of the ground
 
 **Status:** open. Affects every dinosaur.
 
-**What happens:** he always lies flat, so on a slope or next to a wall parts of him sink into blocks or hang in the air. He also stays put if water flows over him, and can drown. Only the Spinosaurus, the Deinosuchus and the Megalodon float and never drown. Knocked out on land, the Megalodon's fin and tail stick about 2.4 blocks into the ground, because he lies on his back.
+**What happens:** he always lies flat, so on a slope or next to a wall parts of him sink into blocks or hang in the air. He also stays put if water flows over him, and can drown. Only the Spinosaurus, the Deinosuchus, the Megalodon and the Ichthyosaurus float and never drown. Knocked out on land, the Megalodon's fin and tail stick about 2.4 blocks into the ground, because he lies on his back.
 
 ## 5. The Ankylosaurus does not mine yet
 

@@ -100,7 +100,7 @@ One look every 2 seconds per player, instead of vanilla's look into every chunk 
 - **Many small groups instead of a few big ones.** Up to 12 of a kind.
 - **They come to whoever is there.** Every second way of a shoal leads past the closest player within 64 blocks, 2 to 14 blocks beside him, and then on into the open (`ShoalGoal`). Without that they would be spread evenly, and nearly always too far away to be noticed.
 - **`depth`** in a rule says how far below the surface it appears and swims around, in blocks from the middle of its body. Where the water is not that deep it stays as deep as it can. Without it all depths are fine. From a boat only the upper 2 blocks count, the water hides everything else.
-- **Rings and drops show where a shoal is** (`Ripples`): whoever is right under the surface makes some, and those with `skips()` jump out of the water now and then.
+- **Rings and drops show where a shoal is** (`Ripples`): whoever is right under the surface makes some, and those with `skips()` jump out of the water now and then. A big one that leaps throws up a column of spray, foam and rings where its body goes through the surface (`Splashes`), at most 40 particles.
 - **Whoever swims into a cave takes no room,** and is gone after 10 seconds when nobody is within 40 blocks. Shoals and the Megalodon do not pick ways under rock (`SwimRoute`).
 
 Each kind of sea has a character of its own. A species can have several files, and weights add up:
@@ -156,7 +156,7 @@ Together the weights of the medium ones are 18 of 20, so somebody nearly always 
 - **Where nobody looks, time runs 15 times slower** for calm wild ones (`DinosaurEntity.skipsTick`): further away than the game shows them, 96 blocks for small ones and 160 for most others. They walk, graze and get hungry at that pace, and wake up as soon as somebody comes within 24 blocks of seeing them, or somebody hurts or hunts them.
 - Their hit boxes are only worked out now and then as well, see [CODE_GUIDE.md](CODE_GUIDE.md#traps).
 - **Measured** in 11 biomes with everybody around one player: 2.7 ms per tick before there were three times as many small ones, and 3.0 with them, then with time only 7 times slower. A biome costs between 1 and 5 ms, mostly for those of medium size and the large ones. A loaded computer makes that three times as much, so only compare runs with the same value for the empty land.
-- **The full sea** costs between 3 and 7 ms per tick on a computer that is busy with other things (an empty one takes 0.6 to 1.8 there), and the slowest of 100 ticks takes 10 to 14. The owner's limit is 8 ms with everybody, so 1 to 2 ms are left for the medium and large ones. 700 small ones would have cost about 15.
+- **The full sea** costs between 3 and 7 ms per tick on a computer that is busy with other things (an empty one takes 0.6 to 1.8 there), and the slowest of 100 ticks takes 10 to 14. The owner's limit is 8 ms with everybody, so 1 to 2 ms are left for the medium and large ones. 700 small ones would have cost about 15. The shallow sea with two groups of 8 Ichthyosaurus and a Megalodon takes 5.6 to 6.6 ms, 0.8 of that without any animals, and 10 to 12 for the slowest of 100.
 
 ### Small animals
 

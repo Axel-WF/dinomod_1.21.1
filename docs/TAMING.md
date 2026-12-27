@@ -27,7 +27,7 @@ Find a nest, steal an egg, hatch it, raise the baby. Knocking out no longer tame
 - In a herd only the parents hunt the thief. The others close ranks around the young. A Triceratops takes about 27 full arrows to knock out, so nobody can put a whole herd to sleep.
 - Parents left alive lay again: every few minutes there is a chance for a new egg. Lost members come back slowly, but a nest never grows past its first size. Sizes, numbers and how it works are in [SPAWNING.md](SPAWNING.md#nests).
 - Placed when the world is made, with distance between them. That keeps them out of the limit for animals.
-- Pteranodons nest on cliffs. Mammals have no eggs and are tamed by [hand feeding](PROGRESSION.md#hand-feeding). Megalodons need another way, which is open.
+- Pteranodons nest on cliffs. Mammals have no eggs and are tamed by [hand feeding](PROGRESSION.md#hand-feeding). So is the Ichthyosaurus, under water, and there the grown ones only watch. Megalodons need another way, which is open.
 
 ## The hunt for the thief
 
@@ -82,7 +82,7 @@ Still to come:
 Breed mode, eggs, colors and mutations are built, see [breeding in the README](../README.md#breeding). Still missing are stats and the Amber Deinocroton.
 
 - **Breed mode**, like in ARK, decided by the owner: a button turns it on and off for each dinosaur. A pair needs no special food, it only must not be hungry.
-- Mammals and the Megalodon get pregnant while it is on, instead of laying eggs.
+- Mammals, the Ichthyosaurus and the Megalodon get pregnant while it is on, instead of laying eggs.
 - **Break:** as long as her egg takes to hatch, 30 to 60 minutes. It is the only brake against egg farms. He needs none.
 - **Colors:** each region comes from one of the two parents at random.
 - **Mutations:** a chance of 5% that one region gets a color its species never has there in the wild. Colors that look nearly like a wild one are left out (`ColorPalette.strangeColors`). The Amber Deinocroton (see [ANIMALS.md](ANIMALS.md#items)) will raise it to about 10%. Only one region per baby, so a completely black Tyrannosaurus takes generations.

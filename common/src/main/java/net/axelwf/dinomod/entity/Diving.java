@@ -73,6 +73,8 @@ public final class Diving {
     private static final double LEAP_DEPTH = 0.8;
     private static final double SMALL_LEAP_DEPTH = 0.6;
     private static final double LEAP_GRAVITY = 0.055;
+    /** Leaving the water sounds softer than falling into it. */
+    private static final float LEAP_LOUDNESS = 0.5F;
     /** The same for a little jump: from how deep down, how high, and how fast ahead, in blocks and blocks per tick. */
     private static final double DEEPEST_SKIP = 1.5;
     private static final double SKIP_HEIGHT = 0.9;
@@ -494,7 +496,9 @@ public final class Diving {
         } else if (dinosaur.onGround() && water < STRANDING_DEPTH && !isDeep()) {
             dinosaur.setDiving(false);
         } else if (dinosaur.moved().y > LEAP_FROM && depth() < -leapDepth()) {
-            dinosaur.perform(DinosaurAction.BREACH);
+            if (dinosaur.perform(DinosaurAction.BREACH)) {
+                dinosaur.splash(LEAP_LOUDNESS);
+            }
         }
     }
 

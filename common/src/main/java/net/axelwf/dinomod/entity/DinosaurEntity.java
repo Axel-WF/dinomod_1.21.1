@@ -2809,9 +2809,12 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     protected void playSwimSound(float volume) {
     }
 
-    /** Vanilla's splash is the same for a chicken, and silent with a rider. */
+    /** Vanilla's splash is the same for a chicken, and silent with a rider. What a big swimmer throws up, the client draws itself. */
     @Override
     protected void doWaterSplashEffect() {
+        if (level().isClientSide && diving.isAquatic() && !isSmallSwimmer()) {
+            return;
+        }
         super.doWaterSplashEffect();
         if (!level().isClientSide && moved.y < -SPLASH_SPEED) {
             splash();
@@ -2819,8 +2822,12 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     }
 
     void splash() {
+        splash(1.0F);
+    }
+
+    void splash(float loudness) {
         DinosaurSounds.Sound swim = species.sounds().swim();
-        playSound(SoundEvents.PLAYER_SPLASH_HIGH_SPEED, swim.volume() * SPLASH_LOUDNESS, swim.pitch());
+        playSound(SoundEvents.PLAYER_SPLASH_HIGH_SPEED, swim.volume() * SPLASH_LOUDNESS * loudness, swim.pitch());
     }
 
     /** Turns a pose of its species into its own: as old as it is, and without what its sex does not have. */

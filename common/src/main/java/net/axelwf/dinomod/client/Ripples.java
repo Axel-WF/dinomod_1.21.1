@@ -58,7 +58,7 @@ final class Ripples {
     }
 
     private static void stir(Minecraft minecraft, ClientLevel level, Vec3 middle, boolean splashes) {
-        double surface = surface(level, middle);
+        double surface = surface(level, middle, DEEPEST, DEEPEST);
         if (surface == Double.NEGATIVE_INFINITY) {
             return;
         }
@@ -71,10 +71,10 @@ final class Ripples {
         }
     }
 
-    /** The height of the water right above or below this place, with air on top, or the lowest number there is. */
-    private static double surface(ClientLevel level, Vec3 middle) {
-        BlockPos pos = BlockPos.containing(middle.x, middle.y + DEEPEST, middle.z);
-        while (level.getBlockState(pos).isAir() && pos.getY() > middle.y - DEEPEST) {
+    /** The height of the water with air on top, at most so many blocks above or below this place, or the lowest number there is. */
+    static double surface(ClientLevel level, Vec3 middle, double above, double below) {
+        BlockPos pos = BlockPos.containing(middle.x, middle.y + above, middle.z);
+        while (level.getBlockState(pos).isAir() && pos.getY() > middle.y - below) {
             pos = pos.below();
             if (level.getFluidState(pos).is(FluidTags.WATER)) {
                 return pos.getY() + level.getFluidState(pos).getHeight(level, pos) + ABOVE_WATER;

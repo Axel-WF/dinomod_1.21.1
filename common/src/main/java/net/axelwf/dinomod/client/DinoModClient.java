@@ -123,6 +123,7 @@ public final class DinoModClient {
         CameraShake.register();
         SaddleLight.register();
         Ripples.register();
+        Splashes.register();
         NetworkManager.registerReceiver(NetworkManager.s2c(), RosterViewPayload.TYPE, RosterViewPayload.CODEC, (payload, context) -> context.queue(() -> {
             if (context.getPlayer().containerMenu instanceof RosterMenu menu && menu.containerId == payload.menu()) {
                 menu.show(payload.view());
