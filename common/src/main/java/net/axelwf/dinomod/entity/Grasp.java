@@ -83,9 +83,9 @@ public record Grasp(float preyWidth, float preyHeight, float squeeze, @Nullable 
      * @param rise how far it can throw itself up
      * @param grip damage it takes to make it let go
      * @param ticks how long it holds on at most
-     * @param roll what it does with its prey
+     * @param roll what it does with its prey, or null if it only shakes it, see {@link Mauling}
      */
-    public record Jaws(String bone, String jaw, Vector3f place, Mount.BiteArea area, float reach, float height, float stretch, float rise, float grip, int ticks, DeathRoll roll) {
+    public record Jaws(String bone, String jaw, Vector3f place, Mount.BiteArea area, float reach, float height, float stretch, float rise, float grip, int ticks, @Nullable DeathRoll roll) {
     }
 
     /**

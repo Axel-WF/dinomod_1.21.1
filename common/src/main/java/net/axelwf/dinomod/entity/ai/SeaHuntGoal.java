@@ -115,7 +115,7 @@ public final class SeaHuntGoal extends SwimHuntGoal {
 
     private void bite(LivingEntity target, Vec3 point) {
         boolean slow = targetVelocity().length() < SLOW_TARGET;
-        if (slow && biteWouldLand(point, lunge) && dinosaur.perform(DinosaurAction.BITE) || biteWouldLand(point, snap) && dinosaur.perform(DinosaurAction.BITE_SWIM)) {
+        if (slow && biteWouldLand(point, lunge) && (dinosaur.mauling().isReadyFor(target) && dinosaur.mauling().start() || dinosaur.perform(DinosaurAction.BITE)) || biteWouldLand(point, snap) && dinosaur.perform(DinosaurAction.BITE_SWIM)) {
             passUntil = dinosaur.tickCount + PASS_TICKS;
         } else {
             dinosaur.striking().start(target, dinosaur.moved().subtract(targetVelocity()).scale(SNAP_TICKS));

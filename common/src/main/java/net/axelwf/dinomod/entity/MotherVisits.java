@@ -49,6 +49,11 @@ final class MotherVisits {
         triesLeft = 0;
     }
 
+    /** Whether it has already heard her. */
+    boolean isExpected() {
+        return mother != null;
+    }
+
     /** It has eaten from a hand. */
     void fed() {
         if (mother == null && triesLeft == 0 && --mealsLeft <= 0) {

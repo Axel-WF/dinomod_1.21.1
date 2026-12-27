@@ -97,7 +97,8 @@ public final class Taming {
     }
 
     void load(CompoundTag tag) {
-        progress = tag.getFloat(PROGRESS_TAG);
+        // Old ones may come from a time in which their species could still be tamed like this.
+        progress = isPossible() ? tag.getFloat(PROGRESS_TAG) : 0.0F;
         tamer = tag.hasUUID(TAMER_TAG) ? tag.getUUID(TAMER_TAG) : null;
     }
 }

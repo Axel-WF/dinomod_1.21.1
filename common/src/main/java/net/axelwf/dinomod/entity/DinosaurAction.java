@@ -199,7 +199,11 @@ public enum DinosaurAction {
     /** Calling for its parents. Only moves the neck and the head. */
     WHIMPER("whimper", false),
     /** Looking around for whoever is with its young one. Only moves the front of the body. */
-    SEARCH("search", false);
+    SEARCH("search", false),
+    /** Seizing prey under water and shaking it, see {@link Mauling}. */
+    MAUL("seize", true),
+    /** Coming straight up out of the deep with open jaws, see {@link net.axelwf.dinomod.entity.ai.StrikeFromBelowGoal}. */
+    AMBUSH("ambush", true);
 
     /** When the body hits the ground while passing out. */
     public static final int FALL_IMPACT_TICK = 31;
@@ -279,7 +283,12 @@ public enum DinosaurAction {
 
     /** Whether it can do this under water, although it moves its whole body. */
     boolean worksUnderWater() {
-        return isRoll() || this == LUNGE || this == LUNGE_MISS || this == SUNBATHE;
+        return isRoll() || this == LUNGE || this == LUNGE_MISS || this == SUNBATHE || this == MAUL || this == AMBUSH;
+    }
+
+    /** Whether its animation tilts the whole body, so the way it moves in the water does not. */
+    boolean tiltsItself() {
+        return this == AMBUSH;
     }
 
     /** Ticks in which it pulls something off and chews it. */
@@ -314,13 +323,13 @@ public enum DinosaurAction {
 
     /** Whether it goes for a target with this. */
     public boolean isAttack() {
-        return lastBiteTick > 0 || this == POUNCE || this == LAND || this == PIN || this == SILK || this == SILK_RUN || this == SEIZE || this == LUNGE || this == LUNGE_MISS;
+        return lastBiteTick > 0 || this == POUNCE || this == LAND || this == PIN || this == SILK || this == SILK_RUN || this == SEIZE || this == LUNGE || this == LUNGE_MISS || this == MAUL || this == AMBUSH;
     }
 
     /** How old it has to be to do this by itself. */
-    GrowthStage from() {
+    public GrowthStage from() {
         return switch (this) {
-            case ROAR, CALL, POUNCE, TAKE_OFF, SCRAPE, GRAB, SILK, SILK_RUN, SEIZE, DIG_IN, LUNGE, DEATH_ROLL_START, RAM_TREE, TAIL_SPIN -> GrowthStage.ADOLESCENT;
+            case ROAR, CALL, POUNCE, TAKE_OFF, SCRAPE, GRAB, SILK, SILK_RUN, SEIZE, DIG_IN, LUNGE, DEATH_ROLL_START, RAM_TREE, TAIL_SPIN, MAUL, AMBUSH -> GrowthStage.ADOLESCENT;
             default -> isAttack() ? GrowthStage.JUVENILE : GrowthStage.BABY;
         };
     }

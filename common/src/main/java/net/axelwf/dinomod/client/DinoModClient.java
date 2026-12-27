@@ -40,6 +40,7 @@ import net.axelwf.dinomod.entity.IchthyosaurusEntity;
 import net.axelwf.dinomod.entity.MammothEntity;
 import net.axelwf.dinomod.entity.MegalocerosEntity;
 import net.axelwf.dinomod.entity.MegalodonEntity;
+import net.axelwf.dinomod.entity.MosasaurusEntity;
 import net.axelwf.dinomod.entity.PachycephalosaurusEntity;
 import net.axelwf.dinomod.entity.ParasaurolophusEntity;
 import net.axelwf.dinomod.entity.PteranodonEntity;
@@ -77,13 +78,17 @@ public final class DinoModClient {
         EntityRendererRegistry.register(ModEntityTypes.UTAHRAPTOR, context -> new DinosaurRenderer<>(context, UtahraptorEntity.SPECIES, 1.5F));
         EntityRendererRegistry.register(ModEntityTypes.PTERANODON, context -> new DinosaurRenderer<>(context, PteranodonEntity.SPECIES, 1.5F));
         EntityRendererRegistry.register(ModEntityTypes.SPINOSAURUS, context -> new DinosaurRenderer<>(context, SpinosaurusEntity.SPECIES, 3.5F));
-        EntityRendererRegistry.register(ModEntityTypes.MEGALODON, context -> new DinosaurRenderer<>(context, MegalodonEntity.SPECIES, 3.5F));
+        EntityRendererRegistry.register(ModEntityTypes.MEGALODON, context -> new DinosaurRenderer<>(context, MegalodonEntity.SPECIES, 3.5F,
+            new Overlay("scratches", "", dinosaur -> dinosaur instanceof MegalodonEntity shark && shark.hasScratches()),
+            new Overlay("scars", "", dinosaur -> dinosaur instanceof MegalodonEntity shark && shark.hasScars())));
         EntityRendererRegistry.register(ModEntityTypes.ICHTHYOSAURUS, context -> new DinosaurRenderer<>(context, IchthyosaurusEntity.SPECIES, 1.2F));
         EntityRendererRegistry.register(ModEntityTypes.ARCHELON, context -> new DinosaurRenderer<>(context, ArchelonEntity.SPECIES, 2.8F,
             new Overlay("barnacles", "", dinosaur -> dinosaur instanceof ArchelonEntity archelon && archelon.hasBarnacles())));
         EntityRendererRegistry.register(ModEntityTypes.ELASMOSAURUS, context -> new DinosaurRenderer<>(context, ElasmosaurusEntity.SPECIES, 3.0F));
         EntityRendererRegistry.register(ModEntityTypes.DUNKLEOSTEUS, context -> new DinosaurRenderer<>(context, DunkleosteusEntity.SPECIES, 2.0F,
             new Overlay("scars", "", dinosaur -> dinosaur instanceof DunkleosteusEntity fish && fish.hasScars())));
+        EntityRendererRegistry.register(ModEntityTypes.MOSASAURUS, context -> new DinosaurRenderer<>(context, MosasaurusEntity.SPECIES, 3.5F,
+            new Overlay("scars", "", dinosaur -> dinosaur instanceof MosasaurusEntity king && king.hasScars())));
         EntityRendererRegistry.register(ModEntityTypes.TRICERATOPS, context -> new DinosaurRenderer<>(context, TriceratopsEntity.SPECIES, 3.0F));
         EntityRendererRegistry.register(ModEntityTypes.PARASAUROLOPHUS, context -> new DinosaurRenderer<>(context, ParasaurolophusEntity.SPECIES, 2.0F));
         EntityRendererRegistry.register(ModEntityTypes.ANKYLOSAURUS, context -> new DinosaurRenderer<>(context, AnkylosaurusEntity.SPECIES, 3.0F));

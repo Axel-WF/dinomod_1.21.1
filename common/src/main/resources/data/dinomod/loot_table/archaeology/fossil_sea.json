@@ -26,6 +26,11 @@
         },
         {
           "type": "minecraft:item",
+          "name": "dinomod:fossil_mosasaurus",
+          "weight": 85
+        },
+        {
+          "type": "minecraft:item",
           "name": "dinomod:fossil_archelon",
           "weight": 85
         },
@@ -77,7 +82,7 @@
         {
           "type": "minecraft:loot_table",
           "value": "dinomod:archaeology/fossil",
-          "weight": 210
+          "weight": 225
         }
       ]
     }
