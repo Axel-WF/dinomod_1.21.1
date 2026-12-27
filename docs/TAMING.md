@@ -75,7 +75,9 @@ Still to come:
 
 ## Stats
 
-- Health, damage, speed, stamina and torpor. They change the base values, and growing works on top.
+The plan with levels is in [STATS.md](STATS.md).
+
+- Health, damage, speed, stamina, torpor and more. They work on top of the base values, and so does growing.
 - Eggs from the wild roll them at random. Bred babies take each one from either parent.
 
 ## Breeding and mutations
@@ -87,7 +89,7 @@ Breed mode, eggs, colors and mutations are built, see [breeding in the README](.
 - **Break:** as long as her egg takes to hatch, 30 to 60 minutes. It is the only brake against egg farms. He needs none.
 - **Colors:** each region comes from one of the two parents at random.
 - **Mutations:** a chance of 5% that one region gets a color its species never has there in the wild. Colors that look nearly like a wild one are left out (`ColorPalette.strangeColors`). The Amber Deinocroton (see [ANIMALS.md](ANIMALS.md#items)) will raise it to about 10%. Only one region per baby, so a completely black Tyrannosaurus takes generations.
-- Stat mutations are rolled separately from colors, so nobody has to choose between strong and pretty. Only a few per bloodline, or it ends in mass breeding like in ARK.
+- **A mutation also gives a level,** decided by the owner, see [STATS.md](STATS.md#breeding). Only a limited number per bloodline, or it ends in mass breeding like in ARK.
 - Mutations only come from breeding. Wild eggs stay useful for fresh stats.
 - Violet and pink appear in no species in the wild so far. Keep it that way in new palettes, so at least those two always mean a mutation.
 

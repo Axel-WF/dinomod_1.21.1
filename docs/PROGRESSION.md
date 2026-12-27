@@ -15,6 +15,12 @@ From the first night to the Great Hunt: which dinosaur a player gets when, what 
 - Tame dinosaurs can die for good there. A [cloning machine](#remains-and-cloning) brings them back as babies.
 - The helpers start with the Parasaurolophus.
 - One [screen to choose dinosaurs](#choosing-dinosaurs) for everything that needs some: the antenna and the herd station now, the altar later.
+- **No points to spend and no level for the player.** Whoever has the materials can build it.
+- Every player has a [compendium](COMPENDIUM.md), first a book, later a computer, with a page for each animal, goals, trophies and his own pictures.
+- A camera, and a hologram of a dinosaur, see [there](COMPENDIUM.md#camera).
+- [Amber](COMPENDIUM.md#amber) is the special material of the mod.
+- Dinosaurs have [levels and stats](STATS.md) like in ARK. Wild ones have a level from 1 to 100, tame ones gain more, and a mutation gives a level.
+- Enough species for now. Next is what ties them together.
 - A herd has 12 points: small ones cost 1, medium ones 2, giants 3. Only those in a herd teleport to their owner, when they are lost. All others are told together to stay, follow, wander or attack, see [everyone else](../README.md#everyone-else).
 
 Everything with a number below is a first value, to tune by playing. What is not in this list is a suggestion.
@@ -185,15 +191,28 @@ The offering decides who comes. Most trophies have no other use yet, see [LOOT.m
 
 **Many giants at once are expensive.** One costs far more than a cow. Measure 5, 10 and 20 of them fighting before planning the waves, and never let the next wave come before most of the last one is gone.
 
+## What to play for
+
+There is no end, but there are three big goals, for three kinds of players:
+
+1. **Win the Great Hunt:** the last one is an alpha.
+2. **Breed a line** that is stronger than anything in the wild, in colors nobody else has, see [STATS.md](STATS.md#breeding).
+3. **Fill the compendium,** the museum and the [zoo](ZOO.md), later with visitors.
+
+A Hunt at sea is a suggestion, now that the Mosasaurus, the new Megalodon and the others live there. It needs an arena full of water.
+
 ## Order
 
 1. Work antenna with the Parasaurolophus. **Done**
 2. Nests in the world, parents and the theft, in a session of their own, see [SPAWNING.md](SPAWNING.md)
 3. Hand feeding: **done**. Then Doedicurus and the other small helpers
 4. Remains and the herd. **Done**
-5. Better [setups for eggs](EGGS.md#setups) and stats. [Breeding](TAMING.md#breeding-and-mutations) with colors and mutations is done
-6. Cloning machine
-7. A first Hunt with predators, to test how many the game can take. Then the others
+5. [Breeding](TAMING.md#breeding-and-mutations) with colors and mutations. **Done**
+6. [Levels and stats](STATS.md)
+7. The [compendium](COMPENDIUM.md) as a book, then amber and the camera
+8. Better [setups for eggs](EGGS.md#setups), the computer and the hologram
+9. Cloning machine
+10. Measure how many giants the game can take in one fight, then a first Hunt with predators. Then the others
 
 ## Open
 
