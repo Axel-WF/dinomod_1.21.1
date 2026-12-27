@@ -9,11 +9,11 @@ Every dinosaur is one of a kind: born with its own strengths, trained by its own
 - Dinosaurs have levels and stats, like in ARK.
 - Wild ones have a level from **1 to 100**. Its points go into the stats by themselves, at random.
 - Tame ones gain levels, and the player chooses what gets better.
-- **A baby is born at level 1 with the stats of its parents,** a mix of both. His example: the father is a wild level 100 with 40 points in health, the mother has 40 in attack. Their baby can have 40 in health and 40 in attack, and is still level 1.
-- **One level is one point.** Level 1 starts with one point, on top of what it was born with.
-- **A mutation gives a level.** The baby starts at level 2 with it, and has 2 points instead of 1.
+- **A baby has the stats of its parents,** a mix of both. His example: the father is a wild level 100 with 40 points in health, the mother has 40 in attack. Their baby can have 40 in health and 40 in attack.
+- **The level is the sum of all points,** as in ARK. So a baby can be born with a high one, also above 100.
+- **A mutation gives a level,** and with it a point.
 - **Three limits:** 100 points per stat from birth, **50 levels** of training, and **30 mutations** in a line. So nobody grows without end.
-- **Levels cost the same experience as those of a player** in vanilla.
+- **Levels cost experience like those of a player** in vanilla, and the higher the level of the animal, the harder it gets.
 - A player may give an animal his own experience, for example with bottles o' enchanting.
 - What an animal is best at gives it a **[nature](#natures)** with a name, like Violent for attack and Glutton for food.
 - Weight like in ARK does not fit, unless it opens more slots in the inventory.
@@ -62,7 +62,7 @@ Everything else here is a suggestion, and every number a first value to tune by 
 - So the 100 in one stat is a limit on paper. What counts is to find a 45 or 50, and to bring the best of many animals together.
 - Both parents of a nest have a level, and their eggs come from them. So the nest of a strong pair is worth more, and harder to rob.
 - One can see the level before trying: through a spyglass, or with the [camera](COMPENDIUM.md#camera).
-- **For a wild one the level says how strong it was born, for a tame one how far it is trained.** So whoever hatches from a wild egg or is won over by hand keeps its points and starts at level 1 like a bred one.
+- Whoever is won over by hand keeps its points and its level.
 
 ## Natures
 
@@ -89,9 +89,19 @@ A name for what an animal was born to be. The owner's idea, and he approved thes
 ## Training
 
 - Levels come from what the animal does with its owner: fighting, travelling with him, working. Never from standing around.
-- 50 levels take 5345 experience, as for a player. An ordinary monster gives 5, so that is over 1000 of them: bigger prey and work have to give more.
+- **What a level costs:** as much as that level of a player, counted from its first trained one, times `1 + level at birth / 100`. Vanilla's own numbers would make everybody above 100 hopeless, because there one level alone costs over 700.
+
+| Born with level | All 50 levels |
+|---|---|
+| 1 | about 5400 |
+| 50 | about 8000 |
+| 100 | about 10 700 |
+| 200 | about 16 000 |
+| 300 | about 21 400 |
+
+- An ordinary monster gives 5, so even the first row is over 1000 of them: bigger prey and work have to give more.
 - What it kills itself gives experience to it, and the player loses none of his own.
-- **The level on the screen is training plus mutations.** With 30 mutations in the line a baby starts at 31, and ends at 80. The cost only counts the trained ones, or a good line would be harder to train.
+- The level on the screen is always the sum: born, mutated and trained. On paper that ends at 980, 100 in each of 9 stats, 30 mutations and 50 trained. A very good line gets to about 300.
 - The points are given out on its inventory screen, next to the bars that are there already.
 - **Trained levels are not inherited,** only what it was born with. So raising one animal and breeding a line are both worth it.
 - A baby gains levels once it is a juvenile.
@@ -100,8 +110,8 @@ A name for what an animal was born to be. The owner's idea, and he approved thes
 
 - Every stat comes from one of the parents, with the points that one was born with. This was decided before, see [TAMING.md](TAMING.md#stats).
 - So the best baby takes the best stat of each parent.
-- **The point of a mutation is born, so it is inherited,** and that is how a line gets higher than anything in the wild. The one everybody has at level 1 is not, or every generation would get stronger by itself.
-- **The screen shows both apart:** the points it was born with, for breeding, and its level. A level 1 out of strong parents may be stronger than a wild level 100, and one has to see why.
+- **The point of a mutation is inherited,** and that is how a line gets higher than anything in the wild.
+- **The screen shows them apart:** born and mutated points, which count for breeding, and trained ones, which do not.
 - **At most 30 mutations.** A mutated point stays with its stat: whoever inherits the stat inherits it. When both parents bring more than 30 together, the rest is lost, and at 30 no new ones come.
 - 30 are far away: with a chance of 5% about 600 babies, with amber about 300, and not every one passes it on. Good for an endgame, but watch it while playing. If nobody gets past 5, raise the chance, not the limit.
 - The colors of a mutation are built, with a chance of 5%, or about 10% with the Amber Deinocroton. Suggestion: one roll for both. Who gets a strange color also gets the level, so that one sees it.
@@ -116,6 +126,6 @@ A name for what an animal was born to be. The owner's idea, and he approved thes
 
 ## Open
 
-- Whether the player chooses where the points of level 1 and of a mutation go, or they are rolled. Suggestion: he chooses that of the level, and the mutation is rolled.
+- Whether the player may choose where the point of a mutation goes. Suggestion: it is rolled.
 - How giving experience feels: a bottle holds 3 to 11, so level 50 takes about 760 of them. Suggestion: a button on the inventory screen as well, that moves one level of the player over.
 - Whether the bonus of the egg stays 10%, or turns into levels.
