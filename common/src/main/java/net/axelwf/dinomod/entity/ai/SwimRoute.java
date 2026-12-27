@@ -76,7 +76,7 @@ record SwimRoute(double nearest, double furthest, double offBottom, double offSu
     /** A depth it likes above or below there, or null if there is not enough water. */
     private @Nullable Vec3 placeAt(DinosaurEntity dinosaur, Vec3 near, boolean open, SpawnRule.@Nullable Depth depth) {
         BlockPos pos = BlockPos.containing(near);
-        if (!dinosaur.residing().mayGoTo(near) || !dinosaur.level().hasChunkAt(pos) || !isWater(dinosaur, pos) || open && SpawnPlaces.isUnderRock(dinosaur.level(), pos)) {
+        if (!dinosaur.residing().mayGoTo(near) || !dinosaur.nesting().mayGoTo(near) || !dinosaur.level().hasChunkAt(pos) || !isWater(dinosaur, pos) || open && SpawnPlaces.isUnderRock(dinosaur.level(), pos)) {
             return null;
         }
         double lowest = near.y - water(dinosaur, near, Direction.DOWN) + offBottom;

@@ -121,7 +121,7 @@ Vanilla's generator with other numbers, made and tested outside of the game with
 | Bone desert | Giant skeletons, with finds in suspicious sand around them | Argentavis, Allosaurus, Ankylosaurus |
 | Ginkgo grove | Golden trees, rare | Like a forest |
 | Misty valley | Between steep mountains, with thick fog at the bottom (`MistyValleyFog`) | Utahraptor, Pteranodon, Parasaurolophus |
-| Shallow sea | Warm and bright, with reefs | Megalodon, Ichthyosaurus, Elasmosaurus |
+| Shallow sea | Warm and bright, with reefs | Megalodon, Ichthyosaurus, Elasmosaurus, and nests of the Dunkleosteus |
 
 - **Pools** of all kinds are one feature (`PoolFeature`): a liquid, a floor and rings around it.
 - **Tar** (`TarBlock`) holds everybody who steps in and chokes those whose head is below. Nobody walks into it on purpose. A Tyrannosaurus gets out when it pulls, for example with a rider.

@@ -28,6 +28,7 @@ import net.axelwf.dinomod.entity.TorporLog;
 import net.axelwf.dinomod.nest.NestBlock;
 import net.axelwf.dinomod.nest.NestBlockEntity;
 import net.axelwf.dinomod.nest.NestPiece;
+import net.axelwf.dinomod.nest.NestScenery;
 import net.axelwf.dinomod.nest.NestStructure;
 import net.axelwf.dinomod.registry.ModBlocks;
 import net.axelwf.dinomod.registry.ModEntityTypes;
@@ -117,7 +118,7 @@ public final class DinoModCommand {
                 egg.then(Commands.literal(species.name()).executes(context -> giveEgg(context, type.get())));
                 find.then(Commands.literal(species.name()).executes(context -> findNest(context, type.get())));
                 nest.then(Commands.literal(species.name()).then(Commands.argument(AMOUNT, IntegerArgumentType.integer(0, NestBlockEntity.MOST_EGGS))
-                    .executes(context -> placeNest(context, type.get(), species.eggs().size()))));
+                    .executes(context -> placeNest(context, type.get(), species.eggs()))));
             }
         }
         dispatcher.register(Commands.literal(DinoMod.MOD_ID)
@@ -166,12 +167,12 @@ public final class DinoModCommand {
         return 1;
     }
 
-    private static int placeNest(CommandContext<CommandSourceStack> context, EntityType<?> type, EggTraits.Size size) throws CommandSyntaxException {
+    private static int placeNest(CommandContext<CommandSourceStack> context, EntityType<?> type, EggTraits eggs) throws CommandSyntaxException {
         ServerLevel level = context.getSource().getLevel();
         BlockPos place = BlockPosArgument.getLoadedBlockPos(context, PLACE);
-        NestBlock block = ModBlocks.NESTS.get(size).get();
+        NestBlock block = ModBlocks.nest(eggs, NestScenery.of(level.getBiome(place)));
         if (!block.fits(level, place)) {
-            context.getSource().sendFailure(Component.translatable("nest.dinomod.no_room"));
+            context.getSource().sendFailure(Component.translatable(eggs.isAquatic() ? "nest.dinomod.no_room.sea" : "nest.dinomod.no_room"));
             return 0;
         }
         block.build(level, place);

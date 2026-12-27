@@ -11,6 +11,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
 import org.jetbrains.annotations.Nullable;
 
 /** An egg to carry around. Without a {@link DinosaurEgg} it is empty, and nobody can place it. */
@@ -23,7 +24,7 @@ public final class EggItem extends BlockItem {
     protected @Nullable BlockState getPlacementState(BlockPlaceContext context) {
         DinosaurEgg egg = DinosaurEgg.from(context.getItemInHand());
         BlockState state = super.getPlacementState(context);
-        return egg == null || state == null ? null : EggBlock.stateOf(egg);
+        return egg == null || state == null ? null : EggBlock.stateOf(egg).setValue(EggBlock.WATERLOGGED, egg.traits().isAquatic() && context.getLevel().getFluidState(context.getClickedPos()).isSourceOfType(Fluids.WATER));
     }
 
     @Override

@@ -4,13 +4,14 @@ import java.util.EnumSet;
 import net.axelwf.dinomod.entity.DinosaurAction;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.GrowthStage;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * For wild ones in the water that let nobody near their young: comes to its side, with its head towards whoever comes close, warns him, roars at last,
+ * For wild ones in the water that let nobody near their young: comes between it and whoever comes close, and holds that place with its head towards him, warns him, roars at last,
  * and only goes for him if he is still right beside the young one then. Once he is far enough away from it, that is over. This has to come before the
  * goal for attacking, because it also says when to stop.
  */
@@ -27,15 +28,20 @@ public final class GuardYoungGoal extends Goal {
     private static final int WARNINGS = 2;
     /** How long nobody has to come until it starts to count again, in ticks. */
     private static final int CALM_TICKS = 300;
-    /** Room between its middle and the young one, and how close to it is close enough, in widths of its body. The young one moves as well. */
-    private static final double BEHIND = 1.5;
-    private static final double BESIDE = 2.5;
+    /** How far in front of the young one it stands, and how far from there is close enough, in widths of its body. */
+    private static final double IN_FRONT = 1.5;
+    private static final double CLOSE_ENOUGH = 0.8;
+    /** It looks for a new place when the young one is this many widths further away from it than it should be, or he got around it by this angle. */
+    private static final double LEFT_BEHIND = 2.5;
+    private static final float PASSED = 60.0F;
 
     private final DinosaurEntity dinosaur;
     private final double distance;
     private final double tooClose;
     private @Nullable DinosaurEntity young;
     private @Nullable Player intruder;
+    /** Where it stands in his way. It does not follow him from there, or both would drift towards him. */
+    private @Nullable Vec3 post;
     /** Whether it already goes for him. */
     private boolean fighting;
     private int nextLook;
@@ -108,6 +114,7 @@ public final class GuardYoungGoal extends Goal {
 
     @Override
     public void start() {
+        post = null;
         if (dinosaur.tickCount >= calmAt) {
             warnings = 0;
             nextWarning = 0;
@@ -150,11 +157,15 @@ public final class GuardYoungGoal extends Goal {
 
     private void placeItself(Vec3 enemy, Vec3 child) {
         Vec3 center = dinosaur.diving().center();
-        if (child.distanceTo(center) > BESIDE * dinosaur.getBbWidth()) {
-            Vec3 away = child.subtract(enemy).multiply(1.0, 0.0, 1.0).normalize();
-            dinosaur.diving().swimTowards(child.add(away.scale(BEHIND * dinosaur.getBbWidth())), dinosaur.diving().motion().speed());
+        double width = dinosaur.getBbWidth();
+        if (post == null || post.distanceTo(child) > (IN_FRONT + LEFT_BEHIND) * width || Mth.degreesDifferenceAbs(FreeSteering.yawOf(post.subtract(child)), FreeSteering.yawOf(enemy.subtract(child))) > PASSED) {
+            Vec3 way = enemy.subtract(child).multiply(1.0, 0.0, 1.0);
+            post = child.add(way.normalize().scale(Math.min(IN_FRONT * width, way.length() / 2.0)));
+        }
+        if (post.distanceTo(center) > CLOSE_ENOUGH * width) {
+            dinosaur.diving().swimTowards(post, dinosaur.diving().motion().speed());
         } else {
-            dinosaur.diving().swim(new Course(FreeSteering.yawOf(enemy.subtract(center)), 0.0F, 0.0F, true), 0.0);
+            dinosaur.diving().swim(new Course(FreeSteering.yawOf(enemy.subtract(center)), 0.0F, 0.0F, true), post.y - center.y);
         }
     }
 }

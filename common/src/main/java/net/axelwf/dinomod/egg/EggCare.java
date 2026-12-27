@@ -37,6 +37,12 @@ public record EggCare(float warmth, float moisture, float health, float age, flo
     private static final float DRYING = 0.5F;
     private static final float DRYING_PER_DEGREE = 0.1F;
     private static final float RAIN = 5.0F;
+    /** The same for eggs of fish: how fast algae grow on one that takes as long as the slowest, how fast it dries out on land, and how fast that is over in the water. */
+    private static final float ALGAE = 1.8F;
+    private static final float DRYING_OUT = 6.0F;
+    private static final float SOAKING = 15.0F;
+    /** What a brush takes off, all that may be on it. */
+    private static final float BRUSH = 30.0F;
     /** Less than the range of any species, so that there is time to water one without making it too wet. */
     private static final float WATER_BOTTLE = 25.0F;
     /** Moisture outside of what it likes that hurts as much as one degree. */
@@ -47,9 +53,9 @@ public record EggCare(float warmth, float moisture, float health, float age, flo
     /** How likely the coldest eggs are males. The warmest are females as rarely. */
     private static final float FEWEST_MALES = 0.1F;
 
-    /** Fresh from its mother: warm, and as moist as it may be. */
+    /** Fresh from its mother: warm, and as moist as it may be, or without any algae. */
     public static EggCare fresh(EggTraits traits) {
-        return new EggCare((EggTraits.COLDEST + EggTraits.HOTTEST) / 2.0F, traits.wettest(), MAX_HEALTH, 0.0F, 0.0F, 0.0F);
+        return new EggCare((EggTraits.COLDEST + EggTraits.HOTTEST) / 2.0F, traits.isAquatic() ? traits.driest() : traits.wettest(), MAX_HEALTH, 0.0F, 0.0F, 0.0F);
     }
 
     /**
@@ -59,11 +65,19 @@ public record EggCare(float warmth, float moisture, float health, float age, flo
      */
     EggCare after(float minutes, Surroundings around, EggTraits traits, float speed) {
         float newWarmth = Mth.approach(warmth, around.warmth(), FOLLOWING * minutes);
-        float newMoisture = Mth.clamp(moisture + (around.raining() ? RAIN : -drying(around, traits)) * minutes, 0.0F, 100.0F);
+        float newMoisture = Mth.clamp(moisture + change(around, traits) * minutes, 0.0F, 100.0F);
         float harm = Math.abs(chill(newWarmth)) + Math.abs(thirst(newMoisture, traits)) / MOISTURE_PER_HARM;
         float aged = minutes * speed;
         return new EggCare(newWarmth, newMoisture, Mth.clamp(health + (harm == 0.0F ? HEALING : -harm) * minutes, 0.0F, MAX_HEALTH),
             age + aged, harm == 0.0F ? good + aged : good, heat + newWarmth * aged);
+    }
+
+    /** Percent per minute. */
+    private float change(Surroundings around, EggTraits traits) {
+        if (!traits.isAquatic()) {
+            return around.wet() ? RAIN : -drying(around, traits);
+        }
+        return !around.wet() ? -DRYING_OUT : moisture < traits.driest() ? SOAKING : ALGAE * traits.thirst();
     }
 
     /** Percent per minute without rain. */
@@ -73,6 +87,21 @@ public record EggCare(float warmth, float moisture, float health, float age, flo
 
     EggCare watered() {
         return new EggCare(warmth, Math.min(moisture + WATER_BOTTLE, 100.0F), health, age, good, heat);
+    }
+
+    /** Without algae. */
+    EggCare brushed(EggTraits traits) {
+        return new EggCare(warmth, Math.min(moisture, Math.max(moisture - BRUSH, traits.driest())), health, age, good, heat);
+    }
+
+    /** From 0 to 100 percent of what may be on it, and more if nobody cares. */
+    float algae(EggTraits traits) {
+        return Math.max(moisture - traits.driest(), 0.0F) / (traits.wettest() - traits.driest()) * 100.0F;
+    }
+
+    /** In how many minutes there are too many algae on it. */
+    float minutesToBrush(EggTraits traits) {
+        return Math.max(traits.wettest() - moisture, 0.0F) / (ALGAE * traits.thirst());
     }
 
     /** In how many minutes a whole bottle does not make it too wet anymore. 0 if that is now. */
@@ -143,7 +172,8 @@ public record EggCare(float warmth, float moisture, float health, float age, flo
      *
      * @param warmth where the egg ends up if it stays there, in °C
      * @param fire how much of that comes from fires
+     * @param wet whether it rains on it, or for the egg of a fish whether it lies in water
      */
-    record Surroundings(float warmth, float fire, boolean raining) {
+    record Surroundings(float warmth, float fire, boolean wet) {
     }
 }

@@ -12,12 +12,26 @@ import net.minecraft.util.StringRepresentable;
  * @param hatchMinutes how long they take
  * @param driest the least moisture they like, in percent
  * @param scale how big they are drawn, compared to the model of that size. For species whose babies are smaller than that
+ * @param medium where they have to lie
  */
-public record EggTraits(Size size, int hatchMinutes, float driest, float scale) implements Offspring {
+public record EggTraits(Size size, int hatchMinutes, float driest, float scale, Medium medium) implements Offspring {
     /** For species that have none. Only commands can make one. */
     static final EggTraits UNKNOWN = new EggTraits(Size.LARGE, 60, 40.0F);
     public EggTraits(Size size, int hatchMinutes, float driest) {
         this(size, hatchMinutes, driest, 1.0F);
+    }
+
+    public EggTraits(Size size, int hatchMinutes, float driest, float scale) {
+        this(size, hatchMinutes, driest, scale, Medium.AIR);
+    }
+
+    /** Those of a fish. They never get too wet. Instead algae grow on them, which is the same number and the same sign: clean ones are at the lower end of what they like. */
+    public EggTraits underWater() {
+        return new EggTraits(size, hatchMinutes, driest, scale, Medium.WATER);
+    }
+
+    public boolean isAquatic() {
+        return medium == Medium.WATER;
     }
 
     /** What every species likes, in °C. Night takes more than that, so no campfire is right all day. */
@@ -79,5 +93,10 @@ public record EggTraits(Size size, int hatchMinutes, float driest, float scale) 
         public String getSerializedName() {
             return name().toLowerCase(Locale.ROOT);
         }
+    }
+
+    public enum Medium {
+        AIR,
+        WATER
     }
 }

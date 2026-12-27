@@ -123,6 +123,10 @@ public final class ShoalGoal extends Goal {
         DinosaurEntity leader = shoal.leader();
         Vec3 forward = leader.forward();
         Vec3 wanted = placeBeside(leader, shoal.spread());
+        if (leader.diving().isLeaping()) {
+            // Or it would follow out of the water.
+            wanted = new Vec3(wanted.x, dinosaur.diving().center().y, wanted.z);
+        }
         if (isWithParent(leader) && leader.diving().speed() < STANDING) {
             dinosaur.diving().swimTowards(wanted, dinosaur.diving().motion().speed());
             return;
@@ -150,7 +154,7 @@ public final class ShoalGoal extends Goal {
     private Vec3 beside(DinosaurEntity leader) {
         Vec3 forward = leader.forward();
         double side = Math.signum(offset.x) * (leader.getBbWidth() + dinosaur.getBbWidth() + SIDE);
-        return new Vec3(-forward.z * side, 0.0, forward.x * side).add(forward.scale(offset.z * leader.getBbWidth()));
+        return new Vec3(-forward.z * side, 0.0, forward.x * side).add(forward.scale(-Math.abs(offset.z) * leader.getBbWidth()));
     }
 
     private boolean isWater(Vec3 there) {

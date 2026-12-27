@@ -21,6 +21,11 @@
         },
         {
           "type": "minecraft:item",
+          "name": "dinomod:fossil_dunkleosteus",
+          "weight": 85
+        },
+        {
+          "type": "minecraft:item",
           "name": "dinomod:fossil_leptolepis",
           "weight": 85
         },
@@ -67,7 +72,7 @@
         {
           "type": "minecraft:loot_table",
           "value": "dinomod:archaeology/fossil",
-          "weight": 180
+          "weight": 195
         }
       ]
     }

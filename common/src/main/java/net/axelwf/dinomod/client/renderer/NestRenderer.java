@@ -3,16 +3,16 @@ package net.axelwf.dinomod.client.renderer;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
 import net.axelwf.dinomod.client.model.BedrockGeometry;
 import net.axelwf.dinomod.egg.DinosaurEgg;
-import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.entity.DinosaurSpecies;
 import net.axelwf.dinomod.nest.NestBlock;
 import net.axelwf.dinomod.nest.NestBlockEntity;
+import net.axelwf.dinomod.registry.ModBlocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -30,13 +30,14 @@ public final class NestRenderer implements BlockEntityRenderer<NestBlockEntity> 
     /** More than half of the biggest one with everything around it, in blocks. */
     private static final double REACH = 5.0;
 
-    private final Map<EggTraits.Size, Model> models = new EnumMap<>(EggTraits.Size.class);
+    /** By the name of the block. */
+    private final Map<String, Model> models = new HashMap<>();
 
     /** The game makes a new one whenever resources reload. */
     public NestRenderer(BlockEntityRendererProvider.Context context) {
         ResourceManager resources = Minecraft.getInstance().getResourceManager();
-        for (EggTraits.Size size : EggTraits.Size.values()) {
-            models.put(size, Model.load(resources, "nest_" + size.getSerializedName()));
+        for (NestBlock nest : ModBlocks.nests()) {
+            models.put(nest.name(), Model.load(resources, nest.name()));
         }
     }
 
@@ -45,7 +46,7 @@ public final class NestRenderer implements BlockEntityRenderer<NestBlockEntity> 
         if (!(block.getBlockState().getBlock() instanceof NestBlock nest)) {
             return;
         }
-        Model model = models.get(nest.size());
+        Model model = models.get(nest.name());
         DinosaurSpecies species = block.species() == null ? null : DinosaurSpecies.of(block.species());
         pose.pushPose();
         pose.translate(0.5F, 0.0F, 0.5F);

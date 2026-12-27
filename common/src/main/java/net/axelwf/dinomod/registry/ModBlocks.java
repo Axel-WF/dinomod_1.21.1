@@ -3,8 +3,10 @@ package net.axelwf.dinomod.registry;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.block.GeyserBlock;
 import net.axelwf.dinomod.block.TarBlock;
@@ -14,6 +16,8 @@ import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.herd.HerdStationBlock;
 import net.axelwf.dinomod.nest.NestBlock;
 import net.axelwf.dinomod.nest.NestBlockEntity;
+import net.axelwf.dinomod.nest.NestLook;
+import net.axelwf.dinomod.nest.NestScenery;
 import net.axelwf.dinomod.remains.RemainsBlock;
 import net.axelwf.dinomod.remains.RemainsBlockEntity;
 import net.axelwf.dinomod.work.WorkAntennaBlock;
@@ -56,7 +60,7 @@ public final class ModBlocks {
 
     static {
         for (EggTraits.Size size : EggTraits.Size.values()) {
-            NESTS.put(size, BLOCKS.register("nest_" + size.getSerializedName(), () -> new NestBlock(size, BlockBehaviour.Properties.of()
+            NESTS.put(size, BLOCKS.register("nest_" + size.getSerializedName(), () -> new NestBlock(size, NestLook.TWIGS, BlockBehaviour.Properties.of()
                 .mapColor(MapColor.WOOD).strength(6.0F).sound(SoundType.MUDDY_MANGROVE_ROOTS).noOcclusion().forceSolidOn().pushReaction(PushReaction.BLOCK))));
         }
     }
@@ -117,7 +121,7 @@ public final class ModBlocks {
         () -> BlockEntityType.Builder.of(EggBlockEntity::new, EGG.get()).build(null));
 
     public static final RegistrySupplier<BlockEntityType<NestBlockEntity>> NEST_ENTITY = ENTITIES.register("nest",
-        () -> BlockEntityType.Builder.of(NestBlockEntity::new, NESTS.values().stream().map(Supplier::get).toArray(Block[]::new)).build(null));
+        () -> BlockEntityType.Builder.of(NestBlockEntity::new, nests().toArray(Block[]::new)).build(null));
 
     public static final RegistrySupplier<BlockEntityType<WorkAntennaBlockEntity>> WORK_ANTENNA_ENTITY = ENTITIES.register("work_antenna",
         () -> BlockEntityType.Builder.of(WorkAntennaBlockEntity::new, WORK_ANTENNA.get()).build(null));
@@ -137,7 +141,27 @@ public final class ModBlocks {
     public static final RegistrySupplier<BlockEntityType<SkeletonStandBlockEntity>> SKELETON_STAND_ENTITY = ENTITIES.register("skeleton_stand",
         () -> BlockEntityType.Builder.of(SkeletonStandBlockEntity::new, SKELETON_STAND.get()).build(null));
 
+    /** Nests in the sea, by what they are built of. */
+    public static final Map<NestLook, RegistrySupplier<NestBlock>> SEA_NESTS = new EnumMap<>(NestLook.class);
+
+    static {
+        for (NestLook look : List.of(NestLook.SEA, NestLook.REEF)) {
+            SEA_NESTS.put(look, BLOCKS.register("nest_" + look.getSerializedName(), () -> new NestBlock(EggTraits.Size.MEDIUM, look, BlockBehaviour.Properties.of()
+                .mapColor(MapColor.STONE).strength(6.0F).sound(SoundType.GRAVEL).noOcclusion().forceSolidOn().pushReaction(PushReaction.BLOCK))));
+        }
+    }
+
     private ModBlocks() {
+    }
+
+    /** All of them. */
+    public static List<NestBlock> nests() {
+        return Stream.concat(NESTS.values().stream(), SEA_NESTS.values().stream()).map(Supplier::get).toList();
+    }
+
+    /** The one for such eggs. */
+    public static NestBlock nest(EggTraits eggs, NestScenery scenery) {
+        return (eggs.isAquatic() ? SEA_NESTS.get(scenery.underWater()) : NESTS.get(eggs.size())).get();
     }
 
     private static BlockBehaviour.Properties steel(SoundType sound) {

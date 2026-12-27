@@ -99,6 +99,7 @@ Built, in the package `zoo`. How players use it is in the [README](../README.md#
 
 - **One slot** for [remains](PROGRESSION.md#remains-and-cloning) of any species, or a [fossil](#fossils). It keeps the item as it is, so whoever wants to clone the dinosaur later can take it out again.
 - **The stand is one block and very low:** a plate 2 pixels high with a small brass sign. Whoever wants a pedestal builds one below.
+- **A rod carries whoever swims,** because its fins hang lower than its belly. It ends in the middle of the body, also behind the plate.
 - **On the plate or behind it.** Below a giant nobody finds the sign, so whoever is longer or wider than 2 blocks stands behind the plate when it is put in: on the ground, centered, with its nearest point half a block behind the plate. The player can change that. What hangs is always centered.
 - **Always in its real size.**
 
@@ -156,7 +157,7 @@ From its wiki, [fossils](https://wiki.cobblemon.com/index.php/Fossil) and [dig s
 | Swamps, jungles, rivers | Ribs in a washed out bank | Gravel | Spinosaurus, Deinosuchus, Parasaurolophus, Quetzalcoatlus, Geiseltaliellus, Diplocaulus, Beelzebufo, Arthropleura, Meganeura, Cephalaspis, Eurypterus |
 | Snow lands | A mammoth in the ice, one tusk broken | Gravel | Mammoth, Smilodon, Megaloceros |
 | Mountains, stony shores | A spine or a wing over a crack in the rock | Gravel | Pteranodon, Argentavis, Ankylosaurus, Myotragus, Nuralagus |
-| Oceans | A giant jaw with teeth | Gravel, sand in warm seas | Megalodon, Ichthyosaurus, Elasmosaurus, Leptolepis, Walliserops, Dactylioceras, Passaloteuthis, Anomalocaris, Opabinia, Stethacanthus, Macropoma, Keichousaurus |
+| Oceans | A giant jaw with teeth | Gravel, sand in warm seas | Megalodon, Ichthyosaurus, Elasmosaurus, Dunkleosteus, Leptolepis, Walliserops, Dactylioceras, Passaloteuthis, Anomalocaris, Opabinia, Stethacanthus, Macropoma, Keichousaurus |
 | Caves | A small skull with amber and webs | Gravel | Chimerarachne, Pulmonoscorpius |
 | Bone desert | The giant skeletons that are there already | Sand | **All of them** |
 

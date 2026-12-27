@@ -84,6 +84,7 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 | 42 | Beelzebufo (in the mod) | Late Cretaceous | 23 cm | 2.6x | **0.6 blocks** | Toad of the swamps, bites back |
 | 51 | Argentavis (in the mod) | Miocene | 8 m wingspan | 1.9x | **15.2 blocks** wingspan | Majestic bird of prey, dives and carries its prey away, long gliding mount |
 | 54 | Archaeopteryx | Late Jurassic | 70 cm wingspan, 50 cm long | 4x | **2.8 blocks** wingspan, 2 long | Small feathered climber, glides from tree to tree |
+| 55 | Dunkleosteus (in the mod) | Late Devonian | 4.1 m | 2.1x | **8.5 blocks** | Armored fish with a bite like a trap. Both parents guard a nest on the bottom of the sea, and his egg hatches under water |
 
 ## Bugs
 

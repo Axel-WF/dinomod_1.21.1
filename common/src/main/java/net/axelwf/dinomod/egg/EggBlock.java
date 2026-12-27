@@ -11,6 +11,8 @@ import net.axelwf.dinomod.registry.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -32,12 +34,18 @@ import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
@@ -46,8 +54,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /** An egg on the ground. Everything about it is in its {@link EggBlockEntity}, and it always comes back as an item. */
-public final class EggBlock extends BaseEntityBlock {
+public final class EggBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
     public static final EnumProperty<EggTraits.Size> SIZE = EnumProperty.create("size", EggTraits.Size.class);
+    /** Only for the eggs of fish. */
+    public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     private static final MapCodec<EggBlock> CODEC = simpleCodec(EggBlock::new);
     private static final int PICK_UP_COOLDOWN = 10;
     private static final Map<EggTraits.Size, VoxelShape> SHAPES = new EnumMap<>(EggTraits.Size.class);
@@ -61,17 +71,18 @@ public final class EggBlock extends BaseEntityBlock {
 
     public EggBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(SIZE, EggTraits.Size.MEDIUM));
+        registerDefaultState(stateDefinition.any().setValue(SIZE, EggTraits.Size.MEDIUM).setValue(WATERLOGGED, false));
     }
 
+    /** Where it belongs. That of a fish may also lie on land, but not for long. */
     public static BlockState stateOf(DinosaurEgg egg) {
-        return ModBlocks.EGG.get().defaultBlockState().setValue(SIZE, egg.traits().size());
+        return ModBlocks.EGG.get().defaultBlockState().setValue(SIZE, egg.traits().size()).setValue(WATERLOGGED, egg.traits().isAquatic());
     }
 
     /** Whether a dinosaur can lay one there. */
     public static boolean fits(Level level, BlockPos pos, BlockState egg) {
         BlockState before = level.getBlockState(pos);
-        return !level.isOutsideBuildHeight(pos) && before.canBeReplaced() && before.getFluidState().isEmpty() && egg.canSurvive(level, pos)
+        return !level.isOutsideBuildHeight(pos) && before.canBeReplaced() && (egg.getValue(WATERLOGGED) ? before.getFluidState().isSourceOfType(Fluids.WATER) : before.getFluidState().isEmpty()) && egg.canSurvive(level, pos)
             && level.isUnobstructed(egg, pos, CollisionContext.empty());
     }
 
@@ -90,7 +101,18 @@ public final class EggBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(SIZE);
+        builder.add(SIZE, WATERLOGGED);
+    }
+
+    @Override
+    protected FluidState getFluidState(BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+    }
+
+    /** A bucket only pours water over those that want it. */
+    @Override
+    public boolean canPlaceLiquid(@Nullable Player player, BlockGetter level, BlockPos pos, BlockState state, Fluid fluid) {
+        return level.getBlockEntity(pos) instanceof EggBlockEntity egg && egg.isAquatic() && SimpleWaterloggedBlock.super.canPlaceLiquid(player, level, pos, state, fluid);
     }
 
     @Override
@@ -111,7 +133,10 @@ public final class EggBlock extends BaseEntityBlock {
 
     @Override
     protected BlockState updateShape(BlockState state, Direction side, BlockState neighbor, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
-        return state.canSurvive(level, pos) ? state : Blocks.AIR.defaultBlockState();
+        if (state.getValue(WATERLOGGED)) {
+            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        }
+        return state.canSurvive(level, pos) ? state : state.getFluidState().createLegacyBlock();
     }
 
     @Override
@@ -142,7 +167,15 @@ public final class EggBlock extends BaseEntityBlock {
                 player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(Items.GLASS_BOTTLE)));
                 level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
             }
-        } else if (stack.is(ModTags.STRAW) && !egg.hasStraw()) {
+        } else if (stack.is(Items.BRUSH) && egg.isAquatic()) {
+            if (!level.isClientSide) {
+                egg.brush();
+                stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+                level.playSound(null, pos, SoundEvents.BRUSH_GENERIC, SoundSource.BLOCKS, 1.0F, 1.0F);
+            } else {
+                scatterAlgae(level, pos);
+            }
+        } else if (stack.is(ModTags.STRAW) && !egg.hasStraw() && !egg.isAquatic()) {
             if (!level.isClientSide) {
                 egg.cover();
                 stack.consume(1, player);
@@ -156,6 +189,12 @@ public final class EggBlock extends BaseEntityBlock {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    private static void scatterAlgae(Level level, BlockPos pos) {
+        for (int i = 0; i < 12; i++) {
+            level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MOSS_BLOCK.defaultBlockState()), pos.getX() + level.random.nextDouble(), pos.getY() + 0.9 * level.random.nextDouble(), pos.getZ() + level.random.nextDouble(), 0.0, 0.0, 0.0);
+        }
     }
 
     /** Feels it, or picks it up while sneaking. */

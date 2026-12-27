@@ -91,7 +91,7 @@ One look every 2 seconds per player, instead of vanilla's look into every chunk 
 |---|---|---|---|---|
 | `SMALL` | `small`, `sea` | 450 | 72 blocks | Leptolepis, Passaloteuthis, Dactylioceras, Stethacanthus, Anomalocaris, Keichousaurus |
 | `FLOOR` | `small`, `sea_floor` | 30 | 72 | Walliserops, Opabinia, Macropoma, Eurypterus |
-| `MEDIUM` | `medium`, `sea` | 14 | 192 | Ichthyosaurus |
+| `MEDIUM` | `medium`, `sea` | 14 | 192 | Ichthyosaurus, Dunkleosteus |
 | `LARGE` | `large`, `sea` | 3 | 192 | Megalodon, Elasmosaurus |
 
 - **The room is for a player with nothing but sea around him.** At a coast there are as many fewer as there is less sea (`Census.seaAround`), so they are never all in one bay. Beaches count as sea where there is water.
@@ -134,7 +134,7 @@ The room for the next ones is there. What they should get:
 | Species | `realm` | Weight | Group | `young` | `depth` | Biomes |
 |---|---|---|---|---|---|---|
 | Ichthyosaurus, in the mod | `medium` | 8 | 4 to 8 | with 3 of 4 groups, 1 to 2 | 1.5 to 6 | all but the frozen oceans |
-| Dunkleosteus | `medium` | 5 | 1 to 2 | none, it nests | 4 to 20 | all oceans but the shallow sea |
+| Dunkleosteus, in the mod | `medium` | 5 | 1 to 2 | none, it nests | 4 to 20 | all oceans but the shallow sea |
 | Archelon | `medium` | 5 | 1 to 2 | none, it nests | 1 to 10 | warm and lukewarm oceans, `dinomod:shallow_sea`, `#minecraft:is_beach` |
 | Elasmosaurus, in the mod | `large` | 3 | 1 to 2 | always 1 | 3 to 18 | all but the frozen oceans |
 | Mosasaurus | `large` | 2 | 1 | see below | 5 to 40 | `#minecraft:is_deep_ocean` |
@@ -149,7 +149,7 @@ Together the weights of the medium ones are 18 of 20, so somebody nearly always 
   2. **A place.** Either the biomes `dinomod:shallow_sea` and `#minecraft:is_beach` are enough, or `Place` gets a `COAST`: `sea` with at most 10 blocks of water and land within 24 blocks, which `hasWater` in `SpawnPlaces` already looks for the other way round.
   3. **Room.** They should be `medium` there, or one of them would take the place of a grown one. Two files of one species with different sizes are fine, but `Census.home` takes the first of its rules in the sea, so it has to ask how far it is grown as well.
 - `LostGoal` lets those of the sea drift instead of standing, and `SwimForFoodGoal` brings them to whoever holds their food. Whose grown ones do not mind says `trusting()` on its `Mammal`.
-- **Nests:** the Dunkleosteus lays on the sea floor. `NestSpot.SEABED` finds places there and digs sites use it, but `NestBlock.fits` wants no water, its parts cannot hold any, and the parents are put on land (`WildNest.settle`, `Place.LAND`), which has to be `SEA` for a swimmer. The Archelon lays on beaches: `OPEN` with the beaches as biomes. Its parents have to appear in the sea next to it, and only come ashore for the eggs. Neither needs anything from the spawner.
+- **Nests:** the Dunkleosteus lays on the sea floor, see [In the sea](#in-the-sea). The Archelon lays on beaches: `OPEN` with the beaches as biomes. Its parents have to appear in the sea next to it, and only come ashore for the eggs. It needs nothing from the spawner.
 
 ### What they cost
 
@@ -241,6 +241,7 @@ One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs
 | Quetzalcoatlus | Plains, savannas, swamps, beaches, rivers, only in open land | 1 to 2 | 2 |
 | Spinosaurus | Swamps, mangroves, jungles, rivers | 1 | 3 |
 | Elasmosaurus | All oceans but the frozen ones, shallow sea | 1 to 2, always with a calf | 3 |
+| Dunkleosteus | All oceans but the frozen ones | 1 to 2 | 5 |
 | Ichthyosaurus | All oceans but the frozen ones, shallow sea | 4 to 8, and 1 or 2 young ones with 3 of 4 groups | 8 |
 | Megalodon | Deep oceans, shallow sea | 1 | 3 |
 | Deinosuchus | Swamps, mangroves, rivers, in the water | 1 | 2 |
@@ -280,11 +281,17 @@ On mushroom islands there are only small ones. In deserts the only big ones are 
 
 - `NestBlock` for each size, crafted from hay bales with sticks or logs. Those that players place have no family. `/dinomod nest <place> <species> <eggs>` builds one with eggs of that species.
 - **The block in the middle holds everything and draws everything** (`NestBlockEntity`, `NestRenderer`). Invisible parts around it have the shape of the bowl: 9 for a small one, 21 and 45 for the others. When one of them goes, all go.
-- It needs level, dry ground under all of its parts (`fits`). `build` puts it down without asking.
+- It needs level ground under all of its parts (`fits`), and no water there, or for one in the sea nothing but water. `build` puts it down without asking.
 - **Sneak and right-click with both hands empty** takes the egg you look at. Into a large one you have to climb for that, it is too wide to reach the eggs from outside.
 - **Right-click with an egg** puts it into the closest free spot, if it has the size of the nest. Eggs keep their care in there and do not get older.
 - The first egg or `setSpecies` decides whose nest it is. Only then old eggshells lie around it, and bones at those of meat eaters.
 - Breaking one takes 9 seconds by hand and 1.5 with an iron axe. It drops sticks, and the eggs in it are lost.
+
+### In the sea
+
+- Two more blocks of the medium size, `nest_sea` with rocks and kelp and `nest_reef` with corals (`NestLook`). They are always full of water, and take only eggs that belong there. `NestScenery.underWater` says which one a biome gets: corals in the warm and the lukewarm ocean and the shallow sea, rocks everywhere else.
+- `NestPiece` builds rocks, kelp and seagrass or lumps of coral around it, and sea pickles, because it is dark down there.
+- The parents appear in the water above it (`WildNest.hover`). The guard circles 4 blocks above the ground (`CircleNestGoal`), the other one stays within the same 32 blocks as on land (`Nesting.mayGoTo`).
 
 ### In the world
 
@@ -302,6 +309,7 @@ Built. Each species has a file in `data/dinomod/worldgen/structure` (`NestStruct
 | `waterside` | On the bank of a river or a swamp, at most 3 blocks above the water, with sugar cane and driftwood | Spinosaurus, Deinosuchus, Diplocaulus, Beelzebufo |
 | `high` | The highest place around, at least 40 blocks above the sea, with big branches | Argentavis |
 | `cliff` | At an edge of at least 10 blocks | Pteranodon |
+| `seabed` | On the bottom of the sea, at least 6 blocks deep, see [below](#in-the-sea) | Dunkleosteus |
 | `cave` | On a dry floor in the dark, with webs | Chimerarachne, seldom the Pulmonoscorpius |
 
 | Biomes | Nests |
@@ -324,7 +332,8 @@ Built. Each species has a file in `data/dinomod/worldgen/structure` (`NestStruct
 | Hot springs | Ankylosaurus, Stegosaurus |
 | Tar pits, badlands, bone desert | Allosaurus. Utahraptor in the tar pits, Ankylosaurus and Pulmonoscorpius in the badlands, Priosphenodon in the badlands and the bone desert |
 | Desert | Pulmonoscorpius, Priosphenodon |
-| Snow lands, mushroom fields, oceans | None. The snow is kept for mammals, and later the Yutyrannus |
+| All oceans but the frozen ones, shallow sea | Dunkleosteus |
+| Snow lands, mushroom fields, frozen oceans | None. The snow is kept for mammals, and later the Yutyrannus |
 
 - **How a spot is found** (`NestSpot`, `NestLand`): it searches up to 72 blocks around the point of the grid, before that land exists. Never ask vanilla for the height of a place in a loop: `getBaseHeight` copies the whole formula of the terrain each time, which takes 0.1 seconds in our land. `NestLand` asks the formula itself. Only the last question goes to vanilla: the exact height, and whether there is water, because some land below the sea is dry.
 - **What is around it** (`NestPiece`) is built chunk by chunk, so every random number has to come from the place of the nest. The colors of the ground come from the ground that is there.

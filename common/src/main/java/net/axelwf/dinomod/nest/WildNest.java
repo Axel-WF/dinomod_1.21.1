@@ -51,6 +51,9 @@ public final class WildNest {
     private static final int TRIES = 24;
     /** How often it tries to find room for one of them. */
     private static final int ATTEMPTS = 20;
+    /** How high above the bottom of the sea fish appear there, in blocks. */
+    private static final double LOWEST = 1.0;
+    private static final double HIGHER = 5.0;
     private static final double YOUNG_SPREAD = 20.0;
     private static final double PARENT_SPREAD = 8.0;
     private static final float YOUNG_CHANCE = 0.35F;
@@ -292,7 +295,11 @@ public final class WildNest {
             double angle = level.random.nextDouble() * Math.TAU;
             double away = nearest + level.random.nextDouble() * (cave ? PARENT_SPREAD : spread);
             BlockPos column = place.offset((int) Math.round(Math.cos(angle) * away), 0, (int) Math.round(Math.sin(angle) * away));
-            if (i < TRIES && !cave) {
+            if (dinosaur.diving().isAquatic()) {
+                if (level.isLoaded(column) && hover(level, dinosaur, column)) {
+                    return true;
+                }
+            } else if (i < TRIES && !cave) {
                 if (SpawnPlaces.settle(level, dinosaur, SpawnRule.Place.LAND, column)) {
                     return true;
                 }
@@ -301,6 +308,19 @@ public final class WildNest {
             }
         }
         return false;
+    }
+
+    /** Puts a fish into the water above this place, not far from the bottom. */
+    private static boolean hover(ServerLevel level, DinosaurEntity dinosaur, BlockPos column) {
+        double bottom = level.getHeight(Heightmap.Types.OCEAN_FLOOR, column.getX(), column.getZ()) + LOWEST;
+        double highest = level.getHeight(Heightmap.Types.WORLD_SURFACE, column.getX(), column.getZ()) - dinosaur.getBbHeight();
+        if (highest < bottom || !level.isWaterAt(BlockPos.containing(column.getX(), bottom, column.getZ()))) {
+            return false;
+        }
+        dinosaur.moveTo(column.getX() + 0.5, Math.min(bottom + level.random.nextDouble() * HIGHER, highest), column.getZ() + 0.5, level.random.nextFloat() * 360.0F, 0.0F);
+        dinosaur.yBodyRot = dinosaur.getYRot();
+        dinosaur.setYHeadRot(dinosaur.getYRot());
+        return level.noCollision(dinosaur);
     }
 
     private static boolean stand(ServerLevel level, DinosaurEntity dinosaur, BlockPos column, boolean cave) {

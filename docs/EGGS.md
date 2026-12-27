@@ -19,6 +19,7 @@
 | Deinosuchus | large | 60 | 60 to 90 |
 | Triceratops, Ankylosaurus, Stegosaurus | medium | 60 | 40 to 70 |
 | Allosaurus, Argentavis | medium | 45 | 40 to 70 |
+| Dunkleosteus | medium | 45 | [under water](#under-water) |
 | Parasaurolophus | medium | 30 | 40 to 70 |
 | Utahraptor | small | 30 | 25 to 55 |
 | Pachycephalosaurus | small | 30 | 40 to 70 |
@@ -74,6 +75,16 @@ Plains with a campfire 2 blocks away: 30 by day, 22 at night, 27 at night with s
 - A water bottle gives 25%, a bit less than the range, so there is time to water the egg without making it too wet. Rain without a roof gives 5% per minute.
 
 So a large egg needs 3 bottles and straw on 3 evenings, a small one 3 bottles and straw on 1 or 2.
+
+## Under water
+
+The egg of a fish, so far only the Dunkleosteus, has to lie in water (`EggTraits.Medium`). Decided by the owner on 27.12.2026.
+
+- **Warmth** works as above, but with magma blocks: +15, +10 or +5 when one is 1, 2 or 3 blocks away. The water around it does not cool it, only ice and snow do. In most seas one magma block 2 blocks away is right by day, and night takes 8 degrees as everywhere.
+- **Algae** take the place of moisture. It is the same number with the same signs, only the other way round: it is clean at the lower end of the range, and algae let it rise by 2.4 per minute. After about 12 minutes there are too many. A brush takes all of them off and wears by 1, so that is 3 times until it hatches.
+- **On land** it dries out by 6 per minute, gets cracks and is dead after about 16 minutes. Back in the water that is over within 3.
+- The thermometer shows the algae in percent of what may be on it, and when to brush it. By hand it feels clean, a bit slimy, overgrown, or as if it is drying out.
+- Straw does not hold there, and rain and water bottles do nothing.
 
 ## Health and bonus
 

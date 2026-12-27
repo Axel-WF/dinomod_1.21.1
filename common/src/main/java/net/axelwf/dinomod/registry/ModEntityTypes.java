@@ -17,10 +17,11 @@ import net.axelwf.dinomod.entity.ChimerarachneEntity;
 import net.axelwf.dinomod.entity.CompsognathusEntity;
 import net.axelwf.dinomod.entity.DeinosuchusEntity;
 import net.axelwf.dinomod.entity.DinosaurEntity;
-import net.axelwf.dinomod.entity.DoedicurusEntity;
 import net.axelwf.dinomod.entity.DodoEntity;
-import net.axelwf.dinomod.entity.FallingTreeEntity;
+import net.axelwf.dinomod.entity.DoedicurusEntity;
+import net.axelwf.dinomod.entity.DunkleosteusEntity;
 import net.axelwf.dinomod.entity.ElasmosaurusEntity;
+import net.axelwf.dinomod.entity.FallingTreeEntity;
 import net.axelwf.dinomod.entity.IchthyosaurusEntity;
 import net.axelwf.dinomod.entity.MammothEntity;
 import net.axelwf.dinomod.entity.MegalocerosEntity;
@@ -110,6 +111,15 @@ public final class ModEntityTypes {
             .nameTagOffset(3.6F)
             .clientTrackingRange(10)
             .build("elasmosaurus"));
+
+    /** Its trunk without the fins, and higher than its back, like the box of the Megalodon. */
+    public static final RegistrySupplier<EntityType<DunkleosteusEntity>> DUNKLEOSTEUS = ENTITY_TYPES.register(
+        "dunkleosteus", () -> EntityType.Builder.of(DunkleosteusEntity::new, MobCategory.CREATURE)
+            .sized(3.1F, 4.5F)
+            .eyeHeight(2.44F)
+            .nameTagOffset(6.6F)
+            .clientTrackingRange(10)
+            .build("dunkleosteus"));
 
     /** Reaches the middle of each foot and up to its back. The frill is higher, and so is the name. */
     public static final RegistrySupplier<EntityType<TriceratopsEntity>> TRICERATOPS = ENTITY_TYPES.register(
@@ -318,7 +328,7 @@ public final class ModEntityTypes {
     }
 
     private static final List<RegistrySupplier<? extends EntityType<? extends DinosaurEntity>>> DINOSAURS = Stream.concat(
-        Stream.<RegistrySupplier<? extends EntityType<? extends DinosaurEntity>>>of(TYRANNOSAURUS, UTAHRAPTOR, PTERANODON, SPINOSAURUS, MEGALODON, TRICERATOPS, PARASAUROLOPHUS, ANKYLOSAURUS, STEGOSAURUS, ALLOSAURUS, ARGENTAVIS, CHIMERARACHNE, PULMONOSCORPIUS, COMPSOGNATHUS, SMILODON, MAMMOTH, MEGALOCEROS, DEINOSUCHUS, BRACHIOSAURUS, QUETZALCOATLUS, PACHYCEPHALOSAURUS, DOEDICURUS, DODO, ICHTHYOSAURUS, ELASMOSAURUS),
+        Stream.<RegistrySupplier<? extends EntityType<? extends DinosaurEntity>>>of(TYRANNOSAURUS, UTAHRAPTOR, PTERANODON, SPINOSAURUS, MEGALODON, TRICERATOPS, PARASAUROLOPHUS, ANKYLOSAURUS, STEGOSAURUS, ALLOSAURUS, ARGENTAVIS, CHIMERARACHNE, PULMONOSCORPIUS, COMPSOGNATHUS, SMILODON, MAMMOTH, MEGALOCEROS, DEINOSUCHUS, BRACHIOSAURUS, QUETZALCOATLUS, PACHYCEPHALOSAURUS, DOEDICURUS, DODO, ICHTHYOSAURUS, ELASMOSAURUS, DUNKLEOSTEUS),
         SIMPLE_ANIMALS.values().stream()).toList();
 
     public static List<RegistrySupplier<? extends EntityType<? extends DinosaurEntity>>> dinosaurs() {
@@ -355,6 +365,7 @@ public final class ModEntityTypes {
         EntityAttributeRegistry.register(DODO, DodoEntity::createAttributes);
         EntityAttributeRegistry.register(ICHTHYOSAURUS, IchthyosaurusEntity::createAttributes);
         EntityAttributeRegistry.register(ELASMOSAURUS, ElasmosaurusEntity::createAttributes);
+        EntityAttributeRegistry.register(DUNKLEOSTEUS, DunkleosteusEntity::createAttributes);
         SimpleAnimals.ALL.forEach(animal -> EntityAttributeRegistry.register(of(animal), animal::attributes));
     }
 }

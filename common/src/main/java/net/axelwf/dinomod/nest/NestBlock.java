@@ -36,6 +36,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -48,7 +50,8 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class NestBlock extends BaseEntityBlock {
     private static final MapCodec<NestBlock> CODEC = RecordCodecBuilder.mapCodec(nest -> nest.group(
-        StringRepresentable.fromEnum(EggTraits.Size::values).fieldOf("size").forGetter(NestBlock::size), propertiesCodec()).apply(nest, NestBlock::new));
+        StringRepresentable.fromEnum(EggTraits.Size::values).fieldOf("size").forGetter(NestBlock::size),
+        StringRepresentable.fromEnum(NestLook::values).optionalFieldOf("look", NestLook.TWIGS).forGetter(NestBlock::look), propertiesCodec()).apply(nest, NestBlock::new));
     /** Blocks from the middle of the biggest one to its edge. */
     private static final int REACH = 3;
     /** Which part this is, with the middle at {@link #REACH}. */
@@ -59,13 +62,15 @@ public final class NestBlock extends BaseEntityBlock {
     private static final int PICK_UP_COOLDOWN = 10;
 
     private final EggTraits.Size size;
+    private final NestLook look;
     /** By how far they are from the middle. */
     private final Map<BlockPos, VoxelShape> parts = new HashMap<>();
 
     /** @param size of the eggs that fit into it */
-    public NestBlock(EggTraits.Size size, Properties properties) {
+    public NestBlock(EggTraits.Size size, NestLook look, Properties properties) {
         super(properties);
         this.size = size;
+        this.look = look;
         registerDefaultState(stateDefinition.any().setValue(X, REACH).setValue(Z, REACH));
         for (BlockPos part : BlockPos.betweenClosed(-REACH, 0, -REACH, REACH, 0, REACH)) {
             VoxelShape shape = shape(part);
@@ -90,7 +95,7 @@ public final class NestBlock extends BaseEntityBlock {
 
     /** How high the model is this far from its middle, both in pixels. */
     private double height(double distance) {
-        double[][] rings = switch (size) {
+        double[][] rings = look.isUnderWater() ? new double[][] {{18.0, 4.7}, {22.0, 10.0}, {36.0, 15.0}, {38.5, 3.0}} : switch (size) {
             case SMALL -> new double[][] {{8.5, 3.5}, {12.5, 5.5}, {17.0, 8.0}, {19.0, 6.0}, {21.5, 2.5}};
             case MEDIUM -> new double[][] {{14.5, 4.5}, {20.5, 8.0}, {29.5, 12.5}, {33.0, 9.0}, {37.0, 3.5}};
             case LARGE -> new double[][] {{21.5, 6.5}, {30.5, 11.0}, {44.5, 16.0}, {50.0, 13.0}, {56.0, 5.5}};
@@ -125,6 +130,26 @@ public final class NestBlock extends BaseEntityBlock {
 
     public EggTraits.Size size() {
         return size;
+    }
+
+    public NestLook look() {
+        return look;
+    }
+
+    /** What its files are called. */
+    public String name() {
+        return "nest_" + (look.isUnderWater() ? look : size).getSerializedName();
+    }
+
+    /** Whether these eggs belong into it. */
+    boolean suits(DinosaurEgg egg) {
+        return egg.traits().isAquatic() == look.isUnderWater();
+    }
+
+    /** One in the sea is always full of water, like the plants there. */
+    @Override
+    protected FluidState getFluidState(BlockState state) {
+        return look.isUnderWater() ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     @Override
@@ -185,11 +210,11 @@ public final class NestBlock extends BaseEntityBlock {
         return super.playerWillDestroy(level, pos, state, player);
     }
 
-    /** Whether there is enough level and dry ground around this middle. */
+    /** Whether there is enough level ground around this middle, dry or for one in the sea under water. */
     public boolean fits(LevelReader level, BlockPos middle) {
         return parts.keySet().stream().map(middle::offset).allMatch(pos -> {
             BlockState state = level.getBlockState(pos);
-            return !level.isOutsideBuildHeight(pos) && state.canBeReplaced() && state.getFluidState().isEmpty() && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP);
+            return !level.isOutsideBuildHeight(pos) && state.canBeReplaced() && (look.isUnderWater() ? state.getFluidState().isSourceOfType(Fluids.WATER) : state.getFluidState().isEmpty()) && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP);
         });
     }
 
@@ -204,7 +229,7 @@ public final class NestBlock extends BaseEntityBlock {
             return defaultBlockState();
         }
         if (context.getPlayer() != null && !context.getLevel().isClientSide) {
-            context.getPlayer().displayClientMessage(Component.translatable("nest.dinomod.no_room"), true);
+            context.getPlayer().displayClientMessage(Component.translatable(look.isUnderWater() ? "nest.dinomod.no_room.sea" : "nest.dinomod.no_room"), true);
         }
         return null;
     }
@@ -247,7 +272,9 @@ public final class NestBlock extends BaseEntityBlock {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide) {
-            if (egg.traits().size() != size) {
+            if (!suits(egg)) {
+                player.displayClientMessage(Component.translatable(look.isUnderWater() ? "nest.dinomod.too_wet" : "nest.dinomod.too_dry", egg.name()), true);
+            } else if (egg.traits().size() != size) {
                 player.displayClientMessage(Component.translatable("nest.dinomod.wrong_size", egg.name()), true);
             } else if (nest.put(stack, hit.getLocation())) {
                 stack.consume(1, player);

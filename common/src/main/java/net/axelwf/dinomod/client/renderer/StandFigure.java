@@ -64,6 +64,10 @@ public final class StandFigure {
     /** How much higher a place has to be for each block it is further from the middle, or a wire holds it somewhere else. */
     private static final float WIRE_SPREAD = 0.6F;
     private static final RenderType WIRE = RenderType.entityCutoutNoCull(ResourceLocation.withDefaultNamespace("textures/misc/white.png"));
+    /** The rod that carries whoever swims, because its fins reach lower than its belly. In blocks, and only if there is at least this much room. */
+    private static final float ROD_WIDTH = 0.14F;
+    private static final float ROD_FROM = 0.15F;
+    private static final int ROD_COLOR = 0xFF3C4248;
     private static final int UNTINTED = -1;
     /** Room for a line on the sign, in pixels of its letters, and how small those may get before a line is cut. */
     private static final int LINE_WIDTH = 74;
@@ -81,6 +85,8 @@ public final class StandFigure {
     private final @Nullable RenderType texture;
     /** Null on the ground. */
     private final @Nullable FigureMesh wires;
+    /** Null for whoever has legs, or hangs. */
+    private final @Nullable FigureMesh rod;
     private final Quaternionf turned;
     /** Moves its middle to 0, before it is turned. */
     private final Vector3f middle;
@@ -178,6 +184,7 @@ public final class StandFigure {
         middle.y = hanging ? HANGING_TOP - now.max().y : behind ? -now.min().y : PLATE - now.min().y;
         Matrix4f moved = new Matrix4f().translation(middle).mul(model);
         wires = hanging ? wires(moved) : null;
+        rod = hanging || exhibit.species().dive() == null || !exhibit.species().dive().aquatic() ? null : rod(moved, behind ? 0.0F : PLATE);
         whole = new Matrix4f().translation(0.0F, 0.0F, distance).rotate(turned).mul(moved);
         box = bounds(new Matrix4f());
         mesh = bones == null ? null : new FigureMesh();
@@ -227,6 +234,32 @@ public final class StandFigure {
     /** Name, species and sex. */
     List<Line> sign() {
         return sign;
+    }
+
+    /** From the stand straight up to the belly. Null if that lies on it, or if nothing is above it. */
+    private @Nullable FigureMesh rod(Matrix4f moved, float bottom) {
+        Vector3f low = new Vector3f(Float.POSITIVE_INFINITY);
+        Vector3f high = new Vector3f(Float.NEGATIVE_INFINITY);
+        float[] belly = {Float.POSITIVE_INFINITY};
+        int[] corners = {0};
+        // Eight corners of one box after the other.
+        skeleton.corners(frames, moved, point -> {
+            low.min(point);
+            high.max(point);
+            if (++corners[0] % 8 == 0) {
+                if (low.x <= 0.0F && high.x >= 0.0F && low.z <= 0.0F && high.z >= 0.0F) {
+                    belly[0] = Math.min(belly[0], (low.y + high.y) / 2.0F);
+                }
+                low.set(Float.POSITIVE_INFINITY);
+                high.set(Float.NEGATIVE_INFINITY);
+            }
+        });
+        if (belly[0] == Float.POSITIVE_INFINITY || belly[0] - bottom < ROD_FROM) {
+            return null;
+        }
+        FigureMesh mesh = new FigureMesh();
+        mesh.addWire(new Vector3f(0.0F, bottom, distance), new Vector3f(0.0F, belly[0], distance), ROD_WIDTH);
+        return mesh;
     }
 
     /** Four of them, each to a high place close to its middle, in front or behind, left or right. */
@@ -310,6 +343,9 @@ public final class StandFigure {
         }
         if (wires != null) {
             wires.draw(pose.last(), buffers.getBuffer(WIRE), light, WIRE_COLOR);
+        }
+        if (rod != null) {
+            rod.draw(pose.last(), buffers.getBuffer(WIRE), light, ROD_COLOR);
         }
     }
 }

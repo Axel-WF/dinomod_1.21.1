@@ -52,6 +52,10 @@ public final class ModItems {
         "elasmosaurus_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.ELASMOSAURUS, 0x5E7288, 0x2E9A96,
             new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
+    public static final RegistrySupplier<Item> DUNKLEOSTEUS_SPAWN_EGG = ITEMS.register(
+        "dunkleosteus_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.DUNKLEOSTEUS, 0x4A5560, 0x9A5232,
+            new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
     public static final RegistrySupplier<Item> TRICERATOPS_SPAWN_EGG = ITEMS.register(
         "triceratops_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.TRICERATOPS, 0x7A5A40, 0xD0582A,
             new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
@@ -129,6 +133,7 @@ public final class ModItems {
 
     static {
         ModBlocks.NESTS.forEach((size, nest) -> ITEMS.register("nest_" + size.getSerializedName(), () -> new BlockItem(nest.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN))));
+        ModBlocks.SEA_NESTS.forEach((look, nest) -> ITEMS.register("nest_" + look.getSerializedName(), () -> new BlockItem(nest.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN))));
     }
 
     public static final RegistrySupplier<Item> WORK_ANTENNA = ITEMS.register(
@@ -216,6 +221,9 @@ public final class ModItems {
 
     public static final RegistrySupplier<Item> ELASMOSAURUS_SADDLE = ITEMS.register(
         "elasmosaurus_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.ELASMOSAURUS, new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> DUNKLEOSTEUS_SADDLE = ITEMS.register(
+        "dunkleosteus_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.DUNKLEOSTEUS, new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
 
     public static final RegistrySupplier<Item> TRICERATOPS_SADDLE = ITEMS.register(
         "triceratops_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.TRICERATOPS, new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
@@ -311,6 +319,9 @@ public final class ModItems {
 
     public static final RegistrySupplier<Item> ELASMOSAURUS_STOMACH_STONES = ITEMS.register(
         "elasmosaurus_stomach_stones", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> DUNKLEOSTEUS_BLADE = ITEMS.register(
+        "dunkleosteus_blade", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
     public static final RegistrySupplier<Item> PARASAUROLOPHUS_CREST = ITEMS.register(
         "parasaurolophus_crest", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
