@@ -2,8 +2,7 @@
   "species": "dinomod:eurypterus",
   "biomes": [
     "minecraft:river",
-    "#c:is_swamp",
-    "dinomod:shallow_sea"
+    "#c:is_swamp"
   ],
   "weight": 8,
   "group": {

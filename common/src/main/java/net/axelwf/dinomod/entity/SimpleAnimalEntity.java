@@ -75,6 +75,8 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
     /** From how many blocks away players see a tiny one, and one that glows. */
     private static final double TINY_SEEN = 40.0;
     private static final double GLOW_SEEN = 64.0;
+    /** The same for small ones in the water. In a shoal they are worth seeing from far away, but there are a lot of them. */
+    private static final int SWIMMER_SEEN = 48;
 
     /** Asked for long before the constructor of this class runs, so it must have no value here. */
     private @Nullable SimpleAnimal kind;
@@ -151,7 +153,7 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
         goalSelector.addGoal(5, new SwimAfterOwnerGoal(this));
         goalSelector.addGoal(8, new SipGoal(this, GRAZING_PAUSE));
         if (aquatic) {
-            goalSelector.addGoal(9, crawls() ? new CrawlGoal(this) : new ShoalGoal(this, habits().has(Habit.STAYS_DEEP)));
+            goalSelector.addGoal(9, crawls() ? new CrawlGoal(this) : new ShoalGoal(this, habits().has(Habit.STAYS_DEEP), habits().has(Habit.SKIPS)));
             return;
         }
         goalSelector.addGoal(1, new FloatGoal(this));
@@ -164,7 +166,7 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
             // On land it is safe nowhere but in the water, so that comes before running.
             goalSelector.addGoal(1, new ReturnToWaterGoal(this, haunt, run, INLAND));
             goalSelector.addGoal(8, new BaskGoal(this, BASKING_PAUSE, INLAND, haunt));
-            goalSelector.addGoal(9, new ShoalGoal(this, habits().has(Habit.STAYS_DEEP)));
+            goalSelector.addGoal(9, new ShoalGoal(this, habits().has(Habit.STAYS_DEEP), false));
         } else {
             goalSelector.addGoal(8, new RiverbedGoal(this));
             goalSelector.addGoal(9, new ReturnToWaterGoal(this, haunt, run, crawls() ? ASHORE : INLAND));
@@ -208,9 +210,17 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
         return habits().lantern();
     }
 
-    /** By its size alone nobody would see a tiny one from more than a few blocks away. */
+    @Override
+    public int seenFrom() {
+        return kind().isSmallSwimmer() ? SWIMMER_SEEN : super.seenFrom();
+    }
+
+    /** By their size alone nobody would see tiny ones and fish from more than a few blocks away. */
     @Override
     public boolean shouldRenderAtSqrDistance(double distance) {
+        if (kind().isSmallSwimmer()) {
+            return distance < Mth.square(SWIMMER_SEEN * Math.min(getViewScale(), 1.0));
+        }
         double seen = (lantern() != null && Flit.isNight(level()) ? GLOW_SEEN : TINY_SEEN) * getViewScale();
         return kind().species().isTiny() && distance < seen * seen || super.shouldRenderAtSqrDistance(distance);
     }

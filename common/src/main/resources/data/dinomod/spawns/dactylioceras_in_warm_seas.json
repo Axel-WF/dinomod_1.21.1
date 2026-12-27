@@ -1,0 +1,21 @@
+{
+  "species": "dinomod:dactylioceras",
+  "biomes": [
+    "minecraft:warm_ocean",
+    "minecraft:lukewarm_ocean",
+    "minecraft:deep_lukewarm_ocean",
+    "dinomod:shallow_sea"
+  ],
+  "weight": 5,
+  "group": {
+    "min": 7,
+    "max": 14,
+    "even": true
+  },
+  "realm": "small",
+  "place": "sea",
+  "depth": {
+    "min": 1.5,
+    "max": 8
+  }
+}

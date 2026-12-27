@@ -1,0 +1,19 @@
+{
+  "species": "dinomod:leptolepis",
+  "biomes": [
+    "#minecraft:is_ocean",
+    "#minecraft:is_beach"
+  ],
+  "weight": 4,
+  "group": {
+    "min": 15,
+    "max": 30,
+    "even": true
+  },
+  "realm": "small",
+  "place": "sea",
+  "depth": {
+    "min": 0.4,
+    "max": 2.5
+  }
+}

@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.UnaryOperator;
 import net.axelwf.dinomod.animation.AnimationSet;
 import net.axelwf.dinomod.animation.Pose;
 import net.axelwf.dinomod.animation.Skeleton;
@@ -14,6 +15,7 @@ import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
+import org.jetbrains.annotations.Nullable;
 
 public class DinosaurModel<T extends DinosaurEntity> extends HierarchicalModel<T> {
     private final ModelPart root;
@@ -23,6 +25,8 @@ public class DinosaurModel<T extends DinosaurEntity> extends HierarchicalModel<T
     /** In the skeleton's order. */
     private final List<ModelPart> bones;
     private float partialTick;
+    /** What changes the texture for the whole model, or null. */
+    private @Nullable UnaryOperator<VertexConsumer> skin;
 
     public DinosaurModel(ModelPart root, Skeleton skeleton, AnimationSet animations) {
         this.root = root;
@@ -71,8 +75,18 @@ public class DinosaurModel<T extends DinosaurEntity> extends HierarchicalModel<T
         for (int i = 0; i < bones.size(); i++) {
             bones.get(i).skipDraw = !names.contains(skeleton.bones().get(i).name());
         }
-        renderToBuffer(stack, buffer, light, overlay, color);
+        super.renderToBuffer(stack, buffer, light, overlay, color);
         bones.forEach(bone -> bone.skipDraw = false);
+    }
+
+    /** The next whole model gets this skin. */
+    public void dress(UnaryOperator<VertexConsumer> skin) {
+        this.skin = skin;
+    }
+
+    @Override
+    public void renderToBuffer(PoseStack stack, VertexConsumer buffer, int light, int overlay, int color) {
+        super.renderToBuffer(stack, skin == null ? buffer : skin.apply(buffer), light, overlay, color);
     }
 
     @Override

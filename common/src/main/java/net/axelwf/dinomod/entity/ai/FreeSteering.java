@@ -106,17 +106,19 @@ public final class FreeSteering {
 
     private Vec3 steer(float wantedYaw, float wantedPitch, float wantedSpeed, boolean brake) {
         FreeMotion motion = this.motion.get();
-        float turnSpeed = motion.turnSpeed() / TICKS_PER_SECOND * Math.min(1.0F, motion.speed() / Math.max(speed(), 1.0E-3F));
-        float wantedTurn = Mth.clamp(Mth.wrapDegrees(wantedYaw - dinosaur.getYRot()) * TURN_EASING, -turnSpeed, turnSpeed);
-        turn = Mth.approach(turn, wantedTurn, turnSpeed * TURN_ACCELERATION);
+        // Whoever only steers now and then makes up for the ticks in between.
+        int ticks = dinosaur.ticksOfGliding();
+        float turnSpeed = motion.turnSpeed() / TICKS_PER_SECOND * Math.min(1.0F, motion.speed() / Math.max(speed(), 1.0E-3F)) * ticks;
+        float wantedTurn = Mth.clamp(Mth.wrapDegrees(wantedYaw - dinosaur.getYRot()) * Math.min(TURN_EASING * ticks, 1.0F), -turnSpeed, turnSpeed);
+        turn = Mth.approach(turn, wantedTurn, turnSpeed * TURN_ACCELERATION * ticks);
         dinosaur.setYRot(dinosaur.getYRot() + turn);
         dinosaur.yBodyRot = dinosaur.getYRot();
-        pitch = Mth.approach(pitch, wantedPitch, motion.pitchSpeed() / TICKS_PER_SECOND);
+        pitch = Mth.approach(pitch, wantedPitch, motion.pitchSpeed() / TICKS_PER_SECOND * ticks);
 
         float climb = Math.max(-Mth.sin(pitch * Mth.DEG_TO_RAD), 0.0F);
         float wanted = wantedSpeed * (1.0F - CLIMB_COST * climb) / TICKS_PER_SECOND;
-        float gain = motion.acceleration() / TICKS_PER_SECOND / TICKS_PER_SECOND;
-        float loss = (brake ? motion.braking() : motion.drag() * (1.0F + CLIMB_DRAG * climb)) / TICKS_PER_SECOND / TICKS_PER_SECOND;
+        float gain = motion.acceleration() / TICKS_PER_SECOND / TICKS_PER_SECOND * ticks;
+        float loss = (brake ? motion.braking() : motion.drag() * (1.0F + CLIMB_DRAG * climb)) / TICKS_PER_SECOND / TICKS_PER_SECOND * ticks;
         speed = Mth.clamp(wanted, speed - loss, speed + gain);
         return Vec3.directionFromRotation(pitch, dinosaur.getYRot()).scale(speed);
     }

@@ -1,5 +1,6 @@
 package net.axelwf.dinomod.entity.ai;
 
+import java.util.ArrayList;
 import java.util.List;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
@@ -17,6 +18,7 @@ public final class Pack {
     private final boolean social;
     private @Nullable PackHunt hunt;
     private SparGoal.@Nullable Bout bout;
+    private @Nullable Shoal shoal;
     /** Where it walks with the others while they are calm, and until when. */
     private @Nullable Vec3 way;
     private int walkUntil;
@@ -35,8 +37,15 @@ public final class Pack {
 
     /** Mates within this many blocks that are awake. */
     public List<DinosaurEntity> mates(double distance) {
-        return ((DinosaurTracker) dinosaur.level()).dinomod$dinosaurs().stream()
-            .filter(other -> isMate(other) && other.isAlive() && !other.isKnockedOut() && other.closerThan(dinosaur, distance)).toList();
+        List<DinosaurEntity> mates = new ArrayList<>();
+        if (social) {
+            ((DinosaurTracker) dinosaur.level()).dinomod$grid().forEach(dinosaur.getBoundingBox().inflate(distance), other -> {
+                if (isMate(other) && other.isAlive() && !other.isKnockedOut() && other.closerThan(dinosaur, distance)) {
+                    mates.add(other);
+                }
+            });
+        }
+        return mates;
     }
 
     /** Whether one of its mates has just been hurt by this enemy, or is after it openly. */
@@ -70,6 +79,15 @@ public final class Pack {
 
     void setBout(SparGoal.@Nullable Bout bout) {
         this.bout = bout;
+    }
+
+    /** Those it swims with, or null. */
+    @Nullable Shoal shoal() {
+        return shoal;
+    }
+
+    void setShoal(@Nullable Shoal shoal) {
+        this.shoal = shoal;
     }
 
     /** The hunt for this target. Joins the one its mates have started, or starts one. */

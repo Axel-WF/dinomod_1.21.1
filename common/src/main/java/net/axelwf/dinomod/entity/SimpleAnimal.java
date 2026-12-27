@@ -39,7 +39,12 @@ public record SimpleAnimal(DinosaurSpecies species, Box box, Life life, HandTami
 
     /** From how far away players see it, in chunks. */
     public int trackingRange() {
-        return species.isTiny() ? 4 : box.width * box.scale < BIG ? 6 : 10;
+        return species.isTiny() || isSmallSwimmer() ? 4 : box.width * box.scale < BIG ? 6 : 10;
+    }
+
+    /** One of a shoal, or as small as that. */
+    public boolean isSmallSwimmer() {
+        return species.dive() != null && box.width * box.scale < BIG;
     }
 
     public AttributeSupplier.Builder attributes() {
@@ -95,7 +100,9 @@ public record SimpleAnimal(DinosaurSpecies species, Box box, Life life, HandTami
         /** It leaves a cloud of ink behind when it gets away. */
         INKS,
         /** It lives in the water, and lies in the sun at the shore. */
-        BASKS
+        BASKS,
+        /** Now and then it jumps out of the water. */
+        SKIPS
     }
 
     /**
@@ -369,6 +376,12 @@ public record SimpleAnimal(DinosaurSpecies species, Box box, Life life, HandTami
         /** Only with {@link #dives}, and with the animation {@code sunbathe}: it comes ashore to lie in the sun. */
         Builder basks() {
             habits.add(Habit.BASKS);
+            return this;
+        }
+
+        /** Only with {@link #dives}: now and then one of a shoal close to the surface jumps out of the water. */
+        Builder skips() {
+            habits.add(Habit.SKIPS);
             return this;
         }
 

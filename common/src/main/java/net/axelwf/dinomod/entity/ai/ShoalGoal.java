@@ -1,60 +1,78 @@
 package net.axelwf.dinomod.entity.ai;
 
-import java.util.Comparator;
 import java.util.EnumSet;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.FreeMotion;
+import net.axelwf.dinomod.spawning.SpawnPlaces;
+import net.axelwf.dinomod.spawning.SpawnRule;
+import net.axelwf.dinomod.spawning.SpawnRules;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Calm wild fish swim as one. The oldest of those nearby knows the way, and each of the others keeps its own place around it. Tame ones that were told
- * to wander go their own ways instead.
+ * Calm wild fish swim as one, see {@link Shoal}. The first one goes from place to place, at the depth its species likes, and each of the others keeps
+ * its own place around it. Tame ones that were told to wander go their own ways instead.
  */
 public final class ShoalGoal extends Goal {
     private static final SwimRoute ANYWHERE = new SwimRoute(6.0, 20.0, 0.6, 0.7, 0.0F);
+    /** In the sea they are always on their way, like in a current. */
+    private static final SwimRoute SEA = new SwimRoute(20.0, 40.0, 0.6, 0.4, 0.0F);
     /** For those that stay close to the ground. */
     private static final SwimRoute DEEP = new SwimRoute(4.0, 14.0, 0.6, 0.7, 0.0F).upTo(2.0);
-    private static final double SIGHT = 16.0;
     private static final int LOOK_INTERVAL = 20;
     private static final double ARRIVAL_DISTANCE = 1.5;
     /** Gives up getting somewhere after this. */
-    private static final int PATIENCE = 200;
+    private static final int PATIENCE = 400;
     /** Those close to the ground hang in the water now and then, for this many ticks. */
     private static final int SHORTEST_REST = 100;
     private static final int LONGER_REST = 200;
     /** Share of its normal speed when nothing hurries it. */
     private static final float CALM = 0.6F;
-    /** How far to the side and up its place in the shoal may be, in blocks. */
-    private static final double WIDTH = 2.0;
-    private static final double HEIGHT = 0.7;
+    private static final float TRAVELLING = 1.0F;
+    /** How flat a shoal is, as a share of its width. */
+    private static final double FLATNESS = 0.4;
     /** It heads for a point this far ahead of its place, so that it swims beside the others and not at them. */
     private static final double AHEAD = 2.0;
     /** Share of its normal speed it gains for every block it is behind, and the most it does. */
     private static final double CATCH_UP = 0.35;
-    private static final float MAX_PACE = 1.6F;
+    private static final float MAX_PACE = 2.4F;
+    /** There a boat or a diver is the only thing to look at, so many ways lead past him. Without that hardly any shoal would ever get close enough to be seen well: how often, from how far, and how far beside him, in blocks. */
+    private static final float CURIOSITY = 0.5F;
+    private static final double NOTICED = 64.0;
+    private static final double CLOSEST = 2.0;
+    private static final double CLOSE = 14.0;
+    /** One of those that do that jumps out of the water once in so many of its own ticks. */
+    private static final int SKIP_PAUSE = 300;
 
     private final DinosaurEntity dinosaur;
     private final SwimRoute route;
     private final boolean deep;
-    /** Its place in the shoal, seen from the first one. */
+    private final boolean skips;
+    /** Its place in the shoal, seen from the first one, where 1 is the edge. */
     private final Vec3 offset;
-    private @Nullable DinosaurEntity leader;
     private @Nullable Vec3 place;
+    private float pace = CALM;
     private int nextLook;
     private int until;
     private int restUntil;
 
-    /** @param deep whether it stays close to the ground */
-    public ShoalGoal(DinosaurEntity dinosaur, boolean deep) {
+    /**
+     * @param deep whether it stays close to the ground
+     * @param skips whether it jumps out of the water now and then
+     */
+    public ShoalGoal(DinosaurEntity dinosaur, boolean deep, boolean skips) {
         this.dinosaur = dinosaur;
         this.deep = deep;
+        this.skips = skips;
         this.route = deep ? DEEP : ANYWHERE;
         RandomSource random = dinosaur.getRandom();
-        this.offset = new Vec3(random.nextGaussian() * WIDTH * 0.5, (random.nextDouble() - 0.5) * 2.0 * HEIGHT, random.nextGaussian() * WIDTH * 0.5);
+        Vec3 way = new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).normalize();
+        this.offset = way.scale(Math.cbrt(random.nextDouble())).multiply(1.0, FLATNESS, 1.0);
         setFlags(EnumSet.of(Flag.MOVE));
     }
 
@@ -74,47 +92,74 @@ public final class ShoalGoal extends Goal {
         return true;
     }
 
-    /** Whether the straight way to it is all water. Those that can walk would follow it over land into the next pond. */
-    private boolean isInSameWater(DinosaurEntity mate) {
-        Vec3 from = dinosaur.diving().center();
-        Vec3 way = mate.diving().center().subtract(from);
-        double distance = way.length();
-        for (double step = 1.0; step < distance; step++) {
-            if (!dinosaur.level().isWaterAt(BlockPos.containing(from.add(way.scale(step / distance))))) {
-                return false;
-            }
-        }
-        return true;
-    }
-
     @Override
     public void tick() {
         if (dinosaur.tickCount >= nextLook) {
             nextLook = dinosaur.tickCount + LOOK_INTERVAL + dinosaur.getRandom().nextInt(LOOK_INTERVAL);
-            leader = dinosaur.isTame() ? null : dinosaur.pack().mates(SIGHT).stream().filter(mate -> mate.isDiving() && mate.getId() < dinosaur.getId() && isInSameWater(mate)).min(Comparator.comparingInt(DinosaurEntity::getId)).orElse(null);
+            dinosaur.pack().setShoal(dinosaur.isTame() ? null : Shoal.of(dinosaur));
         }
-        FreeMotion motion = dinosaur.diving().motion();
-        if (leader != null && leader.isAlive()) {
-            Vec3 forward = leader.forward();
-            Vec3 wanted = leader.diving().center().add(offset);
-            double behind = wanted.subtract(dinosaur.diving().center()).dot(forward);
-            dinosaur.diving().swimThrough(wanted.add(forward.scale(AHEAD)), motion.speed() * (float) Math.clamp(CALM + behind * CATCH_UP, CALM * 0.5, MAX_PACE));
-            return;
+        if (skips && !dinosaur.isTame() && dinosaur.getRandom().nextInt(SKIP_PAUSE) == 0) {
+            dinosaur.diving().skip();
         }
+        Shoal shoal = dinosaur.pack().shoal();
+        if (shoal != null && shoal.leader() != dinosaur && shoal.leader().isAlive()) {
+            follow(shoal);
+        } else {
+            lead();
+        }
+    }
+
+    private void follow(Shoal shoal) {
+        DinosaurEntity leader = shoal.leader();
+        Vec3 forward = leader.forward();
+        Vec3 wanted = placeBeside(leader, shoal.spread());
+        double behind = wanted.subtract(dinosaur.diving().center()).dot(forward);
+        dinosaur.diving().swimThrough(wanted.add(forward.scale(AHEAD)), dinosaur.diving().motion().speed() * (float) Math.clamp(leader.diving().speed() / dinosaur.diving().motion().speed() + behind * CATCH_UP, CALM * 0.5, MAX_PACE));
+    }
+
+    /** Its place in the shoal. Where that is not in the water, like in a narrow stream, it swims right behind the first one. */
+    private Vec3 placeBeside(DinosaurEntity leader, double spread) {
+        Vec3 middle = leader.diving().center();
+        Vec3 wanted = middle.add(offset.scale(spread));
+        if (isWater(wanted)) {
+            return wanted;
+        }
+        Vec3 level = new Vec3(wanted.x, middle.y, wanted.z);
+        return isWater(level) ? level : middle;
+    }
+
+    private boolean isWater(Vec3 there) {
+        return dinosaur.level().isWaterAt(BlockPos.containing(there));
+    }
+
+    private void lead() {
         if (dinosaur.tickCount < restUntil) {
             return;
         }
+        FreeMotion motion = dinosaur.diving().motion();
         if (place != null && deep && place.distanceTo(dinosaur.diving().center()) < ARRIVAL_DISTANCE && dinosaur.getRandom().nextBoolean()) {
             restUntil = dinosaur.tickCount + SHORTEST_REST + dinosaur.getRandom().nextInt(LONGER_REST);
             place = null;
             return;
         }
         if (place == null || dinosaur.tickCount >= until || place.distanceTo(dinosaur.diving().center()) < ARRIVAL_DISTANCE) {
-            place = route.next(dinosaur);
+            place = next();
             until = dinosaur.tickCount + PATIENCE;
         }
         if (place != null) {
-            dinosaur.diving().swimThrough(place, motion.speed() * CALM);
+            dinosaur.diving().swimThrough(place, motion.speed() * pace);
         }
+    }
+
+    private @Nullable Vec3 next() {
+        pace = CALM;
+        if (deep || dinosaur.isTame() || !SpawnPlaces.isSea((ServerLevel) dinosaur.level(), dinosaur.getBlockX(), dinosaur.getBlockZ())) {
+            return route.next(dinosaur);
+        }
+        pace = TRAVELLING;
+        SpawnRule.Depth depth = SpawnRules.depth(dinosaur.getType());
+        Player visitor = dinosaur.getRandom().nextFloat() < CURIOSITY ? dinosaur.level().getNearestPlayer(dinosaur, NOTICED) : null;
+        Vec3 past = visitor == null ? null : SEA.past(dinosaur, visitor.position(), CLOSEST, CLOSE, depth);
+        return past == null ? SEA.next(dinosaur, depth) : past;
     }
 }

@@ -12,6 +12,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.EntityType;
@@ -28,9 +29,11 @@ import net.minecraft.world.level.biome.Biome;
  * @param young who comes with a pair, or nothing for herds in which now and then one is young
  * @param realm how big it is, or that it lives in caves. That decides how many of them there are
  * @param place what it needs around it
+ * @param depth only in the sea: between which depths it appears and swims around, or nothing if it likes all of them
  */
-public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLocation> biomes, int weight, Group group, Optional<Males> males, Optional<Young> young, Realm realm, Place place) {
+public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLocation> biomes, int weight, Group group, Optional<Males> males, Optional<Young> young, Realm realm, Place place, Optional<Depth> depth) {
     private static final double TINY_NEAREST = 24.0;
+    private static final double SEA_NEAREST = 16.0;
     public static final Codec<SpawnRule> CODEC = RecordCodecBuilder.create(rule -> rule.group(
         BuiltInRegistries.ENTITY_TYPE.byNameCodec().validate(type -> DinosaurSpecies.of(type) == null ? DataResult.error(() -> type + " is no dinosaur") : DataResult.success(type))
             .fieldOf("species").forGetter(SpawnRule::species),
@@ -40,8 +43,14 @@ public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLoca
         Males.CODEC.optionalFieldOf("males").forGetter(SpawnRule::males),
         Young.CODEC.optionalFieldOf("young").forGetter(SpawnRule::young),
         StringRepresentable.fromEnum(Realm::values).fieldOf("realm").forGetter(SpawnRule::realm),
-        StringRepresentable.fromEnum(Place::values).fieldOf("place").forGetter(SpawnRule::place)
+        StringRepresentable.fromEnum(Place::values).fieldOf("place").forGetter(SpawnRule::place),
+        Depth.CODEC.optionalFieldOf("depth").forGetter(SpawnRule::depth)
     ).apply(rule, SpawnRule::new));
+
+    /** Who it shares its room with. */
+    Crowd crowd() {
+        return place.isSea() ? SeaCrowd.of(this) : realm;
+    }
 
     public boolean livesIn(Holder<Biome> biome) {
         return biomes.stream().anyMatch(name -> name.tag() ? biome.is(TagKey.create(Registries.BIOME, name.id())) : biome.is(name.id()));
@@ -49,7 +58,24 @@ public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLoca
 
     /** Closer to a player than this nobody appears, in blocks. */
     double nearest() {
-        return realm == Realm.TINY ? TINY_NEAREST : place.nearest();
+        return crowd().isFleeting() ? SEA_NEAREST : realm == Realm.TINY ? TINY_NEAREST : place.nearest();
+    }
+
+    /**
+     * How deep the middle of its body is, in blocks below the surface. Where the water is not that deep, it stays as deep as it can.
+     *
+     * @param min close to 0 its back may be out of the water
+     */
+    public record Depth(float min, float max) {
+        private static final Codec<Depth> CODEC = RecordCodecBuilder.<Depth>create(depth -> depth.group(
+            Codec.floatRange(0.0F, Float.MAX_VALUE).fieldOf("min").forGetter(Depth::min),
+            Codec.floatRange(0.0F, Float.MAX_VALUE).fieldOf("max").forGetter(Depth::max)
+        ).apply(depth, Depth::new)).validate(depth -> depth.min > depth.max ? DataResult.error(() -> "A depth cannot have min " + depth.min + " and max " + depth.max) : DataResult.success(depth));
+
+        /** A height within these depths, or the closest one to them between the other two. */
+        public double choose(RandomSource random, double surface, double lowest, double highest) {
+            return Mth.lerp(random.nextDouble(), Mth.clamp(surface - max, lowest, highest), Mth.clamp(surface - min, lowest, highest));
+        }
     }
 
     /** @param even whether every size is as likely as the others. Otherwise small ones come more often */
@@ -111,9 +137,9 @@ public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLoca
     /**
      * The size of a species. Each has room of its own around a player, so there are always about 20 small ones for 5 of medium size and a large one,
      * whoever lives there. Everybody counts as one. A species that comes later only has to say which of them it is. Those that appear in the water
-     * have room of their own as well, so at a coast nobody takes the place of the others.
+     * have room of their own as well, so at a coast nobody takes the place of the others. The sea has {@link SeaCrowd other numbers}.
      */
-    public enum Realm implements StringRepresentable {
+    public enum Realm implements StringRepresentable, Crowd {
         /** Insects, and whoever is hardly bigger. Nobody sees them from far away, so they come closer. */
         TINY(40, 3, 0.4F, 0.2F, 20, 12, 48.0),
         /** Up to a sheep, and cattle. */
@@ -157,27 +183,33 @@ public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLoca
             return room;
         }
 
-        int groups() {
+        @Override
+        public int groups() {
             return groups;
         }
 
-        float settled() {
+        @Override
+        public float settled() {
             return settled;
         }
 
-        float chance() {
+        @Override
+        public float chance() {
             return chance;
         }
 
-        int rarity() {
+        @Override
+        public int rarity() {
             return rarity;
         }
 
-        int near() {
+        @Override
+        public int near() {
             return near;
         }
 
-        double surroundings() {
+        @Override
+        public double surroundings() {
             return surroundings;
         }
 
@@ -193,16 +225,22 @@ public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLoca
         SHORE,
         /** Land with room for a giant between the other animals and giant trees. It may slope a little, and small trees do not matter. */
         OPEN,
-        /** Under water, where that is deep enough. */
-        WATER,
+        /** In the sea with nothing but water above it, as deep down as its {@link Depth} says. Only for those that dive. */
+        SEA,
+        /** On the ground of the sea, or right above it. */
+        SEA_FLOOR,
         /** In water of any depth, like rivers and swamps, with its feet on the bottom where it is shallow. The bank may be under a part of its body. */
         SHALLOWS,
         /** The dark below the surface. Only while a player is down there as well. */
         CAVE;
 
-        /** Whether that is in the water. */
+        /** Whether that is in a river or a swamp. */
         boolean isWater() {
-            return this == WATER || this == SHALLOWS;
+            return this == SHALLOWS;
+        }
+
+        boolean isSea() {
+            return this == SEA || this == SEA_FLOOR;
         }
 
         /** See {@link SpawnRule#nearest}. Rock hides more than a hill does, and nobody gets far in a cave. */

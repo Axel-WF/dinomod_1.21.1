@@ -1,6 +1,7 @@
 package net.axelwf.dinomod.spawning;
 
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.ai.Shoal;
 import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -17,6 +18,8 @@ final class ArrivingGroup {
     private static final double GIANT_SPREAD = 22.0;
     private static final double MORE_GIANT_SPREAD = 16.0;
     private static final int GIANT_TRIES = 50;
+    /** How flat a group in the sea is, as a share of its width. */
+    private static final double FLATNESS = 0.4;
     /** Without young ones of its own in the rule, some are young in groups of at least this many. */
     private static final int FAMILY = 3;
     private static final float YOUNG_CHANCE = 0.25F;
@@ -48,8 +51,17 @@ final class ArrivingGroup {
         this.settled = settled;
     }
 
-    /** Returns whether there are more to come. */
-    boolean placeNext() {
+    /** Places as many as come in one tick, and returns whether there are more. */
+    boolean placeSome() {
+        for (int i = 0; i < rule.crowd().pace(); i++) {
+            if (!placeNext()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean placeNext() {
         if (placed == 0) {
             add(first);
             chooseSex(first);
@@ -82,6 +94,9 @@ final class ArrivingGroup {
     }
 
     private boolean settle(DinosaurEntity dinosaur) {
+        if (rule.place() == SpawnRule.Place.SEA) {
+            return settleInShoal(dinosaur);
+        }
         for (int i = 0; i < (rule.place() == SpawnRule.Place.OPEN ? GIANT_TRIES : TRIES); i++) {
             double angle = level.random.nextDouble() * Math.PI * 2.0;
             double distance = rule.place() == SpawnRule.Place.OPEN ? GIANT_SPREAD + MORE_GIANT_SPREAD * level.random.nextDouble()
@@ -95,9 +110,22 @@ final class ArrivingGroup {
         return false;
     }
 
+    /** Close to the first one. Nobody has to look again whether that is out of sight. */
+    private boolean settleInShoal(DinosaurEntity dinosaur) {
+        double spread = Shoal.spread(dinosaur, size);
+        for (int i = 0; i < TRIES; i++) {
+            double angle = level.random.nextDouble() * Math.TAU;
+            double distance = spread * Math.sqrt(level.random.nextDouble());
+            if (SpawnPlaces.settleBeside(level, dinosaur, first, BlockPos.containing(first.getX() + Math.cos(angle) * distance, first.getY(), first.getZ() + Math.sin(angle) * distance), spread * FLATNESS)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void add(DinosaurEntity dinosaur) {
         dinosaur.finalizeSpawn(level, level.getCurrentDifficultyAt(dinosaur.blockPosition()), MobSpawnType.NATURAL, null);
-        dinosaur.visit().start();
+        dinosaur.visit().start(rule.crowd().isFleeting());
         level.addFreshEntity(dinosaur);
         // Where nothing moves yet it would not be counted.
         ((DinosaurTracker) level).dinomod$dinosaurs().add(dinosaur);

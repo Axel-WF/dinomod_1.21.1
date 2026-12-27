@@ -839,7 +839,7 @@ Thirty-one animals that give every land some life, twenty of them [smaller still
 | Nuralagus | A giant rabbit | Forests, taigas, mountains, snow, mushroom islands | 2 times carrots or dandelions | 1 to 2 rabbit, 1 to 2 rabbit hide, seldom a rabbit's foot | Runs |
 | Priosphenodon | A lizard with a beak | Deserts, badlands, volcanic land, beaches | 3 times cacti, melon slices or dandelions | 1 raw meat | Runs |
 | Diplocaulus | A newt with a head like a boomerang | Swamps, rivers, in the water | 3 times cod, salmon or spider eyes | 0 to 1 raw meat, 0 to 2 slime balls | Swims away |
-| Leptolepis | A small fish, in shoals of 6 to 12 | Rivers, swamps, coasts, seas | 2 times kelp | 1 cod | Swims away |
+| Leptolepis | A small fish, in shoals of 6 to 12, and up to 40 in the sea. Now and then one jumps out of the water | Rivers, swamps, coasts, seas | 2 times kelp | 1 cod | Swims away |
 
 - **Taming:** at any age, also with others around. Between two meals it chews for 10 to 60 seconds. Those on land come when you hold their food.
 - **Breeding:** the Geiseltaliellus, the Priosphenodon and the Diplocaulus lay [eggs](docs/EGGS.md) and have [nests](#wild-nests). All others [carry their young](#pregnancy).
@@ -871,7 +871,7 @@ Ten more on land and in the air, and ten in the water. They have all systems of 
 | Eurypterus | A sea scorpion with paddles | Rivers, swamps, shallow seas, on the ground | 3 times cod or spider eyes | | Pinches |
 | Anomalocaris | A hunter with two spiny arms | Oceans, shallow seas | 3 times cod or salmon | | Grabs |
 | Opabinia | Five eyes and a trunk with a claw | Deep and cold oceans, close to the ground | 2 times seagrass or spider eyes | | Swims away |
-| Stethacanthus | A shark. Males have an anvil on their backs | Oceans, shallow seas | 4 times cod or salmon | 1 to 2 cod | Bites |
+| Stethacanthus | A shark, in small packs. Males have an anvil on their backs. It jumps as well | Oceans, shallow seas | 4 times cod or salmon | 1 to 2 cod | Bites |
 | Macropoma | A coelacanth, hangs head down | Deep oceans | 3 times cod or salmon | 1 to 2 cod | Swims away |
 | Keichousaurus | A tiny marine reptile with a long neck | Shallow and warm seas, beaches, rivers, swamps, hot springs | 3 times cod or tropical fish | 0 to 1 raw meat | Swims away |
 | Cephalaspis | A fish with a horseshoe for a head, digs | Rivers, swamps, on the ground | 2 times seagrass or kelp | 1 cod | Swims away |

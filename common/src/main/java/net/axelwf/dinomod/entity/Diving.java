@@ -73,6 +73,10 @@ public final class Diving {
     /** This much of it is already out when it takes off, measured from its swimming depth, in blocks. */
     private static final double LEAP_DEPTH = 0.8;
     private static final double LEAP_GRAVITY = 0.055;
+    /** The same for a little jump: from how deep down, how high, and how fast ahead, in blocks and blocks per tick. */
+    private static final double DEEPEST_SKIP = 1.5;
+    private static final double SKIP_HEIGHT = 0.9;
+    private static final double SKIP_SPEED = 0.14;
     /** With this on top of the normal use of 1, air lasts three times as long. */
     private static final AttributeModifier AIR = new AttributeModifier(DinoMod.id("riding_diver"), 2.0, AttributeModifier.Operation.ADD_VALUE);
     private static final ResourceLocation STRENGTH = DinoMod.id("in_deep_water");
@@ -282,6 +286,24 @@ public final class Diving {
         velocity = new Vec3(velocity.x, keepAfloat(velocity.y + lift, depth), velocity.z);
     }
 
+    /** Blocks per second along its way, negative when backing up. */
+    public float speed() {
+        return steering.speed();
+    }
+
+    /** Jumps out of the water and back in, if there is nothing but air above it. For small ones, who are never fast enough for a real leap. */
+    public void skip() {
+        double water = roomAbove(center(), DEEPEST_SKIP + 1.0);
+        if (dinosaur.isDiving() && water <= DEEPEST_SKIP && dinosaur.level().getBlockState(BlockPos.containing(center().add(0.0, water + 0.5, 0.0))).isAir()) {
+            leaping = true;
+            velocity = dinosaur.forward().scale(SKIP_SPEED).add(0.0, Math.sqrt(2.0 * LEAP_GRAVITY * (water + SKIP_HEIGHT)), 0.0);
+        }
+    }
+
+    boolean isLeaping() {
+        return leaping;
+    }
+
     /** Shoots out of the water when it comes up fast enough, and flies until it falls back in. */
     private boolean leap() {
         double depth = depth();
@@ -375,6 +397,9 @@ public final class Diving {
         }
         Vec3 from = dinosaur.position();
         dinosaur.setDeltaMovement(velocity);
+        if (!leaping && dinosaur.swimsFreely(velocity)) {
+            return;
+        }
         dinosaur.move(MoverType.SELF, dinosaur.lunging().isActive() ? velocity.add(dinosaur.lunging().step()) : dinosaur.isRooted() ? velocity.add(Vec3.directionFromRotation(steering.pitch(), dinosaur.getYRot()).scale(dinosaur.lunge())) : velocity);
         dinosaur.setDeltaMovement(velocity);
         if (leaping) {

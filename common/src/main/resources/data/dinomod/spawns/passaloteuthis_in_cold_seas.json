@@ -1,0 +1,21 @@
+{
+  "species": "dinomod:passaloteuthis",
+  "biomes": [
+    "minecraft:cold_ocean",
+    "minecraft:deep_cold_ocean",
+    "minecraft:frozen_ocean",
+    "minecraft:deep_frozen_ocean"
+  ],
+  "weight": 5,
+  "group": {
+    "min": 14,
+    "max": 24,
+    "even": true
+  },
+  "realm": "small",
+  "place": "sea",
+  "depth": {
+    "min": 0.8,
+    "max": 5
+  }
+}

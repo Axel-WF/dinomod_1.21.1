@@ -1,0 +1,20 @@
+{
+  "species": "dinomod:keichousaurus",
+  "biomes": [
+    "dinomod:shallow_sea",
+    "minecraft:warm_ocean",
+    "minecraft:beach"
+  ],
+  "weight": 5,
+  "group": {
+    "min": 4,
+    "max": 8,
+    "even": true
+  },
+  "realm": "small",
+  "place": "sea",
+  "depth": {
+    "min": 0.5,
+    "max": 6
+  }
+}

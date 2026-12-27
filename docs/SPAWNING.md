@@ -48,8 +48,8 @@ One look every 2 seconds per player, instead of vanilla's look into every chunk 
 2. **Is there room?** `Census` counts the wild ones around the player.
 3. **Pick a place,** 12 tries. Half of them are up to 16 blocks beyond sight, the other half closer by but hidden. For somebody who is travelling only ahead of him.
 4. **Pick a species** that lives in that biome, by weight.
-5. **Does it fit?** Natural ground (`dinomod:dinosaurs_appear_on`), no light from torches, room for its movement box, and even ground from head to tail (`SpawnPlaces`). Water that is deep enough for swimmers, and water close by for those at the shore. `shallows` is for those that live in rivers and swamps: at least 2 blocks of water at any depth, and nothing but water or a low bank from head to tail. `open` is for giants: natural ground from head to tail that slopes by a few blocks at most, no giant tree, water or building there, nobody else that close, and never closer than 64 blocks to a player. Small trees do not matter, they fall as soon as he is there. The members of such a herd stand 22 to 38 blocks from the first one.
-6. **Place the group,** one animal per tick, so that a herd never causes a stutter (`ArrivingGroup`). From the third on, one in four is young, unless the rule says who comes with a [pair](#who-lives-where).
+5. **Does it fit?** Natural ground (`dinomod:dinosaurs_appear_on`), no light from torches, room for its movement box, and even ground from head to tail (`SpawnPlaces`). Water close by for those at the shore, and `sea` and `sea_floor` for [the sea](#the-sea). `shallows` is for those that live in rivers and swamps: at least 2 blocks of water at any depth, and nothing but water or a low bank from head to tail. `open` is for giants: natural ground from head to tail that slopes by a few blocks at most, no giant tree, water or building there, nobody else that close, and never closer than 64 blocks to a player. Small trees do not matter, they fall as soon as he is there. The members of such a herd stand 22 to 38 blocks from the first one.
+6. **Place the group,** one animal per tick, in shoals six, so that a herd never causes a stutter (`ArrivingGroup`). From the third on, one in four is young, unless the rule says who comes with a [pair](#who-lives-where).
 
 - **Out of sight** means more than 160 blocks away (192 for the Argentavis and the Brachiosaurus, 224 for the Quetzalcoatlus, 96 for the Compsognathus), because the game does not show our dinosaurs any further, or outside of the view, or behind something. Never closer than 48 blocks.
 - **Only beyond sight ahead of a traveller.** Where he cannot see them alone would mostly be behind him, and then on a trip of 2 km nobody is around half of the time.
@@ -68,13 +68,13 @@ One look every 2 seconds per player, instead of vanilla's look into every chunk 
 | `large` | 6 | 1 | Triceratops, Stegosaurus, Allosaurus, Tyrannosaurus, Spinosaurus, Brachiosaurus, Mammoth, Quetzalcoatlus, Megalodon |
 | `caves` | 6 | any | Chimerarachne, Pulmonoscorpius |
 
-- **Water has room of its own,** half as much for each size. Whoever appears in the water (`place` is `water` or `shallows`) counts there and all others on land, so at a coast nobody takes the place of the others.
+- **Rivers and swamps have room of their own,** half as much for each size (`place` is `shallows`), and [the sea](#the-sea) has numbers of its own. So at a coast nobody takes the place of the others.
 - **Tiny ones come closer,** from 24 blocks on instead of 48, because nobody sees them from far away. There are always at least 12 within 48 blocks.
 - **Everybody counts as one.** There are no numbers per species: a new one only says in its file which of these it is, and everything else follows.
 - **No kind should take more than a third of a size** where at least four live: a shoal or a herd is many at once, so it needs a smaller weight than loners. The share is about the weight times the middle of the group.
 - **At most that many groups of a kind** (counted in the smallest size of its group). Otherwise the taiga slowly fills up with whoever lives there almost alone. Caves are the exception: there is rock between them, so one of them somewhere does not mean that anybody ever meets it.
 - **Families of a nest count as well.** Those of large ones are the two parents and at most one more.
-- Where few species live, like in deserts, snow and the sea, there is less of everything.
+- Where few species live, like in deserts and snow, there is less of everything.
 - The census goes 192 blocks far, more than what is loaded. With 128 herds walked out of it, others took their place, and then they came back.
 - There can be a few more for a while: calves come on top of the room for their parents.
 - Two players next to each other share most of the room, but together they load more land, so there are up to one and a half times as many.
@@ -83,11 +83,80 @@ One look every 2 seconds per player, instead of vanilla's look into every chunk 
 - **There are always small ones near a player,** also at a base. With fewer than 30 within 96 blocks the next group appears 48 to 96 blocks from him, out of sight, also when the room is full. Then as many leave that are more than 128 blocks from everybody and came by themselves (`Census.sendAway`).
 - **To see one of each large kind** takes somebody who walks through its land at most 20 minutes in plains, where they are all together (Triceratops 2, Stegosaurus and Tyrannosaurus 5, Quetzalcoatlus 11, Brachiosaurus 20), and 6 in savannas, redwood forests and swamps. The Spinosaurus in a jungle takes longest. `HitTest_walk.java` measures that, `HitTest_ratio.java` counts them by size.
 
+### The sea
+
+**Decided by the owner:** about ten times as much life as before, above all in the upper water, also if it costs the server more. What counts is what somebody sees from a boat or while diving, not how many there are.
+
+| `SeaCrowd` | `realm` and `place` | Room | Counted within | Who |
+|---|---|---|---|---|
+| `SMALL` | `small`, `sea` | 450 | 72 blocks | Leptolepis, Passaloteuthis, Dactylioceras, Stethacanthus, Anomalocaris, Keichousaurus |
+| `FLOOR` | `small`, `sea_floor` | 30 | 72 | Walliserops, Opabinia, Macropoma, Eurypterus |
+| `MEDIUM` | `medium`, `sea` | 14 | 192 | nobody yet |
+| `LARGE` | `large`, `sea` | 3 | 192 | Megalodon |
+
+- **The room is for a player with nothing but sea around him.** At a coast there are as many fewer as there is less sea (`Census.seaAround`), so they are never all in one bay. Beaches count as sea where there is water.
+- **All small ones are close to the player and go along with him,** because nobody sees a small fish from more than 48 blocks away. New ones appear ahead of a boat, and those behind it are gone after 10 seconds without a player within 80 blocks.
+- **They are fleeting** (`Crowd.isFleeting`): nothing of them is saved, and new ones are there within seconds when somebody comes back. Whoever is fed, tamed, named or hurt by a player stays like everybody else.
+- **Many small groups instead of a few big ones.** Up to 12 of a kind.
+- **They come to whoever is there.** Every second way of a shoal leads past the closest player within 64 blocks, 2 to 14 blocks beside him, and then on into the open (`ShoalGoal`). Without that they would be spread evenly, and nearly always too far away to be noticed.
+- **`depth`** in a rule says how far below the surface it appears and swims around, in blocks from the middle of its body. Where the water is not that deep it stays as deep as it can. Without it all depths are fine. From a boat only the upper 2 blocks count, the water hides everything else.
+- **Rings and drops show where a shoal is** (`Ripples`): whoever is right under the surface makes some, and those with `skips()` jump out of the water now and then.
+- **Whoever swims into a cave takes no room,** and is gone after 10 seconds when nobody is within 40 blocks. Shoals and the Megalodon do not pick ways under rock (`SwimRoute`).
+
+Each kind of sea has a character of its own. A species can have several files, and weights add up:
+
+| | Common | Seldom |
+|---|---|---|
+| Everywhere | Leptolepis in shoals of 15 to 30, Anomalocaris, Stethacanthus | |
+| Warm, lukewarm and shallow sea | Dactylioceras in groups of up to 14, Keichousaurus | |
+| Cold and frozen sea | Passaloteuthis in shoals of up to 24, Stethacanthus in packs of up to 9 | Dactylioceras |
+| Deep sea | Leptolepis in shoals of up to 40, on the ground Macropoma and Opabinia | |
+| Coasts | Leptolepis, Keichousaurus | |
+
+**A new one** only needs its file, for example `ichthyosaurus.json`:
+
+```json
+{
+  "species": "dinomod:ichthyosaurus",
+  "biomes": ["#minecraft:is_ocean"],
+  "weight": 8,
+  "group": {"min": 4, "max": 8},
+  "realm": "medium",
+  "place": "sea",
+  "depth": {"min": 1, "max": 8}
+}
+```
+
+`HitTest_sealife.java` counts who is there and in sight and what it costs, and `ClientShow_sealife.java` takes pictures at random places.
+
+The room for the next ones is there. What they should get:
+
+| Species | `realm` | Weight | Group | `young` | `depth` | Biomes |
+|---|---|---|---|---|---|---|
+| Ichthyosaurus | `medium` | 8 | 4 to 8 | with every second group, 1 to 2 | 1 to 8 | `#minecraft:is_ocean` |
+| Dunkleosteus | `medium` | 5 | 1 to 2 | none, it nests | 4 to 20 | all oceans but the shallow sea |
+| Archelon | `medium` | 5 | 1 to 2 | none, it nests | 1 to 10 | warm and lukewarm oceans, `dinomod:shallow_sea`, `#minecraft:is_beach` |
+| Elasmosaurus | `large` | 3 | 1 to 2 | with every second pair, 1 | 3 to 20 | `#minecraft:is_ocean` |
+| Mosasaurus | `large` | 2 | 1 | see below | 5 to 40 | `#minecraft:is_deep_ocean` |
+
+Together the weights of the medium ones are 18 of 20, so somebody nearly always comes. Those of the large ones with the Megalodon (3) are 8 of 8.
+
+**Young ones at sea** (decided by the owner on 27.12.2026, not built yet). Players feed the young of these four by hand, so there have to be some in the wild:
+
+- **Ichthyosaurus and Elasmosaurus** bring them along. `young` in the rule does that already: `{"chance": 0.5, "count": {"min": 1, "max": 2}, "youngest": 0.1, "oldest": 0.4}`. It takes a group of at least two, and `oldest` has to stay under 0.5.
+- **Megalodon and Mosasaurus:** their young live in shallow water near the coast, away from the mother. A rule cannot say that yet. It takes three small things:
+  1. **A rule for young ones alone.** `young` only comes on top of a pair. A field like `"grown": {"min": 0.05, "max": 0.35}` would say how far everybody in the group is grown, and `ArrivingGroup.placeNext` would set it with `grow`.
+  2. **A place.** Either the biomes `dinomod:shallow_sea` and `#minecraft:is_beach` are enough, or `Place` gets a `COAST`: `sea` with at most 10 blocks of water and land within 24 blocks, which `hasWater` in `SpawnPlaces` already looks for the other way round.
+  3. **Room.** They should be `medium` there, or one of them would take the place of a grown one. Two files of one species with different sizes are fine, but `Census.home` takes the first of its rules in the sea, so it has to ask how far it is grown as well.
+- `LostGoal`, which lets a player come close to a young one alone, ends in the water today (`isInWater`). A swimmer needs its own version that drifts instead of standing.
+- **Nests:** the Dunkleosteus lays on the sea floor. `NestSpot.SEABED` finds places there and digs sites use it, but `NestBlock.fits` wants no water, its parts cannot hold any, and the parents are put on land (`WildNest.settle`, `Place.LAND`), which has to be `SEA` for a swimmer. The Archelon lays on beaches: `OPEN` with the beaches as biomes. Its parents have to appear in the sea next to it, and only come ashore for the eggs. Neither needs anything from the spawner.
+
 ### What they cost
 
 - **Where nobody looks, time runs 15 times slower** for calm wild ones (`DinosaurEntity.skipsTick`): further away than the game shows them, 96 blocks for small ones and 160 for most others. They walk, graze and get hungry at that pace, and wake up as soon as somebody comes within 24 blocks of seeing them, or somebody hurts or hunts them.
 - Their hit boxes are only worked out now and then as well, see [CODE_GUIDE.md](CODE_GUIDE.md#traps).
 - **Measured** in 11 biomes with everybody around one player: 2.7 ms per tick before there were three times as many small ones, and 3.0 with them, then with time only 7 times slower. A biome costs between 1 and 5 ms, mostly for those of medium size and the large ones. A loaded computer makes that three times as much, so only compare runs with the same value for the empty land.
+- **The full sea** costs between 3 and 7 ms per tick on a computer that is busy with other things (an empty one takes 0.6 to 1.8 there), and the slowest of 100 ticks takes 10 to 14. The owner's limit is 8 ms with everybody, so 1 to 2 ms are left for the medium and large ones. 700 small ones would have cost about 15.
 
 ### Small animals
 
@@ -108,7 +177,7 @@ A land in which everything that comes is a giant does not feel real, so there ar
 | Deserts, bone desert, tar pits, badlands, volcanic land | Lystrosaurus, Priosphenodon |
 | Beaches | Dodo, Priosphenodon, Leptolepis. On snowy ones Nuralagus, Leptolepis |
 | Mushroom islands | Dodo, Nuralagus |
-| Oceans, shallow sea | Leptolepis |
+| Oceans, shallow sea | Leptolepis, see [the sea](#the-sea) |
 
 The [critters](../README.md#critters) are all in these lists as well:
 
@@ -149,7 +218,7 @@ One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs
 | Utahraptor | Forests, savannas, badlands, jungles, taigas | 3 to 5 | 5 |
 | Compsognathus | Forests, jungles, redwood forests | 6 to 10 | 8 |
 | Dodo ([small](#small-animals)) | See [the table of the small ones](#small-animals), for all of these | 5 to 9 | 8 |
-| Leptolepis | | 6 to 12 | 3 |
+| Leptolepis | | 6 to 12 in rivers and swamps, 15 to 30 [in the sea](#the-sea) | 3 |
 | Priosphenodon | | 4 to 7 | 8 |
 | Diplocaulus | In the water | 3 to 6 | 6 |
 | Lystrosaurus | | 5 to 8 | 7 |
@@ -171,7 +240,7 @@ One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs
 | Argentavis | Mountains, meadows, windswept hills | 1 to 2 | 3 |
 | Quetzalcoatlus | Plains, savannas, swamps, beaches, rivers, only in open land | 1 to 2 | 2 |
 | Spinosaurus | Swamps, mangroves, jungles, rivers | 1 | 3 |
-| Megalodon | Deep oceans | 1 | 3 |
+| Megalodon | Deep oceans, shallow sea | 1 | 3 |
 | Deinosuchus | Swamps, mangroves, rivers, in the water | 1 | 2 |
 | Tyrannosaurus | Forests, taigas, plains | 1, seldom 2 | 2, and 4 in redwood forests (a second file, weights add up) |
 | Brachiosaurus | Plains, savannas | 2 to 3, and a young one with every third herd | 1 |

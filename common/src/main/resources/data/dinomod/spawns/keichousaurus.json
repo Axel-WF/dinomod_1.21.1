@@ -1,9 +1,6 @@
 {
   "species": "dinomod:keichousaurus",
   "biomes": [
-    "dinomod:shallow_sea",
-    "minecraft:warm_ocean",
-    "minecraft:beach",
     "dinomod:hot_springs",
     "minecraft:river",
     "#c:is_swamp"

@@ -1,15 +1,19 @@
 package net.axelwf.dinomod.spawning;
 
+import java.util.Objects;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
 import net.axelwf.dinomod.registry.ModTags;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.QuartPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -33,11 +37,13 @@ public final class SpawnPlaces {
     /** How far the water may be from a shore. */
     private static final int SHORE = 24;
     private static final int SHORE_LOOKS = 16;
-    /** Water above and below a swimmer. */
-    private static final int WATER_ABOVE = 4;
-    private static final int WATER_BELOW = 2;
     /** The least for somebody who lies in shallow water. */
     private static final int LEAST_WATER = 2;
+    /** Water between the ground of the sea and whoever appears above it, and how much higher than that those who stay close to it are, in blocks. */
+    private static final double OFF_BOTTOM = 0.3;
+    private static final double CLOSE_TO_BOTTOM = 2.0;
+    /** The depth for whoever does not care. */
+    private static final SpawnRule.Depth ANY_DEPTH = new SpawnRule.Depth(0.0F, Float.MAX_VALUE);
     /** How far above and below somebody in a cave they look for a floor. */
     private static final int CAVE_LOOK = 24;
 
@@ -54,8 +60,9 @@ public final class SpawnPlaces {
         }
         RandomSource random = level.random;
         float yaw = random.nextFloat() * 360.0F;
-        int y = switch (place) {
-            case WATER -> swimmingHeight(level, dinosaur, x, z);
+        double y = switch (place) {
+            case SEA -> swimmingHeight(level, dinosaur, x, z);
+            case SEA_FLOOR -> seaFloor(level, dinosaur, x, z);
             case SHALLOWS -> wadingHeight(level, dinosaur, x, z);
             case CAVE -> caveFloor(level, column);
             case LAND, SHORE -> groundHeight(level, x, z);
@@ -69,11 +76,11 @@ public final class SpawnPlaces {
         dinosaur.setYHeadRot(yaw);
         // The trees in the way of a giant are no obstacle.
         return (place == SpawnRule.Place.OPEN || level.noCollision(dinosaur)) && switch (place) {
-            case WATER -> true;
+            case SEA, SEA_FLOOR -> true;
             case CAVE -> hasRoomToMove(level, dinosaur);
             case SHALLOWS -> isLevel(level, dinosaur, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z));
-            case LAND -> isLevel(level, dinosaur, y);
-            case SHORE -> isLevel(level, dinosaur, y) && hasWater(level, x, z);
+            case LAND -> isLevel(level, dinosaur, dinosaur.getBlockY());
+            case SHORE -> isLevel(level, dinosaur, dinosaur.getBlockY()) && hasWater(level, x, z);
             case OPEN -> hasRoomForGiant(level, dinosaur);
         };
     }
@@ -84,11 +91,56 @@ public final class SpawnPlaces {
         return level.getBlockState(pos.below()).is(ModTags.DINOSAURS_APPEAR_ON) && level.getBrightness(LightLayer.BLOCK, pos) == 0 ? pos.getY() : Integer.MIN_VALUE;
     }
 
-    private static int swimmingHeight(ServerLevel level, DinosaurEntity dinosaur, int x, int z) {
+    /** Puts one of a shoal into this column, about as deep as the first one is. Returns false if it does not fit there. */
+    static boolean settleBeside(ServerLevel level, DinosaurEntity dinosaur, DinosaurEntity first, BlockPos column, double spread) {
+        int x = column.getX();
+        int z = column.getZ();
+        if (!level.getWorldBorder().isWithinBounds(column) || !level.isLoaded(column) || !isSea(level, x, z)) {
+            return false;
+        }
+        double lowest = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) + OFF_BOTTOM;
+        double highest = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - dinosaur.getBbHeight();
+        if (highest < lowest) {
+            return false;
+        }
+        float yaw = first.getYRot();
+        dinosaur.moveTo(x + level.random.nextDouble(), Mth.clamp(first.getY() + (level.random.nextDouble() - 0.5) * 2.0 * spread, lowest, highest), z + level.random.nextDouble(), yaw, 0.0F);
+        dinosaur.yBodyRot = yaw;
+        dinosaur.setYHeadRot(yaw);
+        return level.noCollision(dinosaur);
+    }
+
+    /** Whether there is sea in this column, with nothing on top of it. */
+    public static boolean isSea(ServerLevel level, int x, int z) {
+        BlockPos top = new BlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1, z);
+        return level.getFluidState(top).is(FluidTags.WATER) && SpawnRules.isSea(level.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(top.getY()), QuartPos.fromBlock(z)));
+    }
+
+    /** Whether there is more than water and ice above this place. */
+    public static boolean isUnderRock(Level level, BlockPos pos) {
+        int top = level.getHeight(Heightmap.Types.OCEAN_FLOOR, pos.getX(), pos.getZ()) - 1;
+        return top > pos.getY() && !level.getBlockState(pos.atY(top)).is(BlockTags.ICE);
+    }
+
+    /** At a depth it likes, all of it in the water. */
+    private static double swimmingHeight(ServerLevel level, DinosaurEntity dinosaur, int x, int z) {
         int surface = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
-        int lowest = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) + WATER_BELOW;
-        int highest = surface - WATER_ABOVE - Mth.ceil(dinosaur.getBbHeight());
-        return highest < lowest || !level.getFluidState(new BlockPos(x, surface - 1, z)).is(FluidTags.WATER) ? Integer.MIN_VALUE : Mth.nextInt(level.random, lowest, highest);
+        int bottom = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
+        double highest = surface - dinosaur.getBbHeight();
+        if (surface - bottom < LEAST_WATER || highest < bottom + OFF_BOTTOM || !level.getFluidState(new BlockPos(x, surface - 1, z)).is(FluidTags.WATER)) {
+            return Integer.MIN_VALUE;
+        }
+        double middle = dinosaur.diving().center().y - dinosaur.getY();
+        return Objects.requireNonNullElse(SpawnRules.depth(dinosaur.getType()), ANY_DEPTH).choose(level.random, surface, bottom + OFF_BOTTOM + middle, highest + middle) - middle;
+    }
+
+    private static double seaFloor(ServerLevel level, DinosaurEntity dinosaur, int x, int z) {
+        int surface = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+        int bottom = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
+        if (surface - bottom < LEAST_WATER || !level.getFluidState(new BlockPos(x, surface - 1, z)).is(FluidTags.WATER)) {
+            return Integer.MIN_VALUE;
+        }
+        return dinosaur.crawls() ? bottom : Math.min(bottom + OFF_BOTTOM + level.random.nextDouble() * CLOSE_TO_BOTTOM, surface - dinosaur.getBbHeight());
     }
 
     /** On the bottom, or floating at the surface where the water is deeper than that. Always in the water: whoever is put on top of it is a fish on land until it falls in. */
@@ -229,7 +281,7 @@ public final class SpawnPlaces {
         if (!isAway(level, dinosaur, nearest)) {
             return false;
         }
-        int tracked = dinosaur.getType().clientTrackingRange() * 16;
+        int tracked = dinosaur.seenFrom();
         Vec3 middle = dinosaur.position().add(0.0, dinosaur.getBbHeight() * 0.5, 0.0);
         Vec3 top = dinosaur.position().add(0.0, Math.max(dinosaur.getBbHeight() * 1.2, dinosaur.getEyeHeight()), 0.0);
         for (ServerPlayer player : level.players()) {

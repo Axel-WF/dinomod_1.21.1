@@ -8,6 +8,7 @@
     "AreaEffectCloudMixin",
     "BooleanValueInvoker",
     "EntityAccessor",
+    "EntityMixin",
     "GameRulesInvoker",
     "IntegerValueInvoker",
     "LeavesBlockMixin",

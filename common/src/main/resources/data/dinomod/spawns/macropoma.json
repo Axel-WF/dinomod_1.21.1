@@ -3,12 +3,12 @@
   "biomes": [
     "#minecraft:is_deep_ocean"
   ],
-  "weight": 8,
+  "weight": 6,
   "group": {
     "min": 1,
     "max": 2,
     "even": true
   },
   "realm": "small",
-  "place": "water"
+  "place": "sea_floor"
 }

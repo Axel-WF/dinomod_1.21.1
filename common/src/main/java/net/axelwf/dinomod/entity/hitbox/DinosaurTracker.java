@@ -7,4 +7,10 @@ import net.axelwf.dinomod.entity.DinosaurEntity;
 public interface DinosaurTracker {
     /** Dinosaurs that ticked in this level. May hold removed ones until the next query. */
     Set<DinosaurEntity> dinomod$dinosaurs();
+
+    /** The same ones by where their bodies are. May hold removed ones as well. */
+    DinosaurGrid dinomod$grid();
+
+    /** One of them is no longer there, so the next query has to sort it out. */
+    void dinomod$forget();
 }

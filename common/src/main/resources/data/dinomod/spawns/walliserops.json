@@ -3,12 +3,12 @@
   "biomes": [
     "#minecraft:is_ocean"
   ],
-  "weight": 6,
+  "weight": 8,
   "group": {
     "min": 3,
     "max": 6,
     "even": true
   },
   "realm": "small",
-  "place": "shallows"
+  "place": "sea_floor"
 }

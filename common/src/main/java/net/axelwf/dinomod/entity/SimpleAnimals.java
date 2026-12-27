@@ -362,6 +362,7 @@ public final class SimpleAnimals {
                 natural(look(MOSS, IVORY, BONE, OLIVE, GOLD), 28),
                 natural(look(NAVY, WHITE, STEEL, SLATE, WHITE), 12))))
             .dives(new Dive(new FreeMotion(1.2F, 3.5F, 0.4F, 8.0F, 6.0F, 2.0F, 220.0F, 150.0F), 1.25F, 0.08F, 0.2F, 0.41F, 0.41F, 0.0F, 1.0F, true))
+            .skips()
             .sounds(SoundEvents.COD_FLOP, new SimpleAnimal.Voice(SoundEvents.COD_AMBIENT, SoundEvents.COD_HURT, SoundEvents.COD_DEATH, 1.3F))
             .spawnEgg(0x2C807C, 0xDCE6E8)
             .build();
@@ -610,6 +611,7 @@ public final class SimpleAnimals {
             .hits(HitRegion.BODY, "anvil")
             .dives(new Dive(new FreeMotion(1.6F, 4.5F, 0.4F, 5.0F, 5.0F, 2.0F, 140.0F, 100.0F), 2.2F, 0.13F, 0.32F, 0.84F, 0.9F, 0.0F, 1.0F, true))
             .fights(Attacks.NIPS, new SimpleAnimal.Fight(3.0, new HuntGoal.Reach(0.4F, 1.2F), 0.4F))
+            .skips()
             .sounds(SoundEvents.COD_FLOP, new SimpleAnimal.Voice(SoundEvents.SALMON_AMBIENT, SoundEvents.SALMON_HURT, SoundEvents.SALMON_DEATH, 0.6F))
             .spawnEgg(0x8E9FB0, 0xF26C4E)
             .build();

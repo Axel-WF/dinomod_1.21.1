@@ -32,7 +32,7 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 | Water and terrain | `swim`, `swim_idle` and the swimming numbers, `Dive` and the tag `can_breathe_under_water` for divers, `LeaveWaterGoal`; for the big ones `TreeBreaker`, `tramples()`, `bellyHeight()` | Spinosaurus, Brachiosaurus |
 | Flying | `Flight` in `load` | Pteranodon, Argentavis, Quetzalcoatlus |
 | Sounds | `DinosaurSounds` in `load` | Compsognathus |
-| Spawner | `data/dinomod/spawns/<species>.json`: biomes, weight, group, young, `place`, and `realm`, which is its size and decides how many there are. One more file if it also lives in caves, see [SPAWNING.md](SPAWNING.md#who-lives-where). Rivers and swamps need `"place": "shallows"`. **No animal ever uses vanilla's spawning:** no spawn placement, no biome spawns | Tyrannosaurus, Deinosuchus |
+| Spawner | `data/dinomod/spawns/<species>.json`: biomes, weight, group, young, `place`, and `realm`, which is its size and decides how many there are. In the sea `"place": "sea"` and a `depth`, see [SPAWNING.md](SPAWNING.md#the-sea). One more file if it also lives in caves, see [SPAWNING.md](SPAWNING.md#who-lives-where). Rivers and swamps need `"place": "shallows"`. **No animal ever uses vanilla's spawning:** no spawn placement, no biome spawns | Tyrannosaurus, Deinosuchus |
 | Biomes of `dinomod:land` | the spawn rule and the nests name the mod's own biomes, or tags that have them | Tyrannosaurus |
 | Wild nests and families | egg layers: one line in `NESTS` of `world/nests.py` in the tools folder, which writes the structure, its biome tag and its weight. Parents, new eggs and `GuardNestGoal` come by themselves | Utahraptor |
 | Herd | social if it lives in packs. Herd points come from the egg size or the `Mammal`, and the party screen and herd station take it by themselves. Goals `FollowGoal`, `HerdGoal`, `StrollGoal`, `SitWhenOrderedToGoal` | Compsognathus, Smilodon |
@@ -136,7 +136,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `LineGoal` | Walking behind each other | none | Titanomyrma |
 | `Winding` | A long body that follows the head around every curve, one segment after the other | `winds()`, segments called `tail_1` and so on | Arthropleura |
 | `ColorPalette` | Colors in the wild: each region on its own, in sets (`oneOf`), or where it snows (`inSnow`). `ColorPairs` knows what a color is on the other sex, and is only asked when an animal is made or its sex changes | in `load` | everybody; most; Nuralagus; those with `hers` or `his` |
-| `SwimRoute`, `ShoalGoal`, `RiverbedGoal`, `SipGoal` | Where a swimmer goes without a reason, swimming as one, resting on the bottom, and what small ones eat in the water | distances, water above and below | Megalodon; Leptolepis and most critters in the water, deep down with `staysDeep()`; Diplocaulus |
+| `SwimRoute`, `ShoalGoal`, `Shoal`, `RiverbedGoal`, `SipGoal` | Where a swimmer goes without a reason, swimming as one behind a leader, resting on the bottom, and what small ones eat in the water | distances, water above and below, `depth` in the spawn rule, `skips()` for those that jump out of the water | Megalodon; Leptolepis and most critters in the water, deep down with `staysDeep()`; Diplocaulus |
 | `ToolRecipe` | A recipe in which a tool stays in the grid and wears | `"type": "dinomod:shapeless_with_tool"` | String from wool |
 | `Breeding`, `Offspring`, `Delivery` | Finding a mate, then an egg (`Laying`) or a pregnancy (`Carrying`) | `EggTraits` or `Gestation` | everybody |
 | `FoodLaying` | Eggs to eat, without a mate | `foodEggs()` | Dodo |
@@ -198,6 +198,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `HitTest_reach_food.java` | `ScavengeGoal`: how long every species needs to reach food, as an adult and as a newborn. Compare with a run from before the change |
 | `HitTest_giant_trip.java` | Walks through plains and savannas until a whole herd of the rare giants has come by itself, and counts everybody. Needs `DINO_LEVEL=normal` |
 | `HitTest_scorpion_desert.java` | Whether wild scorpions find places to appear and to hide. Needs `DINO_LEVEL=normal` |
+| `HitTest_sealife.java` | How much of the sea's life a player sees: in sight within 32 and 64 blocks from the surface and 10 blocks down, in six seas, during a boat trip and at a river, and what it costs. Needs `DINO_LEVEL=dinomod:land` and `DINO_SEED=335`. `ClientShow_sealife.java` takes pictures at ten random places of a sea (`DINO_CASE=random,deep`) and measures the frame time (`fps`) |
 | `HitTest_places.java` | For the spawn rules outside caves: how many places around a player fit, and how many of those nobody sees. Needs `DINO_LEVEL=normal` |
 | `HitTest_newcomers.java` | Who comes by itself in swamps, deserts, plains, snowy plains and taigas. Needs `DINO_LEVEL=normal` |
 | `HitTest_rex_small.java` | How many bites of a Tyrannosaurus hit somebody small who does not move: Dodo, Compsognathus, Leptictidium, husk, higher and lower ground, with a Triceratops to compare. 25 tries each, also on old versions |
@@ -280,6 +281,10 @@ One system, one file, one test. The class of an animal only says what it uses, w
 - **Goals are made before the fields of `DinosaurEntity`,** because vanilla's constructor calls `registerGoals`. A goal must not ask for `inventory()` or any other system in its constructor.
 - **Paths end up to 2 blocks short,** which is fine for a giant. Whoever is small has to go on with `DinosaurNavigation.closeIn`, or it never reaches what lies there.
 - **Two entities that move together do not tick in a fixed order.** Whatever sits on a player is drawn where the player is drawn (`getRenderOffset`), or it trembles.
+- **A calm little swimmer only thinks and steers every 2 to 6 ticks,** and glides on in between (`Gliding`). Its `tickCount` stands still while it glides, like for those nobody sees. Whoever steers with `FreeSteering` makes up for that by itself. The parts of a body that only moved along get their places when somebody asks for `parts()`, so never keep one of them for later without asking again.
+- **Never go through all dinosaurs of a level to find those in one place.** There are up to a thousand at sea. `DinosaurTracker.dinomod$grid()` knows who is there, and `Pack.mates` and every search for entities use it.
+- **What comes in shoals is drawn with one texture for all looks** (`SkinSheet`). 60 fish took 10 ms per frame before, because each has five color regions, and now less than 1. A layer or a glow on one of those tears the shoal apart again.
+- **Architectury 13.0.12 cannot register particles on Fabric,** the method is there and does nothing. `Ripples` makes its own on the client, without a type.
 - **The next animal that breaks blocks:** a `Mine` with its two tags and its swings. Only `Mining.take` breaks anything, so `mobGriefing` and block entities are checked in one place. A block that shall count as nature, not as a building, goes into the tag `natural`, or nobody ever digs next to it.
 - **What the rider's game moves can only be checked by what arrives.** `Rolling` on the server works out the speed from positions and looks for the wall itself. The client never says that it hit one.
 

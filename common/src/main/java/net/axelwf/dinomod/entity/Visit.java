@@ -1,5 +1,6 @@
 package net.axelwf.dinomod.entity;
 
+import net.axelwf.dinomod.spawning.SpawnPlaces;
 import net.minecraft.nbt.CompoundTag;
 
 /**
@@ -13,12 +14,18 @@ public final class Visit {
     private static final int PATIENCE = 6000;
     private static final double FAR = 192.0;
     private static final int LOOK_INTERVAL = 100;
+    private static final int SHORT_LOOK_INTERVAL = 20;
+    /** A fleeting one leaves after this time already, as soon as nobody is that close. Under rock nobody sees it from much closer, in blocks. */
+    private static final int SHORT_PATIENCE = 200;
+    private static final double OUT_OF_SIGHT = 80.0;
+    private static final double LOST = 40.0;
     private static final String TAG = "Visit";
     private static final String LEFT_TAG = "Left";
     private static final String ALONE_TAG = "Alone";
 
     private final DinosaurEntity dinosaur;
     private boolean active;
+    private boolean fleeting;
     private boolean over;
     /** For how many ticks, and when it looked the last time. */
     private int alone;
@@ -29,7 +36,17 @@ public final class Visit {
     }
 
     public void start() {
+        start(false);
+    }
+
+    /** @param fleeting whether nothing of it is saved. There are so many small ones in the sea that others take their place when the land is loaded again */
+    public void start(boolean fleeting) {
         active = true;
+        this.fleeting = fleeting;
+    }
+
+    boolean isFleeting() {
+        return active && fleeting;
     }
 
     /** It stays for good. */
@@ -43,7 +60,7 @@ public final class Visit {
 
     /** Runs on the server. */
     void tick() {
-        if (!active || !over && dinosaur.tickCount % LOOK_INTERVAL != 0) {
+        if (!active || !over && dinosaur.tickCount % (fleeting ? SHORT_LOOK_INTERVAL : LOOK_INTERVAL) != 0) {
             return;
         }
         if (dinosaur.isTame() || dinosaur.hasCustomName()) {
@@ -52,10 +69,11 @@ public final class Visit {
         }
         // Its own time is slower while nobody sees it.
         long now = dinosaur.level().getGameTime();
-        alone = lastLook == 0L || dinosaur.level().hasNearbyAlivePlayer(dinosaur.getX(), dinosaur.getY(), dinosaur.getZ(), FAR) ? 0 : alone + (int) (now - lastLook);
+        double near = !fleeting ? FAR : SpawnPlaces.isUnderRock(dinosaur.level(), dinosaur.blockPosition()) ? LOST : OUT_OF_SIGHT;
+        alone = lastLook == 0L || dinosaur.level().hasNearbyAlivePlayer(dinosaur.getX(), dinosaur.getY(), dinosaur.getZ(), near) ? 0 : alone + (int) (now - lastLook);
         lastLook = now;
         boolean busy = !dinosaur.isAlive() || dinosaur.isKnockedOut() || dinosaur.isPassenger() || dinosaur.isLeashed();
-        if ((over || alone >= PATIENCE) && !busy) {
+        if ((over || alone >= (fleeting ? SHORT_PATIENCE : PATIENCE)) && !busy) {
             dinosaur.discard();
         }
         over = false;

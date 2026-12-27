@@ -1,0 +1,21 @@
+{
+  "species": "dinomod:stethacanthus",
+  "biomes": [
+    "minecraft:cold_ocean",
+    "minecraft:deep_cold_ocean",
+    "minecraft:frozen_ocean",
+    "minecraft:deep_frozen_ocean"
+  ],
+  "weight": 3,
+  "group": {
+    "min": 5,
+    "max": 9,
+    "even": true
+  },
+  "realm": "small",
+  "place": "sea",
+  "depth": {
+    "min": 0.7,
+    "max": 5
+  }
+}

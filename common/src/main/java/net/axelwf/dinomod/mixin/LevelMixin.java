@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.hitbox.DinosaurGrid;
 import net.axelwf.dinomod.entity.hitbox.DinosaurPart;
 import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
 import net.minecraft.world.entity.Entity;
@@ -23,11 +24,34 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class LevelMixin implements DinosaurTracker {
     @Unique
     private final Set<DinosaurEntity> dinomod$dinosaurs = new ReferenceOpenHashSet<>();
+    @Unique
+    private final DinosaurGrid dinomod$grid = new DinosaurGrid();
+    @Unique
+    private boolean dinomod$forgets;
 
     @Override
     public Set<DinosaurEntity> dinomod$dinosaurs() {
-        dinomod$dinosaurs.removeIf(dinosaur -> dinosaur.isRemoved() || dinosaur.level() != (Object) this);
+        if (dinomod$forgets) {
+            dinomod$forgets = false;
+            dinomod$dinosaurs.removeIf(dinosaur -> {
+                boolean gone = dinosaur.isRemoved() || dinosaur.level() != (Object) this;
+                if (gone) {
+                    dinomod$grid.remove(dinosaur);
+                }
+                return gone;
+            });
+        }
         return dinomod$dinosaurs;
+    }
+
+    @Override
+    public DinosaurGrid dinomod$grid() {
+        return dinomod$grid;
+    }
+
+    @Override
+    public void dinomod$forget() {
+        dinomod$forgets = true;
     }
 
     /** Vanilla only does this for the ender dragon. */
@@ -36,16 +60,16 @@ abstract class LevelMixin implements DinosaurTracker {
         if (dinomod$dinosaurs.isEmpty()) {
             return;
         }
-        for (DinosaurEntity dinosaur : dinomod$dinosaurs()) {
-            if (dinosaur == except || !dinosaur.partBounds().intersects(area)) {
-                continue;
+        dinomod$grid.forEach(area, dinosaur -> {
+            if (dinosaur == except || dinosaur.isRemoved() || !dinosaur.partBounds().intersects(area)) {
+                return;
             }
             for (DinosaurPart part : dinosaur.parts()) {
                 if (part.getBoundingBox().intersects(area) && filter.test(part)) {
                     info.getReturnValue().add(part);
                 }
             }
-        }
+        });
     }
 
     /** Searches for a kind of mob, like splash potions do, find a dinosaur by any part of its body. */
@@ -54,14 +78,11 @@ abstract class LevelMixin implements DinosaurTracker {
         if (dinomod$dinosaurs.isEmpty()) {
             return;
         }
-        for (DinosaurEntity dinosaur : dinomod$dinosaurs()) {
-            if (found.size() >= limit) {
-                return;
-            }
-            T match = type.tryCast(dinosaur);
+        dinomod$grid.forEach(area, dinosaur -> {
+            T match = found.size() >= limit || dinosaur.isRemoved() ? null : type.tryCast(dinosaur);
             if (match != null && dinosaur.touches(area) && !found.contains(match) && filter.test(match)) {
                 found.add(match);
             }
-        }
+        });
     }
 }

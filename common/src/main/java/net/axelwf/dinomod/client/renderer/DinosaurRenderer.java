@@ -31,14 +31,24 @@ public class DinosaurRenderer<T extends DinosaurEntity> extends MobRenderer<T, D
     private final RegionTextures textures;
     /** For species with a net. */
     private final @Nullable SlingLayer<T> sling;
+    /** For those that come in shoals. */
+    private final @Nullable SkinSheet skins;
 
     /** @param overlays pictures over its skin that only show now and then, the lowest one first */
     public DinosaurRenderer(EntityRendererProvider.Context context, DinosaurSpecies species, float shadowRadius, Overlay... overlays) {
+        this(context, species, shadowRadius, false, overlays);
+    }
+
+    /** @param shoals whether there are so many at once that each has to be cheap to draw. Then nothing on them can glow */
+    public DinosaurRenderer(EntityRendererProvider.Context context, DinosaurSpecies species, float shadowRadius, boolean shoals, Overlay... overlays) {
         super(context, loadModel(context.getResourceManager(), species), shadowRadius);
         JsonObject geometry = read(context.getResourceManager(), DinosaurSpecies.geometryPath(species.name()));
         this.textures = RegionTextures.load(context.getResourceManager(), species.name(), DinosaurSpecies.texturePath(species.name()), DinosaurSpecies.regionMapPath(species.name()),
             species.palette()::uses, geometry);
-        textures.regions().forEach(region -> addLayer(new RegionLayer<>(this, region)));
+        this.skins = shoals ? new SkinSheet(species.name(), textures) : null;
+        if (skins == null) {
+            textures.regions().forEach(region -> addLayer(new RegionLayer<>(this, region)));
+        }
         addLayer(new HaloLayer<>(this, context.getEntityRenderDispatcher()));
         for (Overlay overlay : overlays) {
             addLayer(new OverlayLayer<>(this, species, overlay));
@@ -81,7 +91,7 @@ public class DinosaurRenderer<T extends DinosaurEntity> extends MobRenderer<T, D
 
     @Override
     public ResourceLocation getTextureLocation(T entity) {
-        return textures.base();
+        return skins == null ? textures.base() : skins.texture();
     }
 
     @Override
@@ -92,6 +102,9 @@ public class DinosaurRenderer<T extends DinosaurEntity> extends MobRenderer<T, D
         }
         if (sling != null) {
             sling.begin(pose);
+        }
+        if (skins != null) {
+            model.dress(buffer -> skins.look(entity, buffer));
         }
         super.render(entity, yaw, partialTick, pose, buffers, light);
     }
@@ -111,10 +124,10 @@ public class DinosaurRenderer<T extends DinosaurEntity> extends MobRenderer<T, D
             && super.shouldRender(entity, frustum, x, y, z);
     }
 
-    /** Under the ground it casts none, or that would give it away. On a shoulder the player has one already. */
+    /** Under the ground it casts none, or that would give it away. On a shoulder the player has one already. Nobody sees that of a small fish, but it would tear its shoal apart, see {@link SkinSheet}. */
     @Override
     protected float getShadowRadius(T entity) {
-        return entity.hiding().isCovered() || entity.perching().isActive() ? 0.0F : super.getShadowRadius(entity);
+        return entity.hiding().isCovered() || entity.perching().isActive() || skins != null && entity.isDiving() ? 0.0F : super.getShadowRadius(entity);
     }
 
     /** Vanilla tips mobs over when they die, but this one may already be lying down. */

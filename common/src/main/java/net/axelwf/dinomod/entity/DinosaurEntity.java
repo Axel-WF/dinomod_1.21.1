@@ -114,6 +114,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private static final int LONELY_POSE_INTERVAL = 20;
     private static final double LONELY_DISTANCE = 32.0;
     private static final float CALM_TURN = 5.0F;
+    /** Small ones may turn further, as long as their ends do not get further away than this, in blocks. */
+    private static final float UNNOTICED_SWING = 0.15F;
     /** Odd, because vanilla looks for new goals only in every second tick of the server. */
     private static final int UNSEEN_PACE = 15;
     /** Ticks after which one that somebody has seen finds out that nobody does any more. The other way round it is at once, that many blocks before they do. */
@@ -291,6 +293,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private final Lunging lunging = new Lunging(this);
     private final Drowning drowning = new Drowning(this);
     private final Diving diving;
+    private final Gliding gliding = new Gliding(this);
     private final Charging charging;
     private final Rolling rolling;
     private final Sheltering sheltering = new Sheltering(this);
@@ -324,6 +327,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private boolean partsFree;
     /** Where it was and which way it faced when its parts got their places. */
     private Vec3 partsPosition = Vec3.ZERO;
+    /** Where it was when the box around them got its place. The parts only follow when somebody asks for them. */
+    private Vec3 boundsPosition = Vec3.ZERO;
     private float partsYaw;
     private int nextPose;
     private boolean unseen;
@@ -556,16 +561,19 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     }
 
     public List<DinosaurPart> parts() {
+        catchUp();
         return ownParts;
     }
 
     /** Also those that its sex does not have, in the order of {@link HitboxRig#boxes}. */
     List<DinosaurPart> allParts() {
+        catchUp();
         return parts;
     }
 
     /** The part with this id, or null. */
     public @Nullable DinosaurPart part(int id) {
+        catchUp();
         int index = id - getId() - 1;
         return index >= 0 && index < parts.size() ? parts.get(index) : null;
     }
@@ -578,7 +586,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** Whether any part of the body reaches into the area. */
     public boolean touches(AABB area) {
         if (partBounds().intersects(area)) {
-            for (DinosaurPart part : ownParts) {
+            for (DinosaurPart part : parts()) {
                 if (part.getBoundingBox().intersects(area)) {
                     return true;
                 }
@@ -590,6 +598,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** From its center to the farther end of its body, in blocks. */
     public float bodyRadius() {
         return species.hitboxes().radius() * BLOCKS_PER_PIXEL * getScale();
+    }
+
+    /** The same for an adult of its species. */
+    float grownRadius() {
+        return species.hitboxes().radius() * BLOCKS_PER_PIXEL * (float) getAttributeBaseValue(Attributes.SCALE);
     }
 
     /** The point of the body nearest to {@code from}. */
@@ -620,9 +633,10 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     }
 
     private DinosaurPart closestPart(Vec3 from, Predicate<DinosaurPart> wanted) {
+        catchUp();
         DinosaurPart closest = ownParts.getFirst();
         double distance = Double.POSITIVE_INFINITY;
-        for (DinosaurPart part : ownParts) {
+        for (DinosaurPart part : parts()) {
             double partDistance = part.getBoundingBox().distanceToSqr(from);
             if (partDistance < distance && wanted.test(part)) {
                 distance = partDistance;
@@ -1742,7 +1756,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         play(species.sounds().eat());
         if (level() instanceof ServerLevel serverLevel) {
             float spread = physique().mouthSize() * getScale();
-            parts.stream().filter(part -> part.region() == HitRegion.HEAD).findFirst().ifPresent(mouth ->
+            parts().stream().filter(part -> part.region() == HitRegion.HEAD).findFirst().ifPresent(mouth ->
                 serverLevel.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, food), mouth.getX(), mouth.getY(0.5), mouth.getZ(),
                     16, spread, spread / 1.5, spread, 0.08));
         }
@@ -2014,7 +2028,31 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     @Override
     public boolean isPushable() {
-        return !isKnockedOut() && !isFixed() && super.isPushable();
+        return !isKnockedOut() && !isFixed() && !gliding.isSmallSwimmer() && super.isPushable();
+    }
+
+    /** The smallest swimmers do not shove anybody. Looking for whom to shove would cost more than everything else they do. */
+    @Override
+    protected void pushEntities() {
+        if (!gliding.isSmallSwimmer()) {
+            super.pushEntities();
+        }
+    }
+
+    /** Whether it is one of those that come in shoals, see {@link Gliding}. */
+    public boolean isSmallSwimmer() {
+        return gliding.isSmallSwimmer();
+    }
+
+    /** From how many blocks away players see it at most. */
+    public int seenFrom() {
+        return getType().clientTrackingRange() * 16;
+    }
+
+    /** There are too many small ones in the sea to keep them all, see {@link Visit#start(boolean)}. */
+    @Override
+    public boolean shouldBeSaved() {
+        return super.shouldBeSaved() && !visit.isFleeting();
     }
 
     /** Whether nothing moves it: it holds something, lies under the ground, or sits on a shoulder. */
@@ -2251,6 +2289,10 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             tickCount--;
             return;
         }
+        if (gliding.glide()) {
+            tickCount--;
+            return;
+        }
         super.tick();
         perching.follow();
         // With a rider the server gets the new position before the tick, so its own old position is already the new one.
@@ -2272,7 +2314,10 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         rolling.turnOver();
         elbowroom.tick();
         updateParts();
-        ((DinosaurTracker) level()).dinomod$dinosaurs().add(this);
+        if (!isRemoved()) {
+            ((DinosaurTracker) level()).dinomod$dinosaurs().add(this);
+            ((DinosaurTracker) level()).dinomod$grid().put(this, partBounds());
+        }
         if (footPlanter != null) {
             footPlanter.tick(this, onGround() && !animator.isSwimming() && !rolling.isBall(), frames, modelFacing(), legSize());
         }
@@ -2499,7 +2544,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             return;
         }
         (action.isWhip() ? riding.whipTargets(attacks().whip().area()) : riding.biteTargets()).forEach(this::biteOnce);
-        for (DinosaurPart part : ownParts) {
+        for (DinosaurPart part : parts()) {
             if (!strikesWith(action, part)) {
                 continue;
             }
@@ -2837,12 +2882,17 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
      * that every few ticks. Whoever fights, runs, acts, flies or carries somebody has it right in every tick.
      */
     private boolean mayGuessPose() {
-        return !level().isClientSide && partBounds != null && tickCount < nextPose && isCalm()
-            && (species.isTiny() ? !isActing() || action().isIdle() : !isActing() && Mth.degreesDifferenceAbs(yBodyRot, partsYaw) < CALM_TURN);
+        return guessesPoses() && partBounds != null && tickCount < nextPose && isCalm()
+            && (species.isTiny() ? !isActing() || action().isIdle() : !isActing() && Mth.degreesDifferenceAbs(yBodyRot, partsYaw) < Math.max(CALM_TURN, UNNOTICED_SWING / bodyRadius() * Mth.RAD_TO_DEG));
+    }
+
+    /** On a client only the smallest swimmers. There are hundreds of them, and what is drawn does not depend on their hit boxes. */
+    private boolean guessesPoses() {
+        return !level().isClientSide || gliding.isSmallSwimmer();
     }
 
     /** Whether nothing goes on with it that has to be exact. */
-    private boolean isCalm() {
+    boolean isCalm() {
         return getTarget() == null && threat() == null && searching.place() == null && hurtTime == 0 && isAlive() && !isKnockedOut() && (!isAirborne() || flitting.canFly()) && !isVehicle() && !isPassenger();
     }
 
@@ -2870,6 +2920,49 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return true;
     }
 
+    /** In between two ticks in which it thinks, see {@link Gliding}. */
+    void glide(Vec3 step) {
+        setPos(position().add(step));
+        lastPosition = position();
+        if (partBounds != null) {
+            moveBounds();
+            ((DinosaurTracker) level()).dinomod$grid().put(this, partBounds);
+        }
+    }
+
+    /** Moves a small swimmer in open water. Everybody else, and whoever has something in front of it, has to look what it runs into. */
+    boolean swimsFreely(Vec3 step) {
+        if (!gliding.isSmallSwimmer() || isRooted() || lunging.isActive() || !gliding.isFree(step)) {
+            return false;
+        }
+        setPos(position().add(step));
+        setOnGround(false);
+        horizontalCollision = false;
+        verticalCollision = false;
+        return true;
+    }
+
+    /** How many ticks have passed since it steered the last time. 1 for everybody who does that all the time. */
+    public int ticksOfGliding() {
+        return gliding.span();
+    }
+
+    private void moveBounds() {
+        partBounds = partBounds.move(position().subtract(boundsPosition));
+        boundsPosition = position();
+    }
+
+    private void catchUp() {
+        if (partsPosition != boundsPosition) {
+            Vec3 way = boundsPosition.subtract(partsPosition);
+            partsPosition = boundsPosition;
+            for (DinosaurPart part : parts) {
+                part.setOldPosAndRot();
+                part.setPos(part.position().add(way));
+            }
+        }
+    }
+
     private void updateParts() {
         float scale = getScale();
         boolean free = isFree() && !isLyingDown();
@@ -2880,18 +2973,13 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             partsFree = free;
             parts.forEach(DinosaurPart::refreshDimensions);
         } else if (mayGuessPose()) {
-            Vec3 way = position().subtract(partsPosition);
-            partsPosition = position();
-            for (DinosaurPart part : parts) {
-                part.setOldPosAndRot();
-                part.setPos(part.position().add(way));
-            }
-            partBounds = partBounds.move(way);
+            moveBounds();
             return;
         }
         partsPosition = position();
+        boundsPosition = partsPosition;
         partsYaw = yBodyRot;
-        if (!level().isClientSide && tickCount >= nextPose) {
+        if (guessesPoses() && tickCount >= nextPose) {
             nextPose = tickCount + (level().hasNearbyAlivePlayer(getX(), getY(), getZ(), LONELY_DISTANCE) ? CALM_POSE_INTERVAL : LONELY_POSE_INTERVAL);
         }
         animator.pose(pose, species.animations(), idleAge(), 1.0F,

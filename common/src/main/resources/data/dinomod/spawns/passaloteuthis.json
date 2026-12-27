@@ -5,10 +5,14 @@
   ],
   "weight": 4,
   "group": {
-    "min": 5,
-    "max": 9,
+    "min": 8,
+    "max": 16,
     "even": true
   },
   "realm": "small",
-  "place": "shallows"
+  "place": "sea",
+  "depth": {
+    "min": 0.8,
+    "max": 5
+  }
 }

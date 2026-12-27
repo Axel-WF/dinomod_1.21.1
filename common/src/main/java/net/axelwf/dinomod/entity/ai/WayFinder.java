@@ -17,6 +17,8 @@ public final class WayFinder {
     private static final double LOOK_DISTANCE = 6.0;
     private static final double LOOK_TICKS = 16.0;
     private static final double SLOW_DOWN_DISTANCE = 12.0;
+    /** Blocks from one look to the next along a way. Closer together, a small one only finds the same again. */
+    private static final double LEAST_STEP = 0.75;
     /** Degrees to the side and up of ways around an obstacle, the best ones first. */
     private static final List<float[]> DETOURS = List.of(new float[] {0.0F, 0.0F}, new float[] {0.0F, -30.0F}, new float[] {45.0F, -10.0F}, new float[] {-45.0F, -10.0F},
         new float[] {0.0F, -65.0F}, new float[] {90.0F, -20.0F}, new float[] {-90.0F, -20.0F}, new float[] {150.0F, -30.0F});
@@ -89,7 +91,8 @@ public final class WayFinder {
     private boolean isClear(float[] turn, float yaw, float pitch, double look) {
         AABB body = dinosaur.getBoundingBox();
         Vec3 way = Vec3.directionFromRotation(Math.max((turn[1] == 0.0F ? pitch : Math.min(pitch, 0.0F)) + turn[1], -MAX_PITCH), yaw + turn[0]);
-        for (double step = body.getXsize(); step <= look; step += body.getXsize()) {
+        double each = Math.max(body.getXsize(), LEAST_STEP);
+        for (double step = each; step <= look; step += each) {
             AABB there = body.move(way.scale(step));
             if (!dinosaur.level().noBlockCollision(dinosaur, there) || onlyWater && !isWater(there.getCenter())) {
                 return false;

@@ -3,6 +3,7 @@ package net.axelwf.dinomod.entity.ai;
 import java.util.EnumSet;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.FreeMotion;
+import net.axelwf.dinomod.spawning.SpawnRules;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -72,6 +73,6 @@ public final class CruiseGoal extends Goal {
             leapUntil = dinosaur.tickCount + LEAP_TICKS;
             return;
         }
-        place = ROUTE.next(dinosaur);
+        place = ROUTE.next(dinosaur, dinosaur.isTame() ? null : SpawnRules.depth(dinosaur.getType()));
     }
 }
