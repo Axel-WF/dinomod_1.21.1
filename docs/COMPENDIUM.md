@@ -15,6 +15,7 @@ A book, later a computer, with a page for every animal. It fills up with what a 
 - **Amber** is the special material of the mod.
 - **Statues** as a reward, to put up at home: the **skull** of the species in metal. A third of its page gives copper, two thirds silver, and the whole page gold.
 - **The look is approved:** the book as an explorer's notebook, the skulls in metal, the hologram, and the computer with its family tree, which he loves most. The pictures are in `Blockbench-models/compendium previews`. The computer is built last.
+- **Icons chosen by the owner:** the tilted book with a brass footprint and a teal ribbon, and the camera from the front in the colors of vanilla's spyglass. The camera in the hand looks like its icon: slim, without bellows, and small on the screen.
 - Friends cannot show each other their pages. The book only opens a screen, it is nothing one can hand over.
 
 Everything else is a suggestion.
