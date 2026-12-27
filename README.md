@@ -340,7 +340,7 @@ Every dinosaur has points in up to nine stats, and its level is the sum of them.
 | Carrying | One more row in its inventory for every 10 points, up to 6 |
 | Work | 1% faster at the antenna, and room for 1% more in its bag |
 
-- **Look at one through a spyglass** to see its nature and its level: "Violent Triceratops, level 87". The nature is what it was born best at.
+- **Look at one through a spyglass** to see its nature and its level: "Violent Triceratops, level 87". The nature is what it was born best at. It takes at least 10 points there, or it is Balanced.
 - Wild ones have a level from 1 to 100. About half are below 30, and 1 in 20 is above 80.
 - **Its inventory shows its points,** next to its health and food. Each bar has three parts: orange for those from birth, white for those from mutations, and blue for those from training. Point at a stat to see what it does. The arrow folds the panel away, and with JEI, EMI or REI it is folded from the start, because their lists are there as well.
 - **Its young ones inherit** each stat from one of the two parents, with the orange and the white points. So the best baby takes the best of both, and may be born with more than level 100.

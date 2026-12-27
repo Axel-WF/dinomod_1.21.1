@@ -1,7 +1,5 @@
 package net.axelwf.dinomod.entity;
 
-import java.util.Arrays;
-import java.util.Comparator;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
 import org.jetbrains.annotations.Nullable;
@@ -20,7 +18,8 @@ public enum Nature implements StringRepresentable {
     /** Best at nothing in particular. */
     BALANCED("balanced", null);
 
-    /** Its best stat has to have this share of all its points, or this many. */
+    /** Its best stat has to have this many points at least, and this share of all of them unless it has many. */
+    private static final int LEAST = 10;
     private static final float SHARE = 0.25F;
     private static final int MANY = 40;
 
@@ -33,10 +32,19 @@ public enum Nature implements StringRepresentable {
     }
 
     public static Nature of(Talents talents) {
-        // The first one if two are just as good.
-        Stat best = Arrays.stream(Stat.values()).max(Comparator.comparingInt(talents::points).thenComparing(Comparator.reverseOrder())).orElseThrow();
-        int points = talents.points(best);
-        return points > 0 && (points >= talents.total() * SHARE || points >= MANY) ? values()[best.ordinal()] : BALANCED;
+        Nature nature = BALANCED;
+        int most = LEAST - 1;
+        for (Nature other : values()) {
+            int points = other.stat == null ? 0 : talents.points(other.stat);
+            if (points > most) {
+                nature = other;
+                most = points;
+            } else if (points == most) {
+                // Two that are just as good.
+                nature = BALANCED;
+            }
+        }
+        return most >= talents.total() * SHARE || most >= MANY ? nature : BALANCED;
     }
 
     /** What it is best at, or null if that is nothing in particular. */

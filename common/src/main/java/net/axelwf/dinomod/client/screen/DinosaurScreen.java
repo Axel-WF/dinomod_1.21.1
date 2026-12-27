@@ -121,7 +121,7 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
         menu.arrange(firstRow, rows);
         order.setPosition(leftPos + BAR_X, topPos + BUTTON_Y);
         breed.place(leftPos + BAR_X + BUTTON_WIDTH, topPos + BUTTON_Y);
-        levels.arrange(leftPos + imageWidth, topPos, width);
+        levels.arrange(leftPos + imageWidth, topPos, width, height);
     }
 
     @Override

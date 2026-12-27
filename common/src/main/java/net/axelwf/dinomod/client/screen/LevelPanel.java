@@ -41,10 +41,10 @@ final class LevelPanel {
     private static final int MARGIN = 6;
     private static final int INSIDE = WIDTH - 2 * MARGIN;
     private static final int TITLE_Y = 6;
-    private static final int LEARNED_Y = 17;
+    private static final int LEARNED_Y = 20;
     private static final int LEARNED_HEIGHT = 7;
-    private static final int NEWS_Y = 26;
-    private static final int LIST_Y = 35;
+    private static final int NEWS_Y = 29;
+    private static final int LIST_Y = 38;
     private static final int LOWEST_HEIGHT = 20;
     private static final int ROW = 20;
     private static final int NAME_Y = 3;
@@ -147,11 +147,13 @@ final class LevelPanel {
      * Runs before each frame, because what it shows may have changed.
      *
      * @param right where the inventory ends
-     * @param screen how wide everything is. On the smallest ones it covers the edge of the inventory a little
+     * @param top where it begins
+     * @param screenWidth how wide everything is. On the smallest screens it covers the edge of the inventory a little
+     * @param screenHeight on those it also begins a little higher
      */
-    void arrange(int right, int y, int screen) {
-        x = folded ? right + GAP : Math.min(right + GAP, screen - WIDTH);
-        this.y = y;
+    void arrange(int right, int top, int screenWidth, int screenHeight) {
+        x = folded ? right + GAP : Math.min(right + GAP, screenWidth - WIDTH);
+        y = folded ? top : Math.min(top, screenHeight - height());
         boolean known = isOpen() && menu.isTame();
         fold.visible = isVisible();
         fold.setPosition(folded ? x + (TAB_WIDTH - FOLD_SIZE) / 2 : x + MARGIN - 1, folded ? y + (TAB_HEIGHT - FOLD_SIZE) / 2 : y + TITLE_Y - 1);

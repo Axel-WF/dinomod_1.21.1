@@ -81,7 +81,8 @@ A name for what an animal was born to be. The owner's idea, and he approved thes
 | Work | Diligent |
 | Nothing in particular | Balanced |
 
-- **It is read from the points,** nothing is saved for it: the name of the best stat from birth, when that has at least a quarter of all points, or 40 of them. Otherwise it is Balanced. Of the wild ones with level 100 a bit more than half have a nature, and Violent is about 1 in 17.
+- **It is read from the points,** nothing is saved for it: the name of the best stat from birth, when that has at least 10 points, and a quarter of all points or 40 of them. Otherwise it is Balanced, also when several stats are equally best.
+- **How many have one:** hardly any wild one below level 30, and about 1 in 3 of all of them. Of those with level 100 it is 2 in 3, and Violent is 1 in 12. With a job there is a ninth stat to share with, and then it is a bit more than half, and 1 in 17.
 - Bred ones get theirs the same way, out of what they inherited.
 - **One sees it from afar,** next to the level: "Violent Triceratops, level 87". So one knows whose nest is worth robbing, and finds out the exact points after hatching.
 - It only is a name and gives nothing on top. Later it could show in how they behave: a violent one warns for a shorter time, a glutton begs for food.
