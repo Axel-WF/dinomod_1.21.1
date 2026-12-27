@@ -12,7 +12,7 @@ import net.minecraft.util.StringRepresentable;
  * @param hatchMinutes how long they take
  * @param driest the least moisture they like, in percent
  * @param scale how big they are drawn, compared to the model of that size. For species whose babies are smaller than that
- * @param buried whether the wild ones come out of the sea at night and bury them in a beach
+ * @param buried whether the wild ones come out of the sea at night and bury them in a beach, see {@link net.axelwf.dinomod.nest.BeachNights}
  */
 public record EggTraits(Size size, int hatchMinutes, float driest, float scale, boolean buried) implements Offspring {
     /** For species that have none. Only commands can make one. */

@@ -185,5 +185,6 @@ They are in `tools\baby_<species>`.
 | Quetzalcoatlus | 1.45 | 2.0 | 0.85 | 0.8 | 0.854 (wings) | 0.85 | Beak 0.75 (`snout` and `jaw_front`), crest 0.7. `newbornSize` 0.16 |
 | Megalodon | 1.25 | 1.7 | 1, `neck_upper` 1.12 | | | 0.85 | Back fin 0.8, side fins 0.85 |
 | Ichthyosaurus | 1.55 | 1.7 | 1, `neck_lower` 1.08 | | | 0.88 to 0.56 | `newbornSize` 0.28. `baby_brow` and `baby_cheek` 1.75: bones that are hidden inside the head of an adult and make a round forehead and cheeks |
+| Archelon | 1.9 | 2.75 | 0.95 | `pelvic` 1.05 | `pectoral` 1.2 | 0.7 | `newbornSize` 0.15. Smooth and round: `baby_shell` 2.0 and `baby_cheek` 2.95 are hidden inside the adult, and the ribs and the ridge of the shell are sunk into it until it grows |
 
 The Ankylosaurus follows what fossils show: young ones of his relative Pinacosaurus had a nearly smooth back and no club yet. So you can see how old he is by his spikes, and he grows into his weapon.

@@ -24,13 +24,14 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /** Whose nest it is, and the eggs in it. They do not change in there. */
-public final class NestBlockEntity extends BlockEntity {
+public class NestBlockEntity extends BlockEntity {
     public static final int MOST_EGGS = 3;
     /** Where the model has its eggs, from the middle to the side and to the back, compared to the width of an egg. */
     private static final double[][] SPOTS = {{0.253, -0.695}, {0.476, 0.567}, {-0.733, 0.103}};
@@ -44,7 +45,11 @@ public final class NestBlockEntity extends BlockEntity {
     private int family;
 
     public NestBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlocks.NEST_ENTITY.get(), pos, state);
+        this(ModBlocks.NEST_ENTITY.get(), pos, state);
+    }
+
+    NestBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
     }
 
     private EggTraits.Size size() {
@@ -151,7 +156,7 @@ public final class NestBlockEntity extends BlockEntity {
     }
 
     /** The bottom of the egg in a spot. */
-    private Vec3 place(int spot) {
+    Vec3 place(int spot) {
         double width = size().width() / 16.0;
         double floor = switch (size()) {
             case SMALL -> 3.4;
@@ -180,7 +185,7 @@ public final class NestBlockEntity extends BlockEntity {
         }
     }
 
-    private void show() {
+    void show() {
         setChanged();
         if (level != null) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);

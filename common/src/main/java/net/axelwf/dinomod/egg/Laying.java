@@ -3,6 +3,7 @@ package net.axelwf.dinomod.egg;
 import java.util.Comparator;
 import java.util.List;
 import net.axelwf.dinomod.entity.Delivery;
+import net.axelwf.dinomod.entity.DinosaurAction;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
 import net.axelwf.dinomod.nest.NestBlockEntity;
@@ -57,6 +58,8 @@ final class Laying implements Delivery {
         } else {
             return false;
         }
+        // Only a few have it.
+        mother.animate(DinosaurAction.LAY);
         mother.playSound(SoundEvents.TURTLE_LAY_EGG, 1.0F, 0.6F);
         if (mother.getOwner() instanceof ServerPlayer owner) {
             MutableComponent news = Component.translatable("breeding.dinomod.laid" + (nest == null ? "" : ".nest"), mother.getName());

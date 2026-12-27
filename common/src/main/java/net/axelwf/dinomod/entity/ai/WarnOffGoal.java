@@ -1,6 +1,7 @@
 package net.axelwf.dinomod.entity.ai;
 
 import java.util.EnumSet;
+import java.util.function.BooleanSupplier;
 import net.axelwf.dinomod.entity.DinosaurAction;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.GrowthStage;
@@ -21,6 +22,7 @@ public final class WarnOffGoal extends TargetGoal {
     private final double tooClose;
     private final double distance;
     private final int patience;
+    private final BooleanSupplier touchy;
     private final TargetingConditions conditions = TargetingConditions.forCombat();
     private int nextLook;
     private int nextWarning;
@@ -37,11 +39,17 @@ public final class WarnOffGoal extends TargetGoal {
 
     /** @param patience how often it warns before it has had enough */
     public WarnOffGoal(DinosaurEntity dinosaur, double distance, double tooClose, int patience) {
+        this(dinosaur, distance, tooClose, patience, () -> true);
+    }
+
+    /** @param touchy whether it wants to be left alone right now */
+    public WarnOffGoal(DinosaurEntity dinosaur, double distance, double tooClose, int patience, BooleanSupplier touchy) {
         super(dinosaur, true);
         this.dinosaur = dinosaur;
         this.tooClose = tooClose;
         this.distance = distance;
         this.patience = patience;
+        this.touchy = touchy;
         setFlags(EnumSet.of(Flag.TARGET));
     }
 
@@ -52,7 +60,7 @@ public final class WarnOffGoal extends TargetGoal {
         }
         nextLook = dinosaur.tickCount + LOOK_INTERVAL;
         LivingEntity intruder = dinosaur.level().getNearestPlayer(conditions.range(distance + dinosaur.bodyRadius()), dinosaur);
-        if (intruder == null || distanceTo(intruder) > distance) {
+        if (intruder == null || distanceTo(intruder) > distance || !touchy.getAsBoolean()) {
             if (dinosaur.tickCount >= calmAt) {
                 warnings = 0;
             }

@@ -14,6 +14,9 @@ import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.herd.HerdStationBlock;
 import net.axelwf.dinomod.nest.NestBlock;
 import net.axelwf.dinomod.nest.NestBlockEntity;
+import net.axelwf.dinomod.nest.TurtleNestBlock;
+import net.axelwf.dinomod.nest.TurtleNestBlockEntity;
+import net.axelwf.dinomod.nest.TurtleTrackBlock;
 import net.axelwf.dinomod.remains.RemainsBlock;
 import net.axelwf.dinomod.remains.RemainsBlockEntity;
 import net.axelwf.dinomod.work.WorkAntennaBlock;
@@ -113,6 +116,13 @@ public final class ModBlocks {
     public static final RegistrySupplier<Block> CLEAR_GLASS_PANE = BLOCKS.register("clear_glass_pane", () -> new IronBarsBlock(glass()) {
     });
 
+    /** Both only come from a turtle, see {@link net.axelwf.dinomod.nest.BeachNights}, so there are no items for them. */
+    public static final RegistrySupplier<TurtleNestBlock> TURTLE_NEST = BLOCKS.register("turtle_nest", () -> new TurtleNestBlock(BlockBehaviour.Properties.of()
+        .mapColor(MapColor.SAND).strength(2.0F).sound(SoundType.SAND).noOcclusion().forceSolidOn().noLootTable().pushReaction(PushReaction.DESTROY)));
+
+    public static final RegistrySupplier<TurtleTrackBlock> TURTLE_TRACK = BLOCKS.register("turtle_track", () -> new TurtleTrackBlock(BlockBehaviour.Properties.of()
+        .mapColor(MapColor.NONE).instabreak().sound(SoundType.SAND).noCollission().noOcclusion().replaceable().noLootTable().pushReaction(PushReaction.DESTROY)));
+
     public static final RegistrySupplier<BlockEntityType<EggBlockEntity>> EGG_ENTITY = ENTITIES.register("egg",
         () -> BlockEntityType.Builder.of(EggBlockEntity::new, EGG.get()).build(null));
 
@@ -136,6 +146,9 @@ public final class ModBlocks {
 
     public static final RegistrySupplier<BlockEntityType<SkeletonStandBlockEntity>> SKELETON_STAND_ENTITY = ENTITIES.register("skeleton_stand",
         () -> BlockEntityType.Builder.of(SkeletonStandBlockEntity::new, SKELETON_STAND.get()).build(null));
+
+    public static final RegistrySupplier<BlockEntityType<TurtleNestBlockEntity>> TURTLE_NEST_ENTITY = ENTITIES.register("turtle_nest",
+        () -> BlockEntityType.Builder.of(TurtleNestBlockEntity::new, TURTLE_NEST.get()).build(null));
 
     private ModBlocks() {
     }

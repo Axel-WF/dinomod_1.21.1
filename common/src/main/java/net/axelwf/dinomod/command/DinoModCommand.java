@@ -25,10 +25,13 @@ import net.axelwf.dinomod.entity.DinosaurColor;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.DinosaurSpecies;
 import net.axelwf.dinomod.entity.TorporLog;
+import net.axelwf.dinomod.nest.BeachNights;
 import net.axelwf.dinomod.nest.NestBlock;
 import net.axelwf.dinomod.nest.NestBlockEntity;
 import net.axelwf.dinomod.nest.NestPiece;
 import net.axelwf.dinomod.nest.NestStructure;
+import net.axelwf.dinomod.nest.TurtleNestBlock;
+import net.axelwf.dinomod.nest.TurtleNestBlockEntity;
 import net.axelwf.dinomod.registry.ModBlocks;
 import net.axelwf.dinomod.registry.ModEntityTypes;
 import net.axelwf.dinomod.spawning.Census;
@@ -71,6 +74,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
  * <li>{@code /dinomod color <targets> random} gives dinosaurs a new coat like one from the wild.
  * <li>{@code /dinomod color <targets> <region> <color>} changes one color region.
  * <li>{@code /dinomod nest <place> <species> <eggs>} builds a nest.
+ * <li>{@code /dinomod nest night} lets a turtle come out of the sea to the beach around here, at any time of the day.
  * <li>{@code /dinomod nest find <species>} says where the next wild nest is. Vanilla's {@code /locate} only knows the chunk it starts from.
  * <li>{@code /dinomod wildlife} says how many wild ones are around, and how much room that leaves.
  * <li>{@code /dinomod reload} reads the config again.
@@ -117,7 +121,7 @@ public final class DinoModCommand {
                 egg.then(Commands.literal(species.name()).executes(context -> giveEgg(context, type.get())));
                 find.then(Commands.literal(species.name()).executes(context -> findNest(context, type.get())));
                 nest.then(Commands.literal(species.name()).then(Commands.argument(AMOUNT, IntegerArgumentType.integer(0, NestBlockEntity.MOST_EGGS))
-                    .executes(context -> placeNest(context, type.get(), species.eggs().size()))));
+                    .executes(context -> placeNest(context, type.get(), species.eggs()))));
             }
         }
         dispatcher.register(Commands.literal(DinoMod.MOD_ID)
@@ -126,7 +130,7 @@ public final class DinoModCommand {
             .then(Commands.literal("wildlife").executes(DinoModCommand::countWildlife))
             .then(Commands.literal("animate").then(targets))
             .then(egg)
-            .then(Commands.literal("nest").then(find).then(nest))
+            .then(Commands.literal("nest").then(Commands.literal("night").executes(DinoModCommand::startBeachNight)).then(find).then(nest))
             .then(Commands.literal("tame").then(Commands.argument(TARGETS, EntityArgument.entities()).executes(DinoModCommand::tame)))
             .then(Commands.literal("growth").then(Commands.literal("set").then(Commands.argument(TARGETS, EntityArgument.entities())
                 .then(Commands.argument(PERCENT, FloatArgumentType.floatArg(0.0F, 100.0F)).executes(DinoModCommand::setGrowth)))))
@@ -166,15 +170,21 @@ public final class DinoModCommand {
         return 1;
     }
 
-    private static int placeNest(CommandContext<CommandSourceStack> context, EntityType<?> type, EggTraits.Size size) throws CommandSyntaxException {
+    private static int placeNest(CommandContext<CommandSourceStack> context, EntityType<?> type, EggTraits eggs) throws CommandSyntaxException {
         ServerLevel level = context.getSource().getLevel();
         BlockPos place = BlockPosArgument.getLoadedBlockPos(context, PLACE);
-        NestBlock block = ModBlocks.NESTS.get(size).get();
-        if (!block.fits(level, place)) {
-            context.getSource().sendFailure(Component.translatable("nest.dinomod.no_room"));
+        NestBlock block = ModBlocks.NESTS.get(eggs.size()).get();
+        if (eggs.buried() ? !TurtleNestBlock.fits(level, place) : !block.fits(level, place)) {
+            context.getSource().sendFailure(Component.translatable(eggs.buried() ? "nest.dinomod.no_sand" : "nest.dinomod.no_room"));
             return 0;
         }
-        block.build(level, place);
+        if (eggs.buried()) {
+            TurtleNestBlockEntity nest = TurtleNestBlock.build(level, place, 0);
+            nest.dig(BeachNights.night(level.getDayTime()), null, null);
+            nest.fill();
+        } else {
+            block.build(level, place);
+        }
         if (level.getBlockEntity(place) instanceof NestBlockEntity nest) {
             nest.setSpecies(type);
             for (int egg = IntegerArgumentType.getInteger(context, AMOUNT); egg > 0; egg--) {
@@ -182,6 +192,17 @@ public final class DinoModCommand {
             }
         }
         context.getSource().sendSuccess(() -> Component.translatable("commands.dinomod.nest.success", type.getDescription()), true);
+        return 1;
+    }
+
+    private static int startBeachNight(CommandContext<CommandSourceStack> context) {
+        ServerLevel level = context.getSource().getLevel();
+        BlockPos nest = BeachNights.of(level).call(level, BlockPos.containing(context.getSource().getPosition()));
+        if (nest == null) {
+            context.getSource().sendFailure(Component.translatable("commands.dinomod.nest.no_beach"));
+            return 0;
+        }
+        context.getSource().sendSuccess(() -> Component.translatable("commands.dinomod.nest.night", nest.toShortString()), true);
         return 1;
     }
 

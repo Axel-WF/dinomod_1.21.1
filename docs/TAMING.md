@@ -28,6 +28,7 @@ Find a nest, steal an egg, hatch it, raise the baby. Knocking out no longer tame
 - Parents left alive lay again: every few minutes there is a chance for a new egg. Lost members come back slowly, but a nest never grows past its first size. Sizes, numbers and how it works are in [SPAWNING.md](SPAWNING.md#nests).
 - Placed when the world is made, with distance between them. That keeps them out of the limit for animals.
 - Pteranodons nest on cliffs. Mammals have no eggs and are tamed by [hand feeding](PROGRESSION.md#hand-feeding). So is the Ichthyosaurus, under water, and there the grown ones only watch. Megalodons need another way, which is open.
+- **Archelon: nobody guards the nest in the morning.** She [buries her eggs in a beach](../README.md#a-night-on-the-beach) at night and goes back into the sea. Finding the track is the hard part. She only defends the nest while she is still there.
 
 ## The hunt for the thief
 

@@ -19,9 +19,11 @@ import net.axelwf.dinomod.entity.ai.FloatInPlaceGoal;
 import net.axelwf.dinomod.entity.ai.FollowGoal;
 import net.axelwf.dinomod.entity.ai.Haunt;
 import net.axelwf.dinomod.entity.ai.HuntGoal;
+import net.axelwf.dinomod.entity.ai.NestAshoreGoal;
 import net.axelwf.dinomod.entity.ai.NightRestGoal;
 import net.axelwf.dinomod.entity.ai.PlayGoal;
 import net.axelwf.dinomod.entity.ai.ReturnToWaterGoal;
+import net.axelwf.dinomod.entity.ai.RunToSeaGoal;
 import net.axelwf.dinomod.entity.ai.ScavengeGoal;
 import net.axelwf.dinomod.entity.ai.ShoalGoal;
 import net.axelwf.dinomod.entity.ai.SipGoal;
@@ -30,6 +32,7 @@ import net.axelwf.dinomod.entity.ai.StumbleGoal;
 import net.axelwf.dinomod.entity.ai.SwimAfterOwnerGoal;
 import net.axelwf.dinomod.entity.ai.SwimAwayGoal;
 import net.axelwf.dinomod.entity.ai.SwimHuntGoal;
+import net.axelwf.dinomod.entity.ai.WarnOffGoal;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -58,16 +61,22 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 /** The largest turtle of all time. Flies slowly through the sea, bites nobody who leaves her alone, and carries a whole island on her shell. */
-public class ArchelonEntity extends DinosaurEntity {
+public class ArchelonEntity extends DinosaurEntity implements BeachNester {
     /** That of a female. The model is bigger than the animal, so lengths that were picked in the world are divided by this. */
     private static final float SCALE = 0.77F;
     private static final double MALE_SCALE = 0.7 / SCALE;
     private static final float RUN_SPEED = 1.5F;
+    /** A young one on its way from the nest to the sea. */
+    private static final double SCURRY_SPEED = 2.6;
     /** Targets standing higher than this above her feet are out of reach. Her only bite gets everybody else. */
     private static final float BITE_HEIGHT = 3.0F;
     private static final HuntGoal.Reach BITE = new HuntGoal.Reach(4.6F, 8.0F);
     /** How far she goes after somebody, from her body to his, in blocks. */
     private static final double SELF_DEFENSE = 8.0;
+    /** Ashore she warns whoever is this close to her body, and bites him if he is that close after so many warnings, in blocks. */
+    private static final double PRIVACY = 7.0;
+    private static final double TOO_CLOSE = 3.0;
+    private static final int WARNINGS = 2;
     /** How far from the water a wild one stays without a reason, in blocks. */
     private static final double SHORE = 1.0;
     /** She hisses with her beak open. */
@@ -94,7 +103,7 @@ public class ArchelonEntity extends DinosaurEntity {
     private static final Sound PANTING = new Sound(SoundEvents.HORSE_BREATHE, 2.0F, 0.45F);
     private static final EntityDataAccessor<Boolean> BARNACLES = SynchedEntityData.defineId(ArchelonEntity.class, EntityDataSerializers.BOOLEAN);
 
-    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("archelon", 2.625F, 2.57F, 10.0F, 500.0F, 300.0F, 14.0F, 90, new EggTraits(EggTraits.Size.MEDIUM, 45, 25.0F).inSand(), 0, naturalColors(),
+    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("archelon", 2.625F, 2.57F, 10.0F, 500.0F, 300.0F, 14.0F, 90, new EggTraits(EggTraits.Size.MEDIUM, 45, 25.0F, 0.75F).inSand(), 0, naturalColors(),
         new Physique(3.0F, 0.3F, 2.6F, 0.4F, 0.5F, 6.0F, 1.0F, 2.0F, 0.55F, 0.0F, 120, false, new Physique.Agility(2.5F, 0.4F, 0.01F, 0.02F)), sounds(),
         new Mount("shell", new Vector3f(0.0F, 57.0F, -14.0F), 1.25F, 1.6F, new Mount.BiteArea(3.5F, 8.4F, 4.0F, 3.0F, 1.5F), 0.0F, 4.6F, 12.0F),
         // Not BITES, or every plant eater would run from her.
@@ -105,6 +114,8 @@ public class ArchelonEntity extends DinosaurEntity {
 
     private static final List<Station> STATIONS = List.of(new Station(Station.Kind.CHEST, new Vector3f(0.0F, 41.4F, 12.9F), new Vector3f(20.4F, 18.6F, 18.2F)));
 
+    /** Null while the goals are made. */
+    private Landfall landfall;
     /** How long it has been grown up, in ticks. Only counted until barnacles grow on it. */
     private int grownFor;
 
@@ -190,6 +201,8 @@ public class ArchelonEntity extends DinosaurEntity {
         goalSelector.addGoal(2, new SwimHuntGoal(this, RUN_SPEED, BITE, BITE, new HuntGoal.Reach(4.6F, 7.6F), BITE_HEIGHT, BITE_HEIGHT));
         goalSelector.addGoal(3, new FloatInPlaceGoal(this));
         goalSelector.addGoal(3, new StumbleGoal(this, GrowthStage.JUVENILE));
+        goalSelector.addGoal(4, new NestAshoreGoal(this, landfall()));
+        goalSelector.addGoal(4, new RunToSeaGoal(this, landfall(), SCURRY_SPEED));
         goalSelector.addGoal(5, new ReturnToWaterGoal(this, haunt, RUN_SPEED, SHORE));
         goalSelector.addGoal(6, new SitWhenOrderedToGoal(this));
         goalSelector.addGoal(6, new ScavengeGoal(this, 1.2, BITE, true));
@@ -207,12 +220,22 @@ public class ArchelonEntity extends DinosaurEntity {
         targetSelector.addGoal(1, new OwnerHurtByTargetGoal(this));
         targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));
         targetSelector.addGoal(3, new HurtByTargetGoal(this));
+        targetSelector.addGoal(4, new WarnOffGoal(this, PRIVACY, TOO_CLOSE, WARNINGS, () -> landfall().isAshore()));
     }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(BARNACLES, false);
+    }
+
+    @Override
+    public Landfall landfall() {
+        // The goals ask for it before anything here is set.
+        if (landfall == null) {
+            landfall = new Landfall(this);
+        }
+        return landfall;
     }
 
     /** Whether barnacles and algae grow on its shell. Known on every side. */
@@ -232,12 +255,14 @@ public class ArchelonEntity extends DinosaurEntity {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        landfall().save(tag);
         tag.putInt(BARNACLES_TAG, entityData.get(BARNACLES) ? BARNACLE_TICKS : grownFor);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        landfall().load(tag);
         grownFor = tag.getInt(BARNACLES_TAG);
         entityData.set(BARNACLES, grownFor >= BARNACLE_TICKS);
     }

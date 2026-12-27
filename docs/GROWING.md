@@ -50,10 +50,11 @@ All of them are first values, to tune by eye and by playing.
 | Pteranodon, standing | 45 minutes | 1.7 | 4.2 | 6.4 |
 | Megalodon | 2 hours | about 6 | about 16 | 25.0 |
 | Ichthyosaurus | 1 hour | 1.4 | 3.6 | 5.7 |
+| Archelon | 1 and a half hours | 1.5 | 5.6 | 9.7 |
 
 These are the lengths of the bigger sex. The other one is [a bit smaller](../README.md#males-and-females).
 
-- **Size:** 25% of the adult at birth, then in a straight line to 100%. A species can start smaller (`newbornSize`), like the Brachiosaurus with 14%, the Quetzalcoatlus with 16% and the Deinosuchus with 10%.
+- **Size:** 25% of the adult at birth, then in a straight line to 100%. A species can start smaller (`newbornSize`), like the Brachiosaurus with 14%, the Quetzalcoatlus with 16%, the Archelon with 15% and the Deinosuchus with 10%.
 - **Health, damage and most torpor:** 10% at birth, then in a straight line. A newborn Tyrannosaurus has 20 health.
 - **Time to grow:** `growthMinutes` in `DinosaurSpecies.load`.
 - **Server setting:** the game rule `dinomodGrowthSpeed`, in percent. 100 is normal, 0 stops growing.
@@ -155,7 +156,7 @@ Those bites are for juveniles and older, whose heads are smaller already. Asleep
 | Saddle and riding | `Riding.canCarry` | Adolescent |
 | Breaking trees | `TreeBreaker.isActive` | Adult |
 
-- The Megalodon, the Ichthyosaurus, the Spinosaurus and the Deinosuchus swim from birth.
+- The Megalodon, the Ichthyosaurus, the Archelon, the Spinosaurus and the Deinosuchus swim from birth.
 - Sounds: all go through `play`, `playLocally`, `slap` and the breath in `tick`. They have one factor each for pitch (up to 1.6) and volume (down to 0.4).
 - Loot: vanilla gives none for babies because of `isBaby`. That would also be true at 99%, so `shouldDropLoot` and `shouldDropExperience` start at adolescent.
 - Damage that does not come from the attribute, like for charging and pouncing, is multiplied with `Growth.strength`.

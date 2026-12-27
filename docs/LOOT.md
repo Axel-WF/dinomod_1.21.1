@@ -30,6 +30,7 @@ For an adult. Trophies only drop when a player or his dinosaur made the kill.
 | Argentavis | 2 to 4 | | | 1 to 2 | 3 to 6 feathers | 1 to 2 plumes |
 | Megalodon | 10 to 14 | 2 to 4 | 3 to 5 | none, sharks have cartilage | | 1 to 3 teeth |
 | Ichthyosaurus | 3 to 5 | | 1 to 2 | 1 to 2 | | 1 to 2 eye rings |
+| Archelon | 6 to 9 | | 2 to 4 | 2 to 4 | | 1 beak |
 | Parasaurolophus | 5 to 8 | | 2 to 3 | 2 to 4 | | Crest, 1 in 4 |
 | Pachycephalosaurus | 3 to 5 | | 1 to 2 | 2 to 3 | | 1 dome, only from a male |
 | Utahraptor | 2 to 4 | | 0 to 1 | 1 to 2 | 2 to 5 feathers | Sickle claw, 1 in 3 |

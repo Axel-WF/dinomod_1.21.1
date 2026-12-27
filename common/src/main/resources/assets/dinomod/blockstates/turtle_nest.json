@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "red=false": {
+      "model": "dinomod:block/turtle_nest"
+    },
+    "red=true": {
+      "model": "dinomod:block/turtle_nest_red"
+    }
+  }
+}

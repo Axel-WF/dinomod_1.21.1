@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "dinomod:tar"
+    "dinomod:tar",
+    "dinomod:turtle_nest"
   ]
 }

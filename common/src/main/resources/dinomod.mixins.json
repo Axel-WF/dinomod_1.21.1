@@ -7,6 +7,7 @@
     "AbstractArrowMixin",
     "AreaEffectCloudMixin",
     "BooleanValueInvoker",
+    "BrushItemMixin",
     "EntityAccessor",
     "EntityMixin",
     "GameRulesInvoker",

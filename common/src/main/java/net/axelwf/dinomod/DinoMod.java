@@ -27,6 +27,7 @@ import net.axelwf.dinomod.registry.ModMenus;
 import net.axelwf.dinomod.registry.ModRecipes;
 import net.axelwf.dinomod.registry.ModStructures;
 import net.axelwf.dinomod.remains.Remains;
+import net.axelwf.dinomod.nest.BeachNights;
 import net.axelwf.dinomod.spawning.DinosaurSpawner;
 import net.axelwf.dinomod.spawning.ReplacedAnimals;
 import net.axelwf.dinomod.world.FallingTrees;
@@ -72,6 +73,7 @@ public final class DinoMod {
         DinosaurSpawner.register();
         ReplacedAnimals.register();
         FallingTrees.register();
+        BeachNights.register();
         CommandRegistrationEvent.EVENT.register((dispatcher, registry, selection) -> DinoModCommand.register(dispatcher));
     }
 

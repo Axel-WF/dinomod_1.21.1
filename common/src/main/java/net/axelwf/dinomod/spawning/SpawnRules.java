@@ -53,6 +53,11 @@ public final class SpawnRules extends SimpleJsonResourceReloadListener {
         return SEAS.computeIfAbsent(biome.value(), land -> all.stream().anyMatch(rule -> rule.place().isSea() && rule.livesIn(biome)));
     }
 
+    /** Whether this species appears in the sea there. */
+    public static boolean livesInSea(EntityType<?> species, Holder<Biome> biome) {
+        return of(species).stream().anyMatch(rule -> rule.place().isSea() && rule.livesIn(biome));
+    }
+
     /** How deep this species swims in the sea, or null if it does not care or does not live there. */
     public static SpawnRule.@Nullable Depth depth(EntityType<?> species) {
         for (SpawnRule rule : of(species)) {

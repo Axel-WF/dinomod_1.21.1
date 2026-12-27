@@ -25,6 +25,9 @@ public final class ModTags {
     /** Where a scorpion buries itself. */
     public static final TagKey<Block> SCORPIONS_DIG_INTO = TagKey.create(Registries.BLOCK, DinoMod.id("scorpions_dig_into"));
 
+    /** Beaches, where turtles bury their eggs. They only leave tracks on this. */
+    public static final TagKey<Block> TURTLES_NEST_IN = TagKey.create(Registries.BLOCK, DinoMod.id("turtles_nest_in"));
+
     /** What there is in land where nobody has built anything. Nobody digs next to anything else. */
     /** What insects of the water like to fly over. */
     public static final TagKey<Block> WATERSIDE = TagKey.create(Registries.BLOCK, DinoMod.id("waterside"));

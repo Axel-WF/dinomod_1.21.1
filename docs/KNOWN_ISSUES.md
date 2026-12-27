@@ -26,7 +26,7 @@ A gap of the same kind is left at the Spinosaurus: whoever runs around him about
 
 ## 3. Deep water is safe from most dinosaurs
 
-**Status:** by design. Only the Spinosaurus and the Deinosuchus follow a player into a lake, and dive after them, and the Megalodon and the Ichthyosaurus live in the sea. The others only wade by choice: about 1 block deep at most, the Brachiosaurus 4. Tame ones do when they follow their owner or go home (`DinosaurNavigation.setMaySwim`), but not to fight, so a herd does not attack anything on the other side of a river.
+**Status:** by design. Only the Spinosaurus and the Deinosuchus follow a player into a lake, and dive after them, and the Megalodon, the Ichthyosaurus and the Archelon live in the sea. The others only wade by choice: about 1 block deep at most, the Brachiosaurus 4. Tame ones do when they follow their owner or go home (`DinosaurNavigation.setMaySwim`), but not to fight, so a herd does not attack anything on the other side of a river.
 
 ## 4. A sleeping dinosaur ignores the shape of the ground
 

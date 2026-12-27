@@ -91,7 +91,7 @@ One look every 2 seconds per player, instead of vanilla's look into every chunk 
 |---|---|---|---|---|
 | `SMALL` | `small`, `sea` | 450 | 72 blocks | Leptolepis, Passaloteuthis, Dactylioceras, Stethacanthus, Anomalocaris, Keichousaurus |
 | `FLOOR` | `small`, `sea_floor` | 30 | 72 | Walliserops, Opabinia, Macropoma, Eurypterus |
-| `MEDIUM` | `medium`, `sea` | 14 | 192 | Ichthyosaurus |
+| `MEDIUM` | `medium`, `sea` | 14 | 192 | Ichthyosaurus, Archelon |
 | `LARGE` | `large`, `sea` | 3 | 192 | Megalodon |
 
 - **The room is for a player with nothing but sea around him.** At a coast there are as many fewer as there is less sea (`Census.seaAround`), so they are never all in one bay. Beaches count as sea where there is water.
@@ -135,7 +135,7 @@ The room for the next ones is there. What they should get:
 |---|---|---|---|---|---|---|
 | Ichthyosaurus, in the mod | `medium` | 8 | 4 to 8 | with 3 of 4 groups, 1 to 2 | 1.5 to 6 | all but the frozen oceans |
 | Dunkleosteus | `medium` | 5 | 1 to 2 | none, it nests | 4 to 20 | all oceans but the shallow sea |
-| Archelon | `medium` | 5 | 1 to 2 | none, it nests | 1 to 10 | warm and lukewarm oceans, `dinomod:shallow_sea`, `#minecraft:is_beach` |
+| Archelon, in the mod | `medium` | 5 | 1 to 2 | none, it nests | 1 to 10 | all but the frozen oceans, `dinomod:shallow_sea`, `minecraft:beach` |
 | Elasmosaurus | `large` | 3 | 1 to 2 | with every second pair, 1 | 3 to 20 | `#minecraft:is_ocean` |
 | Mosasaurus | `large` | 2 | 1 | see below | 5 to 40 | `#minecraft:is_deep_ocean` |
 
@@ -149,7 +149,7 @@ Together the weights of the medium ones are 18 of 20, so somebody nearly always 
   2. **A place.** Either the biomes `dinomod:shallow_sea` and `#minecraft:is_beach` are enough, or `Place` gets a `COAST`: `sea` with at most 10 blocks of water and land within 24 blocks, which `hasWater` in `SpawnPlaces` already looks for the other way round.
   3. **Room.** They should be `medium` there, or one of them would take the place of a grown one. Two files of one species with different sizes are fine, but `Census.home` takes the first of its rules in the sea, so it has to ask how far it is grown as well.
 - `LostGoal` lets those of the sea drift instead of standing, and `SwimForFoodGoal` brings them to whoever holds their food. Whose grown ones do not mind says `trusting()` on its `Mammal`.
-- **Nests:** the Dunkleosteus lays on the sea floor. `NestSpot.SEABED` finds places there and digs sites use it, but `NestBlock.fits` wants no water, its parts cannot hold any, and the parents are put on land (`WildNest.settle`, `Place.LAND`), which has to be `SEA` for a swimmer. The Archelon lays on beaches: `OPEN` with the beaches as biomes. Its parents have to appear in the sea next to it, and only come ashore for the eggs. Neither needs anything from the spawner.
+- **Nests:** the Dunkleosteus lays on the sea floor. `NestSpot.SEABED` finds places there and digs sites use it, but `NestBlock.fits` wants no water, its parts cannot hold any, and the parents are put on land (`WildNest.settle`, `Place.LAND`), which has to be `SEA` for a swimmer. The Archelon has [nests of its own](#nests-in-the-sand).
 
 ### What they cost
 
@@ -241,6 +241,7 @@ One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs
 | Quetzalcoatlus | Plains, savannas, swamps, beaches, rivers, only in open land | 1 to 2 | 2 |
 | Spinosaurus | Swamps, mangroves, jungles, rivers | 1 | 3 |
 | Ichthyosaurus | All oceans but the frozen ones, shallow sea | 4 to 8, and 1 or 2 young ones with 3 of 4 groups | 8 |
+| Archelon | All oceans but the frozen ones, shallow sea, the water at beaches | 1 to 2 | 5 |
 | Megalodon | Deep oceans, shallow sea | 1 | 3 |
 | Deinosuchus | Swamps, mangroves, rivers, in the water | 1 | 2 |
 | Tyrannosaurus | Forests, taigas, plains | 1, seldom 2 | 2, and 4 in redwood forests (a second file, weights add up) |
@@ -358,6 +359,20 @@ Built (`WildNest`, `WildNests`, and `Nesting` for each dinosaur).
 - Dinosaurs never break one, and neither does their tree breaking.
 - It is struck off the list in the save data. Nothing lays, hatches or moves in there any more, and whoever is left of the family becomes an ordinary wild one: it may leave, like those from the spawner.
 - New nests only come with new terrain. Whoever breaks all of them around his base has to travel for eggs.
+
+### Nests in the sand
+
+Built (`BeachNights`), for the Archelon. What the player sees is in the [README](../README.md#a-night-on-the-beach). They are not made with the land, because they have to come again and again, and because she is only there for two minutes.
+
+- **The world is divided into squares of 96 blocks.** Whether somebody comes there in a night (4 of 10), when (between half a minute and 4 minutes after dusk) and where follows from the seed, the square and the night. So it is the same with and without a player.
+- **With a player within 80 blocks of the nest she really comes** (`NestAshoreGoal`): the closest wild female in the sea there, or a new one that nobody sees appear.
+- **Without one, the nest and the track are put there later,** in the morning or whenever somebody comes, as old as they should be by then, and never in sight. That goes back two nights. Whoever sleeps through the night finds it when he wakes up.
+- Afterwards nobody comes to that square for three nights.
+- **The way** (`BeachRoute`): 7 to 20 blocks of beach without a step higher than one block, deep sea in front of it, and nothing but nature around the nest. If a square has none, nothing happens there that night.
+- **The nest** is a `NestBlockEntity` of its own kind (`TurtleNestBlock`), 2 x 2 blocks. It has no family, nobody lays in it a second time, and it is gone after the second night, when the young ones have hatched. When nobody is within 64 blocks they do not appear at all.
+- **Tracks** (`TurtleTrackBlock`) have no hit box and drop nothing. `BeachNights` knows where they are, and the wind goes over them every 5 seconds, only where the land is loaded.
+- **Cost:** too little to measure. The look at the beaches takes 0.08 ms every 5 seconds.
+- `HitTest_beach_night.java` tests all of that on a beach on flat land.
 
 ## Order
 

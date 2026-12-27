@@ -1,0 +1,184 @@
+{
+  "variants": {
+    "old=false,part=left,way=0": {
+      "model": "dinomod:block/turtle_track_left"
+    },
+    "old=true,part=left,way=0": {
+      "model": "dinomod:block/turtle_track_left_old"
+    },
+    "old=false,part=left,way=1": {
+      "model": "dinomod:block/turtle_track_left_diagonal",
+      "y": 90
+    },
+    "old=true,part=left,way=1": {
+      "model": "dinomod:block/turtle_track_left_old_diagonal",
+      "y": 90
+    },
+    "old=false,part=left,way=2": {
+      "model": "dinomod:block/turtle_track_left",
+      "y": 90
+    },
+    "old=true,part=left,way=2": {
+      "model": "dinomod:block/turtle_track_left_old",
+      "y": 90
+    },
+    "old=false,part=left,way=3": {
+      "model": "dinomod:block/turtle_track_left_diagonal",
+      "y": 180
+    },
+    "old=true,part=left,way=3": {
+      "model": "dinomod:block/turtle_track_left_old_diagonal",
+      "y": 180
+    },
+    "old=false,part=left,way=4": {
+      "model": "dinomod:block/turtle_track_left",
+      "y": 180
+    },
+    "old=true,part=left,way=4": {
+      "model": "dinomod:block/turtle_track_left_old",
+      "y": 180
+    },
+    "old=false,part=left,way=5": {
+      "model": "dinomod:block/turtle_track_left_diagonal",
+      "y": 270
+    },
+    "old=true,part=left,way=5": {
+      "model": "dinomod:block/turtle_track_left_old_diagonal",
+      "y": 270
+    },
+    "old=false,part=left,way=6": {
+      "model": "dinomod:block/turtle_track_left",
+      "y": 270
+    },
+    "old=true,part=left,way=6": {
+      "model": "dinomod:block/turtle_track_left_old",
+      "y": 270
+    },
+    "old=false,part=left,way=7": {
+      "model": "dinomod:block/turtle_track_left_diagonal"
+    },
+    "old=true,part=left,way=7": {
+      "model": "dinomod:block/turtle_track_left_old_diagonal"
+    },
+    "old=false,part=middle,way=0": {
+      "model": "dinomod:block/turtle_track_middle"
+    },
+    "old=true,part=middle,way=0": {
+      "model": "dinomod:block/turtle_track_middle_old"
+    },
+    "old=false,part=middle,way=1": {
+      "model": "dinomod:block/turtle_track_middle_diagonal",
+      "y": 90
+    },
+    "old=true,part=middle,way=1": {
+      "model": "dinomod:block/turtle_track_middle_old_diagonal",
+      "y": 90
+    },
+    "old=false,part=middle,way=2": {
+      "model": "dinomod:block/turtle_track_middle",
+      "y": 90
+    },
+    "old=true,part=middle,way=2": {
+      "model": "dinomod:block/turtle_track_middle_old",
+      "y": 90
+    },
+    "old=false,part=middle,way=3": {
+      "model": "dinomod:block/turtle_track_middle_diagonal",
+      "y": 180
+    },
+    "old=true,part=middle,way=3": {
+      "model": "dinomod:block/turtle_track_middle_old_diagonal",
+      "y": 180
+    },
+    "old=false,part=middle,way=4": {
+      "model": "dinomod:block/turtle_track_middle",
+      "y": 180
+    },
+    "old=true,part=middle,way=4": {
+      "model": "dinomod:block/turtle_track_middle_old",
+      "y": 180
+    },
+    "old=false,part=middle,way=5": {
+      "model": "dinomod:block/turtle_track_middle_diagonal",
+      "y": 270
+    },
+    "old=true,part=middle,way=5": {
+      "model": "dinomod:block/turtle_track_middle_old_diagonal",
+      "y": 270
+    },
+    "old=false,part=middle,way=6": {
+      "model": "dinomod:block/turtle_track_middle",
+      "y": 270
+    },
+    "old=true,part=middle,way=6": {
+      "model": "dinomod:block/turtle_track_middle_old",
+      "y": 270
+    },
+    "old=false,part=middle,way=7": {
+      "model": "dinomod:block/turtle_track_middle_diagonal"
+    },
+    "old=true,part=middle,way=7": {
+      "model": "dinomod:block/turtle_track_middle_old_diagonal"
+    },
+    "old=false,part=right,way=0": {
+      "model": "dinomod:block/turtle_track_right"
+    },
+    "old=true,part=right,way=0": {
+      "model": "dinomod:block/turtle_track_right_old"
+    },
+    "old=false,part=right,way=1": {
+      "model": "dinomod:block/turtle_track_right_diagonal",
+      "y": 90
+    },
+    "old=true,part=right,way=1": {
+      "model": "dinomod:block/turtle_track_right_old_diagonal",
+      "y": 90
+    },
+    "old=false,part=right,way=2": {
+      "model": "dinomod:block/turtle_track_right",
+      "y": 90
+    },
+    "old=true,part=right,way=2": {
+      "model": "dinomod:block/turtle_track_right_old",
+      "y": 90
+    },
+    "old=false,part=right,way=3": {
+      "model": "dinomod:block/turtle_track_right_diagonal",
+      "y": 180
+    },
+    "old=true,part=right,way=3": {
+      "model": "dinomod:block/turtle_track_right_old_diagonal",
+      "y": 180
+    },
+    "old=false,part=right,way=4": {
+      "model": "dinomod:block/turtle_track_right",
+      "y": 180
+    },
+    "old=true,part=right,way=4": {
+      "model": "dinomod:block/turtle_track_right_old",
+      "y": 180
+    },
+    "old=false,part=right,way=5": {
+      "model": "dinomod:block/turtle_track_right_diagonal",
+      "y": 270
+    },
+    "old=true,part=right,way=5": {
+      "model": "dinomod:block/turtle_track_right_old_diagonal",
+      "y": 270
+    },
+    "old=false,part=right,way=6": {
+      "model": "dinomod:block/turtle_track_right",
+      "y": 270
+    },
+    "old=true,part=right,way=6": {
+      "model": "dinomod:block/turtle_track_right_old",
+      "y": 270
+    },
+    "old=false,part=right,way=7": {
+      "model": "dinomod:block/turtle_track_right_diagonal"
+    },
+    "old=true,part=right,way=7": {
+      "model": "dinomod:block/turtle_track_right_old_diagonal"
+    }
+  }
+}

@@ -23,6 +23,7 @@
 | Utahraptor | small | 30 | 25 to 55 |
 | Pachycephalosaurus | small | 30 | 40 to 70 |
 | Pulmonoscorpius | small | 30 | 25 to 55 |
+| Archelon | medium, drawn at 0.75 of that | 45 | 25 to 55 |
 | Compsognathus | small, drawn at 0.55 of that | 20 | 45 to 75 |
 | Dodo | small, drawn at 0.7 of that | 15 | 45 to 75 |
 | Geiseltaliellus | small, drawn at 0.6 of that | 15 | 50 to 80 |
@@ -69,7 +70,7 @@ Plains with a campfire 2 blocks away: 30 by day, 22 at night, 27 at night with s
 
 ## Moisture
 
-- Most species like 40 to 70%. The Spinosaurus, the Deinosuchus, the Pteranodon, the Chimerarachne, the Compsognathus, the Dodo, the Geiseltaliellus and the Diplocaulus like it wetter, the Utahraptor, the Pulmonoscorpius and the Priosphenodon drier.
+- Most species like 40 to 70%. The Spinosaurus, the Deinosuchus, the Pteranodon, the Chimerarachne, the Compsognathus, the Dodo, the Geiseltaliellus and the Diplocaulus like it wetter, the Utahraptor, the Pulmonoscorpius, the Archelon and the Priosphenodon drier.
 - With that campfire an egg that takes an hour loses 1.5% per minute and one that takes half an hour 3%. Without a fire it is a third of that. The shorter an egg takes, the faster it dries: small eggs have more shell for what is inside.
 - A water bottle gives 25%, a bit less than the range, so there is time to water the egg without making it too wet. Rain without a roof gives 5% per minute.
 
@@ -84,7 +85,7 @@ So a large egg needs 3 bottles and straw on 3 evenings, a small one 3 bottles an
 
 ## Male or female
 
-By the average warmth over the whole time. The middle of the range gives as many males as females, the cool end 90% females, the warm end 90% males. A species that says otherwise in its `Sexes` has more or fewer females at every warmth. The inventory of a dinosaur shows ♀ or ♂.
+By the average warmth over the whole time. The middle of the range gives as many males as females, the cool end 90% females, the warm end 90% males. A species that says otherwise in its `Sexes` has more or fewer females at every warmth. **Turtles are the other way round:** warm eggs of an Archelon become females, and cool ones males (`withWarmFemales()`). The inventory of a dinosaur shows ♀ or ♂.
 
 ## Setups
 

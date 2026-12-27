@@ -190,7 +190,7 @@ public enum DinosaurAction {
     TAKE_FOOD("take_food", true),
     /** A young one backs off from somebody it does not trust yet, and peeks at him. */
     SHY("shy", true),
-    /** A turtle comes ashore to lay her eggs: digging a hole behind her, laying them, and pushing the sand back over them. */
+    /** A turtle comes ashore to lay her eggs: digging a hole behind her, laying them, and pushing the sand back over them. See {@link net.axelwf.dinomod.entity.ai.NestAshoreGoal}. */
     DIG("dig", true),
     LAY("lay", true),
     COVER("cover", true),

@@ -78,7 +78,7 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 | 37 | Elasmosaurus | Late Cretaceous | 10.3 m | 1.9x | **19.6 blocks** | Long-necked sea mount |
 | 38 | Ichthyosaurus (in the mod) | Early Jurassic | 3 m | 1.9x | **5.7 blocks** | First sea mount. Groups that leap one after another, young ones that eat from a hand |
 | 39 | Leedsichthys | Middle Jurassic | 16.5 m | 1.9x | **31.4 blocks** | Gentle giant fish, huge food source |
-| 40 | Archelon | Late Cretaceous | 4.6 m | 1.9x | **8.7 blocks** | Giant turtle, armored sea mount |
+| 40 | Archelon (in the mod) | Late Cretaceous | 4.6 m | 2.1x | **9.7 blocks** | Giant turtle that carries an island, and buries her eggs in beaches at night |
 | 41 | Sarcosuchus | Early Cretaceous | 9.5 m | 1.9x | **18.1 blocks** | Apex, smaller and more common than the Deinosuchus. River ambush, drags prey under |
 | 52 | Deinosuchus (in the mod) | Late Cretaceous | 11 m | 2.2x | **24.2 blocks** | Apex, rarer than the Sarcosuchus. Lurks in rivers and swamps, drags its prey in and rolls with it. Fights the Spinosaurus in the swamp, fastest swimming mount |
 | 42 | Beelzebufo (in the mod) | Late Cretaceous | 23 cm | 2.6x | **0.6 blocks** | Toad of the swamps, bites back |

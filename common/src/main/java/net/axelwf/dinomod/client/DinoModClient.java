@@ -17,6 +17,7 @@ import net.axelwf.dinomod.client.renderer.PaddockStationRenderer;
 import net.axelwf.dinomod.client.renderer.SkeletonStandRenderer;
 import net.axelwf.dinomod.client.renderer.SteelGateRenderer;
 import net.axelwf.dinomod.client.renderer.TranquilizerArrowRenderer;
+import net.axelwf.dinomod.client.renderer.TurtleNestRenderer;
 import net.axelwf.dinomod.client.screen.DinosaurScreen;
 import net.axelwf.dinomod.client.screen.RosterScreen;
 import net.axelwf.dinomod.client.screen.SkeletonStandScreen;
@@ -108,6 +109,8 @@ public final class DinoModClient {
         ModBlocks.CLEAR_GLASS_PANE.listen(pane -> RenderTypeRegistry.register(RenderType.translucent(), pane));
         ModBlocks.EGG_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, EggRenderer::new));
         ModBlocks.NEST_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, NestRenderer::new));
+        ModBlocks.TURTLE_TRACK.listen(track -> RenderTypeRegistry.register(RenderType.translucent(), track));
+        ModBlocks.TURTLE_NEST_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, TurtleNestRenderer::new));
         ModBlocks.STEEL_GATE_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, SteelGateRenderer::new));
         ModBlocks.PADDOCK_STATION_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PaddockStationRenderer::new));
         ModBlocks.SKELETON_STAND_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, SkeletonStandRenderer::new));

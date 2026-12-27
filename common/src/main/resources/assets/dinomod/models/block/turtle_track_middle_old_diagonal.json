@@ -1,0 +1,6 @@
+{
+  "parent": "dinomod:block/template_turtle_track_diagonal",
+  "textures": {
+    "track": "dinomod:block/turtle_track_middle_old"
+  }
+}

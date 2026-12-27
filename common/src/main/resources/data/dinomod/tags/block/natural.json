@@ -74,6 +74,8 @@
     "minecraft:bedrock",
     "minecraft:pink_petals",
     "dinomod:tar",
-    "dinomod:geyser"
+    "dinomod:geyser",
+    "dinomod:turtle_nest",
+    "dinomod:turtle_track"
   ]
 }
