@@ -14,6 +14,7 @@ A book, later a computer, with a page for every animal. It fills up with what a 
 - A **hologram** of a dinosaur.
 - **Amber** is the special material of the mod.
 - **Statues** as a reward, to put up at home: the **skull** of the species in metal. A third of its page gives copper, two thirds silver, and the whole page gold.
+- **The look is approved:** the book as an explorer's notebook, and the skulls in metal. The pictures are in `Blockbench-models/compendium previews`. The computer gets a much more technical look, and comes last.
 - Friends cannot show each other their pages. The book only opens a screen, it is nothing one can hand over.
 
 Everything else is a suggestion.
@@ -105,6 +106,6 @@ Called statues here, because the teeth, horns and claws in [LOOT.md](LOOT.md#wha
 1. Book with pages, goals, trophies and fossils
 2. Amber
 3. Camera and album
-4. Computer
+4. Statues, the special ones last
 5. Hologram
-6. Statues, the special ones last
+6. Computer
