@@ -13,6 +13,7 @@ A book, later a computer, with a page for every animal. It fills up with what a 
 - A **camera**. Its pictures go into the compendium, and pictures of an animal doing something count as research: eating, sleeping, a baby, a nest.
 - A **hologram** of a dinosaur.
 - **Amber** is the special material of the mod.
+- **Statues** as a reward: whoever reaches a goal gets one that he can put up at home.
 
 Everything else is a suggestion.
 
@@ -76,6 +77,20 @@ Less than it sounds, because the picture never has to leave the computer of the 
 - Suggestion: it shows every animal whose page is golden. That is a reward without points, and it locks nothing one needs.
 - Many holograms cost as much as many animals, so they stand still when nobody is near. See-through things and shaders have to be checked together.
 
+## Statues
+
+Called statues here, because the teeth, horns and claws in [LOOT.md](LOOT.md#what-each-one-drops) already are the trophies.
+
+- One block, on a base with a small brass sign: the name of the animal, the goal, and the player who reached it.
+- **The problem:** a Megalodon is 25 blocks long. Shrunk to one block his fins are thinner than a pixel, and the whole thing flickers.
+- **Suggestion: a bust,** only head and neck, taken from the real model. A head is short and thick, so it stays big enough, and one knows everybody by the head. Every species has a bone `head`, so it works for all of them without 50 new models. Who has no real head, like a trilobite, is shown whole.
+- **One metal instead of the painted skin.** That takes away the fine pixels, and it looks like a statue.
+- **The metal says which goal:** bronze for raised, silver for bred, gold for a golden page, amber for a mutation he has bred.
+- **A few special ones made by hand** for the big moments: the first stolen egg, the first ride, the last Hunt, a full museum.
+- As an item it has a flat icon: the base with the trophy of that species on it.
+- The compendium hands it out once for each goal. It is only there to show, nothing needs it. When it is broken it drops.
+- A shelf full of them must stay cheap: worked out once like the skeletons (`FigureMesh`), without the smallest cubes, and not drawn from far away.
+
 ## Amber
 
 - Found in the ground, seldom, best where there once were forests. It can have something inside: nothing, a small insect, or the [Amber Deinocroton](ANIMALS.md#items) for mutations.
@@ -90,6 +105,7 @@ Less than it sounds, because the picture never has to leave the computer of the 
 3. Camera and album
 4. Computer
 5. Hologram
+6. Statues, the special ones last
 
 ## Open
 
