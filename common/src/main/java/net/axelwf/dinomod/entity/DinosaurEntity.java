@@ -1151,6 +1151,14 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return pack;
     }
 
+    /** A wild one in a {@link Duel} has eyes for nobody but its rival. */
+    @Override
+    public void setTarget(@Nullable LivingEntity target) {
+        if (target == null || isTame() || !pack.isInDuelWithout(target)) {
+            super.setTarget(target);
+        }
+    }
+
     /** Whether it looks for prey and players by itself. The young ones only defend themselves. */
     public boolean isWildHunter() {
         return !isTame() && growth.hasReached(GrowthStage.ADOLESCENT) && handFeeding.young() == null;

@@ -81,8 +81,8 @@ public class MosasaurusEntity extends DinosaurEntity {
         new Blow(DinosaurAction.TAIL_WHIP_LEFT, null, SLAP, new Blow.Arc(BEHIND, -146.0F, false), 0.6F, 1.3F, 0.3F, 60),
         new Blow(DinosaurAction.TAIL_WHIP_RIGHT, null, SLAP, new Blow.Arc(BEHIND, 146.0F, true), 0.6F, 1.3F, 0.3F, 60));
 
-    /** Holds the other one at the trunk, right in front of his fin. */
-    private static final DuelStyle DUEL = new DuelStyle(new Vec3(1.9, 0.5, 10.3), 130.0F);
+    /** Only his teeth are in the flank of the other one, who swims past him to the left. */
+    private static final DuelStyle DUEL = new DuelStyle(new Vec3(1.0, 0.0, 11.0), -90.0F);
 
     private boolean feeding;
 
@@ -132,15 +132,15 @@ public class MosasaurusEntity extends DinosaurEntity {
 
     /** A round forehead, a short muzzle, a chin and round eyes, which are hidden inside the head of a grown one. */
     private static NewbornShape.Parts newborn() {
-        Map<String, Float> sizes = new HashMap<>(Map.ofEntries(entry("body", 1.12F), entry("torso", 1.17F), entry("chest", 1.22F), entry("neck_lower", 1.3F), entry("neck_upper", 1.42F), entry("head", 1.8F), entry("snout", 1.44F),
-            entry("jaw", 1.44F), entry("gullet", 0.9F), entry("eyelid", 1.8F), entry("brow", 0.4F), entry("eye", 0.5F), entry("baby_brow", 3.0F), entry("baby_muzzle", 2.05F), entry("baby_chin", 1.95F), entry("baby_eye", 5.5F),
-            entry("baby_eyelid", 5.3F), entry("hips", 1.04F), entry("tail_1", 0.98F), entry("tail_2", 0.88F), entry("tail_3", 0.76F), entry("tail_4", 0.64F), entry("tail_5", 0.55F), entry("tail_fin", 0.66F),
+        Map<String, Float> sizes = new HashMap<>(Map.ofEntries(entry("body", 1.12F), entry("torso", 1.17F), entry("chest", 1.22F), entry("neck_lower", 1.3F), entry("neck_upper", 1.42F), entry("head", 1.8F), entry("snout", 0.72F),
+            entry("jaw", 0.9F), entry("gullet", 1.46F), entry("eyelid", 1.8F), entry("brow", 0.4F), entry("eye", 0.5F), entry("baby_brow", 3.0F), entry("baby_muzzle", 2.05F), entry("baby_chin", 1.95F), entry("baby_eye", 5.5F),
+            entry("baby_eyelid", 4.7F), entry("hips", 1.04F), entry("tail_1", 0.98F), entry("tail_2", 0.88F), entry("tail_3", 0.76F), entry("tail_4", 0.64F), entry("tail_5", 0.55F), entry("tail_fin", 0.66F),
             entry("pectoral", 1.38F), entry("pelvic", 1.26F)));
-        TEETH.forEach(teeth -> sizes.put(teeth, 0.5F));
-        return new NewbornShape.Parts(sizes, Map.ofEntries(entry("torso_low", 3.0F), entry("body_low", 3.4F), entry("baby_brow", -1.4F), entry("baby_muzzle", 3.2F), entry("baby_slope", -5.0F), entry("baby_chin", -8.8F),
-                entry("baby_eye", 1.8F), entry("baby_eyelid", 1.8F)), 0.0F,
+        TEETH.forEach(teeth -> sizes.put(teeth, 0.15F));
+        return new NewbornShape.Parts(sizes, Map.ofEntries(entry("torso_low", 3.0F), entry("body_low", 3.4F), entry("baby_brow", -1.4F), entry("baby_muzzle", 3.2F), entry("baby_slope", -5.0F), entry("baby_chin", -6.8F),
+                entry("baby_eye", 0.1F), entry("baby_eyelid", -0.3F)), 0.0F,
             Map.ofEntries(entry("torso", 20.0F), entry("chest", 22.0F), entry("neck_lower", 13.0F), entry("neck_upper", 11.0F), entry("head", 8.0F), entry("snout", 17.0F), entry("jaw", 13.0F), entry("brow", 9.0F), entry("baby_slope", 1.5F),
-                entry("baby_muzzle", -14.0F), entry("baby_chin", -30.0F), entry("baby_eye", -2.5F), entry("baby_eyelid", -2.5F), entry("hips", -14.0F), entry("tail_1", -15.0F), entry("tail_2", -7.0F), entry("tail_3", -7.0F),
+                entry("baby_muzzle", -14.0F), entry("baby_chin", -57.0F), entry("baby_eye", -2.5F), entry("baby_eyelid", -2.5F), entry("hips", -14.0F), entry("tail_1", -15.0F), entry("tail_2", -7.0F), entry("tail_3", -7.0F),
                 entry("tail_4", -7.0F), entry("tail_5", -6.0F), entry("tail_fin", -5.0F)));
     }
 
@@ -194,10 +194,11 @@ public class MosasaurusEntity extends DinosaurEntity {
     /** Nobody is attacked without having heard it before. */
     @Override
     public void setTarget(@Nullable LivingEntity target) {
-        if (target instanceof Player && target != getTarget() && !level().isClientSide && isWildHunter()) {
+        LivingEntity before = getTarget();
+        super.setTarget(target);
+        if (target instanceof Player && target != before && target == getTarget() && !level().isClientSide && isWildHunter()) {
             growl();
         }
-        super.setTarget(target);
     }
 
     /** They keep off each other, unless one of them started it. */

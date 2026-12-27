@@ -69,9 +69,17 @@ public final class DuelGoal extends Goal {
         duel = new Duel(dinosaur, rival);
         dinosaur.pack().setDuel(duel);
         rival.pack().setDuel(duel);
+        forgetOthers(dinosaur, rival);
+        forgetOthers(rival, dinosaur);
         dinosaur.stopIdling();
         rival.stopIdling();
         dinosaur.perform(DinosaurAction.ROAR);
+    }
+
+    private static void forgetOthers(DinosaurEntity dinosaur, DinosaurEntity rival) {
+        if (!dinosaur.isTame() && dinosaur.getTarget() != rival) {
+            dinosaur.setTarget(null);
+        }
     }
 
     private static boolean isAble(DinosaurEntity dinosaur) {

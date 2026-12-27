@@ -70,8 +70,8 @@ public class MegalodonEntity extends DinosaurEntity {
         newborn(),
         Sexes.of(Look.scaled(0.85), Look.SAME));
 
-    /** Holds the other one at the trunk, right in front of his fin. */
-    private static final DuelStyle DUEL = new DuelStyle(new Vec3(1.4, -1.0, 9.9), 110.0F);
+    /** Only his teeth are in the flank of the other one, who swims past him to the left. */
+    private static final DuelStyle DUEL = new DuelStyle(new Vec3(0.0, -1.0, 11.5), -90.0F);
 
     private boolean feeding;
 

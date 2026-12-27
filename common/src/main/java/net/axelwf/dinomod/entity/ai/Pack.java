@@ -99,6 +99,11 @@ public final class Pack {
         return duel;
     }
 
+    /** Whether it fights a duel in which this one has no part. */
+    public boolean isInDuelWithout(LivingEntity other) {
+        return duel != null && duel.rivalOf(dinosaur) != other;
+    }
+
     void setDuel(@Nullable Duel duel) {
         this.duel = duel;
     }
