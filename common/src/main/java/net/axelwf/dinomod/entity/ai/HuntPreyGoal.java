@@ -2,8 +2,10 @@ package net.axelwf.dinomod.entity.ai;
 
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.Noticing;
+import net.axelwf.dinomod.entity.Stat;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.Enemy;
@@ -22,7 +24,7 @@ public final class HuntPreyGoal extends NearestAttackableTargetGoal<LivingEntity
     private static final float PREY_STRENGTH = 0.8F;
     /** The same for dinosaurs that fight back. A half-grown Triceratops already kills a Tyrannosaurus. */
     private static final float FIGHTER_STRENGTH = 0.33F;
-    /** Whoever has more health than this does not run after insects. */
+    /** Whoever has more health than this, without any points, does not run after insects. */
     private static final float SMALL = 20.0F;
 
     private final DinosaurEntity dinosaur;
@@ -86,7 +88,7 @@ public final class HuntPreyGoal extends NearestAttackableTargetGoal<LivingEntity
             return false;
         }
         if (target instanceof DinosaurEntity other) {
-            return (!other.species().isTiny() || dinosaur.getMaxHealth() <= SMALL) && strength(other) <= strength * (other.defendsMates() ? FIGHTER_STRENGTH : PREY_STRENGTH);
+            return (!other.species().isTiny() || dinosaur.getAttributeBaseValue(Attributes.MAX_HEALTH) <= SMALL) && strength(other) <= strength * (other.defendsMates() ? FIGHTER_STRENGTH : PREY_STRENGTH);
         }
         return !isPet(target) && target.getMaxHealth() <= strength * PREY_STRENGTH;
     }
@@ -96,14 +98,18 @@ public final class HuntPreyGoal extends NearestAttackableTargetGoal<LivingEntity
         return target instanceof OwnableEntity pet && pet.getOwnerUUID() != null;
     }
 
-    /** The health of an adult or a baby like this one, and of everyone who would fight at its side. */
+    /** What this one, and everyone who would fight at its side, can take. Whoever bites harder than others of its species is worth as much as one with more health. */
     private static float strength(DinosaurEntity dinosaur) {
-        float strength = dinosaur.getMaxHealth();
+        float strength = ownStrength(dinosaur);
         if (dinosaur.defendsMates()) {
             for (DinosaurEntity mate : dinosaur.pack().mates(Pack.CALL_DISTANCE)) {
-                strength += mate.getMaxHealth();
+                strength += ownStrength(mate);
             }
         }
         return strength;
+    }
+
+    private static float ownStrength(DinosaurEntity dinosaur) {
+        return dinosaur.getMaxHealth() * dinosaur.levels().factor(Stat.ATTACK);
     }
 }

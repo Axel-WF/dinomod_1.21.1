@@ -5,6 +5,7 @@
   "minVersion": "0.8",
   "mixins": [
     "AbstractArrowMixin",
+    "AnimalMixin",
     "AreaEffectCloudMixin",
     "BooleanValueInvoker",
     "BrushItemMixin",
@@ -21,6 +22,7 @@
     "PlayerMixin",
     "ProjectileMixin",
     "ServerLevelMixin",
+    "SlotAccessor",
     "ThrownPotionMixin",
     "TreeGrowerMixin",
     "spawning.BaseSpawnerMixin",

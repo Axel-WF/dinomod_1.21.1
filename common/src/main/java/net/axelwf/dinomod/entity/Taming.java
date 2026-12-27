@@ -75,6 +75,7 @@ public final class Taming {
         reset();
         dinosaur.setTame(true, true);
         dinosaur.setOwnerUUID(owner);
+        dinosaur.levels().tamed();
         dinosaur.torpor().set(0.0F);
         dinosaur.territory().settle();
         dinosaur.level().broadcastEntityEvent(dinosaur, (byte) 7);

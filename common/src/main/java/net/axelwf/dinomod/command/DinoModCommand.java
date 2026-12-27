@@ -24,6 +24,10 @@ import net.axelwf.dinomod.entity.DinosaurAction;
 import net.axelwf.dinomod.entity.DinosaurColor;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.DinosaurSpecies;
+import net.axelwf.dinomod.entity.Levels;
+import net.axelwf.dinomod.entity.Nature;
+import net.axelwf.dinomod.entity.Stat;
+import net.axelwf.dinomod.entity.Talents;
 import net.axelwf.dinomod.entity.TorporLog;
 import net.axelwf.dinomod.nest.BeachNights;
 import net.axelwf.dinomod.nest.NestBlock;
@@ -68,6 +72,9 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
  * <li>{@code /dinomod torpor log <enabled>} turns the torpor and taming messages in the chat on or off.
  * <li>{@code /dinomod tame <targets>} makes dinosaurs yours right away.
  * <li>{@code /dinomod growth set <targets> <percent>} makes dinosaurs younger or older. 0 is a newborn, 100 an adult.
+ * <li>{@code /dinomod level set <targets> <level>} trains tame dinosaurs that far, and gives wild ones new points for that level, up to 100.
+ * <li>{@code /dinomod points set <targets> <stat> <born> [<mutated>] [<trained>]} changes their points in one stat.
+ * <li>{@code /dinomod nature set <targets> <nature>} moves the points they were born with around until they have it.
  * <li>{@code /dinomod egg <species>} gives you an egg with colors from the wild.
  * <li>{@code /dinomod pregnancy set <targets> <percent>} makes females of species without eggs carry young ones, and sets how far they are. 100 is birth.
  * <li>{@code /dinomod food set <targets> <percent>} makes dinosaurs hungry or full. 0 is starving, 100 is full.
@@ -88,6 +95,9 @@ public final class DinoModCommand {
     private static final String ENABLED = "enabled";
     private static final String REGION = "region";
     private static final String PLACE = "place";
+    private static final String BORN = "born";
+    private static final String MUTATED = "mutated";
+    private static final String TRAINED = "trained";
     /** How far it looks for nests, in cells of their grid. */
     private static final int FIND_REACH = 24;
     private static final int BESIDE_NEST = 6;
@@ -113,6 +123,19 @@ public final class DinoModCommand {
                 });
             }));
         }
+        RequiredArgumentBuilder<CommandSourceStack, EntitySelector> natures = Commands.argument(TARGETS, EntityArgument.entities());
+        for (Nature nature : Nature.values()) {
+            natures.then(Commands.literal(nature.getSerializedName()).executes(context -> setNature(context, nature)));
+        }
+        RequiredArgumentBuilder<CommandSourceStack, EntitySelector> stats = Commands.argument(TARGETS, EntityArgument.entities());
+        for (Stat stat : Stat.values()) {
+            stats.then(Commands.literal(stat.getSerializedName()).then(Commands.argument(BORN, IntegerArgumentType.integer(0, Talents.MOST_BORN))
+                .executes(context -> setPoints(context, stat, 0, 0))
+                .then(Commands.argument(MUTATED, IntegerArgumentType.integer(0, Talents.MOST_MUTATED))
+                    .executes(context -> setPoints(context, stat, IntegerArgumentType.getInteger(context, MUTATED), 0))
+                    .then(Commands.argument(TRAINED, IntegerArgumentType.integer(0, Levels.MOST_TRAINED))
+                        .executes(context -> setPoints(context, stat, IntegerArgumentType.getInteger(context, MUTATED), IntegerArgumentType.getInteger(context, TRAINED)))))));
+        }
         LiteralArgumentBuilder<CommandSourceStack> egg = Commands.literal("egg");
         RequiredArgumentBuilder<CommandSourceStack, Coordinates> nest = Commands.argument(PLACE, BlockPosArgument.blockPos());
         LiteralArgumentBuilder<CommandSourceStack> find = Commands.literal("find");
@@ -135,6 +158,10 @@ public final class DinoModCommand {
             .then(Commands.literal("tame").then(Commands.argument(TARGETS, EntityArgument.entities()).executes(DinoModCommand::tame)))
             .then(Commands.literal("growth").then(Commands.literal("set").then(Commands.argument(TARGETS, EntityArgument.entities())
                 .then(Commands.argument(PERCENT, FloatArgumentType.floatArg(0.0F, 100.0F)).executes(DinoModCommand::setGrowth)))))
+            .then(Commands.literal("level").then(Commands.literal("set").then(Commands.argument(TARGETS, EntityArgument.entities())
+                .then(Commands.argument(AMOUNT, IntegerArgumentType.integer(1, Levels.HIGHEST)).executes(DinoModCommand::setLevel)))))
+            .then(Commands.literal("points").then(Commands.literal("set").then(stats)))
+            .then(Commands.literal("nature").then(Commands.literal("set").then(natures)))
             .then(Commands.literal("pregnancy").then(Commands.literal("set").then(Commands.argument(TARGETS, EntityArgument.entities())
                 .then(Commands.argument(PERCENT, FloatArgumentType.floatArg(0.0F, 100.0F)).executes(DinoModCommand::setPregnancy)))))
             .then(Commands.literal("food").then(Commands.literal("set").then(Commands.argument(TARGETS, EntityArgument.entities())
@@ -243,6 +270,20 @@ public final class DinoModCommand {
     private static int setGrowth(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         float percent = FloatArgumentType.getFloat(context, PERCENT);
         return change(context, "growth", dinosaur -> dinosaur.growth().set(percent / 100.0F), percent);
+    }
+
+    private static int setLevel(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        int level = IntegerArgumentType.getInteger(context, AMOUNT);
+        return change(context, "level", dinosaur -> dinosaur.levels().setLevel(level), level);
+    }
+
+    private static int setPoints(CommandContext<CommandSourceStack> context, Stat stat, int mutated, int trained) throws CommandSyntaxException {
+        int born = IntegerArgumentType.getInteger(context, BORN);
+        return change(context, "points", dinosaur -> dinosaur.levels().setPoints(stat, born, mutated, trained), stat.getSerializedName(), born, mutated, trained);
+    }
+
+    private static int setNature(CommandContext<CommandSourceStack> context, Nature nature) throws CommandSyntaxException {
+        return change(context, "nature", dinosaur -> dinosaur.levels().setNature(nature), nature.title());
     }
 
     private static int setPregnancy(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {

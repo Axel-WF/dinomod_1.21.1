@@ -64,7 +64,6 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
     private static final double INLAND = 6.0;
     /** The same for one that would rather stay on the ground of the water. */
     private static final double ASHORE = 1.0;
-    private static final int POCKETS = 9;
     /** Of birds. */
     private static final AlarmGoal.Shyness SHYNESS = new AlarmGoal.Shyness(9.0, 4.5, 1.5);
     /** Particles in a cloud of ink. */
@@ -294,12 +293,6 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
     @Override
     protected float newbornSize() {
         return kind().life().newborn();
-    }
-
-    /** Only those with a saddle carry anything. */
-    @Override
-    protected int slotsWithoutSaddle() {
-        return riding().isRideable() ? POCKETS : 0;
     }
 
     @Override

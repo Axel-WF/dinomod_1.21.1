@@ -61,6 +61,7 @@ public class MammothEntity extends DinosaurEntity {
     private static final int MOST_WOOL = 12;
     private static final int TRUMPET_TICK = 6;
     private static final Mammal MAMMAL = new Mammal(8, 2 * 60 * 20, 3, new Sound(SoundEvents.DONKEY_AMBIENT, 1.5F, 0.9F), new Gestation(60, 0.02F));
+    private static final Job JOB = Job.felling(6.0, new Haul("trunk_6", new Vector3f(0.0F, -4.1F, 11.7F), new Vector3f(-8.0F, 0.0F, 0.0F), 52.0F, 9.0F));
 
     public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("mammoth", 3.5F, 5.0F, 2.5F, 850.0F, 200.0F, 18.0F, 120, MAMMAL, naturalColors(),
         // Between its tusks there is room for more than two people, so they reach further than they are thick.
@@ -69,11 +70,10 @@ public class MammothEntity extends DinosaurEntity {
             new Mount.BiteArea(2.0F, 9.0F, 5.5F, 8.0F, 2.0F), LOW_ATTACK_HEIGHT, 3.2F, 14.0F), Attacks.UPPERCUTS, null, null, null, null, true, hitRegions(),
         new NewbornShape.Parts(Map.ofEntries(Map.entry("head", 1.55F), Map.entry("eye", 2.9F), Map.entry("eyelid", 2.9F), Map.entry("ear", 2.1F), Map.entry("neck_lower", 0.85F),
             Map.entry("trunk_1", 0.85F), Map.entry("tusk_1", 0.3F), Map.entry("thigh", 0.74F), Map.entry("arm", 0.763F), Map.entry("tail_1", 0.65F), Map.entry("hair_belly", 0.75F))),
-        Sexes.of(Look.SAME, Look.scaled(0.87).sizes(Map.of("tusk_1", 0.6F))));
+        Sexes.of(Look.SAME, Look.scaled(0.87).sizes(Map.of("tusk_1", 0.6F)))).withJob(JOB);
 
     private static final Grasp GRASP = new Grasp(1.0F, 2.0F, 2.0F, null,
         new Grasp.Trunk("trunk_6", new Vector3f(-7.1F, -6.0F, 2.5F), 5.0F, 1.0F, 20, 5 * 20, 12.0F, 1.2F, 0.7F));
-    private static final Job JOB = Job.felling(6.0, new Haul("trunk_6", new Vector3f(0.0F, -4.1F, 11.7F), new Vector3f(-8.0F, 0.0F, 0.0F), 52.0F, 9.0F));
 
     private final Harvest harvest = new Harvest(Items.SHEARS, dinosaur -> new ItemStack(Items.BROWN_WOOL, random.nextIntBetweenInclusive(LEAST_WOOL, MOST_WOOL)), 20 * 60 * 20, SoundEvents.SHEEP_SHEAR, true);
 
@@ -163,11 +163,6 @@ public class MammothEntity extends DinosaurEntity {
     @Override
     public Grasp grasp() {
         return GRASP;
-    }
-
-    @Override
-    public Job job() {
-        return JOB;
     }
 
     @Override

@@ -90,7 +90,7 @@ Big head and eyes, short neck, legs and tail, and hardly any crest, horns or sai
 
 ### Size and strength
 
-- `Growth` puts transient modifiers on the attributes. They are not saved, but set again from the share. Later stats change the base values, so both work together.
+- `Growth` puts transient modifiers on the attributes. They are not saved, but set again from the share. The points of its [level](STATS.md) come before them, as shares of the base values, so both work together.
 
 | Value | Factor |
 |---|---|

@@ -5,7 +5,10 @@ import java.util.function.ToDoubleFunction;
 import java.util.stream.IntStream;
 import net.axelwf.dinomod.egg.DinosaurEgg;
 import net.axelwf.dinomod.egg.EggTraits;
+import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.Talents;
 import net.axelwf.dinomod.registry.ModBlocks;
+import net.axelwf.dinomod.registry.ModComponents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -119,6 +122,17 @@ public class NestBlockEntity extends BlockEntity {
         }
         show();
         return true;
+    }
+
+    /** Eggs from before there were levels get what the parents have by now. */
+    void inherit(DinosaurEntity mother, DinosaurEntity father) {
+        for (ItemStack stack : eggs) {
+            DinosaurEgg egg = DinosaurEgg.from(stack);
+            if (egg != null && egg.talents().isEmpty() && egg.species() == mother.getType()) {
+                stack.set(ModComponents.EGG.get(), egg.with(Talents.child(mother.levels().talents(), father.levels().talents(), mother.getRandom())));
+                setChanged();
+            }
+        }
     }
 
     /** The one in the first spot, or nothing. */

@@ -32,6 +32,8 @@ import org.jetbrains.annotations.Nullable;
 public record SimpleAnimal(DinosaurSpecies species, Box box, Life life, HandTaming taming, Voice voice, SpawnEgg spawnEgg, @Nullable Fight fight, @Nullable Harvest harvest, Habits habits) {
     /** Those that are at least as wide as this are seen from further away, in blocks. */
     private static final float BIG = 1.0F;
+    /** Slots of those that can wear a saddle, while they do not. */
+    private static final int POCKETS = 9;
 
     public String name() {
         return species.name();
@@ -406,7 +408,7 @@ public record SimpleAnimal(DinosaurSpecies species, Box box, Life life, HandTami
             Physique physique = new Physique(hipRadius, box.height * 0.3F, lyingHeight, box.width * 0.2F, 0.4F, 2.0F / scale, habits.contains(Habit.CRAWLS) ? DEEPEST : box.height * 0.4F, swimDepth, 0.11F, jumpHeight,
                 Mth.ceil(30.0F * box.width * scale), false, agility);
             DinosaurSpecies species = DinosaurSpecies.load(name, walkStride, runStride, swimStride, torpor, stamina, food, growthMinutes, offspring, 0, palette, physique, sounds,
-                mount == null ? Mount.none("body", run) : mount, attacks, null, null, dive, null, true, regions(), newborn, sexes);
+                mount == null ? Mount.none("body", run) : mount, attacks, null, null, dive, null, true, regions(), newborn, sexes).withPockets(mount == null ? 0 : POCKETS);
             HandTaming taming = new HandTaming(meals, pause * 20, true, true, new DinosaurSounds.Sound(voice.ambient, 0.8F, voice.pitch * 1.4F));
             return new SimpleAnimal(species, box, new Life(health, speed, run, newbornSize), taming, voice, spawnEgg, fight, harvest, new Habits(habits, flit, lantern));
         }

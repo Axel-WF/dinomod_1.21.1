@@ -3,6 +3,7 @@ package net.axelwf.dinomod.entity.ai;
 import java.util.EnumSet;
 import net.axelwf.dinomod.config.DinoModConfig;
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.Stat;
 import net.axelwf.dinomod.entity.Work;
 import net.axelwf.dinomod.entity.Work.Activity;
 import net.axelwf.dinomod.work.Job;
@@ -113,7 +114,8 @@ public final class WorkGoal extends Goal {
         dinosaur.stopIdling();
         dinosaur.getNavigation().stop();
         if (finished) {
-            nextTask = dinosaur.tickCount + Mth.floor(chore.pause(dinosaur.getRandom()) / DinoModConfig.get().work().speed());
+            nextTask = dinosaur.tickCount + Mth.floor(chore.pause(dinosaur.getRandom()) / (DinoModConfig.get().work().speed() * dinosaur.levels().factor(Stat.WORK)));
+            dinosaur.levels().worked();
         }
         if (delivered) {
             nextTask = 0;

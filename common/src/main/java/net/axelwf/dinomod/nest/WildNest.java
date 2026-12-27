@@ -141,6 +141,9 @@ public final class WildNest {
         DinosaurEntity she = parent(level, mother);
         DinosaurEntity he = parent(level, father);
         changeShift(now, she, he);
+        if (she != null && he != null) {
+            nest.inherit(she, he);
+        }
         if (now >= nextEgg) {
             int chances = (int) Math.min(1 + (now - nextEgg) / EGG_INTERVAL, MOST_CATCHING_UP);
             nextEgg = now + EGG_INTERVAL;

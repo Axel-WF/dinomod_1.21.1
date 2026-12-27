@@ -61,7 +61,7 @@ public class ParasaurolophusEntity extends DinosaurEntity {
         // His shoulders are lower than his hips, so his arms are a bit shorter than his legs to keep his back level.
         new NewbornShape.Parts(Map.of("head", 1.4F, "eye", 1.75F, "eyelid", 1.75F, "crest_1", 1.2F, "crest_2", 1.0F, "crest_3", 0.55F,
             "neck_lower", 0.85F, "thigh", 0.8F, "arm", 0.762F, "tail_1", 0.75F)),
-        Sexes.of(Look.SAME, Look.scaled(0.93).without("crest_4").sizes(Map.of("crest_3", 0.8F))));
+        Sexes.of(Look.SAME, Look.scaled(0.93).without("crest_4").sizes(Map.of("crest_3", 0.8F)))).withJob(JOB);
 
     public ParasaurolophusEntity(EntityType<? extends ParasaurolophusEntity> type, Level level) {
         super(type, level, SPECIES);
@@ -150,11 +150,6 @@ public class ParasaurolophusEntity extends DinosaurEntity {
                 return isTame() && super.canUse();
             }
         });
-    }
-
-    @Override
-    public Job job() {
-        return JOB;
     }
 
     @Override

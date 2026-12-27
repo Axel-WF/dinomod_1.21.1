@@ -134,7 +134,7 @@ public final class Work {
     /** For how many more things. */
     private int room() {
         Job job = dinosaur.job();
-        return job == null ? 0 : (dinosaur.isSaddled() ? job.saddleBag() : job.bag()) - bag.stream().mapToInt(ItemStack::getCount).sum();
+        return job == null ? 0 : (int) ((dinosaur.isSaddled() ? job.saddleBag() : job.bag()) * dinosaur.levels().factor(Stat.WORK)) - bag.stream().mapToInt(ItemStack::getCount).sum();
     }
 
     /** Puts these into the bag, and returns what does not fit. */

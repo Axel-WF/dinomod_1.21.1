@@ -5,7 +5,6 @@ import java.util.Locale;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.entity.Breeding;
 import net.axelwf.dinomod.entity.Diet;
-import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.GrowthStage;
 import net.axelwf.dinomod.inventory.DinosaurMenu;
 import net.minecraft.client.gui.Font;
@@ -56,8 +55,18 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
     /** Right of those is what splits the bar in two, with its frame. */
     private static final int DIVIDER_U = SLOT_U + 2 * SLOT_SIZE;
     private static final int DIVIDER_WIDTH = BAR_WIDTH - 2 * HALF_WIDTH;
+    /** Without any rows more than usual. */
+    private static final int HEIGHT = 204;
+    private static final int LABEL_Y = 111;
+    /** In the texture, its top ends below the last row of the dinosaur. */
+    private static final int TOP_HEIGHT = DinosaurMenu.DINOSAUR_TOP - 1 + DinosaurMenu.ROWS * DinosaurMenu.SLOT_SIZE;
+    /** Next to the rows, when there is no room for all of them. */
+    private static final int SCROLLER_X = 171;
+    private static final int SCROLLER_WIDTH = 2;
 
     private static final int PANEL_COLOR = 0xFFC6C6C6;
+    private static final int SCROLLER_TROUGH = 0xFF8B8B8B;
+    private static final int SCROLLER = 0xFF373737;
     private static final int TEXT_COLOR = 0x404040;
     private static final int WARNING_COLOR = 0xB02020;
     private static final int FEMALE_COLOR = 0xB03A78;
@@ -65,11 +74,16 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
 
     private Button order;
     private HeartButton breed;
+    private final LevelPanel levels;
+    /** The first of its rows on the screen, and how many of them there are. */
+    private int firstRow;
+    private int rows = DinosaurMenu.ROWS;
 
     public DinosaurScreen(DinosaurMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        imageHeight = 204;
-        inventoryLabelY = 111;
+        imageHeight = HEIGHT;
+        inventoryLabelY = LABEL_Y;
+        levels = new LevelPanel(menu);
     }
 
     @Override
@@ -78,7 +92,9 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
         order = addRenderableWidget(Button.builder(Component.empty(),
                 button -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, menu.takesOrders() ? DinosaurMenu.STAY_BUTTON : DinosaurMenu.FORCE_FEED_BUTTON))
             .bounds(leftPos + BAR_X, topPos + BUTTON_Y, BUTTON_WIDTH, BUTTON_HEIGHT).build());
-        breed = addRenderableWidget(new HeartButton(leftPos + BAR_X + BUTTON_WIDTH - HEART_BUTTON_WIDTH, topPos + BUTTON_Y));
+        breed = addRenderableWidget(new HeartButton());
+        levels.addButtons(this::addRenderableWidget);
+        arrange();
         updateButtons();
     }
 
@@ -86,6 +102,38 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
     protected void containerTick() {
         super.containerTick();
         updateButtons();
+    }
+
+    private int allRows() {
+        return Math.max(menu.openSlots() / DinosaurMenu.COLUMNS, DinosaurMenu.ROWS);
+    }
+
+    /** How many rows it has and what else there is to show can change at any time, and the first numbers arrive after this has opened. */
+    private void arrange() {
+        int room = (height - HEIGHT) / DinosaurMenu.SLOT_SIZE + DinosaurMenu.ROWS;
+        rows = Mth.clamp(room, DinosaurMenu.ROWS, allRows());
+        firstRow = Mth.clamp(firstRow, 0, allRows() - rows);
+        int more = (rows - DinosaurMenu.ROWS) * DinosaurMenu.SLOT_SIZE;
+        imageHeight = HEIGHT + more;
+        inventoryLabelY = LABEL_Y + more;
+        leftPos = Math.max((width - imageWidth - levels.room()) / 2, 0);
+        topPos = (height - imageHeight) / 2;
+        menu.arrange(firstRow, rows);
+        order.setPosition(leftPos + BAR_X, topPos + BUTTON_Y);
+        breed.place(leftPos + BAR_X + BUTTON_WIDTH, topPos + BUTTON_Y);
+        levels.arrange(leftPos + imageWidth, topPos, width);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        firstRow -= (int) Math.signum(scrollY);
+        arrange();
+        return true;
+    }
+
+    @Override
+    protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top, int button) {
+        return super.hasClickedOutside(mouseX, mouseY, left, top, button) && !levels.contains(mouseX, mouseY);
     }
 
     private void updateButtons() {
@@ -106,11 +154,16 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
      * While she carries some there is nothing to press. Then it is a sign that says how long it still takes.
      */
     private final class HeartButton extends AbstractButton {
-        private final int right;
+        private int right;
 
-        private HeartButton(int x, int y) {
-            super(x, y, HEART_BUTTON_WIDTH, BUTTON_HEIGHT, Component.empty());
-            right = x + HEART_BUTTON_WIDTH;
+        private HeartButton() {
+            super(0, 0, HEART_BUTTON_WIDTH, BUTTON_HEIGHT, Component.empty());
+        }
+
+        /** Its right side stays where it is when its width changes. */
+        private void place(int right, int y) {
+            this.right = right;
+            setPosition(right - width, y);
         }
 
         private void update() {
@@ -173,15 +226,20 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        arrange();
         super.render(graphics, mouseX, mouseY, partialTick);
         renderTooltip(graphics, mouseX, mouseY);
+        List<Component> hints = levels.tooltip(mouseX, mouseY);
+        if (!hints.isEmpty()) {
+            graphics.renderTooltip(font, hints.stream().flatMap(hint -> font.split(hint, BAR_WIDTH).stream()).toList(), mouseX, mouseY);
+        }
         if (isHovering(BAR_X, BAR_Y, BAR_WIDTH, BAR_HEIGHT, mouseX, mouseY)) {
             Component hint = menu.isTame() && mouseX < leftPos + FOOD_X ? Component.translatable("container.dinomod.health.hint")
                 : Component.translatable("container.dinomod." + (menu.isTame() ? "food" : "taming") + ".hint", ComponentUtils.formatList(favorites(), Component.literal(", ")));
             graphics.renderTooltip(font, font.split(hint, BAR_WIDTH), mouseX, mouseY);
         } else if (menu.takesSaddle() && !menu.hasSaddle() && menu.getCarried().isEmpty() && isHovering(DinosaurMenu.SADDLE_X, DinosaurMenu.SADDLE_Y, 16, 16, mouseX, mouseY)) {
             graphics.renderTooltip(font, menu.isRideable() ? Component.translatable("container.dinomod.saddle.hint")
-                : Component.translatable("container.dinomod.basket.hint", DinosaurEntity.INVENTORY_SIZE - menu.openSlots()), mouseX, mouseY);
+                : Component.translatable("container.dinomod.basket.hint", menu.slotsInBasket()), mouseX, mouseY);
         } else if (menu.grown() < 1.0F && isHovering(growthX(), titleLabelY, font.width(growth()), font.lineHeight, mouseX, mouseY)) {
             graphics.renderTooltip(font, font.split(growthHint(), BAR_WIDTH), mouseX, mouseY);
         } else if (titleWidth() < font.width(title) && isHovering(titleLabelX, titleLabelY, titleWidth(), font.lineHeight, mouseX, mouseY)) {
@@ -238,8 +296,9 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        graphics.blit(BACKGROUND, leftPos, topPos, 0, 0, imageWidth, imageHeight);
+        renderPanel(graphics);
         coverClosedSlots(graphics);
+        levels.render(graphics);
         if (menu.takesSaddle()) {
             graphics.blit(BACKGROUND, leftPos + DinosaurMenu.SADDLE_X - 1, topPos + DinosaurMenu.SADDLE_Y - 1,
                 menu.hasSaddle() ? SLOT_U : SLOT_U + SLOT_SIZE, 0, SLOT_SIZE, SLOT_SIZE);
@@ -253,9 +312,24 @@ public final class DinosaurScreen extends AbstractContainerScreen<DinosaurMenu> 
         }
     }
 
+    /** The texture has the usual rows. More of them go in between. */
+    private void renderPanel(GuiGraphics graphics) {
+        graphics.blit(BACKGROUND, leftPos, topPos, 0, 0, imageWidth, TOP_HEIGHT);
+        for (int row = DinosaurMenu.ROWS; row < rows; row++) {
+            graphics.blit(BACKGROUND, leftPos, topPos + DinosaurMenu.DINOSAUR_TOP - 1 + row * DinosaurMenu.SLOT_SIZE, 0, DinosaurMenu.DINOSAUR_TOP - 1, imageWidth, DinosaurMenu.SLOT_SIZE);
+        }
+        graphics.blit(BACKGROUND, leftPos, topPos + imageHeight - (HEIGHT - TOP_HEIGHT), 0, TOP_HEIGHT, imageWidth, HEIGHT - TOP_HEIGHT);
+        if (rows < allRows()) {
+            int top = topPos + DinosaurMenu.DINOSAUR_TOP - 1;
+            int size = rows * DinosaurMenu.SLOT_SIZE;
+            graphics.fill(leftPos + SCROLLER_X, top, leftPos + SCROLLER_X + SCROLLER_WIDTH, top + size, SCROLLER_TROUGH);
+            graphics.fill(leftPos + SCROLLER_X, top + size * firstRow / allRows(), leftPos + SCROLLER_X + SCROLLER_WIDTH, top + size * (firstRow + rows) / allRows(), SCROLLER);
+        }
+    }
+
     /** The frames of slots that need the saddle are part of the background. */
     private void coverClosedSlots(GuiGraphics graphics) {
-        int rows = menu.openSlots() / DinosaurMenu.COLUMNS;
+        int rows = Math.min(menu.openSlots() / DinosaurMenu.COLUMNS, DinosaurMenu.ROWS);
         int left = leftPos + DinosaurMenu.LEFT - 1;
         int top = topPos + DinosaurMenu.DINOSAUR_TOP - 1;
         graphics.fill(left, top + rows * DinosaurMenu.SLOT_SIZE, left + DinosaurMenu.COLUMNS * DinosaurMenu.SLOT_SIZE, top + DinosaurMenu.ROWS * DinosaurMenu.SLOT_SIZE, PANEL_COLOR);

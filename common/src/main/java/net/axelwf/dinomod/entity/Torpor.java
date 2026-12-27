@@ -42,7 +42,7 @@ public final class Torpor {
     }
 
     public float max() {
-        return base * dinosaur.strength();
+        return base * dinosaur.strength() * dinosaur.levels().factor(Stat.TORPOR);
     }
 
     public void set(float amount) {

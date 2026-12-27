@@ -1,6 +1,6 @@
 # Levels and stats
 
-**Status:** planned with the owner on 27.12.2026. Nothing is built yet. Health, damage, speed, stamina, food and torpor exist as fixed values per species. Eggs that were cared for give up to 10% more, see [EGGS.md](EGGS.md#health-and-bonus).
+**Status:** planned with the owner on 27.12.2026, and built. How it works for the player is in the [README](../README.md#levels). Every number is a first value to tune by playing. Not built: how a nature shows in the behavior, and everything that waits for the [compendium](COMPENDIUM.md), the cloning machine and amber.
 
 Every dinosaur is one of a kind: born with its own strengths, trained by its owner, and bred over generations. Players have no level, they have the [compendium](COMPENDIUM.md).
 
@@ -100,6 +100,16 @@ A name for what an animal was born to be. The owner's idea, and he approved thes
 | 300 | about 21 400 |
 
 - An ordinary monster gives 5, so even the first row is over 1000 of them: bigger prey and work have to give more.
+- **What gives how much,** first values:
+
+| What | Experience | Until all 50 levels, born with 1 |
+|---|---|---|
+| Prey | A quarter of its health, and up to twice that for a dinosaur of level 100. 5 for a zombie, about 50 for a wild Triceratops | About 110 Triceratops |
+| Travelling with a rider | 1 for every 4 seconds, whenever it gets 64 blocks away from the last 8 places | 6 hours |
+| Work | 1 for every 20 seconds, 3 for one task at most | 30 hours |
+| A bottle o' enchanting | 3 to 11, as when it is thrown | About 770 bottles |
+
+- **No farms:** nothing for young ones, for what is tame or was bred, for players and golems, and a fifth for mobs from a spawner. A dark room full of monsters still works, but its owner could give away the experience he gets there anyway.
 - What it kills itself gives experience to it, and the player loses none of his own.
 - The level on the screen is always the sum: born, mutated and trained. On paper that ends at 980, 100 in each of 9 stats, 30 mutations and 50 trained. A very good line gets to about 300.
 - The points are given out on its inventory screen, next to the bars that are there already.
@@ -119,13 +129,15 @@ A name for what an animal was born to be. The owner's idea, and he approved thes
 
 ## How to build it
 
-- One record with two numbers per stat, born and trained, and the level, saved with the dinosaur, its egg and its `Remains`.
+- `Talents` is the record of the born and the mutated points. The dinosaur, its egg and its `Remains` save it. `Levels` has the trained ones and the experience on top of that, and belongs to one dinosaur.
+- An egg without `Talents`, from a command or an old world, gets them when it hatches, as the child of two wild ones. In a wild nest it gets those of its parents as soon as they are there.
+- Clients only know level, nature and points in speed, because the game of a rider moves whoever flies or dives. The rest comes with the inventory.
+- Insects and whoever is hardly bigger have none of this. They have no torpor, hunger or orders either, and there are hundreds of them.
 - `Growth` and the bonus of the egg already work with modifiers on the attributes, and the points do the same with an id of their own. `Stamina.max()`, torpor and food ask the record.
 - No checks for a species in shared classes: `DinosaurSpecies` says which stats somebody has.
 - Old worlds: a tame one without the record gets level 1, a wild one rolls.
 
 ## Open
 
-- Whether the player may choose where the point of a mutation goes. Suggestion: it is rolled.
-- How giving experience feels: a bottle holds 3 to 11, so level 50 takes about 760 of them. Suggestion: a button on the inventory screen as well, that moves one level of the player over.
-- Whether the bonus of the egg stays 10%, or turns into levels.
+- Decided for now: the point of a mutation is rolled, and the bonus of the egg stays 10%.
+- How giving experience feels: with bottles alone 50 levels take about 770 of them. The button for a level of the player is there for that.

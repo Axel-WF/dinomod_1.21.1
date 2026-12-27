@@ -135,6 +135,7 @@ public final class DinoModClient {
         RiderKeys.register();
         HerdKeys.register();
         MountBars.register();
+        SpyglassLabel.register();
         StationAim.register();
         CameraShake.register();
         SaddleLight.register();

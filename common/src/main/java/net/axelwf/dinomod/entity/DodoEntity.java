@@ -71,7 +71,7 @@ public class DodoEntity extends DinosaurEntity {
         new Physique(0.21F, 0.35F, 0.92F, 0.15F, 0.4F, 0.0F, 0.35F / SCALE, 10.0F / 16.0F, 0.12F, 0.0F, 8, false, new Physique.Agility(14.0F, 5.0F, 0.1F, 0.15F)), sounds(),
         Mount.none("body", RUN_SPEED), Attacks.NONE, null, null, null, null, true, hitRegions(),
         new NewbornShape.Parts(Map.of("head", 1.5F, "eye", 1.62F, "eyelid", 1.62F, "beak", 1.15F, "jaw", 1.15F, "neck_lower", 0.8F, "wing", 0.75F, "thigh", 0.8F, "tail", 0.5F)),
-        Sexes.of(Look.SAME, Look.scaled(0.92).sizes(Map.of("beak", 0.85F, "jaw", 0.85F, "tail", 0.75F))));
+        Sexes.of(Look.SAME, Look.scaled(0.92).sizes(Map.of("beak", 0.85F, "jaw", 0.85F, "tail", 0.75F)))).withPockets(POCKETS);
 
     private static final HandTaming HAND_TAMING = new HandTaming(3, 20 * 20, true, true, new Sound(SoundEvents.CHICKEN_AMBIENT, 0.8F, 1.1F));
     private static final FoodEggs FOOD_EGGS = new FoodEggs(ModItems.DODO_EGG, 5 * 60 * 20, 10 * 60 * 20, SoundEvents.CHICKEN_EGG);
@@ -173,11 +173,6 @@ public class DodoEntity extends DinosaurEntity {
     @Override
     public boolean defendsMates() {
         return false;
-    }
-
-    @Override
-    protected int slotsWithoutSaddle() {
-        return POCKETS;
     }
 
     @Override

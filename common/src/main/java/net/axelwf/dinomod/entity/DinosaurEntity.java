@@ -111,7 +111,10 @@ import org.joml.Vector3f;
  * attacks, projectiles, potions and clicks land on its {@link DinosaurPart}s, which follow the animation.
  */
 public abstract class DinosaurEntity extends TamableAnimal implements HasCustomInventoryScreen {
+    /** Slots of its inventory without any points for it, in a row, and the most there can be. See {@link Stat#CARRYING}. */
     public static final int INVENTORY_SIZE = 27;
+    public static final int INVENTORY_ROW = 9;
+    public static final int MOST_SLOTS = 54;
     /** Ticks between two full poses of a calm one on the server, with a player within that many blocks and without, and how far it may turn until then, in degrees. */
     private static final int CALM_POSE_INTERVAL = 4;
     private static final int LONELY_POSE_INTERVAL = 20;
@@ -174,6 +177,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private static final EntityDataAccessor<Boolean> SMELTING = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
     /** Whether somebody looks into the chest on its saddle, see {@link Stations}. */
     private static final EntityDataAccessor<Boolean> CHEST_OPEN = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Its level, its nature and its points in speed, see {@link Levels}. */
+    private static final EntityDataAccessor<Integer> RANK = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.INT);
     private static final String FEMALE_TAG = "Female";
     private static final DinosaurColor[] ALL_COLORS = DinosaurColor.values();
     private static final String COLORS_TAG = "Colors";
@@ -266,6 +271,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private final Dimorphism dimorphism;
     private final Shedding shedding = new Shedding(this);
     private final Growth growth;
+    private final Levels levels = new Levels(this);
     private final Torpor torpor;
     private final Stamina stamina;
     private final Food food;
@@ -319,7 +325,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** Its whole body tilts around the joint of this one. */
     private final int tiltBone;
     private final Pack pack;
-    private final Pockets inventory = new Pockets(INVENTORY_SIZE, this::openSlots);
+    private final Pockets inventory = new Pockets(MOST_SLOTS, this::openSlots);
     private @Nullable AABB partBounds;
     private @Nullable DinosaurPart struckPart;
     private @Nullable LivingEntity threat;
@@ -446,6 +452,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         builder.define(BEND, 0.0F);
         builder.define(SMELTING, false);
         builder.define(CHEST_OPEN, false);
+        builder.define(RANK, 0);
     }
 
     @Override
@@ -476,7 +483,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         } else if (GROWN.equals(key)) {
             reshape();
             refreshPace();
-            diving.setPace(growth.pace());
+        } else if (RANK.equals(key)) {
+            refreshPace();
         } else if (HOST.equals(key)) {
             perching.changed();
         } else if (SEATING.equals(key)) {
@@ -499,6 +507,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         growth.save(tag);
+        levels.save(tag);
         dimorphism.save(tag);
         shedding.save(tag);
         torpor.save(tag);
@@ -534,6 +543,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         // Those from before there were females get one or the other for good.
         entityData.set(FEMALE, tag.contains(FEMALE_TAG) ? tag.getBoolean(FEMALE_TAG) : (getUUID().getLeastSignificantBits() & 1L) == 0L);
         growth.load(tag);
+        levels.load(tag);
         dimorphism.load(tag);
         shedding.load(tag);
         torpor.load(tag);
@@ -762,6 +772,18 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return growth;
     }
 
+    public Levels levels() {
+        return levels;
+    }
+
+    int rank() {
+        return entityData.get(RANK);
+    }
+
+    void syncRank(int rank) {
+        entityData.set(RANK, rank);
+    }
+
     /** What it has of the health, damage, stomach and resistance to torpor of the stronger sex of its species, once that is grown up. */
     float strength() {
         return growth.strength() * dimorphism.strength();
@@ -814,6 +836,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         if (child instanceof DinosaurEntity dinosaur) {
             dinosaur.randomizeColors();
             dinosaur.setFemale(species.isBornFemale(random));
+            dinosaur.levels().inherit(Talents.child(levels.talents(), (mate instanceof DinosaurEntity other ? other : this).levels().talents(), random));
         }
         return child;
     }
@@ -1194,10 +1217,12 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return slinging;
     }
 
-    /** How fast it flies has changed. */
+    /** How fast it flies or dives has changed. */
     void refreshPace() {
-        flying.setPace(growth.pace() * slinging.pace());
-        flitting.setPace(growth.pace());
+        float pace = growth.pace() * levels.pace();
+        flying.setPace(pace * slinging.pace());
+        flitting.setPace(pace);
+        diving.setPace(pace);
     }
 
     public Diving diving() {
@@ -1358,6 +1383,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType type, @Nullable SpawnGroupData group) {
         randomizeColors();
         setFemale(species.isBornFemale(random));
+        levels.roll();
         food.fill(species.isTiny() ? 1.0F : Mth.nextFloat(random, LEAST_FOOD_IN_THE_WILD, 1.0F));
         // Vanilla would turn some animals of a group into babies.
         return super.finalizeSpawn(level, difficulty, type, group == null ? new AgeableMobGroupData(false) : group);
@@ -1386,9 +1412,9 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return work;
     }
 
-    /** What it can do for a work antenna, or null. A species with one also needs a {@link net.axelwf.dinomod.entity.ai.WorkGoal}. */
+    /** What it can do for a work antenna, or null. */
     public @Nullable Job job() {
-        return null;
+        return species.job();
     }
 
     public Herding herding() {
@@ -1410,12 +1436,17 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     /** How many slots of its inventory can be used right now. */
     public int openSlots() {
-        return isSaddled() ? INVENTORY_SIZE : slotsWithoutSaddle();
+        return openSlots(isSaddled());
     }
 
-    /** For species that need their saddle to carry more. */
-    protected int slotsWithoutSaddle() {
-        return INVENTORY_SIZE;
+    /** The same with or without its saddle. */
+    public int openSlots(boolean saddled) {
+        return Math.min((saddled ? INVENTORY_SIZE : species.pockets()) + levels.extraRows() * INVENTORY_ROW, MOST_SLOTS);
+    }
+
+    /** Fewer slots may be open than before. What was in the others goes into those that are left, or on the ground. */
+    void fitInventory() {
+        inventory.close(this::spawnAtLocation);
     }
 
     /** Parts of its saddle that only show while there is something in its inventory. */
@@ -1481,6 +1512,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
                 stack.consume(1, player);
             } else if (!canUseInventory(player)) {
                 player.displayClientMessage(Component.translatable("taming.dinomod." + (handTaming() == null ? "only_eggs" : handTaming().atAnyAge() ? "by_hand" : "only_by_hand"), getName()), true);
+            } else if (!isKnockedOut() && !species.isTiny() && stack.is(Items.EXPERIENCE_BOTTLE)) {
+                levels.drink(player, stack);
             } else if (!isKnockedOut() && !player.isSecondaryUseActive() && harvesting.use(player, hand)) {
                 return InteractionResult.CONSUME;
             } else if (isKnockedOut() || player.isSecondaryUseActive()) {
@@ -1528,7 +1561,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         entityData.set(SADDLED, saddled);
         if (!saddled) {
             ejectPassengers();
-            inventory.close(this::spawnAtLocation);
+            fitInventory();
             stations.drop();
         }
     }
@@ -2397,6 +2430,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             breeding.tick();
             foodLaying.tick();
             entityData.set(MAY_BREAK_TREES, DinoModConfig.get().world().breakTrees() && level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING));
+            levels.tick();
             trees.tick();
             if (isActing()) {
                 tickAction();
@@ -2704,6 +2738,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     @Override
     public boolean killedEntity(ServerLevel level, LivingEntity victim) {
+        levels.killed(victim);
         if (!(victim instanceof DinosaurEntity body && body.leavesCarcass())) {
             food.feastOn(victim);
         }
@@ -3141,6 +3176,12 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             serverLevel.sendParticles(ParticleTypes.CRIT, part.getX(), part.getY(0.5), part.getZ(), 24, spread, spread, spread, 0.3);
         }
         return hurt;
+    }
+
+    /** From food, and from whatever else heals. */
+    @Override
+    public void heal(float amount) {
+        super.heal(amount * levels.factor(Stat.RECOVERY));
     }
 
     @Override

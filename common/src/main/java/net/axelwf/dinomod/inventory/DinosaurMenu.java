@@ -1,9 +1,16 @@
 package net.axelwf.dinomod.inventory;
 
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.Predicate;
 import net.axelwf.dinomod.entity.Breeding;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.DinosaurSpecies;
+import net.axelwf.dinomod.entity.Levels;
+import net.axelwf.dinomod.entity.Nature;
+import net.axelwf.dinomod.entity.Stat;
 import net.axelwf.dinomod.item.DinosaurSaddleItem;
+import net.axelwf.dinomod.mixin.SlotAccessor;
 import net.axelwf.dinomod.registry.ModItems;
 import net.axelwf.dinomod.registry.ModMenus;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -18,11 +25,15 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
-/** A dinosaur's inventory, with its taming progress, or its health and food, and how far it has grown up. */
+/** A dinosaur's inventory, with its taming progress, or its health and food, how far it has grown up, and its points. */
 public final class DinosaurMenu extends AbstractContainerMenu {
     public static final int FORCE_FEED_BUTTON = 0;
     public static final int STAY_BUTTON = 1;
     public static final int BREED_BUTTON = 2;
+    /** Gives it a level of the player. */
+    public static final int LEVEL_BUTTON = 3;
+    /** Gives it a point, one button for each {@link Stat}. */
+    private static final int FIRST_STAT_BUTTON = 10;
     public static final int SADDLE_X = 152;
     public static final int SADDLE_Y = 33;
     /** Data values are sent as shorts, so shares go in thousandths. */
@@ -43,11 +54,31 @@ public final class DinosaurMenu extends AbstractContainerMenu {
     /** Minutes until she is ready again, or until her young ones are there. */
     private static final int BREAK_DATA = 11;
     private static final int CARRYING_DATA = 12;
-    private static final int DATA_COUNT = 13;
+    private static final int LEVEL_DATA = 13;
+    private static final int NATURE_DATA = 14;
+    /** What it has learned towards the next level, what that one costs, and whether it learns at all. */
+    private static final int EXPERIENCE_DATA = 15;
+    private static final int COST_DATA = 16;
+    private static final int LEARNS_DATA = 17;
+    /** Points it has left to give out. */
+    private static final int POINTS_DATA = 18;
+    /** One bit for each stat: which ones its species has, and which ones can take a point. */
+    private static final int STATS_DATA = 19;
+    private static final int OPEN_STATS_DATA = 20;
+    /** Slots that its saddle would open. */
+    private static final int BASKET_DATA = 21;
+    private static final int FULL_STATS_DATA = 22;
+    /** Then come four for each stat: its points from birth, from mutations and from training, and what it has with all that. */
+    private static final int FIRST_STAT_DATA = 23;
+    private static final int DATA_PER_STAT = 4;
+    private static final Stat[] STATS = Stat.values();
+    private static final Nature[] NATURES = Nature.values();
+    private static final int DATA_COUNT = FIRST_STAT_DATA + STATS.length * DATA_PER_STAT;
     private static final Breeding.Status[] BREEDING = Breeding.Status.values();
     private static final int NEVER = -1;
     private static final int NO_ROOM = -2;
-    public static final int COLUMNS = 9;
+    public static final int COLUMNS = DinosaurEntity.INVENTORY_ROW;
+    /** Rows of a dinosaur that has no points for more. The screen always has room for these. */
     public static final int ROWS = DinosaurEntity.INVENTORY_SIZE / COLUMNS;
     public static final int SLOT_SIZE = 18;
     public static final int LEFT = 8;
@@ -55,7 +86,9 @@ public final class DinosaurMenu extends AbstractContainerMenu {
     private static final int PLAYER_TOP = 122;
     private static final int HOTBAR_TOP = 180;
     /** Comes after the dinosaur's and the player's slots. */
-    private static final int SADDLE_SLOT = DinosaurEntity.INVENTORY_SIZE + Inventory.INVENTORY_SIZE;
+    private static final int SADDLE_SLOT = DinosaurEntity.MOST_SLOTS + Inventory.INVENTORY_SIZE;
+    /** For slots that are not on the screen. */
+    private static final int NOWHERE = -10000;
 
     private final Container container;
     private final ContainerData data;
@@ -63,7 +96,7 @@ public final class DinosaurMenu extends AbstractContainerMenu {
     private final @Nullable DinosaurEntity dinosaur;
 
     public DinosaurMenu(int id, Inventory playerInventory) {
-        this(id, playerInventory, new SimpleContainer(DinosaurEntity.INVENTORY_SIZE), new SimpleContainer(1), new SimpleContainerData(DATA_COUNT), null);
+        this(id, playerInventory, new SimpleContainer(DinosaurEntity.MOST_SLOTS), new SimpleContainer(1), new SimpleContainerData(DATA_COUNT), null);
     }
 
     public DinosaurMenu(int id, Inventory playerInventory, DinosaurEntity dinosaur) {
@@ -75,7 +108,7 @@ public final class DinosaurMenu extends AbstractContainerMenu {
         this.container = container;
         this.data = data;
         this.dinosaur = dinosaur;
-        for (int slot = 0; slot < DinosaurEntity.INVENTORY_SIZE; slot++) {
+        for (int slot = 0; slot < DinosaurEntity.MOST_SLOTS; slot++) {
             addSlot(new Pocket(container, slot));
         }
         addSlots(playerInventory, COLUMNS, 3, PLAYER_TOP);
@@ -93,9 +126,13 @@ public final class DinosaurMenu extends AbstractContainerMenu {
     }
 
     private static ContainerData dataOf(DinosaurEntity dinosaur) {
+        Levels levels = dinosaur.levels();
         return new ContainerData() {
             @Override
             public int get(int index) {
+                if (index >= FIRST_STAT_DATA) {
+                    return statData(dinosaur, STATS[(index - FIRST_STAT_DATA) / DATA_PER_STAT], (index - FIRST_STAT_DATA) % DATA_PER_STAT);
+                }
                 return switch (index) {
                     case TAME_DATA -> dinosaur.isTame() ? 1 : 0;
                     case KNOCKED_OUT_DATA -> dinosaur.isKnockedOut() ? 1 : 0;
@@ -105,6 +142,16 @@ public final class DinosaurMenu extends AbstractContainerMenu {
                     case BREAK_DATA -> Math.min(dinosaur.breeding().minutesLeft(), Short.MAX_VALUE);
                     case CARRYING_DATA -> dinosaur.breeding().isCarrying() ? 1 : 0;
                     case SLOTS_DATA -> dinosaur.openSlots();
+                    case LEVEL_DATA -> levels.level();
+                    case NATURE_DATA -> levels.nature().ordinal();
+                    case EXPERIENCE_DATA -> Math.min(levels.experience(), Short.MAX_VALUE);
+                    case COST_DATA -> Math.min(levels.nextCost(), Short.MAX_VALUE);
+                    case LEARNS_DATA -> levels.canLearn() ? 1 : 0;
+                    case POINTS_DATA -> levels.pointsLeft();
+                    case STATS_DATA -> bits(dinosaur.species().stats()::contains);
+                    case OPEN_STATS_DATA -> bits(levels::canTrain);
+                    case FULL_STATS_DATA -> bits(levels::isFull);
+                    case BASKET_DATA -> dinosaur.openSlots(true) - dinosaur.openSlots();
                     case SPECIES_DATA -> BuiltInRegistries.ENTITY_TYPE.getId(dinosaur.getType());
                     case FOOD_DATA -> Math.round(SHARE_STEPS * dinosaur.food().share());
                     // Rounded down, so it never looks older than it is.
@@ -126,7 +173,115 @@ public final class DinosaurMenu extends AbstractContainerMenu {
         };
     }
 
-    /** How many slots it has right now. The rest needs its saddle. */
+    /** Nobody knows the points of a wild one. */
+    private static int statData(DinosaurEntity dinosaur, Stat stat, int part) {
+        if (!dinosaur.isTame() || !dinosaur.species().stats().contains(stat)) {
+            return 0;
+        }
+        return switch (part) {
+            case 0 -> dinosaur.levels().talents().born(stat);
+            case 1 -> dinosaur.levels().talents().mutated(stat);
+            case 2 -> dinosaur.levels().trained(stat);
+            default -> dinosaur.levels().value(stat);
+        };
+    }
+
+    private static int bits(Predicate<Stat> condition) {
+        int bits = 0;
+        for (Stat stat : STATS) {
+            bits |= condition.test(stat) ? 1 << stat.ordinal() : 0;
+        }
+        return bits;
+    }
+
+    private int stat(Stat stat, int part) {
+        return data.get(FIRST_STAT_DATA + stat.ordinal() * DATA_PER_STAT + part);
+    }
+
+    /** 0 if it has none, like the tiny ones. */
+    public int level() {
+        return data.get(LEVEL_DATA);
+    }
+
+    public Nature nature() {
+        return NATURES[data.get(NATURE_DATA)];
+    }
+
+    public int experience() {
+        return data.get(EXPERIENCE_DATA);
+    }
+
+    /** What the next level costs, or 0 if it has all of them. */
+    public int nextCost() {
+        return data.get(COST_DATA);
+    }
+
+    /** Whether it can use experience. */
+    public boolean learns() {
+        return data.get(LEARNS_DATA) != 0;
+    }
+
+    public int pointsLeft() {
+        return data.get(POINTS_DATA);
+    }
+
+    /** Those its species has. */
+    public List<Stat> stats() {
+        return Arrays.stream(STATS).filter(stat -> bit(STATS_DATA, stat)).toList();
+    }
+
+    /** Whether there is a point left, and this stat can take it. */
+    public boolean canTrain(Stat stat) {
+        return bit(OPEN_STATS_DATA, stat);
+    }
+
+    /** Whether more points in it would change nothing. */
+    public boolean isFull(Stat stat) {
+        return bit(FULL_STATS_DATA, stat);
+    }
+
+    private boolean bit(int index, Stat stat) {
+        return (data.get(index) >> stat.ordinal() & 1) != 0;
+    }
+
+    public int born(Stat stat) {
+        return stat(stat, 0);
+    }
+
+    public int mutated(Stat stat) {
+        return stat(stat, 1);
+    }
+
+    public int trained(Stat stat) {
+        return stat(stat, 2);
+    }
+
+    /** See {@link Levels#value}. */
+    public int value(Stat stat) {
+        return stat(stat, 3);
+    }
+
+    public static int buttonFor(Stat stat) {
+        return FIRST_STAT_BUTTON + stat.ordinal();
+    }
+
+    /** How many slots its saddle would open. */
+    public int slotsInBasket() {
+        return data.get(BASKET_DATA);
+    }
+
+    /** Where its slots and those of the player are on the screen. Only for clients. */
+    public void arrange(int firstRow, int rows) {
+        for (int i = 0; i < SADDLE_SLOT; i++) {
+            int row = i / COLUMNS - firstRow;
+            int y = i >= DinosaurEntity.MOST_SLOTS + Inventory.INVENTORY_SIZE - COLUMNS ? HOTBAR_TOP + (rows - ROWS) * SLOT_SIZE
+                : i >= DinosaurEntity.MOST_SLOTS ? PLAYER_TOP + (rows - ROWS + (i - DinosaurEntity.MOST_SLOTS) / COLUMNS) * SLOT_SIZE
+                : row >= 0 && row < rows ? DINOSAUR_TOP + row * SLOT_SIZE : NOWHERE;
+            ((SlotAccessor) slots.get(i)).dinomod$setY(y);
+        }
+    }
+
+    /** How many slots it has right now. The rest needs its saddle, or more points. */
     public int openSlots() {
         return data.get(SLOTS_DATA);
     }
@@ -229,6 +384,14 @@ public final class DinosaurMenu extends AbstractContainerMenu {
             dinosaur.breeding().toggle();
             return true;
         }
+        if (button == LEVEL_BUTTON) {
+            dinosaur.levels().takeLevel(player);
+            return true;
+        }
+        if (button >= FIRST_STAT_BUTTON && button < FIRST_STAT_BUTTON + STATS.length) {
+            dinosaur.levels().train(STATS[button - FIRST_STAT_BUTTON]);
+            return true;
+        }
         if (button != FORCE_FEED_BUTTON || !canForceFeed()) {
             return false;
         }
@@ -270,7 +433,7 @@ public final class DinosaurMenu extends AbstractContainerMenu {
         return dinosaur == null || dinosaur.canUseInventory(player);
     }
 
-    /** Closed while it needs its saddle for that. */
+    /** Closed while it needs its saddle or more points for that. */
     private final class Pocket extends Slot {
         private Pocket(Container container, int slot) {
             super(container, slot, LEFT + slot % COLUMNS * SLOT_SIZE, DINOSAUR_TOP + slot / COLUMNS * SLOT_SIZE);

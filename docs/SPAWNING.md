@@ -362,7 +362,7 @@ Built (`WildNest`, `WildNests`, and `Nesting` for each dinosaur).
 
 - Every 5 minutes a nest with fewer than 3 eggs has a chance of 25% for a new one. That is about 20 minutes per egg, and an hour from empty to full.
 - Both parents have to be at home, awake and calm. When one dies, a grown one of the family takes its place.
-- **The egg is their child.** Each color comes from one of them at random, later the stats too.
+- **The egg is their child.** Each color comes from one of them at random, and so do the points of each [stat](STATS.md).
 - No [mutations](TAMING.md#breeding-and-mutations) in the wild. Those stay the reward for breeding.
 - While nobody is near, the nest does nothing. When it loads again, it catches up on the time that passed, up to 2 hours. That costs nothing and rewards coming back later.
 - When somebody of the family is missing, the oldest egg hatches instead. So losses come back slowly, and a family never grows past its first size.

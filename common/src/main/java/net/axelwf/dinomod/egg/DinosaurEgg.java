@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import net.axelwf.dinomod.DinoMod;
@@ -12,6 +13,7 @@ import net.axelwf.dinomod.entity.ColorPalette;
 import net.axelwf.dinomod.entity.DinosaurColor;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.DinosaurSpecies;
+import net.axelwf.dinomod.entity.Talents;
 import net.axelwf.dinomod.registry.ModComponents;
 import net.axelwf.dinomod.registry.ModItems;
 import net.minecraft.Util;
@@ -41,8 +43,9 @@ import org.jetbrains.annotations.Nullable;
  * @param species a dinosaur
  * @param colors by color region, from 1. Only the ones its species uses, and those of a female, because nobody knows yet what it will be
  * @param size compared to the model of the egg. Only the egg has it, not the baby
+ * @param talents what the baby inherits from its parents. Without any it is one of wild ones that nobody knows, and gets them when it hatches
  */
-public record DinosaurEgg(EntityType<?> species, Map<Integer, DinosaurColor> colors, float size) {
+public record DinosaurEgg(EntityType<?> species, Map<Integer, DinosaurColor> colors, float size, Optional<Talents> talents) {
     public static final float MIN_SIZE = 0.9F;
     public static final float MAX_SIZE = 1.1F;
     /** What the region map of an egg can have: 1 is the shell and 2 the spots. */
@@ -58,17 +61,23 @@ public record DinosaurEgg(EntityType<?> species, Map<Integer, DinosaurColor> col
     public static final Codec<DinosaurEgg> CODEC = RecordCodecBuilder.create(egg -> egg.group(
         BuiltInRegistries.ENTITY_TYPE.byNameCodec().fieldOf("species").forGetter(DinosaurEgg::species),
         COLORS_CODEC.fieldOf("colors").forGetter(DinosaurEgg::colors),
-        Codec.floatRange(MIN_SIZE, MAX_SIZE).fieldOf("size").forGetter(DinosaurEgg::size)
+        Codec.floatRange(MIN_SIZE, MAX_SIZE).fieldOf("size").forGetter(DinosaurEgg::size),
+        Talents.CODEC.optionalFieldOf("talents").forGetter(DinosaurEgg::talents)
     ).apply(egg, DinosaurEgg::new));
     private static final DinosaurColor[] ALL_COLORS = DinosaurColor.values();
     public static final StreamCodec<RegistryFriendlyByteBuf, DinosaurEgg> STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.registry(Registries.ENTITY_TYPE), DinosaurEgg::species,
         ByteBufCodecs.map(HashMap::new, ByteBufCodecs.VAR_INT, ByteBufCodecs.idMapper(id -> ALL_COLORS[id], DinosaurColor::ordinal)), DinosaurEgg::colors,
         ByteBufCodecs.FLOAT, DinosaurEgg::size,
+        ByteBufCodecs.optional(Talents.STREAM_CODEC), DinosaurEgg::talents,
         DinosaurEgg::new);
 
     public DinosaurEgg {
         colors = Map.copyOf(colors);
+    }
+
+    public DinosaurEgg(EntityType<?> species, Map<Integer, DinosaurColor> colors, float size) {
+        this(species, colors, size, Optional.empty());
     }
 
     /** Null if there is no such region. */
@@ -81,7 +90,7 @@ public record DinosaurEgg(EntityType<?> species, Map<Integer, DinosaurColor> col
         return null;
     }
 
-    /** The child of two dinosaurs of the same species. Each region has the color of one of them. */
+    /** The child of two dinosaurs of the same species. Each region has the color of one of them, and each stat the points of one of them. */
     public static DinosaurEgg of(DinosaurEntity mother, DinosaurEntity father, RandomSource random) {
         Map<Integer, DinosaurColor> colors = new HashMap<>(genes(mother));
         genes(father).forEach((region, color) -> {
@@ -89,7 +98,23 @@ public record DinosaurEgg(EntityType<?> species, Map<Integer, DinosaurColor> col
                 colors.put(region, color);
             }
         });
-        return new DinosaurEgg(mother.getType(), colors, Mth.nextFloat(random, MIN_SIZE, MAX_SIZE));
+        return new DinosaurEgg(mother.getType(), colors, Mth.nextFloat(random, MIN_SIZE, MAX_SIZE)).with(Talents.child(mother.levels().talents(), father.levels().talents(), random));
+    }
+
+    /** Hers and one from a father nobody knows. */
+    public static DinosaurEgg of(DinosaurEntity mother, RandomSource random) {
+        DinosaurEgg egg = random.nextBoolean() ? of(mother, mother, random) : natural(mother.getType(), random);
+        return egg.with(Talents.child(mother.levels().talents(), Talents.wild(mother.species().stats(), random), random));
+    }
+
+    /** The same with these points for the baby. */
+    public DinosaurEgg with(Talents talents) {
+        return new DinosaurEgg(species, colors, size, Optional.of(talents));
+    }
+
+    /** Whether there may be another mutation in its line, see {@link Talents#MOST_MUTATED}. */
+    public boolean mayMutate() {
+        return talents.isEmpty() || talents.get().mayMutate();
     }
 
     /** What its colors would be on a female. */
@@ -97,7 +122,7 @@ public record DinosaurEgg(EntityType<?> species, Map<Integer, DinosaurColor> col
         return parent.isFemale() ? parent.colors() : parent.palette().turned(parent.colors(), true);
     }
 
-    /** The same egg, but one region has a color that its species never has there in the wild. Only bred ones get this. */
+    /** The same egg, but one region has a color that its species never has there in the wild, and the baby has a point more. Only bred ones get this. */
     public DinosaurEgg mutated(RandomSource random) {
         DinosaurSpecies known = DinosaurSpecies.of(species);
         if (known == null || colors.isEmpty()) {
@@ -107,7 +132,7 @@ public record DinosaurEgg(EntityType<?> species, Map<Integer, DinosaurColor> col
         List<DinosaurColor> strange = known.palette().strangeColors(region).stream().filter(color -> color != colors.get(region)).toList();
         Map<Integer, DinosaurColor> mutated = new HashMap<>(colors);
         mutated.put(region, Util.getRandom(strange, random));
-        return new DinosaurEgg(species, mutated, size);
+        return new DinosaurEgg(species, mutated, size, talents.map(inherited -> inherited.mutate(known.stats(), random)));
     }
 
     /** Of nobody in particular, with colors like in the wild. */
@@ -189,6 +214,7 @@ public record DinosaurEgg(EntityType<?> species, Map<Integer, DinosaurColor> col
                 baby.setColor(region, color);
             }
         });
+        baby.levels().inherit(talents.orElseGet(() -> Talents.child(Talents.wild(baby.species().stats(), level.random), Talents.wild(baby.species().stats(), level.random), level.random)));
         reward(baby, care);
         baby.growth().set(0.0F);
         baby.setHealth(baby.getMaxHealth());

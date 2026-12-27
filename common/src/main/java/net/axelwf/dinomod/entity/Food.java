@@ -94,7 +94,7 @@ public final class Food {
     }
 
     public float max() {
-        return base * dinosaur.strength();
+        return base * dinosaur.strength() * dinosaur.levels().factor(Stat.FOOD);
     }
 
     /** From 0 for starving to 1. Known on every side. */
@@ -172,8 +172,10 @@ public final class Food {
         }
         DinoModConfig.Hunger config = DinoModConfig.get().hunger();
         float appetite = Mth.lerp(dinosaur.growth().share(), NEWBORN_APPETITE, 1.0F) * dinosaur.breeding().appetite() * config.speed();
+        // A bigger stomach takes longer to get empty.
+        float time = (diet.grazes() ? PLANT_TIME : MEAT_TIME) * TICKS_PER_SECOND * dinosaur.levels().factor(Stat.FOOD);
         float least = dinosaur.isTame() ? 0.0F : Math.min(amount, max() * WILD_LEAST);
-        set(Math.max(amount - max() * appetite / ((diet.grazes() ? PLANT_TIME : MEAT_TIME) * TICKS_PER_SECOND), least));
+        set(Math.max(amount - max() * appetite / time, least));
         if (config.starving() && isStarving() && dinosaur.isTame() && dinosaur.tickCount % STARVING_INTERVAL == 0 && dinosaur.level().getDifficulty() != Difficulty.PEACEFUL) {
             dinosaur.hurt(dinosaur.damageSources().starve(), dinosaur.getMaxHealth() / STARVING_BOUTS);
         }

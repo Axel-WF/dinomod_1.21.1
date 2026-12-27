@@ -75,14 +75,14 @@ Still to come:
 
 ## Stats
 
-The plan with levels is in [STATS.md](STATS.md).
+Built, see [levels in the README](../README.md#levels). The plan is in [STATS.md](STATS.md).
 
 - Health, damage, speed, stamina, torpor and more. They work on top of the base values, and so does growing.
 - Eggs from the wild roll them at random. Bred babies take each one from either parent.
 
 ## Breeding and mutations
 
-Breed mode, eggs, colors and mutations are built, see [breeding in the README](../README.md#breeding). Still missing are stats and the Amber Deinocroton.
+Breed mode, eggs, colors and mutations are built, see [breeding in the README](../README.md#breeding). Still missing is the Amber Deinocroton.
 
 - **Breed mode**, like in ARK, decided by the owner: a button turns it on and off for each dinosaur. A pair needs no special food, it only must not be hungry.
 - Mammals, the Ichthyosaurus, the Elasmosaurus, the Megalodon and the Mosasaurus get pregnant while it is on, instead of laying eggs.
@@ -99,4 +99,4 @@ Breed mode, eggs, colors and mutations are built, see [breeding in the README](.
 2. Eggs, hatching and the needs of babies
 3. Nests, parents and theft. **Then remove knockout taming**, with its meals and progress bar
 4. Dinosaurs and herds without a nest, and the limit for animals
-5. Stats, the stat window, and how babies inherit them. Breeding with colors and mutations is done
+5. Stats, the stat window, and how babies inherit them, together with breeding, colors and mutations. **Done**

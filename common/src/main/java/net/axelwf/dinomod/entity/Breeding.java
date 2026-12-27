@@ -177,7 +177,7 @@ public final class Breeding {
 
     private Delivery.Child conceive(DinosaurEntity father) {
         DinosaurEgg genes = DinosaurEgg.of(dinosaur, father, dinosaur.getRandom());
-        boolean mutated = dinosaur.getRandom().nextFloat() < MUTATION_CHANCE * DinoModConfig.get().breeding().mutations();
+        boolean mutated = genes.mayMutate() && dinosaur.getRandom().nextFloat() < MUTATION_CHANCE * DinoModConfig.get().breeding().mutations();
         return new Delivery.Child(mutated ? genes.mutated(dinosaur.getRandom()) : genes, mutated);
     }
 

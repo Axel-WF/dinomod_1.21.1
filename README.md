@@ -44,12 +44,15 @@ The game rule `dinomodVanillaMobs` decides whether vanilla mobs still appear by 
 | `stamina.recovery` | How fast stamina comes back | 0 to 100 |
 | `taming.speed` | How much every meal counts. 2 means half the food and half the time | 0 to 100 |
 | `taming.sleep_time` | How long they stay knocked out | 0.1 to 100 |
-| `breeding.mutations` | How often a baby has a new color. 20 means always | 0 to 100 |
+| `breeding.mutations` | How often a baby has a new color and one more level. 20 means always | 0 to 100 |
 | `fighting.wild_health`, `wild_damage` | Health and damage of wild ones | Health 0.1 to 100, damage 0 to 100 |
 | `fighting.tame_health`, `tame_damage` | The same for tame ones | |
 | `work.speed` | How often dinosaurs at a [work antenna](#work-antennas) find something | 0.1 to 100 |
 | `world.dinosaurs` | How many wild ones there are. 0 means no new ones | 0 to 100 |
 | `world.break_trees` | Whether the big ones break trees. The game rule `mobGriefing` has to be on as well | true or false |
+| `levels.experience` | How much tame ones [learn](#levels) from what they do. What you give them always counts in full | 0 to 100 |
+| `levels.birth_cost` | How much harder levels are for those born with a high one. With 1 they cost twice as much at 100, with 0 the same for all | 0 to 100 |
+| `levels.highest_wild` | The highest level of wild ones | 1 to 100 |
 
 - Numbers are factors: 1 is normal, 2 is twice as much, 0.5 is half.
 - Minecraft allows no more than 1024 health, about 5 times that of a Tyrannosaurus.
@@ -105,7 +108,7 @@ Sources live in `blockbench/` as Bedrock Entity projects.
   - `sting()`: what its needle does (`Sting`, `Stinging`).
   - `hide()`: how it [lies in wait](#scorpions) or [sneaks up](#ambushers) (`Hide`, `Hiding`).
   - `harvest()`: what a tame one [gives](#scorpions), for what, and how often (`Harvest`, `Harvesting`).
-  - `job()`: what it does for a [work antenna](#work-antennas).
+  - `withJob(...)` behind `DinosaurSpecies.load`: what it does for a [work antenna](#work-antennas).
   - `steal()`: how it [steals from players](#little-thieves) (`Steal`, `Stealing`).
   - `blows()`: attacks that hit [a whole area](#the-walking-base), instead of its bites or next to them (`Blow`, `Striking`).
   - `browse()`: how it eats leaves from [treetops](#the-walking-base) (`Browse`, `Browsing`).
@@ -121,7 +124,7 @@ Sources live in `blockbench/` as Bedrock Entity projects.
   - `handTaming()`: how even grown ones are won over [by hand](#feeding-by-hand) (`HandTaming`, `HandFeeding`).
   - `foodEggs()`: which eggs to eat a female lays without a mate, and how often (`FoodEggs`, `FoodLaying`).
   - `nestDefence()`: whether the parents, the whole family or nobody attacks a thief (`NestDefence`).
-  - `slotsWithoutSaddle()` and `saddleLoad()`: for those that need their saddle to carry more, and what of it only shows while it is full.
+  - `withPockets(...)` behind `DinosaurSpecies.load`, and `saddleLoad()`: for those that need their saddle to carry more, and what of it only shows while it is full.
 - Lengths there are in blocks at scale 1, and the game multiplies them by the dinosaur's `scale` attribute. The normal scale of the Utahraptor, the Parasaurolophus, the Argentavis, the Chimerarachne, the Pulmonoscorpius, the Smilodon, the Doedicurus, the Ichthyosaurus and the Megaloceros is 0.7 (that of its hinds 0.62), that of the Pachycephalosaurus 0.7 as well (females 0.65), that of the Dodo as well, that of the Compsognathus 0.5, that of the Archelon 0.77 (males 0.7) and that of the Deinosuchus 1.2, set in `createAttributes`, so their real lengths are divided by it in their entity classes. Speeds and step height are not scaled.
 
 ## Colors
@@ -324,9 +327,37 @@ A herd travels close around you and fights when you say so.
 - Ride one, lead it on a leash or carry it in a net, and it wanders around wherever you leave it.
 - Those in your herd, at an antenna or in a pen do not listen, and neither do the [tiny ones](#critters), which take no orders, or whoever is knocked out, ridden or carried.
 
+## Levels
+
+Every dinosaur has points in up to nine stats, and its level is the sum of them. The plan and the numbers behind it are in [STATS.md](docs/STATS.md).
+
+| Stat | One point gives |
+|---|---|
+| Health, stamina, food, torpor | +2% |
+| Attack | +1.5% |
+| Speed | +0.25%, on land, in water and in the air |
+| Recovery | Heals and gets its stamina back 2% faster |
+| Carrying | One more row in its inventory for every 10 points, up to 6 |
+| Work | 1% faster at the antenna, and room for 1% more in its bag |
+
+- **Look at one through a spyglass** to see its nature and its level: "Violent Triceratops, level 87". The nature is what it was born best at.
+- Wild ones have a level from 1 to 100. About half are below 30, and 1 in 20 is above 80.
+- **Its inventory shows its points,** next to its health and food. Each bar has three parts: orange for those from birth, white for those from mutations, and blue for those from training. Point at a stat to see what it does. The arrow folds the panel away, and with JEI, EMI or REI it is folded from the start, because their lists are there as well.
+- **Its young ones inherit** each stat from one of the two parents, with the orange and the white points. So the best baby takes the best of both, and may be born with more than level 100.
+- **It learns** once it is a juvenile, up to 50 levels, and you give out a point for each with the + in its inventory:
+  - From what it kills itself: 5 for a zombie, about 50 for a Triceratops, more for one with a high level. Young ones, tame ones, animals somebody has bred, players and golems give nothing, and mobs out of a spawner a fifth. You still get your own experience.
+  - From carrying you somewhere: about 15 a minute, for slow ones and fast ones. Riding in circles gives nothing.
+  - From [work](#work-antennas): up to 3 a minute.
+- **You can give it your own experience:** right-click it with a bottle o' enchanting, or press the orb in its inventory to give it one of your levels.
+- The first level costs as much as your own first one, and so on. All 50 together cost about 5400. Whoever was born with level 100 needs twice as much.
+- Rows that close, because a saddle or points are gone, first empty into the others. The rest falls on the ground.
+- Tiny ones like insects have no level. Dinosaurs from before there were levels got one when they were loaded: wild ones by chance, tame ones level 1 with a point to give out.
+- `/dinomod level set <targets> <level>`, `/dinomod points set <targets> <stat> <born> [<mutated>] [<trained>]` and `/dinomod nature set <targets> <nature>` change all that.
+- `Talents` are the points from birth, and an egg and the remains have them as well. `Levels` belongs to one dinosaur. A species only has the stats it uses (`DinosaurSpecies.stats()`).
+
 ## Remains
 
-When a tame dinosaur dies, it leaves a small pile of bones that remembers its species, colors, sex, age and name. Keep it: a machine to bring it back as a baby is [planned](docs/PROGRESSION.md#remains-and-cloning).
+When a tame dinosaur dies, it leaves a small pile of bones that remembers its species, colors, sex, age, name and the [points](#levels) it was born with. Keep it: a machine to bring it back as a baby is [planned](docs/PROGRESSION.md#remains-and-cloning).
 
 - Small ones leave it at once. Cut up the body of a big one to get it, or wait until it is gone. The chat says where it lies.
 - Sneak and right-click with empty hands picks it up. Right-click says who it was.
@@ -395,8 +426,8 @@ A tame, grown male and female of the same species have young. The heart in the i
 - Craft a small nest from a hay bale and 8 sticks, a medium one from 3 hay bales and 6 sticks, and a large one from 5 hay bales and 4 logs. Breaking a nest only gives sticks. The two for the [sea](#the-armored-fish) take 4 cobblestone, 3 gravel, 2 kelp and more, and give cobblestone.
 - **An egg on the ground gets cold**, so look after it like any other, see [EGGS.md](docs/EGGS.md). In a nest nothing happens to it, until you take it out and place it. Whoever owns the mother gets the baby.
 - Then she needs a break, as long as her egg takes to hatch: 30 to 60 minutes. He needs none. `/gamerule dinomodBreedingSpeed <percent>` changes that.
-- Each part of the baby's pattern has the color of its mother or its father.
-- **Mutations:** in 1 of 20 young ones one color is new, one that this species never has there in the wild. The chat says so.
+- Each part of the baby's pattern has the color of its mother or its father, and each of its [stats](#levels) the points of one of them.
+- **Mutations:** in 1 of 20 young ones one color is new, one that this species never has there in the wild. It also gets one more point in a stat by chance. The chat says so. After 30 of them in a line no new ones come.
 
 ### Pregnancy
 

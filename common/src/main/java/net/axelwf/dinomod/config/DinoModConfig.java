@@ -25,7 +25,7 @@ import org.slf4j.Logger;
  * balanced without breaking anyone's file.
  * <p>Only ask for it on the server. A player on somebody else's server has a file of his own, which does not count there.
  */
-public record DinoModConfig(Hunger hunger, Stamina stamina, Taming taming, Breeding breeding, Fighting fighting, Work work, World world) {
+public record DinoModConfig(Hunger hunger, Stamina stamina, Taming taming, Breeding breeding, Fighting fighting, Work work, World world, Levels levels) {
     public static final String FILE = "dinomod.json";
 
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -33,6 +33,7 @@ public record DinoModConfig(Hunger hunger, Stamina stamina, Taming taming, Breed
     private static final float MOST = 100.0F;
     /** For what must not be 0. */
     private static final float LEAST = 0.1F;
+    private static final int HIGHEST_LEVEL = 100;
     private static final Codec<DinoModConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
         Hunger.CODEC.fieldOf("hunger").forGetter(DinoModConfig::hunger),
         Stamina.CODEC.fieldOf("stamina").forGetter(DinoModConfig::stamina),
@@ -40,9 +41,10 @@ public record DinoModConfig(Hunger hunger, Stamina stamina, Taming taming, Breed
         Breeding.CODEC.fieldOf("breeding").forGetter(DinoModConfig::breeding),
         Fighting.CODEC.fieldOf("fighting").forGetter(DinoModConfig::fighting),
         Work.CODEC.fieldOf("work").forGetter(DinoModConfig::work),
-        World.CODEC.fieldOf("world").forGetter(DinoModConfig::world)).apply(instance, DinoModConfig::new));
+        World.CODEC.fieldOf("world").forGetter(DinoModConfig::world),
+        Levels.CODEC.fieldOf("levels").forGetter(DinoModConfig::levels)).apply(instance, DinoModConfig::new));
     private static final DinoModConfig NORMAL = new DinoModConfig(new Hunger(1.0F, true), new Stamina(1.0F, 1.0F), new Taming(1.0F, 1.0F), new Breeding(1.0F),
-        new Fighting(1.0F, 1.0F, 1.0F, 1.0F), new Work(1.0F), new World(true, 1.0F));
+        new Fighting(1.0F, 1.0F, 1.0F, 1.0F), new Work(1.0F), new World(true, 1.0F), new Levels(1.0F, 1.0F, HIGHEST_LEVEL));
 
     private static DinoModConfig current = NORMAL;
 
@@ -165,5 +167,18 @@ public record DinoModConfig(Hunger hunger, Stamina stamina, Taming taming, Breed
         private static final Codec<World> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.BOOL.fieldOf("break_trees").forGetter(World::breakTrees),
             factor("world", "dinosaurs", 0.0F).forGetter(World::dinosaurs)).apply(instance, World::new));
+    }
+
+    /**
+     * @param experience  how much tame ones learn from what they do. Not from what players give them
+     * @param birthCost   how much more a level costs whoever was born with a high one. With 1 that is twice as much at 100, with 0 it is the same for all
+     * @param highestWild the highest level of wild ones
+     */
+    public record Levels(float experience, float birthCost, int highestWild) {
+        private static final Codec<Levels> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            factor("levels", "experience", 0.0F).forGetter(Levels::experience),
+            factor("levels", "birth_cost", 0.0F).forGetter(Levels::birthCost),
+            Codec.INT.validate(level -> level >= 1 && level <= HIGHEST_LEVEL ? DataResult.success(level)
+                : DataResult.error(() -> "levels.highest_wild has to be from 1 to " + HIGHEST_LEVEL + ", not " + level)).fieldOf("highest_wild").forGetter(Levels::highestWild)).apply(instance, Levels::new));
     }
 }

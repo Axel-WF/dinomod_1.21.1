@@ -5,8 +5,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.IntStream;
 import net.axelwf.dinomod.DinoMod;
@@ -17,6 +20,7 @@ import net.axelwf.dinomod.animation.Skeleton;
 import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
 import net.axelwf.dinomod.entity.hitbox.HitboxRig;
+import net.axelwf.dinomod.work.Job;
 import net.minecraft.util.RandomSource;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -50,11 +54,15 @@ import org.jetbrains.annotations.Nullable;
  * @param newborn how its babies differ from the model
  * @param sexes how males and females differ, or null if only a symbol tells them apart. Then so are the next two, which are their shapes
  * @param coat the bones of its long wool, which is gone after it has been shorn. All those whose names begin with {@code hair_}
+ * @param job what it can do for a work antenna, or null. See {@link #withJob}
+ * @param pockets slots of its inventory without a saddle. See {@link #withPockets}
+ * @param stats what its points can go into, see {@link Levels}
  */
 public record DinosaurSpecies(String name, float walkStride, float runStride, float swimStride, float maxTorpor, float maxStamina, float maxFood, int growthMinutes, @Nullable Offspring offspring, @Nullable Mammal mammal, Diet diet, ColorPalette palette,
                               Physique physique, DinosaurSounds sounds, Mount mount, Attacks attacks,
                               @Nullable Pounce pounce, @Nullable Flight flight, @Nullable Dive dive, @Nullable Charge charge, boolean social,
-                              Skeleton skeleton, NewbornShape newborn, @Nullable Sexes sexes, @Nullable SexShape male, @Nullable SexShape female, HitboxRig hitboxes, AnimationSet animations, int[] coat) {
+                              Skeleton skeleton, NewbornShape newborn, @Nullable Sexes sexes, @Nullable SexShape male, @Nullable SexShape female, HitboxRig hitboxes, AnimationSet animations, int[] coat,
+                              @Nullable Job job, int pockets, Set<Stat> stats) {
     private static final Map<String, DinosaurSpecies> KNOWN = new ConcurrentHashMap<>();
     /** What a giant costs in a herd, and everybody who neither lays eggs nor is a mammal. */
     public static final int MOST_HERD_POINTS = 3;
@@ -105,9 +113,46 @@ public record DinosaurSpecies(String name, float walkStride, float runStride, fl
         HitboxRig hitboxes = new HitboxRig(skeleton, animations.firstPose("sleep", skeleton), free == null ? null : animations.firstPose(free, skeleton), regions);
         DinosaurSpecies species = new DinosaurSpecies(name, walkStride, runStride, swimStride, maxTorpor, maxStamina, maxFood, growthMinutes, offspring, mammal, Diet.of(name, mealsToTame, animations.has("graze")), palette, physique, sounds, mount, attacks,
             pounce, flight, dive, charge, social, skeleton, new NewbornShape(skeleton, newborn), sexes, shape(skeleton, sexes, false), shape(skeleton, sexes, true), hitboxes, animations,
-            IntStream.range(0, skeleton.bones().size()).filter(bone -> skeleton.bones().get(bone).name().startsWith("hair_")).toArray());
+            IntStream.range(0, skeleton.bones().size()).filter(bone -> skeleton.bones().get(bone).name().startsWith("hair_")).toArray(), null, 0, Set.of());
+        return species.with(null, DinosaurEntity.INVENTORY_SIZE);
+    }
+
+    /** The same, but it can do this for a work antenna. It also needs a {@link net.axelwf.dinomod.entity.ai.WorkGoal} for that. */
+    public DinosaurSpecies withJob(Job job) {
+        return with(job, pockets);
+    }
+
+    /** The same, but it needs a saddle or a basket to carry more than this, in slots. With 0 and nothing to put on it carries nothing at all. */
+    public DinosaurSpecies withPockets(int pockets) {
+        return with(job, pockets);
+    }
+
+    private DinosaurSpecies with(@Nullable Job job, int pockets) {
+        DinosaurSpecies species = new DinosaurSpecies(name, walkStride, runStride, swimStride, maxTorpor, maxStamina, maxFood, growthMinutes, offspring, mammal, diet, palette, physique, sounds, mount, attacks,
+            pounce, flight, dive, charge, social, skeleton, newborn, sexes, male, female, hitboxes, animations, coat, job, pockets, usefulStats(job, pockets));
         KNOWN.put(name, species);
         return species;
+    }
+
+    /** Nobody gets points for what he never does. */
+    private Set<Stat> usefulStats(@Nullable Job job, int pockets) {
+        if (isTiny()) {
+            return Set.of();
+        }
+        Set<Stat> useful = EnumSet.allOf(Stat.class);
+        if (attacks(false).isNone() && attacks(true).isNone()) {
+            useful.remove(Stat.ATTACK);
+        }
+        if (mount.seats().isEmpty()) {
+            useful.remove(Stat.STAMINA);
+        }
+        if (job == null) {
+            useful.remove(Stat.WORK);
+        }
+        if (pockets == 0 && !wearsSaddle()) {
+            useful.remove(Stat.CARRYING);
+        }
+        return Collections.unmodifiableSet(useful);
     }
 
     static Skeleton readSkeleton(String name) {

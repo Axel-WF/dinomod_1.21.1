@@ -211,7 +211,7 @@ public final class NestAshoreGoal extends Goal {
         nest.fill();
         for (int eggs = BeachNights.clutch(random); eggs > 0; eggs--) {
             // Nobody knows the father.
-            nest.lay(random.nextBoolean() ? DinosaurEgg.of(dinosaur, dinosaur, random) : DinosaurEgg.natural(dinosaur.getType(), random));
+            nest.lay(DinosaurEgg.of(dinosaur, random));
         }
     }
 }

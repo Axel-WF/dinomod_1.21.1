@@ -78,7 +78,7 @@ An antenna that a player sticks onto a container. His dinosaurs work around it a
 - **Containers of other mods:** vanilla's `Container` is not enough. Fabric has `ItemStorage.SIDED` and NeoForge `Capabilities.ItemHandler.BLOCK`. That is the first code that has to differ between the loaders, so keep it to one small method: put this in there, and return what does not fit.
 - `GrazeGoal` already knows how to reach the ground with the mouth. Share that part instead of copying it.
 - `work.speed` in the [config](../README.md) changes how often they find something.
-- **A new helper:** `job()` in its species and a `WorkGoal` in its goals, a block tag `<species>_digs` and a loot table `gameplay/digging/<species>`. Mining is a `Mine` in the species. Whatever is none of digging, collecting, felling and mining is a `Chore` of its own.
+- **A new helper:** `withJob(...)` behind its species and a `WorkGoal` in its goals, a block tag `<species>_digs` and a loot table `gameplay/digging/<species>`. Mining is a `Mine` in the species. Whatever is none of digging, collecting, felling and mining is a `Chore` of its own.
 - **What it carries in sight:** `Job.haul` shows the first item of its bag on the model (`Haul`), like the logs on the tusks of a Mammoth, and plays `load`, `haul` and `unload` for it.
 
 ## Choosing dinosaurs
@@ -133,7 +133,7 @@ Helpers stay slower than a player who does it himself, or a farm built with reds
 
 ## Remains and cloning
 
-- **Built:** when a tame dinosaur dies, it leaves its **remains**, a small pile of bones with its species, colors, sex, name and the bonus from its egg. Stats join them once they exist, see `Remains`.
+- **Built:** when a tame dinosaur dies, it leaves its **remains**, a small pile of bones with its species, colors, sex, name, the bonus from its egg and the [points it was born with](STATS.md), see `Remains`.
   - Small ones leave it at once. The body of a big one has to go first: cut up, eaten or rotted. The owner gets a message with the place.
   - Sneak and right-click picks it up, and players can put it down anywhere, for example in a graveyard.
   - Explosions, fire and pistons do nothing to it, and as an item it never disappears. Breaking the pile in creative mode or dropping the item into the void does destroy it, like any other item, and other players can take it. It falls onto the ground below, or lands up to 6 blocks beside it when that place is taken, but never in a cave under that ground. Without any, as in the void or in the middle of a lava lake, its owner gets it, and when he is not there it waits at the spawn point of the world.
@@ -208,7 +208,7 @@ A Hunt at sea is a suggestion, now that the Mosasaurus, the new Megalodon and th
 3. Hand feeding: **done**. Then Doedicurus and the other small helpers
 4. Remains and the herd. **Done**
 5. [Breeding](TAMING.md#breeding-and-mutations) with colors and mutations. **Done**
-6. [Levels and stats](STATS.md)
+6. [Levels and stats](STATS.md). **Done**
 7. The [compendium](COMPENDIUM.md) as a book, then amber and the camera
 8. Better [setups for eggs](EGGS.md#setups), the computer and the hologram
 9. Cloning machine

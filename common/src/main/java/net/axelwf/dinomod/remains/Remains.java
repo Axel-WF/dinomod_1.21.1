@@ -14,6 +14,7 @@ import java.util.Set;
 import net.axelwf.dinomod.egg.DinosaurEgg;
 import net.axelwf.dinomod.entity.DinosaurColor;
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.Talents;
 import net.axelwf.dinomod.registry.ModBlocks;
 import net.axelwf.dinomod.registry.ModComponents;
 import net.axelwf.dinomod.registry.ModItems;
@@ -42,8 +43,9 @@ import org.jetbrains.annotations.Nullable;
  * @param care share of the time in which its egg had everything it needs, see {@link DinosaurEgg}
  * @param grown how far it had grown up when it died, from 0 to 1. Whoever comes back starts as a baby anyway
  * @param name the one its owner gave it
+ * @param talents the points it was born with. What it was trained is gone
  */
-public record Remains(EntityType<?> species, Map<Integer, DinosaurColor> colors, boolean female, float care, float grown, Optional<Component> name) {
+public record Remains(EntityType<?> species, Map<Integer, DinosaurColor> colors, boolean female, float care, float grown, Optional<Component> name, Talents talents) {
     public static final Codec<Remains> CODEC = RecordCodecBuilder.create(remains -> remains.group(
         BuiltInRegistries.ENTITY_TYPE.byNameCodec().fieldOf("species").forGetter(Remains::species),
         DinosaurEgg.COLORS_CODEC.fieldOf("colors").forGetter(Remains::colors),
@@ -51,7 +53,8 @@ public record Remains(EntityType<?> species, Map<Integer, DinosaurColor> colors,
         Codec.floatRange(0.0F, 1.0F).fieldOf("care").forGetter(Remains::care),
         // Those from before this was saved count as adults.
         Codec.floatRange(0.0F, 1.0F).optionalFieldOf("grown", 1.0F).forGetter(Remains::grown),
-        ComponentSerialization.CODEC.optionalFieldOf("name").forGetter(Remains::name)
+        ComponentSerialization.CODEC.optionalFieldOf("name").forGetter(Remains::name),
+        Talents.CODEC.optionalFieldOf("talents", Talents.NONE).forGetter(Remains::talents)
     ).apply(remains, Remains::new));
     public static final StreamCodec<RegistryFriendlyByteBuf, Remains> STREAM_CODEC = ByteBufCodecs.fromCodecWithRegistries(CODEC);
     /** How far to the side there may be a place for them, in blocks. */
@@ -75,7 +78,7 @@ public record Remains(EntityType<?> species, Map<Integer, DinosaurColor> colors,
     }
 
     public static Remains of(DinosaurEntity dinosaur) {
-        return new Remains(dinosaur.getType(), dinosaur.colors(), dinosaur.isFemale(), DinosaurEgg.careOf(dinosaur), dinosaur.growth().share(), Optional.ofNullable(dinosaur.getCustomName()));
+        return new Remains(dinosaur.getType(), dinosaur.colors(), dinosaur.isFemale(), DinosaurEgg.careOf(dinosaur), dinosaur.growth().share(), Optional.ofNullable(dinosaur.getCustomName()), dinosaur.levels().talents());
     }
 
     /** What is in this item, or null if there are none. */

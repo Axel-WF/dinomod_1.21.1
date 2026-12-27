@@ -36,8 +36,9 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 | Biomes of `dinomod:land` | the spawn rule and the nests name the mod's own biomes, or tags that have them | Tyrannosaurus |
 | Wild nests and families | egg layers: one line in `NESTS` of `world/nests.py` in the tools folder, which writes the structure, its biome tag and its weight. Parents, new eggs and `GuardNestGoal` come by themselves. Those that bury their eggs in beaches say `inSand()` on their `EggTraits` instead, see [nests in the sand](SPAWNING.md#nests-in-the-sand). A fish takes the spot `seabed` and the `CircleNestGoal` | Utahraptor, Archelon |
 | Herd | social if it lives in packs. Herd points come from the egg size or the `Mammal`, and the party screen and herd station take it by themselves. Goals `FollowGoal`, `HerdGoal`, `StrollGoal`, `SitWhenOrderedToGoal` | Compsognathus, Smilodon |
-| Work | `job()` and a `WorkGoal`, see [work antennas](PROGRESSION.md#how-to-build-it). Work of a new kind is a `Chore` | Parasaurolophus, Mammoth |
-| Inventory | there by itself, `slotsWithoutSaddle()` for fewer slots without a saddle | Compsognathus |
+| Work | `withJob(...)` behind `DinosaurSpecies.load`, and a `WorkGoal`, see [work antennas](PROGRESSION.md#how-to-build-it). Work of a new kind is a `Chore` | Parasaurolophus, Mammoth |
+| Inventory | there by itself, `withPockets(...)` behind `DinosaurSpecies.load` for fewer slots without a saddle | Compsognathus |
+| Levels and stats | there by itself. `DinosaurSpecies.stats()` leaves out what it does not use: no attack without `Attacks`, no stamina without seats, no work without a job, no carrying without an inventory | all |
 | Saddle and seats | `<species>_saddle` model and texture, the item in `ModItems` with its model, recipe **and** advancement (or the recipe book never shows it), seats and bite area in `Mount`, `pounce()` for the key G | Triceratops, Mammoth |
 | Stations | `saddleStations()` | Brachiosaurus |
 | Loot and trophy | `loot_table/entities/<species>.json` and the trophy, see [LOOT.md](LOOT.md#a-new-species). Carcass and remains come by themselves | Triceratops |
@@ -96,14 +97,15 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `PackHunt`, `ShieldYoungGoal` | Who of a herd attacks, and who stands around the young. The goal comes right before the one that attacks | how many attack, how far apart they stand | Mammoth, Brachiosaurus. `PackHunt` also for all packs |
 | `Victims` | Who a leap, a grab or a sting gets, and who is never one | none | everybody with one of those |
 | `Harvesting` | Something from a tame one, for a tool, with a pause, shorter for those that are well fed if it `needsFood` | `harvest()` | Pulmonoscorpius, Mammoth, Aurochs, Myotragus |
-| `Work`, `WorkGoal` | A job at the work antenna. What it does there is one `Chore` each: `DigChore`, `CollectChore`, `FellChore`, `MineChore` | `job()`, and a `Haul` for what it carries in sight | Parasaurolophus; Compsognathus; Mammoth; Doedicurus |
+| `Work`, `WorkGoal` | A job at the work antenna. What it does there is one `Chore` each: `DigChore`, `CollectChore`, `FellChore`, `MineChore` | `withJob(...)`, and a `Haul` for what it carries in sight | Parasaurolophus; Compsognathus; Mammoth; Doedicurus |
 | `TreeBreaker` | What belongs to a tree, and breaking it, with the logs for the inventory if it `gathersWood` | `breaksTrees`, `gathersWood()`, `tramples()` for those that walk small ones down all the time | everybody big; Mammoth; Brachiosaurus |
 | `Riding` | Who sits where, who may get on, and who steers | list of seats in `Mount` | everybody; two on the Mammoth, three on the Quetzalcoatlus, each on a bone of its own (`seatBones`), four on the Brachiosaurus |
 | `Collecting` | Finding things that lie around, claiming and picking them up. For the antenna and for the herd (`CollectGoal`) | reach of its mouth | Compsognathus |
 | `Stealing` | Food out of a player's inventory with a leap, and what is in its mouth | `steal()` | Compsognathus |
 | `Perching` | Sitting on the shoulder of its owner | `perch()` | Compsognathus |
 | `AlarmGoal` | Noticing danger: a wild one calls its herd, a tame one warns its owner, from the ground, with a rider or from a shoulder | when it is awake, and a `Shyness` if it also runs from players | Parasaurolophus, Compsognathus, Megaloceros, Ichthyosaurus |
-| `Pockets` | The inventory, with fewer slots without a saddle | `slotsWithoutSaddle()` | Compsognathus |
+| `Pockets` | The inventory, with fewer slots without a saddle, and more with points | `withPockets(...)` | Compsognathus, Dodo, `SimpleAnimals` |
+| `Levels`, `Talents`, `Nature` | Level, points and experience. A maximum or a speed that is no attribute asks `levels().factor(Stat)`. How big somebody is goes by `might().naturalHealth()`, which knows no points. Something new it learns from calls `levels().learn` with an amount beside 5 for a zombie, and has to be useless when somebody repeats it without effort | none | everybody but the tiny ones |
 | `Grasping`, `GrabGoal` | Carrying prey: through the air in claws, in a trunk that throws it, or in the jaws | `grasp()`, with `Claws`, a `Trunk` (or a beak, with a `jaw`) or `Jaws` | Argentavis; Mammoth, Quetzalcoatlus; Deinosuchus, Mosasaurus |
 | `Slinging`, `SlingLayer` | Tame dinosaurs in a net under it. They are passengers, so they are saved, unloaded and sent along with it, and sleep in there (`isBundled`). Whatever happens to it, they end up where there is room | `Sling` in `grasp()`, a model `<species>_net` | Quetzalcoatlus |
 | `Swallowing`, `SwallowGoal`, `SmallPreyGoal` | Picking up small prey and swallowing it whole | `gulp()` | Quetzalcoatlus |
@@ -190,6 +192,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `HitTest_fossils.java` | Every fossil on the stand, what the loot tables give, how many dig sites there are and how far from nests, and three of each kind: what is in them, and brushing it. `ClientShow_fossils.java` shows all eight |
 | `HitTest_elbowroom.java` | How much of twelve species is in walls: in pens, turned step by step right next to a wall, and with a rider in front of a wall and in a gate |
 | `HitTest_cover.java` | `Cover` with 13 kinds of attackers in the open and behind stone, glass, zoo glass and leaves, `Searching` alone and in a pack, the gate from its posts |
+| `HitTest_levels.java` | Levels of wild ones, inheriting, mutations, limits, saving, old saves, experience, giving it, rows that close, commands, a table of the strongest, and 18 fights. `DINO_CASE` picks cases. `ClientShow_levels.java` shows the screen and the spyglass |
 | `HitTest_hold.java` | `Pouncing` and `Holding`: every digit of 22 leaps, nothing by chance. Compare with a run from before the change |
 | `HitTest_deinosuchus.java` | `Lunging`, `Drowning` and `Hiding` in the water, every way out of the jaws, `RivalGoal`, `GuardNestGoal`. `ONLY` picks cases |
 | `HitTest_scorpion.java` | `Stinging`, `Venom`, `Hiding`, `Victims`, and `Holding` with `SEIZE` |

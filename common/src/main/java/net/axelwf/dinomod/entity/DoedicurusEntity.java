@@ -63,13 +63,19 @@ public class DoedicurusEntity extends DinosaurEntity {
     private static final float TOO_BIG = 5.5F;
     private static final int LIGHT = 15;
     private static final Mammal MAMMAL = new Mammal(10, 2 * 60 * 20, 1, new Sound(SoundEvents.SNIFFER_IDLE, 1.2F, 1.7F), new Gestation(30, 0.15F));
+    private static final Mine MINE = new Mine(blocks("doedicurus_mines"), blocks("doedicurus_clears"), 1.6 / SCALE + 0.7, List.of(
+        new Mine.Swing(DinosaurAction.MINE_LOW, List.of(8, 14, 20, 26), -1, 0, 5),
+        new Mine.Swing(DinosaurAction.MINE_MID, List.of(12, 18, 24, 30), 1, 1, 5),
+        new Mine.Swing(DinosaurAction.MINE_HIGH, List.of(14, 20, 26, 32), 2, 2, 5),
+        new Mine.Swing(DinosaurAction.MINE_CLUB, List.of(19), 0, 1, 1)));
+    private static final Job JOB = Job.mining(MINE);
 
     public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("doedicurus", 1.4F, 2.3F, 2.2F, 200.0F, 140.0F, 9.0F, 45, MAMMAL, naturalColors(),
         new Physique(0.75F, 0.7F, 2.1F, 0.2F, 0.3F, 4.0F / SCALE, 0.7F, 16.0F / 16.0F, 0.11F, 0.0F, 40, false, new Physique.Agility(11.0F, 3.0F, 0.04F, 0.06F)), sounds(),
         new Mount("shell", new Vector3f(0.0F, 39.17F, 4.5F), 1.07F, RUN_SPEED, new Mount.BiteArea(0.6F, 4.2F, 4.0F, HIT_HEIGHT, 1.2F), HIT_HEIGHT, 1.8F, 5.5F / SCALE),
         Attacks.spins(new Mount.BiteArea(0.8F, 4.2F, 4.0F, HIT_HEIGHT, 1.2F)), null, null, null, null, true, hitRegions(),
         newborn(),
-        Sexes.of(Look.SAME, Look.scaled(0.93).sizes(Map.of("tail_club", 0.75F))));
+        Sexes.of(Look.SAME, Look.scaled(0.93).sizes(Map.of("tail_club", 0.75F)))).withJob(JOB);
 
     /** From its middle to where the club hits somebody beside it. */
     private static final Mount.BiteArea BESIDE = new Mount.BiteArea(0.6F, 3.4F, 4.6F, HIT_HEIGHT, 1.2F);
@@ -77,12 +83,6 @@ public class DoedicurusEntity extends DinosaurEntity {
         new Blow(DinosaurAction.TAIL_WHIP_LEFT, new Blow.Arc(BESIDE, -90.0F, false), 1.0F, 0.7F, 0.3F),
         new Blow(DinosaurAction.TAIL_WHIP_RIGHT, new Blow.Arc(BESIDE, 90.0F, true), 1.0F, 0.7F, 0.3F));
     private static final Roll ROLL = new Roll(9.03F, 46.0F / 16.0F, 14.0F, 1.0F, 5.0F, new Sound(SoundEvents.DEEPSLATE_STEP, 1.0F, 0.5F));
-    private static final Mine MINE = new Mine(blocks("doedicurus_mines"), blocks("doedicurus_clears"), 1.6 / SCALE + 0.7, List.of(
-        new Mine.Swing(DinosaurAction.MINE_LOW, List.of(8, 14, 20, 26), -1, 0, 5),
-        new Mine.Swing(DinosaurAction.MINE_MID, List.of(12, 18, 24, 30), 1, 1, 5),
-        new Mine.Swing(DinosaurAction.MINE_HIGH, List.of(14, 20, 26, 32), 2, 2, 5),
-        new Mine.Swing(DinosaurAction.MINE_CLUB, List.of(19), 0, 1, 1)));
-    private static final Job JOB = Job.mining(MINE);
     private static final List<String> STOWED = List.of("pack", "pack_rear");
 
     public DoedicurusEntity(EntityType<? extends DoedicurusEntity> type, Level level) {
@@ -176,11 +176,6 @@ public class DoedicurusEntity extends DinosaurEntity {
         targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));
         targetSelector.addGoal(3, new HurtByTargetGoal(this));
         targetSelector.addGoal(4, new JoinPackGoal(this));
-    }
-
-    @Override
-    public Job job() {
-        return JOB;
     }
 
     @Override

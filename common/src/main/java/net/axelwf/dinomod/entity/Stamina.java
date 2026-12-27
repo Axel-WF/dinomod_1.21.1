@@ -39,7 +39,7 @@ public final class Stamina {
 
     /** The most this one can have. */
     public float max() {
-        return base * dinosaur.growth().endurance() * dinosaur.dimorphism().endurance();
+        return base * dinosaur.growth().endurance() * dinosaur.dimorphism().endurance() * dinosaur.levels().factor(Stat.STAMINA);
     }
 
     /** From 0 to 1. */
@@ -68,7 +68,7 @@ public final class Stamina {
         } else if (airborne && dinosaur.flying().isHovering(moved) && dinosaur.flying().hoverCost() > 0.0F) {
             set(amount - dinosaur.flying().hoverCost() * config.sprintCost() / TICKS_PER_SECOND);
         } else if (!airborne || dinosaur.flying().isHovering(moved)) {
-            set(amount + max() * config.recovery() / (airborne ? HOVER_REST_TIME : REST_TIME) / TICKS_PER_SECOND);
+            set(amount + max() * config.recovery() * dinosaur.levels().factor(Stat.RECOVERY) / (airborne ? HOVER_REST_TIME : REST_TIME) / TICKS_PER_SECOND);
         }
     }
 
