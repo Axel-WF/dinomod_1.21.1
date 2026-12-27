@@ -119,18 +119,20 @@ public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLoca
      * @param count how many
      * @param youngest how far they are grown at least, from 0 to 1
      * @param oldest the same at most
+     * @param single whether a mother may also come alone with them
      */
-    public record Young(float chance, Group count, float youngest, float oldest) {
+    public record Young(float chance, Group count, float youngest, float oldest, boolean single) {
         private static final Codec<Young> CODEC = RecordCodecBuilder.create(young -> young.group(
             Codec.floatRange(0.0F, 1.0F).fieldOf("chance").forGetter(Young::chance),
             Group.CODEC.fieldOf("count").forGetter(Young::count),
             Codec.floatRange(0.0F, 1.0F).fieldOf("youngest").forGetter(Young::youngest),
-            Codec.floatRange(0.0F, 1.0F).fieldOf("oldest").forGetter(Young::oldest)
+            Codec.floatRange(0.0F, 1.0F).fieldOf("oldest").forGetter(Young::oldest),
+            Codec.BOOL.optionalFieldOf("single", false).forGetter(Young::single)
         ).apply(young, Young::new));
 
         /** How many come with a group of this many grown ones. */
         int number(RandomSource random, int grown) {
-            return grown >= 2 && random.nextFloat() < chance ? count.size(random) : 0;
+            return grown >= (single ? 1 : 2) && random.nextFloat() < chance ? count.size(random) : 0;
         }
     }
 

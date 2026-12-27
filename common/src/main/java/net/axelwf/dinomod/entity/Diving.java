@@ -66,9 +66,10 @@ public final class Diving {
     /** An aquatic one swims from this depth on, and strands on the ground when there is less than the other, in blocks at scale 1. A small one, whose water is never measured that deep, only has to be covered by it. */
     private static final double SWIMMING_DEPTH = 2.5;
     private static final double STRANDING_DEPTH = 2.0;
-    /** Coming up faster than this while it sprints it leaps out of the water, and from the other on as high as it can. In blocks per tick. */
+    /** Coming up faster than this while it sprints it leaps out of the water, in blocks per tick. */
     private static final double LEAP_FROM = 0.26;
-    private static final double FULL_LEAP_FROM = 0.396;
+    /** From so many blocks per tick on, for every block per second of its sprint, it leaps as high as it can. That is what it gets to on a steep way up. */
+    private static final double FULL_LEAP = 0.0304;
     /** This much of it is already out when it takes off, measured from its swimming depth, in blocks. For a small one only this share of that depth. */
     private static final double LEAP_DEPTH = 0.8;
     private static final double SMALL_LEAP_DEPTH = 0.6;
@@ -321,7 +322,7 @@ public final class Diving {
 
     /** How fast it shoots out of the water when it comes up like this, in blocks per tick. */
     private double leapSpeed(double rise) {
-        double fastest = speedFor(dive.leap()) * Math.min(rise / FULL_LEAP_FROM, 1.0);
+        double fastest = speedFor(dive.leap()) * Math.min(rise / (FULL_LEAP * motion.sprintSpeed()), 1.0);
         return leapHeight == 0.0 || dinosaur.riding().rider() != null ? fastest : Math.min(fastest, speedFor(leapHeight));
     }
 

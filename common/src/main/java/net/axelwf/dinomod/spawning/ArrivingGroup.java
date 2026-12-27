@@ -65,6 +65,10 @@ final class ArrivingGroup {
         if (placed == 0) {
             add(first);
             chooseSex(first);
+            if (grown == 1 && size > grown) {
+                // Only a mother comes alone with her young.
+                first.setFemale(true);
+            }
         } else if (rule.species().create(level) instanceof DinosaurEntity next && settle(next)) {
             add(next);
             chooseSex(next);

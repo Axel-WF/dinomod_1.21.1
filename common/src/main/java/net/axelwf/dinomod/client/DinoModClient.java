@@ -32,6 +32,7 @@ import net.axelwf.dinomod.entity.DinosaurColor;
 import net.axelwf.dinomod.entity.DoedicurusEntity;
 import net.axelwf.dinomod.entity.DodoEntity;
 import net.axelwf.dinomod.entity.GrowthStage;
+import net.axelwf.dinomod.entity.ElasmosaurusEntity;
 import net.axelwf.dinomod.entity.IchthyosaurusEntity;
 import net.axelwf.dinomod.entity.MammothEntity;
 import net.axelwf.dinomod.entity.MegalocerosEntity;
@@ -75,6 +76,7 @@ public final class DinoModClient {
         EntityRendererRegistry.register(ModEntityTypes.SPINOSAURUS, context -> new DinosaurRenderer<>(context, SpinosaurusEntity.SPECIES, 3.5F));
         EntityRendererRegistry.register(ModEntityTypes.MEGALODON, context -> new DinosaurRenderer<>(context, MegalodonEntity.SPECIES, 3.5F));
         EntityRendererRegistry.register(ModEntityTypes.ICHTHYOSAURUS, context -> new DinosaurRenderer<>(context, IchthyosaurusEntity.SPECIES, 1.2F));
+        EntityRendererRegistry.register(ModEntityTypes.ELASMOSAURUS, context -> new DinosaurRenderer<>(context, ElasmosaurusEntity.SPECIES, 3.0F));
         EntityRendererRegistry.register(ModEntityTypes.TRICERATOPS, context -> new DinosaurRenderer<>(context, TriceratopsEntity.SPECIES, 3.0F));
         EntityRendererRegistry.register(ModEntityTypes.PARASAUROLOPHUS, context -> new DinosaurRenderer<>(context, ParasaurolophusEntity.SPECIES, 2.0F));
         EntityRendererRegistry.register(ModEntityTypes.ANKYLOSAURUS, context -> new DinosaurRenderer<>(context, AnkylosaurusEntity.SPECIES, 3.0F));

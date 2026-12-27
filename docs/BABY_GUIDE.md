@@ -184,6 +184,7 @@ They are in `tools\baby_<species>`.
 | Brachiosaurus | 2.3 | 3.0 | 0.62 | 0.66, `foot` 0.8 | 0.706, `hand` 0.8 | 0.62 | `newbornSize` 0.14 instead of 0.25, so it is 2 blocks high |
 | Quetzalcoatlus | 1.45 | 2.0 | 0.85 | 0.8 | 0.854 (wings) | 0.85 | Beak 0.75 (`snout` and `jaw_front`), crest 0.7. `newbornSize` 0.16 |
 | Megalodon | 1.25 | 1.7 | 1, `neck_upper` 1.12 | | | 0.85 | Back fin 0.8, side fins 0.85 |
+| Elasmosaurus | 2.15 | `baby_eye` 3.3, `eye` 0.6 | 0.98 to 0.93 | | | 0.7 | `newbornSize` 0.16. The neck is short because each of its bones is pulled into the one before it (`pulled` in `NewbornShape.Parts`), and stays thick. `baby_brow`, `baby_bridge` and `baby_eye` are hidden inside the head of an adult |
 | Ichthyosaurus | 1.55 | 1.7 | 1, `neck_lower` 1.08 | | | 0.88 to 0.56 | `newbornSize` 0.28. `baby_brow` and `baby_cheek` 1.75: bones that are hidden inside the head of an adult and make a round forehead and cheeks |
 
 The Ankylosaurus follows what fossils show: young ones of his relative Pinacosaurus had a nearly smooth back and no club yet. So you can see how old he is by his spikes, and he grows into his weapon.

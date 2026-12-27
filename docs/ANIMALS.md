@@ -75,7 +75,7 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 | 34 | Dimorphodon | Early Jurassic | 1.55 m wingspan, 1 m long | 3x | **4.7 blocks** wingspan, 3 long | Small flying attack pet |
 | 35 | Mosasaurus | Late Cretaceous | 12 m | 1.9x | **22.8 blocks** | Ocean apex |
 | 36 | Megalodon (in the mod) | Miocene to Pliocene | 24.3 m | 1x | **25.0 blocks** | Giant shark, smells blood from far away, rival of the Mosasaurus |
-| 37 | Elasmosaurus | Late Cretaceous | 10.3 m | 1.9x | **19.6 blocks** | Long-necked sea mount |
+| 37 | Elasmosaurus (in the mod) | Late Cretaceous | 10.3 m | 1.9x | **19.6 blocks** | Long-necked sea mount. The mother guards her calf, which eats from a hand |
 | 38 | Ichthyosaurus (in the mod) | Early Jurassic | 3 m | 1.9x | **5.7 blocks** | First sea mount. Groups that leap one after another, young ones that eat from a hand |
 | 39 | Leedsichthys | Middle Jurassic | 16.5 m | 1.9x | **31.4 blocks** | Gentle giant fish, huge food source |
 | 40 | Archelon | Late Cretaceous | 4.6 m | 1.9x | **8.7 blocks** | Giant turtle, armored sea mount |

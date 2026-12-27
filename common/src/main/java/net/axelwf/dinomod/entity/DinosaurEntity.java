@@ -2475,6 +2475,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return WARN_SOUND_TICKS.contains(tick);
     }
 
+    /** When its jaws close around food in a hand, in {@link DinosaurAction#TAKE_FOOD}. */
+    protected int takingTick() {
+        return 21;
+    }
+
     /** For what only one species does in an action. */
     protected void onActionTick(DinosaurAction action, int tick) {
     }

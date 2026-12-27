@@ -91,6 +91,16 @@ public final class Striking {
         return !dinosaur.blows().isEmpty();
     }
 
+    /** How far to the side its blows go that are neither ahead nor behind, in degrees, or 0 without any. */
+    public float aside() {
+        for (Blow blow : dinosaur.blows()) {
+            if (blow.reach() instanceof Blow.Arc arc && !arc.behind() && arc.angle() != 0.0F) {
+                return Math.abs(arc.angle());
+            }
+        }
+        return 0.0F;
+    }
+
     private @Nullable Blow current() {
         return blowOf(dinosaur.action());
     }
@@ -147,7 +157,12 @@ public final class Striking {
 
     /** Starts any blow that would hit this one if it stays where it is. */
     public boolean start(LivingEntity target) {
-        List<Blow> fitting = dinosaur.blows().stream().filter(blow -> targets(blow).contains(target)).toList();
+        return start(target, Vec3.ZERO);
+    }
+
+    /** @param drift how far it gets compared to the target until the blow lands, in blocks. Whoever swims cannot stop that fast */
+    public boolean start(LivingEntity target, Vec3 drift) {
+        List<Blow> fitting = dinosaur.blows().stream().filter(blow -> targets(blow, drift).contains(target)).toList();
         return !fitting.isEmpty() && perform(fitting.get(dinosaur.getRandom().nextInt(fitting.size())));
     }
 
@@ -189,8 +204,12 @@ public final class Striking {
     // ---- hitting
 
     private List<LivingEntity> targets(Blow blow) {
+        return targets(blow, Vec3.ZERO);
+    }
+
+    private List<LivingEntity> targets(Blow blow, Vec3 drift) {
         return switch (blow.reach()) {
-            case Blow.Arc arc -> dinosaur.riding().targetsIn(direction(arc), arc.area(), dinosaur.getScale());
+            case Blow.Arc arc -> dinosaur.riding().targetsIn(direction(arc), arc.area(), dinosaur.getScale(), drift);
             case Blow.Ring ring -> {
                 Vec3 middle = middle(ring);
                 float scale = dinosaur.getScale();

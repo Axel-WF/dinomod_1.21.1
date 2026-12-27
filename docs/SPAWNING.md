@@ -92,7 +92,7 @@ One look every 2 seconds per player, instead of vanilla's look into every chunk 
 | `SMALL` | `small`, `sea` | 450 | 72 blocks | Leptolepis, Passaloteuthis, Dactylioceras, Stethacanthus, Anomalocaris, Keichousaurus |
 | `FLOOR` | `small`, `sea_floor` | 30 | 72 | Walliserops, Opabinia, Macropoma, Eurypterus |
 | `MEDIUM` | `medium`, `sea` | 14 | 192 | Ichthyosaurus |
-| `LARGE` | `large`, `sea` | 3 | 192 | Megalodon |
+| `LARGE` | `large`, `sea` | 3 | 192 | Megalodon, Elasmosaurus |
 
 - **The room is for a player with nothing but sea around him.** At a coast there are as many fewer as there is less sea (`Census.seaAround`), so they are never all in one bay. Beaches count as sea where there is water.
 - **All small ones are close to the player and go along with him,** because nobody sees a small fish from more than 48 blocks away. New ones appear ahead of a boat, and those behind it are gone after 10 seconds without a player within 80 blocks.
@@ -136,14 +136,14 @@ The room for the next ones is there. What they should get:
 | Ichthyosaurus, in the mod | `medium` | 8 | 4 to 8 | with 3 of 4 groups, 1 to 2 | 1.5 to 6 | all but the frozen oceans |
 | Dunkleosteus | `medium` | 5 | 1 to 2 | none, it nests | 4 to 20 | all oceans but the shallow sea |
 | Archelon | `medium` | 5 | 1 to 2 | none, it nests | 1 to 10 | warm and lukewarm oceans, `dinomod:shallow_sea`, `#minecraft:is_beach` |
-| Elasmosaurus | `large` | 3 | 1 to 2 | with every second pair, 1 | 3 to 20 | `#minecraft:is_ocean` |
+| Elasmosaurus, in the mod | `large` | 3 | 1 to 2 | always 1 | 3 to 18 | all but the frozen oceans |
 | Mosasaurus | `large` | 2 | 1 | see below | 5 to 40 | `#minecraft:is_deep_ocean` |
 
 Together the weights of the medium ones are 18 of 20, so somebody nearly always comes. Those of the large ones with the Megalodon (3) are 8 of 8.
 
-**Young ones at sea** (decided by the owner on 27.12.2026, built for the Ichthyosaurus). Players feed the young of these four by hand, so there have to be some in the wild:
+**Young ones at sea** (decided by the owner on 27.12.2026, built for the Ichthyosaurus and the Elasmosaurus). Players feed the young of these four by hand, so there have to be some in the wild:
 
-- **Ichthyosaurus and Elasmosaurus** bring them along. `young` in the rule does that already: `{"chance": 0.5, "count": {"min": 1, "max": 2}, "youngest": 0.1, "oldest": 0.4}`. It takes a group of at least two, and `oldest` has to stay under 0.5.
+- **Ichthyosaurus and Elasmosaurus** bring them along. `young` in the rule does that already: `{"chance": 0.5, "count": {"min": 1, "max": 2}, "youngest": 0.1, "oldest": 0.4}`. It takes a group of at least two, or `"single": true` for a mother who may come alone with them, and `oldest` has to stay under 0.5.
 - **Megalodon and Mosasaurus:** their young live in shallow water near the coast, away from the mother. A rule cannot say that yet. It takes three small things:
   1. **A rule for young ones alone.** `young` only comes on top of a pair. A field like `"grown": {"min": 0.05, "max": 0.35}` would say how far everybody in the group is grown, and `ArrivingGroup.placeNext` would set it with `grow`.
   2. **A place.** Either the biomes `dinomod:shallow_sea` and `#minecraft:is_beach` are enough, or `Place` gets a `COAST`: `sea` with at most 10 blocks of water and land within 24 blocks, which `hasWater` in `SpawnPlaces` already looks for the other way round.
@@ -156,7 +156,7 @@ Together the weights of the medium ones are 18 of 20, so somebody nearly always 
 - **Where nobody looks, time runs 15 times slower** for calm wild ones (`DinosaurEntity.skipsTick`): further away than the game shows them, 96 blocks for small ones and 160 for most others. They walk, graze and get hungry at that pace, and wake up as soon as somebody comes within 24 blocks of seeing them, or somebody hurts or hunts them.
 - Their hit boxes are only worked out now and then as well, see [CODE_GUIDE.md](CODE_GUIDE.md#traps).
 - **Measured** in 11 biomes with everybody around one player: 2.7 ms per tick before there were three times as many small ones, and 3.0 with them, then with time only 7 times slower. A biome costs between 1 and 5 ms, mostly for those of medium size and the large ones. A loaded computer makes that three times as much, so only compare runs with the same value for the empty land.
-- **The full sea** costs between 3 and 7 ms per tick on a computer that is busy with other things (an empty one takes 0.6 to 1.8 there), and the slowest of 100 ticks takes 10 to 14. The owner's limit is 8 ms with everybody, so 1 to 2 ms are left for the medium and large ones. 700 small ones would have cost about 15. The shallow sea with two groups of 8 Ichthyosaurus and a Megalodon takes 5.6 to 6.6 ms, 0.8 of that without any animals, and 10 to 12 for the slowest of 100.
+- **The full sea** costs between 3 and 7 ms per tick on a computer that is busy with other things (an empty one takes 0.6 to 1.8 there), and the slowest of 100 ticks takes 10 to 14. The owner's limit is 8 ms with everybody, so 1 to 2 ms are left for the medium and large ones. 700 small ones would have cost about 15. The shallow sea with two groups of 8 Ichthyosaurus and a Megalodon takes 5.6 to 6.6 ms, 0.8 of that without any animals, and 10 to 12 for the slowest of 100. A pair of Elasmosaurus with their calf adds about 0.4 ms, and up to 1 ms while they hunt.
 
 ### Small animals
 
@@ -240,6 +240,7 @@ One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs
 | Argentavis | Mountains, meadows, windswept hills | 1 to 2 | 3 |
 | Quetzalcoatlus | Plains, savannas, swamps, beaches, rivers, only in open land | 1 to 2 | 2 |
 | Spinosaurus | Swamps, mangroves, jungles, rivers | 1 | 3 |
+| Elasmosaurus | All oceans but the frozen ones, shallow sea | 1 to 2, always with a calf | 3 |
 | Ichthyosaurus | All oceans but the frozen ones, shallow sea | 4 to 8, and 1 or 2 young ones with 3 of 4 groups | 8 |
 | Megalodon | Deep oceans, shallow sea | 1 | 3 |
 | Deinosuchus | Swamps, mangroves, rivers, in the water | 1 | 2 |

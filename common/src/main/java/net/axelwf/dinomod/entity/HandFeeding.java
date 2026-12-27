@@ -33,8 +33,7 @@ public final class HandFeeding {
     /** Allows for rounding. */
     private static final float ENOUGH = 0.999F;
     private static final byte SMOKE_EVENT = 6;
-    /** For those with an animation for it: when the jaws close around the food, and how close the hand still has to be, in blocks. */
-    private static final int TAKING_TICK = 21;
+    /** How close the hand still has to be when the jaws close, in blocks. */
     private static final double TAKING_DISTANCE = 4.0;
     /** Ticks between two times that it shies away. */
     private static final int SHY_INTERVAL = 140;
@@ -206,7 +205,7 @@ public final class HandFeeding {
     void tick() {
         if (giver != null && dinosaur.action() != DinosaurAction.TAKE_FOOD) {
             giver = null;
-        } else if (giver != null && dinosaur.actionTicks() == TAKING_TICK) {
+        } else if (giver != null && dinosaur.actionTicks() == dinosaur.takingTick()) {
             take(giver);
         } else if (joyful && !dinosaur.isActing()) {
             joyful = false;
@@ -242,6 +241,7 @@ public final class HandFeeding {
     public void whimper() {
         if (taming != null) {
             dinosaur.play(taming.whimper());
+            dinosaur.animate(DinosaurAction.WHIMPER);
         }
     }
 

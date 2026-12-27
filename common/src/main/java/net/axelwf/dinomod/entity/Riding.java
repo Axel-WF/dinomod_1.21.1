@@ -339,10 +339,15 @@ public final class Riding {
 
     /** @param ahead the way the area leads from its centre */
     List<LivingEntity> targetsIn(Vec3 ahead, Mount.BiteArea bite, float scale) {
+        return targetsIn(ahead, bite, scale, Vec3.ZERO);
+    }
+
+    /** @param drift how far the area is from there, in blocks */
+    List<LivingEntity> targetsIn(Vec3 ahead, Mount.BiteArea bite, float scale, Vec3 drift) {
         double length = (bite.far() - bite.near()) * scale;
         double bottom = dinosaur.getY() - bite.depth() * scale * (dinosaur.isAirborne() ? AIR_DEPTH : 1.0);
         double top = dinosaur.getY() + bite.height() * scale;
-        Vec3 middle = dinosaur.position().add(ahead.scale(bite.near() * scale + length / 2.0)).with(Direction.Axis.Y, (bottom + top) / 2.0);
+        Vec3 middle = dinosaur.position().add(ahead.scale(bite.near() * scale + length / 2.0)).with(Direction.Axis.Y, (bottom + top) / 2.0).add(drift);
         // The game can only search along the axes, so this finds too much and the turned box sorts it out.
         double search = length + bite.width() * scale;
         return dinosaur.level().getEntitiesOfClass(LivingEntity.class, AABB.ofSize(middle, search, top - bottom, search), target -> {

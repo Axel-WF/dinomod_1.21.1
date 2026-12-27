@@ -189,7 +189,9 @@ public enum DinosaurAction {
     /** A young one takes food out of a hand, see {@link HandFeeding}. */
     TAKE_FOOD("take_food", true),
     /** A young one backs off from somebody it does not trust yet, and peeks at him. */
-    SHY("shy", true);
+    SHY("shy", true),
+    /** Calling for its parents. Only moves the neck and the head. */
+    WHIMPER("whimper", false);
 
     /** When the body hits the ground while passing out. */
     public static final int FALL_IMPACT_TICK = 31;
@@ -258,7 +260,7 @@ public enum DinosaurAction {
     /** Whether it stops doing this for anything else. */
     public boolean isIdle() {
         return this == GRAZE || this == SHED || this == LEAP || this == SPAR_START || this == SPAR || this == SPAR_END || this == SUNBATHE || this == GRAZE_LOW || this == BROWSE || this == SOMERSAULT
-            || this == STARE || this == SHY || this == DANCE || this == SIT || this == ROOST || this == PERCH;
+            || this == STARE || this == SHY || this == WHIMPER || this == DANCE || this == SIT || this == ROOST || this == PERCH;
     }
 
     /** Whether it turns its body around its own length. */

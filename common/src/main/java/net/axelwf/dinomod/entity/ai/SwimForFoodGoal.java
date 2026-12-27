@@ -3,6 +3,8 @@ package net.axelwf.dinomod.entity.ai;
 import java.util.EnumSet;
 import net.axelwf.dinomod.entity.DinosaurAction;
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.hitbox.DinosaurPart;
+import net.axelwf.dinomod.entity.hitbox.HitRegion;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -36,6 +38,8 @@ public final class SwimForFoodGoal extends Goal {
     private final DinosaurEntity dinosaur;
     private final TargetingConditions conditions = TargetingConditions.forNonCombat().ignoreLineOfSight();
     private @Nullable Player player;
+    private double snout;
+    private double snoutHeight;
     private int nextLook;
 
     public SwimForFoodGoal(DinosaurEntity dinosaur) {
@@ -87,13 +91,34 @@ public final class SwimForFoodGoal extends Goal {
             return;
         }
         Vec3 way = player.getEyePosition().add(player.getViewVector(1.0F).scale(REACH)).add(0.0, HAND_HEIGHT, 0.0).subtract(dinosaur.diving().center());
-        double left = way.horizontalDistance() - dinosaur.species().dive().snout() * dinosaur.getScale() - GAP;
+        if (!dinosaur.isActing()) {
+            feelSnout();
+        }
+        double left = way.horizontalDistance() - snout - GAP;
         if (left < TOO_CLOSE && dinosaur.handFeeding().progress() == 0.0F) {
             dinosaur.handFeeding().shyAway();
         }
         float normal = dinosaur.diving().motion().speed();
         float speed = dinosaur.action() == DinosaurAction.SHY || Math.abs(left) < ARRIVED ? 0.0F : (float) Mth.clamp(left * SLOWING, -dinosaur.diving().motion().backSpeed(), normal * PACE);
         dinosaur.getLookControl().setLookAt(player, dinosaur.getHeadRotSpeed(), dinosaur.getMaxHeadXRot());
-        dinosaur.diving().swim(new Course(FreeSteering.yawOf(way), 0.0F, speed, true), way.y);
+        dinosaur.diving().swim(new Course(FreeSteering.yawOf(way), 0.0F, speed, true), way.y - snoutHeight);
+    }
+
+    /** Where its snout is compared to the middle of its body. That is different at every age, and a long neck never holds still. */
+    private void feelSnout() {
+        Vec3 center = dinosaur.diving().center();
+        Vec3 forward = dinosaur.forward();
+        snout = 0.0;
+        for (DinosaurPart part : dinosaur.parts()) {
+            if (part.region() != HitRegion.HEAD) {
+                continue;
+            }
+            Vec3 middle = part.getBoundingBox().getCenter().subtract(center);
+            double front = middle.dot(forward) + part.getBbWidth() / 2.0;
+            if (front > snout) {
+                snout = front;
+                snoutHeight = middle.y;
+            }
+        }
     }
 }

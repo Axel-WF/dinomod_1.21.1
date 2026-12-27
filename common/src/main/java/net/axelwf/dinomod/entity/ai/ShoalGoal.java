@@ -3,6 +3,7 @@ package net.axelwf.dinomod.entity.ai;
 import java.util.EnumSet;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.FreeMotion;
+import net.axelwf.dinomod.entity.GrowthStage;
 import net.axelwf.dinomod.spawning.SpawnPlaces;
 import net.axelwf.dinomod.spawning.SpawnRule;
 import net.axelwf.dinomod.spawning.SpawnRules;
@@ -44,6 +45,12 @@ public final class ShoalGoal extends Goal {
     /** Share of its normal speed it gains for every block it is behind, and the most it does. */
     private static final double CATCH_UP = 0.35;
     private static final float MAX_PACE = 2.4F;
+    /** The first one swims no more than this many times as fast as the slowest one does without hurrying. */
+    private static final float PATIENT = 1.6F;
+    /** A grown one slower than this stays where it is, in blocks per second. Then the young one waits beside it. */
+    private static final float STANDING = 1.0F;
+    /** Room between a grown one and a young one beside it, in blocks. */
+    private static final double SIDE = 1.0;
     /** There a boat or a diver is the only thing to look at, so many ways lead past him. Without that hardly any shoal would ever get close enough to be seen well: how often, from how far, and how far beside him, in blocks. */
     private static final float CURIOSITY = 0.5F;
     private static final double NOTICED = 64.0;
@@ -116,6 +123,10 @@ public final class ShoalGoal extends Goal {
         DinosaurEntity leader = shoal.leader();
         Vec3 forward = leader.forward();
         Vec3 wanted = placeBeside(leader, shoal.spread());
+        if (isWithParent(leader) && leader.diving().speed() < STANDING) {
+            dinosaur.diving().swimTowards(wanted, dinosaur.diving().motion().speed());
+            return;
+        }
         double behind = wanted.subtract(dinosaur.diving().center()).dot(forward);
         dinosaur.diving().swimThrough(wanted.add(forward.scale(Math.max(AHEAD, BIG_AHEAD * dinosaur.bodyRadius()))), dinosaur.diving().motion().speed() * (float) Math.clamp(leader.diving().speed() / dinosaur.diving().motion().speed() + behind * CATCH_UP, CALM * 0.5, MAX_PACE));
     }
@@ -123,12 +134,23 @@ public final class ShoalGoal extends Goal {
     /** Its place in the shoal. Where that is not in the water, like in a narrow stream, it swims right behind the first one. */
     private Vec3 placeBeside(DinosaurEntity leader, double spread) {
         Vec3 middle = leader.diving().center();
-        Vec3 wanted = middle.add(offset.scale(spread));
+        Vec3 wanted = middle.add(isWithParent(leader) ? beside(leader) : offset.scale(spread));
         if (isWater(wanted)) {
             return wanted;
         }
         Vec3 level = new Vec3(wanted.x, middle.y, wanted.z);
         return isWater(level) ? level : middle;
+    }
+
+    private boolean isWithParent(DinosaurEntity leader) {
+        return !dinosaur.isSmallSwimmer() && !dinosaur.growth().hasReached(GrowthStage.ADOLESCENT) && leader.growth().hasReached(GrowthStage.ADOLESCENT);
+    }
+
+    /** On one side of it, behind its shoulder. */
+    private Vec3 beside(DinosaurEntity leader) {
+        Vec3 forward = leader.forward();
+        double side = Math.signum(offset.x) * (leader.getBbWidth() + dinosaur.getBbWidth() + SIDE);
+        return new Vec3(-forward.z * side, 0.0, forward.x * side).add(forward.scale(offset.z * leader.getBbWidth()));
     }
 
     private boolean isWater(Vec3 there) {
@@ -150,7 +172,8 @@ public final class ShoalGoal extends Goal {
             until = dinosaur.tickCount + PATIENCE;
         }
         if (place != null) {
-            dinosaur.diving().swimThrough(place, motion.speed() * pace);
+            Shoal shoal = dinosaur.pack().shoal();
+            dinosaur.diving().swimThrough(place, Math.min(motion.speed() * pace, shoal == null ? Float.MAX_VALUE : shoal.slowest() * PATIENT));
         }
     }
 

@@ -31,6 +31,10 @@ public final class SeaHuntGoal extends SwimHuntGoal {
     private static final float MAX_PITCH = 65.0F;
     /** Targets slower than this, in blocks per tick, get the heavy bite. */
     private static final double SLOW_TARGET = 0.12;
+    /** So many ticks it goes on at its speed until a snap to the side lands. It already brakes then. */
+    private static final double SNAP_TICKS = 6.0;
+    /** Closer than this share of the distance for a bite it backs up as well. */
+    private static final double TOO_CLOSE_ASIDE = 0.55;
     private static final double CIRCLE_DISTANCE = 18.0;
     private static final float CIRCLE_STEP = 45.0F * Mth.DEG_TO_RAD;
     private static final float CIRCLE_PACE = 0.8F;
@@ -83,18 +87,38 @@ public final class SeaHuntGoal extends SwimHuntGoal {
             dinosaur.diving().swimTowards(dinosaur.diving().center().add(dinosaur.forward().scale(PASS_DISTANCE)), dinosaur.diving().motion().speed());
         } else {
             Vec3 place = target.getBoundingBox().getCenter();
-            double ticks = place.distanceTo(dinosaur.diving().center()) / sprint() * TICKS_PER_SECOND;
-            chargeAt(place.add(targetVelocity().scale(Math.min(ticks, MAX_LEAD))));
+            if (dinosaur.striking().isAble() && place.distanceTo(dinosaur.diving().center()) < snap.min() * dinosaur.getScale()) {
+                aimAside(place);
+            } else {
+                charge(place);
+            }
         }
         if (canBite()) {
-            bite(point);
+            bite(target, point);
         }
     }
 
-    private void bite(Vec3 point) {
+    /** For those with a long neck: too close for its bites it stops, and turns so that one of its blows to the side gets there. */
+    private void aimAside(Vec3 place) {
+        Vec3 way = place.subtract(dinosaur.diving().center());
+        float yaw = FreeSteering.yawOf(way);
+        float side = dinosaur.striking().aside();
+        boolean right = Mth.wrapDegrees(yaw - dinosaur.getYRot()) > 0.0F;
+        float speed = way.horizontalDistance() < TOO_CLOSE_ASIDE * snap.min() * dinosaur.getScale() ? -dinosaur.diving().motion().backSpeed() : 0.0F;
+        dinosaur.diving().swim(new Course(right ? yaw - side : yaw + side, 0.0F, speed, true), way.y);
+    }
+
+    private void charge(Vec3 place) {
+        double ticks = place.distanceTo(dinosaur.diving().center()) / sprint() * TICKS_PER_SECOND;
+        chargeAt(place.add(targetVelocity().scale(Math.min(ticks, MAX_LEAD))));
+    }
+
+    private void bite(LivingEntity target, Vec3 point) {
         boolean slow = targetVelocity().length() < SLOW_TARGET;
         if (slow && biteWouldLand(point, lunge) && dinosaur.perform(DinosaurAction.BITE) || biteWouldLand(point, snap) && dinosaur.perform(DinosaurAction.BITE_SWIM)) {
             passUntil = dinosaur.tickCount + PASS_TICKS;
+        } else {
+            dinosaur.striking().start(target, dinosaur.moved().subtract(targetVelocity()).scale(SNAP_TICKS));
         }
     }
 

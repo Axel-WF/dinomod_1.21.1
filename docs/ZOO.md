@@ -156,7 +156,7 @@ From its wiki, [fossils](https://wiki.cobblemon.com/index.php/Fossil) and [dig s
 | Swamps, jungles, rivers | Ribs in a washed out bank | Gravel | Spinosaurus, Deinosuchus, Parasaurolophus, Quetzalcoatlus, Geiseltaliellus, Diplocaulus, Beelzebufo, Arthropleura, Meganeura, Cephalaspis, Eurypterus |
 | Snow lands | A mammoth in the ice, one tusk broken | Gravel | Mammoth, Smilodon, Megaloceros |
 | Mountains, stony shores | A spine or a wing over a crack in the rock | Gravel | Pteranodon, Argentavis, Ankylosaurus, Myotragus, Nuralagus |
-| Oceans | A giant jaw with teeth | Gravel, sand in warm seas | Megalodon, Ichthyosaurus, Leptolepis, Walliserops, Dactylioceras, Passaloteuthis, Anomalocaris, Opabinia, Stethacanthus, Macropoma, Keichousaurus |
+| Oceans | A giant jaw with teeth | Gravel, sand in warm seas | Megalodon, Ichthyosaurus, Elasmosaurus, Leptolepis, Walliserops, Dactylioceras, Passaloteuthis, Anomalocaris, Opabinia, Stethacanthus, Macropoma, Keichousaurus |
 | Caves | A small skull with amber and webs | Gravel | Chimerarachne, Pulmonoscorpius |
 | Bone desert | The giant skeletons that are there already | Sand | **All of them** |
 

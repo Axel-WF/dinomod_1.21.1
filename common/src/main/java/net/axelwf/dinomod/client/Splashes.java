@@ -175,7 +175,9 @@ final class Splashes {
                     // The middle of the column is its highest part.
                     double out = random.nextDouble();
                     Vec3 from = place.add(Math.cos(angle) * out * size * 0.6, 0.0, Math.sin(angle) * out * size * 0.6);
-                    add(new SprayParticle(level, from, angle, height * (1.0 - 0.65 * out) * (0.45 + 0.55 * random.nextDouble()), size, i < PIECES[step]));
+                    double share = (1.0 - 0.65 * out) * (0.45 + 0.55 * random.nextDouble());
+                    // The higher a piece flies, the thinner it is.
+                    add(new SprayParticle(level, from, angle, height * share, (float) (size * (1.2 - 0.6 * share)), i < PIECES[step]));
                 }
             }
             for (int i = 0; step == FOAM_STEP && i < FOAM; i++) {

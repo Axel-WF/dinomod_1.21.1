@@ -93,7 +93,7 @@ public final class Proportions {
             int parent = skeleton.bones().get(i).parent();
             float whole = parent < 0 ? 1.0F : size(parent);
             pose.resize(i, whole == 0.0F ? 0.0F : size(i) / whole);
-            pose.raise(i, -newborn.sunken[i] * (1.0F - grown) - (sunken == null ? 0.0F : sunken[i]));
+            pose.move(i, 0.0F, -newborn.sunken[i] * (1.0F - grown) - (sunken == null ? 0.0F : sunken[i]), newborn.pulled[i] * (1.0F - grown));
         }
     }
 
