@@ -17,7 +17,12 @@ import net.minecraft.world.phys.Vec3;
 public final class Duel {
     /** From the middle to each of them while they circle, and between their middles when they ram each other, in blocks at scale 1. */
     private static final double RADIUS = 9.4;
-    private static final double RAM_DISTANCE = 30.0;
+    private static final double RAM_DISTANCE = 29.6;
+    /** Whoever gets bitten waits that much further away until the jaws are open, and even further until both have turned, so nobody turns through the other. */
+    private static final double OPEN = 2.5;
+    private static final double TURNING = 8.0;
+    private static final int OPEN_TICK = 4;
+    private static final int THERE_TICK = 10;
     /** Degrees around the circle in a tick. */
     private static final float CIRCLING = 2.25F;
     /** How long they take at most to come together, and how long they circle: before the first round, and between two. */
@@ -25,11 +30,14 @@ public final class Duel {
     private static final int FIRST_CIRCLE = 180;
     private static final int CIRCLE = 70;
     private static final int MORE_CIRCLE = 60;
-    /** How long they take to get to their places for a round, how long that may take, and until when the bitten one is moved into the jaws. */
+    /** How long they take to get to their places for a round, how long that may take, and until when the bitten one is held in the jaws. */
     private static final int LEAST_PLACING = 16;
-    private static final int MOST_PLACING = 90;
-    private static final int CLOSED_TICK = 11;
+    private static final int MOST_PLACING = 110;
     private static final int LETTING_GO_TICK = 38;
+    /** How long they swim apart after a round at most, how fast, and how fast the circle gets as small as it should be then. In ticks, and blocks a tick. */
+    private static final int MOST_PARTING = 50;
+    private static final double PARTING_STEP = 0.3;
+    private static final double CLOSING_IN = 0.08;
     /** When they meet, when the jaws shut, and when each shake hurts. */
     private static final int RAM_TICK = 22;
     private static final int BITE_TICK = 12;
@@ -46,6 +54,7 @@ public final class Duel {
     private static final double STEP = 0.75;
     private static final double SETTLED = 1.0;
     private static final float FACING = 12.0F;
+    private static final float TURNED = 30.0F;
     private static final double TOO_FAR = 70.0;
 
     private enum Phase {
@@ -54,7 +63,8 @@ public final class Duel {
         PLACING_RAM,
         RAM,
         PLACING_BITE,
-        BITE
+        BITE,
+        PARTING
     }
 
     private final DinosaurEntity one;
@@ -63,11 +73,15 @@ public final class Duel {
     private Vec3 middle;
     /** Where the first one is on the circle, in degrees. */
     private float angle;
+    /** How far each of them is from the middle at scale 1. At first and after a round that is more, so there is room to turn. */
+    private double radius = RADIUS * 1.5;
     private Phase phase = Phase.COMING;
     private int ticks;
     private int circling = FIRST_CIRCLE;
     /** Whoever bites in this round. */
     private DinosaurEntity biter;
+    /** Where it looks then, in degrees. */
+    private float biteFacing;
     private boolean over;
 
     public Duel(DinosaurEntity one, DinosaurEntity other) {
@@ -113,10 +127,14 @@ public final class Duel {
             case PLACING_BITE -> placeForBite(dinosaur);
             case BITE -> {
                 if (dinosaur != biter && ticks < LETTING_GO_TICK) {
-                    placeForBite(dinosaur);
+                    move(dinosaur, bitePlace(OPEN * (1.0 - Mth.clamp((ticks - OPEN_TICK) / (double) (THERE_TICK - OPEN_TICK), 0.0, 1.0))), biteYaw());
                 } else {
                     stay(dinosaur, dinosaur.getYRot());
                 }
+            }
+            case PARTING -> {
+                stay(dinosaur, dinosaur.getYRot());
+                dinosaur.diving().push(out(dinosaur).scale(PARTING_STEP));
             }
         }
     }
@@ -149,20 +167,25 @@ public final class Duel {
                     // The stronger one gets there first more often.
                     biter = one.getRandom().nextFloat() < one.getHealth() / (one.getHealth() + other.getHealth()) ? one : other;
                     enter(one.getRandom().nextFloat() < RAM_CHANCE ? Phase.PLACING_RAM : Phase.PLACING_BITE);
+                    biteFacing = yawToBitten();
                     both(DinosaurAction.NONE, DinosaurAction.NONE);
                 }
             }
             case PLACING_RAM -> {
-                if (ticks > MOST_PLACING || ticks > LEAST_PLACING && isReady(one, ramPlace(one), FreeSteering.yawOf(facing(one))) && isReady(other, ramPlace(other), FreeSteering.yawOf(facing(other)))) {
+                if (ticks > LEAST_PLACING && isReady(one, ramPlace(one), FreeSteering.yawOf(facing(one))) && isReady(other, ramPlace(other), FreeSteering.yawOf(facing(other)))) {
                     enter(Phase.RAM);
                     both(DinosaurAction.DUEL_RAM, DinosaurAction.DUEL_RAM);
+                } else if (ticks > MOST_PLACING) {
+                    part();
                 }
             }
             case PLACING_BITE -> {
                 DinosaurEntity bitten = rivalOf(biter);
-                if (ticks > MOST_PLACING || ticks > LEAST_PLACING && isReady(bitten, bitePlace(), biteYaw())) {
+                if (ticks > LEAST_PLACING && hasTurned() && isReady(bitten, bitePlace(OPEN), biteYaw())) {
                     enter(Phase.BITE);
                     both(DinosaurAction.DUEL_BITE, DinosaurAction.DUEL_HIT);
+                } else if (ticks > MOST_PLACING) {
+                    part();
                 }
             }
             case RAM -> {
@@ -172,6 +195,13 @@ public final class Duel {
                     one.playSound(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 3.0F, 0.4F);
                 }
                 endRound(DinosaurAction.DUEL_RAM);
+            }
+            case PARTING -> {
+                if (ticks > MOST_PARTING || one.diving().center().distanceTo(other.diving().center()) >= 2.0 * RADIUS * one.getScale()) {
+                    radius = one.diving().center().subtract(middle).horizontalDistance() / one.getScale();
+                    enter(Phase.CIRCLING);
+                    both(DinosaurAction.DUEL_CIRCLE, DinosaurAction.DUEL_CIRCLE);
+                }
             }
             case BITE -> {
                 if (ticks == BITE_TICK) {
@@ -185,15 +215,19 @@ public final class Duel {
         }
     }
 
-    /** Back to the circle, from where they are now. */
     private void endRound(DinosaurAction action) {
-        if (ticks > CLOSED_TICK && biter.action() != action) {
-            middle = one.diving().center().add(other.diving().center()).scale(0.5);
-            Vec3 way = one.position().subtract(middle);
-            angle = (float) (Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG);
-            enter(Phase.CIRCLING);
-            both(DinosaurAction.DUEL_CIRCLE, DinosaurAction.DUEL_CIRCLE);
+        if (ticks > THERE_TICK && biter.action() != action) {
+            part();
         }
+    }
+
+    /** They swim apart, and circle around the place between them after that. */
+    private void part() {
+        middle = one.diving().center().add(other.diving().center()).scale(0.5);
+        Vec3 way = one.position().subtract(middle);
+        angle = (float) (Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG);
+        enter(Phase.PARTING);
+        both(DinosaurAction.NONE, DinosaurAction.NONE);
     }
 
     private static void hurt(DinosaurEntity attacker, DinosaurEntity victim, float share) {
@@ -211,7 +245,7 @@ public final class Duel {
     }
 
     private Vec3 circlePlace(DinosaurEntity dinosaur) {
-        return middle.add(out(dinosaur).scale(RADIUS * dinosaur.getScale()));
+        return middle.add(out(dinosaur).scale(radius * dinosaur.getScale()));
     }
 
     private void come(DinosaurEntity dinosaur) {
@@ -228,6 +262,7 @@ public final class Duel {
     private void circle(DinosaurEntity dinosaur) {
         if (dinosaur == one) {
             angle -= CIRCLING;
+            radius = Math.max(radius - CLOSING_IN, RADIUS);
         }
         Vec3 out = out(dinosaur);
         move(dinosaur, circlePlace(dinosaur), FreeSteering.yawOf(new Vec3(out.z, 0.0, -out.x)));
@@ -241,22 +276,30 @@ public final class Duel {
         return middle.add(out(dinosaur).scale(RAM_DISTANCE / 2.0 * dinosaur.getScale()));
     }
 
-    private Vec3 bitePlace() {
+    /** @param away how much further away from the jaws, in blocks */
+    private Vec3 bitePlace(double away) {
         Vec3 ahead = biter.forward();
         Vec3 prey = biter.duelStyle().prey().scale(biter.getScale());
-        return biter.diving().center().add(ahead.scale(prey.z)).add(new Vec3(-ahead.z, 0.0, ahead.x).scale(prey.x)).add(0.0, prey.y, 0.0);
+        return biter.diving().center().add(ahead.scale(prey.z + away)).add(new Vec3(-ahead.z, 0.0, ahead.x).scale(prey.x)).add(0.0, prey.y, 0.0);
     }
 
     private float biteYaw() {
         return biter.getYRot() + biter.duelStyle().turn();
     }
 
+    private float yawToBitten() {
+        return FreeSteering.yawOf(rivalOf(biter).diving().center().subtract(biter.diving().center()));
+    }
+
+    private boolean hasTurned() {
+        return Mth.degreesDifferenceAbs(biter.getYRot(), biteFacing) < FACING && Mth.degreesDifferenceAbs(rivalOf(biter).getYRot(), biteYaw()) < TURNED;
+    }
+
     private void placeForBite(DinosaurEntity dinosaur) {
         if (dinosaur == biter) {
-            // It turns towards the other one, who comes closer meanwhile.
-            stay(dinosaur, ticks < LEAST_PLACING ? FreeSteering.yawOf(rivalOf(dinosaur).diving().center().subtract(dinosaur.diving().center())) : dinosaur.getYRot());
+            stay(dinosaur, biteFacing);
         } else {
-            move(dinosaur, bitePlace(), biteYaw());
+            move(dinosaur, bitePlace(hasTurned() ? OPEN : TURNING), biteYaw());
         }
     }
 
