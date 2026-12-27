@@ -15,6 +15,7 @@ Every dinosaur is one of a kind: born with its own strengths, trained by its own
 - **Three limits:** 100 points per stat from birth, **50 levels** of training, and **30 mutations** in a line. So nobody grows without end.
 - **Levels cost the same experience as those of a player** in vanilla.
 - A player may give an animal his own experience, for example with bottles o' enchanting.
+- What an animal is best at gives it a **[nature](#natures)** with a name, like Violent for attack and Glutton for food.
 - Weight like in ARK does not fit, unless it opens more slots in the inventory.
 
 Everything else here is a suggestion, and every number a first value to tune by playing.
@@ -56,12 +57,34 @@ Everything else here is a suggestion, and every number a first value to tune by 
 ## Wild ones
 
 - High levels are rare: about half are below 30, and 1 in 20 is above 80.
-- **Talents:** every animal is good at something. Dealt out evenly the 100 points of a wild one would never give 40 in one stat (none in 200 000), and all would be alike. So each one first rolls what it is good at (a Dirichlet roll with 2 for every stat). Of those with level 100 then 1 in 28 has 40 or more in some stat, and 1 in 5000 has 60. 80 did not turn up in 200 000.
-- **The talent has nothing to do with the species.** A Triceratops may be born for attack, and a Utahraptor for health. What a species is good at is in its own values already, and the points are a share of those.
+- **Uneven dice:** dealt out evenly the 100 points of a wild one would never give 40 in one stat (none in 200 000), and all would be alike. So each one first rolls which stats it is lucky with (a Dirichlet roll with 2 for every stat), and then the points. It is not stronger for that, only less even. Of those with level 100 then 1 in 28 has 40 or more in some stat, and 1 in 5000 has 60. 80 did not turn up in 200 000.
+- **That has nothing to do with the species.** A Triceratops may be born for attack, and a Utahraptor for health. What a species is good at is in its own values already, and the points are a share of those.
 - So the 100 in one stat is a limit on paper. What counts is to find a 45 or 50, and to bring the best of many animals together.
 - Both parents of a nest have a level, and their eggs come from them. So the nest of a strong pair is worth more, and harder to rob.
 - One can see the level before trying: through a spyglass, or with the [camera](COMPENDIUM.md#camera).
 - **For a wild one the level says how strong it was born, for a tame one how far it is trained.** So whoever hatches from a wild egg or is won over by hand keeps its points and starts at level 1 like a bred one.
+
+## Natures
+
+A name for what an animal was born to be. The owner's idea, with Violent and Glutton as his examples. The other names are suggestions.
+
+| Best at | Nature |
+|---|---|
+| Health | Tough |
+| Attack | Violent |
+| Stamina | Tireless |
+| Speed | Swift |
+| Carrying | Sturdy |
+| Food | Glutton |
+| Torpor | Stubborn |
+| Recovery | Resilient |
+| Work | Diligent |
+| Nothing in particular | Balanced |
+
+- **It is read from the points,** nothing is saved for it: the name of the best stat from birth, when that has at least a quarter of all points, or 40 of them. Otherwise it is Balanced. Of the wild ones with level 100 a bit more than half have a nature, and Violent is about 1 in 17.
+- Bred ones get theirs the same way, out of what they inherited.
+- **One sees it from afar,** next to the level: "Violent Triceratops, level 87". So one knows whose nest is worth robbing, and finds out the exact points after hatching.
+- It only is a name and gives nothing on top. Later it could show in how they behave: a violent one warns for a shorter time, a glutton begs for food.
 
 ## Training
 
