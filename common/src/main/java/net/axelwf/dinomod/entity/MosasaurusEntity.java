@@ -141,7 +141,7 @@ public class MosasaurusEntity extends DinosaurEntity {
                 entry("baby_eye", 0.1F), entry("baby_eyelid", -0.3F)), 0.0F,
             Map.ofEntries(entry("torso", 20.0F), entry("chest", 22.0F), entry("neck_lower", 13.0F), entry("neck_upper", 11.0F), entry("head", 8.0F), entry("snout", 17.0F), entry("jaw", 13.0F), entry("brow", 9.0F), entry("baby_slope", 1.5F),
                 entry("baby_muzzle", -14.0F), entry("baby_chin", -57.0F), entry("baby_eye", -2.5F), entry("baby_eyelid", -2.5F), entry("hips", -14.0F), entry("tail_1", -15.0F), entry("tail_2", -7.0F), entry("tail_3", -7.0F),
-                entry("tail_4", -7.0F), entry("tail_5", -6.0F), entry("tail_fin", -5.0F)));
+                entry("tail_4", -7.0F), entry("tail_5", -6.0F), entry("tail_fin", -5.0F)), new NewbornShape.Face(0.3F, 0.42F));
     }
 
     public static AttributeSupplier.Builder createAttributes() {

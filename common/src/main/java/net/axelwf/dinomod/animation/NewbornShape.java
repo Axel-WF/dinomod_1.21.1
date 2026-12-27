@@ -6,6 +6,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.IntPredicate;
 import java.util.stream.IntStream;
+import net.minecraft.util.Mth;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -38,6 +40,10 @@ public final class NewbornShape {
     final int body;
     /** How high the chin stays above the ground, compared to the adult's. */
     final float chinHeight;
+    /** When the parts of its head change, or null if they do it all the time like the rest of the body. */
+    final @Nullable Face face;
+    /** Whether a bone hangs on the head and changes with its face. */
+    final boolean[] inFace;
 
     public NewbornShape(Skeleton skeleton, Parts parts) {
         this.skeleton = skeleton;
@@ -58,6 +64,13 @@ public final class NewbornShape {
         neck = find(i -> bones.get(i).name().equals("neck_lower") || bones.get(i).name().equals("neck_upper"));
         body = skeleton.index("body");
         chinHeight = parts.chinHeight();
+        face = parts.face();
+        inFace = new boolean[sizes.length];
+        if (face != null) {
+            for (int i : head) {
+                inFace[i] = i != skull;
+            }
+        }
     }
 
     /**
@@ -132,10 +145,15 @@ public final class NewbornShape {
      * @param chinHeight the neck bends up until the chin is at least this high above the ground, as a share of how high the adult's is
      *                   in the same pose. For species that carry their head low. 0 only keeps it out of the ground
      * @param pulled pixels by which a bone is drawn back towards the tail, into the one it hangs on. A long neck gets short that way and stays thick
+     * @param face when the parts of its head change, for a newborn whose face lies around the one of the adult. Null if they change all the time
      */
-    public record Parts(Map<String, Float> sizes, Map<String, Float> sunken, float chinHeight, Map<String, Float> pulled) {
+    public record Parts(Map<String, Float> sizes, Map<String, Float> sunken, float chinHeight, Map<String, Float> pulled, @Nullable Face face) {
         /** The same shape as the adult. */
         public static final Parts SAME = new Parts(Map.of());
+
+        public Parts(Map<String, Float> sizes, Map<String, Float> sunken, float chinHeight, Map<String, Float> pulled) {
+            this(sizes, sunken, chinHeight, pulled, null);
+        }
 
         public Parts(Map<String, Float> sizes, Map<String, Float> sunken, float chinHeight) {
             this(sizes, sunken, chinHeight, Map.of());
@@ -147,6 +165,16 @@ public final class NewbornShape {
 
         public Parts(Map<String, Float> sizes) {
             this(sizes, Map.of());
+        }
+    }
+
+    /**
+     * Until {@code from} the face looks like the one of a newborn, compared to its head, and from {@code to} on like the one of an adult.
+     * If it changed all the time, both would show at once for hours.
+     */
+    public record Face(float from, float to) {
+        float changed(float grown) {
+            return Mth.clamp((grown - from) / (to - from), 0.0F, 1.0F);
         }
     }
 }
