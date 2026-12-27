@@ -84,7 +84,7 @@ Built, in the package `zoo`. How players use it is in the [README](../README.md#
 | Tyrannosaurus | 22.6 | 40 x 40 |
 | Brachiosaurus | 33.2 | 56 x 56 |
 
-The station says when a pen is too small for somebody: its ground has to be as big as a square with sides of 3.2 times `bodyRadius()`. The player may ignore that.
+The station says when a pen is too small for somebody: its ground has to be as big as a square with sides of 3 times `bodyRadius()`, 39 x 39 for a female Tyrannosaurus. The player may ignore that.
 
 ### What had to be solved
 

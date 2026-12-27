@@ -49,7 +49,7 @@ public final class Pen implements Grounds {
     private static final double HEIGHT = 24.0;
     private static final double DEPTH = 3.0;
     /** One needs a square with sides of this many times its own radius. */
-    private static final double ROOM = 3.2;
+    private static final double ROOM = 3.0;
     /** No column is that far away. */
     private static final long NOWHERE = Long.MIN_VALUE;
     private static final String COLUMNS_TAG = "Columns";
