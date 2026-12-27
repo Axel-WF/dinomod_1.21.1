@@ -14,8 +14,9 @@ import org.jetbrains.annotations.Nullable;
  *
  * @param matures how far it is grown when the difference starts to show, from 0 to 1
  * @param females share of females among those that are born or spawn. The warmth of an egg moves it up or down
+ * @param warmFemales whether warm eggs become females, like those of turtles. Otherwise it is the cool ones
  */
-public record Sexes(Look male, Look female, float matures, float females) {
+public record Sexes(Look male, Look female, float matures, float females, boolean warmFemales) {
     /** The share of females of all that do not say otherwise. */
     static final float HALF = 0.5F;
     private static final float MATURES = 0.5F;
@@ -23,17 +24,22 @@ public record Sexes(Look male, Look female, float matures, float females) {
     /** The smaller sex has as much less health and damage as it is smaller, unless its look says otherwise. */
     public static Sexes of(Look male, Look female) {
         double bigger = Math.max(male.size(), female.size());
-        return new Sexes(male.asStrong(male.size() / bigger), female.asStrong(female.size() / bigger), MATURES, HALF);
+        return new Sexes(male.asStrong(male.size() / bigger), female.asStrong(female.size() / bigger), MATURES, HALF, false);
     }
 
     /** The same, but the difference starts to show when it is this far grown. */
     public Sexes from(float matures) {
-        return new Sexes(male, female, matures, females);
+        return new Sexes(male, female, matures, females, warmFemales);
     }
 
     /** The same, but with this share of females. */
     public Sexes withFemales(float share) {
-        return new Sexes(male, female, matures, share);
+        return new Sexes(male, female, matures, share, warmFemales);
+    }
+
+    /** The same, but warm eggs become females. */
+    public Sexes withWarmFemales() {
+        return new Sexes(male, female, matures, females, true);
     }
 
     public Look look(boolean female) {

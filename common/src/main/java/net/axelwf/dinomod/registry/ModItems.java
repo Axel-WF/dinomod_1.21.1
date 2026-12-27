@@ -48,6 +48,10 @@ public final class ModItems {
         "ichthyosaurus_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.ICHTHYOSAURUS, 0x1F7F80, 0xE8EEF0,
             new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
+    public static final RegistrySupplier<Item> ARCHELON_SPAWN_EGG = ITEMS.register(
+        "archelon_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.ARCHELON, 0x4E3426, 0x8FA24E,
+            new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
     public static final RegistrySupplier<Item> TRICERATOPS_SPAWN_EGG = ITEMS.register(
         "triceratops_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.TRICERATOPS, 0x7A5A40, 0xD0582A,
             new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
@@ -210,6 +214,10 @@ public final class ModItems {
     public static final RegistrySupplier<Item> ICHTHYOSAURUS_SADDLE = ITEMS.register(
         "ichthyosaurus_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.ICHTHYOSAURUS, new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
 
+    /** A raft with a palm tree and a treasure chest. */
+    public static final RegistrySupplier<Item> ARCHELON_SADDLE = ITEMS.register(
+        "archelon_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.ARCHELON, new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
+
     public static final RegistrySupplier<Item> TRICERATOPS_SADDLE = ITEMS.register(
         "triceratops_saddle", () -> new DinosaurSaddleItem(ModEntityTypes.TRICERATOPS, new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
 
@@ -301,6 +309,9 @@ public final class ModItems {
 
     public static final RegistrySupplier<Item> ICHTHYOSAURUS_EYE_RING = ITEMS.register(
         "ichthyosaurus_eye_ring", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> ARCHELON_BEAK = ITEMS.register(
+        "archelon_beak", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
     public static final RegistrySupplier<Item> PARASAUROLOPHUS_CREST = ITEMS.register(
         "parasaurolophus_crest", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));

@@ -13,7 +13,9 @@ public enum HitRegion {
     /** Plates of bone on the back. Arrows bounce off, see {@link DinosaurPart#deflection}. */
     PLATE(0.75F),
     /** A closed shell. The same, and hardly anything else gets through either. Whoever hides under one has nothing else, see {@link net.axelwf.dinomod.entity.Sheltering}. */
-    SHELL(0.25F);
+    SHELL(0.25F),
+    /** A shell of leather over open ribs. It takes half of every blow, but a needle gets through. */
+    CARAPACE(0.5F);
 
     private final float damageMultiplier;
 
@@ -37,7 +39,7 @@ public enum HitRegion {
 
     /** Whether this is the middle of its body, without head, legs and tail. */
     public boolean isTrunk() {
-        return this == BODY || this == SHELL;
+        return this == BODY || this == SHELL || this == CARAPACE;
     }
 
     /** Whether it attacks with this. */

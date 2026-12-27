@@ -23,6 +23,7 @@ import net.axelwf.dinomod.client.screen.SkeletonStandScreen;
 import net.axelwf.dinomod.egg.DinosaurEgg;
 import net.axelwf.dinomod.entity.AllosaurusEntity;
 import net.axelwf.dinomod.entity.AnkylosaurusEntity;
+import net.axelwf.dinomod.entity.ArchelonEntity;
 import net.axelwf.dinomod.entity.ArgentavisEntity;
 import net.axelwf.dinomod.entity.BrachiosaurusEntity;
 import net.axelwf.dinomod.entity.ChimerarachneEntity;
@@ -75,6 +76,8 @@ public final class DinoModClient {
         EntityRendererRegistry.register(ModEntityTypes.SPINOSAURUS, context -> new DinosaurRenderer<>(context, SpinosaurusEntity.SPECIES, 3.5F));
         EntityRendererRegistry.register(ModEntityTypes.MEGALODON, context -> new DinosaurRenderer<>(context, MegalodonEntity.SPECIES, 3.5F));
         EntityRendererRegistry.register(ModEntityTypes.ICHTHYOSAURUS, context -> new DinosaurRenderer<>(context, IchthyosaurusEntity.SPECIES, 1.2F));
+        EntityRendererRegistry.register(ModEntityTypes.ARCHELON, context -> new DinosaurRenderer<>(context, ArchelonEntity.SPECIES, 2.8F,
+            new Overlay("barnacles", "", dinosaur -> dinosaur instanceof ArchelonEntity archelon && archelon.hasBarnacles())));
         EntityRendererRegistry.register(ModEntityTypes.TRICERATOPS, context -> new DinosaurRenderer<>(context, TriceratopsEntity.SPECIES, 3.0F));
         EntityRendererRegistry.register(ModEntityTypes.PARASAUROLOPHUS, context -> new DinosaurRenderer<>(context, ParasaurolophusEntity.SPECIES, 2.0F));
         EntityRendererRegistry.register(ModEntityTypes.ANKYLOSAURUS, context -> new DinosaurRenderer<>(context, AnkylosaurusEntity.SPECIES, 3.0F));

@@ -169,6 +169,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private static final EntityDataAccessor<Float> BEND = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.FLOAT);
     /** Whether the furnace on its saddle burns, see {@link Stations}. */
     private static final EntityDataAccessor<Boolean> SMELTING = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Whether somebody looks into the chest on its saddle, see {@link Stations}. */
+    private static final EntityDataAccessor<Boolean> CHEST_OPEN = SynchedEntityData.defineId(DinosaurEntity.class, EntityDataSerializers.BOOLEAN);
     private static final String FEMALE_TAG = "Female";
     private static final DinosaurColor[] ALL_COLORS = DinosaurColor.values();
     private static final String COLORS_TAG = "Colors";
@@ -435,6 +437,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         builder.define(AIM, new Vector3f());
         builder.define(BEND, 0.0F);
         builder.define(SMELTING, false);
+        builder.define(CHEST_OPEN, false);
     }
 
     @Override
@@ -992,6 +995,14 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         entityData.set(SMELTING, smelting);
     }
 
+    boolean isChestOpen() {
+        return entityData.get(CHEST_OPEN);
+    }
+
+    void setChestOpen(boolean open) {
+        entityData.set(CHEST_OPEN, open);
+    }
+
     /** The log it carries home from work, or nothing. Known on every side. */
     public ItemStack haul() {
         return entityData.get(HAUL);
@@ -1395,6 +1406,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** Parts of its saddle that only glow while the furnace on it burns. Whatever else glows on it always does. */
     public List<String> saddleEmbers() {
         return List.of();
+    }
+
+    /** The lid of the chest on its saddle, which is open while somebody looks inside, or null if there is none that moves. */
+    public @Nullable String saddleLid() {
+        return null;
     }
 
     /** Parts of its saddle that are gone while it is a ball, with everything on them. */

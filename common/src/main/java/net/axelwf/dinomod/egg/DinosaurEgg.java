@@ -157,6 +157,12 @@ public record DinosaurEgg(EntityType<?> species, Map<Integer, DinosaurColor> col
         return known == null ? 0.0F : known.females();
     }
 
+    /** Whether warmth makes females, see {@link net.axelwf.dinomod.entity.Sexes}. */
+    public boolean warmFemales() {
+        DinosaurSpecies known = DinosaurSpecies.of(species);
+        return known != null && known.sexes() != null && known.sexes().warmFemales();
+    }
+
     public Component name() {
         return Component.translatable("item.dinomod.egg.of", species.getDescription());
     }

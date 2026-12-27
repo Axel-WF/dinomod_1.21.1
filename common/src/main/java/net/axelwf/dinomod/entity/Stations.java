@@ -1,6 +1,8 @@
 package net.axelwf.dinomod.entity;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.axelwf.dinomod.mixin.PlayerAccessor;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -11,6 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
+import net.minecraft.util.Mth;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleContainer;
@@ -46,6 +49,9 @@ public final class Stations {
     private static final double DANGER = 8.0;
     private static final double DANGER_HEIGHT = 5.0;
     private static final int SMOKE_CHANCE = 3;
+    /** Share of the way that the lid of the chest moves per tick, and how loud it is. The same as for a real one. */
+    private static final float LID_SPEED = 0.1F;
+    private static final float LID_LOUDNESS = 0.5F;
     private static final int CRACKLE_CHANCE = 30;
     private static final String TAG = "Stations";
     private static final String CHEST_TAG = "Chest";
@@ -56,6 +62,11 @@ public final class Stations {
     /** Only on the server, and only if there is one. */
     private final @Nullable SimpleContainer chest;
     private @Nullable PortableFurnace furnace;
+    /** Who looks into the chest right now. On the server only. */
+    private final Set<Player> visitors = new HashSet<>();
+    /** How far its lid is open, from 0 to 1. On clients only. */
+    private float lid;
+    private float lidO;
 
     Stations(DinosaurEntity dinosaur, List<Station> stations) {
         this.dinosaur = dinosaur;
@@ -66,12 +77,37 @@ public final class Stations {
             public boolean stillValid(Player player) {
                 return mayUse(player);
             }
+
+            @Override
+            public void startOpen(Player player) {
+                if (!player.isSpectator() && visitors.add(player) && visitors.size() == 1) {
+                    moveLid(true);
+                }
+            }
+
+            @Override
+            public void stopOpen(Player player) {
+                if (visitors.remove(player) && visitors.isEmpty()) {
+                    moveLid(false);
+                }
+            }
         } : null;
         this.furnace = newFurnace();
     }
 
     private @Nullable PortableFurnace newFurnace() {
         return !dinosaur.level().isClientSide && has(Station.Kind.FURNACE) ? new PortableFurnace(dinosaur.level(), this::mayUse) : null;
+    }
+
+    private void moveLid(boolean open) {
+        dinosaur.setChestOpen(open);
+        dinosaur.playSound(open ? SoundEvents.CHEST_OPEN : SoundEvents.CHEST_CLOSE, LID_LOUDNESS, 1.0F);
+    }
+
+    /** How far the lid of its chest is open, from 0 to 1, for {@link DinosaurEntity#saddleLid}. It slows down at the end like a real one. */
+    public float lid(float partialTick) {
+        float shut = 1.0F - Mth.lerp(partialTick, lidO, lid);
+        return 1.0F - shut * shut * shut;
     }
 
     private boolean has(Station.Kind kind) {
@@ -155,10 +191,7 @@ public final class Stations {
         }
         Station station = stations.get(index);
         switch (station.kind()) {
-            case CHEST -> {
-                open(player, new SimpleMenuProvider((id, inventory, user) -> ChestMenu.sixRows(id, inventory, chest), station.label()));
-                dinosaur.playSound(SoundEvents.CHEST_OPEN, 0.5F, 1.0F);
-            }
+            case CHEST -> open(player, new SimpleMenuProvider((id, inventory, user) -> ChestMenu.sixRows(id, inventory, chest), station.label()));
             case CRAFTING -> open(player, new SimpleMenuProvider((id, inventory, user) -> new Workbench(id, inventory), station.label()));
             case FURNACE -> open(player, new SimpleMenuProvider((id, inventory, user) -> furnace.createMenu(id, inventory, user), station.label()));
             case BED -> sleep(player);
@@ -256,6 +289,8 @@ public final class Stations {
 
     /** Runs on every side. */
     void tick() {
+        lidO = lid;
+        lid = Mth.approach(lid, dinosaur.isChestOpen() ? 1.0F : 0.0F, LID_SPEED);
         if (furnace != null) {
             furnace.tick();
             dinosaur.setSmelting(furnace.isBurning());

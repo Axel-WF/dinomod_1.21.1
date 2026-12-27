@@ -189,7 +189,13 @@ public enum DinosaurAction {
     /** A young one takes food out of a hand, see {@link HandFeeding}. */
     TAKE_FOOD("take_food", true),
     /** A young one backs off from somebody it does not trust yet, and peeks at him. */
-    SHY("shy", true);
+    SHY("shy", true),
+    /** A turtle comes ashore to lay her eggs: digging a hole behind her, laying them, and pushing the sand back over them. */
+    DIG("dig", true),
+    LAY("lay", true),
+    COVER("cover", true),
+    /** Catching her breath on the way there and back. */
+    PANT("pant", true);
 
     /** When the body hits the ground while passing out. */
     public static final int FALL_IMPACT_TICK = 31;
@@ -232,7 +238,8 @@ public enum DinosaurAction {
 
     /** Whether it goes on until something else happens. */
     public boolean isEndless() {
-        return this == TUMBLE || this == BURIED || this == SPAR || this == DEATH_ROLL || this == SUNBATHE || this == ROLL || this == HIDE || this == DANCE || this == SIT || this == ROOST || this == PERCH;
+        return this == TUMBLE || this == BURIED || this == SPAR || this == DEATH_ROLL || this == SUNBATHE || this == ROLL || this == HIDE || this == DANCE || this == SIT || this == ROOST || this == PERCH
+            || this == DIG || this == LAY || this == COVER;
     }
 
     /** Whether another one follows that starts in its last pose. */
@@ -258,7 +265,7 @@ public enum DinosaurAction {
     /** Whether it stops doing this for anything else. */
     public boolean isIdle() {
         return this == GRAZE || this == SHED || this == LEAP || this == SPAR_START || this == SPAR || this == SPAR_END || this == SUNBATHE || this == GRAZE_LOW || this == BROWSE || this == SOMERSAULT
-            || this == STARE || this == SHY || this == DANCE || this == SIT || this == ROOST || this == PERCH;
+            || this == STARE || this == SHY || this == DANCE || this == SIT || this == ROOST || this == PERCH || this == DIG || this == LAY || this == COVER || this == PANT;
     }
 
     /** Whether it turns its body around its own length. */

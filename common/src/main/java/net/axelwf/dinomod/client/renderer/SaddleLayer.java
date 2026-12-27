@@ -15,10 +15,14 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
 /** Draws the saddle, and what shines on it. It is a model of its own, whose bones move with the dinosaur's bones of the same name. */
 final class SaddleLayer<T extends DinosaurEntity> extends RenderLayer<T, DinosaurModel<T>> {
+    /** How far a chest opens, in radians. Further, and the lid would touch what stands behind it. */
+    private static final float LID_ANGLE = 60.0F * Mth.DEG_TO_RAD;
+
     private final ModelPart saddle;
     private final Map<ModelPart, ModelPart> bones;
     private final RenderType texture;
@@ -46,6 +50,9 @@ final class SaddleLayer<T extends DinosaurEntity> extends RenderLayer<T, Dinosau
             }
             for (String bone : entity.saddleStowed()) {
                 find(bone).ifPresent(part -> part.visible = !entity.rolling().isBall());
+            }
+            if (entity.saddleLid() != null) {
+                find(entity.saddleLid()).ifPresent(part -> part.xRot = part.getInitialPose().xRot - LID_ANGLE * entity.stations().lid(partialTick));
             }
             saddle.render(pose, buffers.getBuffer(texture), light, LivingEntityRenderer.getOverlayCoords(entity, 0.0F));
             if (glow != null) {

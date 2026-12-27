@@ -3,10 +3,12 @@ package net.axelwf.dinomod.entity.ai;
 import java.util.EnumSet;
 import net.axelwf.dinomod.entity.DinosaurAction;
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.GrowthStage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 
 /** Trips over its own feet now and then while it walks, and more often when it runs. That hurts nobody. Needs the animation {@code trip}. */
 public final class StumbleGoal extends Goal {
@@ -20,10 +22,17 @@ public final class StumbleGoal extends Goal {
     private static final double RUNS = 1.4;
 
     private final DinosaurEntity dinosaur;
+    private final @Nullable GrowthStage until;
     private int next;
 
     public StumbleGoal(DinosaurEntity dinosaur) {
+        this(dinosaur, null);
+    }
+
+    /** @param until the age from which on it knows how to walk, or null if it never does */
+    public StumbleGoal(DinosaurEntity dinosaur, @Nullable GrowthStage until) {
         this.dinosaur = dinosaur;
+        this.until = until;
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
     }
 
@@ -31,7 +40,7 @@ public final class StumbleGoal extends Goal {
     public boolean canUse() {
         double pace = dinosaur.moved().horizontalDistance() / dinosaur.groundSpeed(1.0);
         return pace > WALKS && dinosaur.tickCount >= next && dinosaur.getRandom().nextInt(reducedTickDelay((pace > RUNS ? RUNNING : WALKING) * 20)) == 0
-            && dinosaur.onGround() && !dinosaur.isInWater() && !dinosaur.isActing() && hasRoom();
+            && (until == null || !dinosaur.growth().hasReached(until)) && dinosaur.onGround() && !dinosaur.isInWater() && !dinosaur.isActing() && hasRoom();
     }
 
     /** Whether there is flat ground in front of it, and no wall or cliff. */

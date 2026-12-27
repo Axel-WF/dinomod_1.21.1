@@ -12,12 +12,23 @@ import net.minecraft.util.StringRepresentable;
  * @param hatchMinutes how long they take
  * @param driest the least moisture they like, in percent
  * @param scale how big they are drawn, compared to the model of that size. For species whose babies are smaller than that
+ * @param buried whether the wild ones come out of the sea at night and bury them in a beach
  */
-public record EggTraits(Size size, int hatchMinutes, float driest, float scale) implements Offspring {
+public record EggTraits(Size size, int hatchMinutes, float driest, float scale, boolean buried) implements Offspring {
     /** For species that have none. Only commands can make one. */
     static final EggTraits UNKNOWN = new EggTraits(Size.LARGE, 60, 40.0F);
+
+    public EggTraits(Size size, int hatchMinutes, float driest, float scale) {
+        this(size, hatchMinutes, driest, scale, false);
+    }
+
     public EggTraits(Size size, int hatchMinutes, float driest) {
         this(size, hatchMinutes, driest, 1.0F);
+    }
+
+    /** The same, but in the sand of a beach. */
+    public EggTraits inSand() {
+        return new EggTraits(size, hatchMinutes, driest, scale, true);
     }
 
     /** What every species likes, in °C. Night takes more than that, so no campfire is right all day. */
