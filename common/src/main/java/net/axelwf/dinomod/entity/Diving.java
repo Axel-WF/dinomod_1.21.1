@@ -100,6 +100,8 @@ public final class Diving {
     private @Nullable Course course;
     /** Blocks per tick straight up that go with the course. */
     private float rise;
+    /** What throws it forward or up in this tick besides that, in blocks. */
+    private Vec3 thrust = Vec3.ZERO;
     /** The last tick in which a goal led it through the water. */
     private int ledAt = -2;
 
@@ -144,7 +146,7 @@ public final class Diving {
     }
 
     /** Height of its belly above its feet. */
-    double belly() {
+    public double belly() {
         return dive.belly() * dinosaur.getScale();
     }
 
@@ -178,6 +180,11 @@ public final class Diving {
         if (canGoUnder()) {
             dinosaur.setDiving(true);
         }
+    }
+
+    /** Throws it this many blocks somewhere, in this tick only, whatever else it does. For goals whose animation leaves that to them. */
+    public void push(Vec3 step) {
+        thrust = step;
     }
 
     /** Heads for a place, for this tick only, with the middle of its body, and slows down when it is almost there. For goals. */
@@ -431,6 +438,10 @@ public final class Diving {
         dinosaur.setDeltaMovement(velocity);
         if (!leaping && dinosaur.swimsFreely(velocity)) {
             return;
+        }
+        if (thrust != Vec3.ZERO) {
+            dinosaur.move(MoverType.SELF, thrust);
+            thrust = Vec3.ZERO;
         }
         dinosaur.move(MoverType.SELF, dinosaur.lunging().isActive() ? velocity.add(dinosaur.lunging().step()) : dinosaur.isRooted() ? velocity.add(Vec3.directionFromRotation(steering.pitch(), dinosaur.getYRot()).scale(dinosaur.lunge())) : velocity);
         dinosaur.setDeltaMovement(velocity);

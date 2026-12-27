@@ -48,7 +48,8 @@ All of them are first values, to tune by eye and by playing.
 | Pulmonoscorpius | 45 minutes | 1.0 | 2.5 | 4.1 |
 | Compsognathus | 30 minutes | 0.5 | 1.2 | 2.0 |
 | Pteranodon, standing | 45 minutes | 1.7 | 4.2 | 6.4 |
-| Megalodon | 2 hours | about 6 | about 16 | 25.0 |
+| Megalodon | 2 hours | about 3 | about 14 | 25.0 |
+| Mosasaurus | 2 hours | 2.4 | about 14 | 24.9 |
 | Elasmosaurus | 1 hour 40 minutes | 2.1 | about 10 | 19.7 |
 | Dunkleosteus | 1 and a half hours | 2.0 | 5.3 | 8.5 |
 | Ichthyosaurus | 1 hour | 1.4 | 3.6 | 5.7 |
@@ -157,7 +158,7 @@ Those bites are for juveniles and older, whose heads are smaller already. Asleep
 | Saddle and riding | `Riding.canCarry` | Adolescent |
 | Breaking trees | `TreeBreaker.isActive` | Adult |
 
-- The Megalodon, the Ichthyosaurus, the Elasmosaurus, the Dunkleosteus, the Spinosaurus and the Deinosuchus swim from birth.
+- The Megalodon, the Mosasaurus, the Ichthyosaurus, the Elasmosaurus, the Dunkleosteus, the Spinosaurus and the Deinosuchus swim from birth.
 - Sounds: all go through `play`, `playLocally`, `slap` and the breath in `tick`. They have one factor each for pitch (up to 1.6) and volume (down to 0.4).
 - Loot: vanilla gives none for babies because of `isBaby`. That would also be true at 99%, so `shouldDropLoot` and `shouldDropExperience` start at adolescent.
 - Damage that does not come from the attribute, like for charging and pouncing, is multiplied with `Growth.strength`.

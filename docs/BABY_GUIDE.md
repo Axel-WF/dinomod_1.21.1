@@ -26,7 +26,7 @@ They describe a **newborn**. Everything in between is blended by itself, and at 
 
 | Part | Bone | Start with | Why |
 |---|---|---|---|
-| Head | `head` | 1.4 | The most important one. Less when there is no neck (Megalodon 1.25). When it hangs low, give it a `chinHeight` instead, see [below](#a-low-head) |
+| Head | `head` | 1.4 | The most important one. Less when there is no neck (Ichthyosaurus 1.55). When it hangs low, give it a `chinHeight` instead, see [below](#a-low-head) |
 | Eyes | `eye` **and** `eyelid` | 1.25 times the head, so 1.75 | Forget the eyelid, and the eye does not close |
 | Neck | `neck_lower` | 0.85 | `neck_upper` follows |
 | Hind legs | `thigh` | 0.8 | |
@@ -151,7 +151,7 @@ They are in `tools\baby_<species>`.
 - **A closed eye in a picture.** They blink. Look at a second picture before you search for a missing eye.
 - **A size per axis,** like only narrower. It skews everything that hangs on the bone as soon as it turns sideways: necks by 7°, arms by 15°. Do not add that.
 - **Lids over eyes that got much bigger.** They only move down as far as in the adult, so they do not close any more, and raised lids stick out above the eye like a helmet. Keep the lids smaller than the eye, and look at him with his eyes shut.
-- **A step behind the head of the Megalodon.** He has no neck, so the end of his trunk (`neck_upper` 1.12) has to grow a bit with the head.
+- **A step behind the head of the Megalodon.** He has no neck, so the end of his trunk (`neck_upper`) has to grow a bit with the head.
 - **Believing a strange result.** Babies that floated too low were stuck under the glass lid of my own test tank. A shark that did not move had an owner who did not notice the water. Look at the picture before you change the code.
 - **Starting something else in the same Python session while a long test ran.** It killed the test. Run it in the background and wait.
 
@@ -183,7 +183,8 @@ They are in `tools\baby_<species>`.
 | Deinosuchus | 1.6 | 3.7 | 1 | 0.8 | 0.79 | 0.55 | `newbornSize` 0.1, so it is 2 blocks long. Snout 1.1, its halves 1.05 (`upper_jaw`) and 1.03 (`jaw_front`), lower jaw 1.48, brows 2.2 with ridges 1.6 or it looks angry, fangs 0.4 to 0.45, plates 0.5. Head raised by 10 |
 | Brachiosaurus | 2.3 | 3.0 | 0.62 | 0.66, `foot` 0.8 | 0.706, `hand` 0.8 | 0.62 | `newbornSize` 0.14 instead of 0.25, so it is 2 blocks high |
 | Quetzalcoatlus | 1.45 | 2.0 | 0.85 | 0.8 | 0.854 (wings) | 0.85 | Beak 0.75 (`snout` and `jaw_front`), crest 0.7. `newbornSize` 0.16 |
-| Megalodon | 1.25 | 1.7 | 1, `neck_upper` 1.12 | | | 0.85 | Back fin 0.8, side fins 0.85 |
+| Megalodon | 1.68 | 3.9 | 1.3 to 1.42 | | | 1.08 to 0.54 | `newbornSize` 0.16. Snout and jaws 1.6, teeth 0.78, back fin 0.72, side fins 1.3. Trunk and tail are pulled together (`pulled`), so he is short and round |
+| Mosasaurus | 1.8 | `baby_eye` 5.5, `eye` 0.5 | 1.3 to 1.42 | | | 0.98 to 0.55 | `newbornSize` 0.15. `baby_muzzle` 2.05, `baby_chin` 1.95, `baby_slope` and `baby_brow` 3.0 are hidden inside the head of an adult and make a round forehead and a short, blunt muzzle. Everything is pulled together (`pulled`), so he is short |
 | Elasmosaurus | 2.15 | `baby_eye` 3.3, `eye` 0.6 | 0.98 to 0.93 | | | 0.7 | `newbornSize` 0.16. The neck is short because each of its bones is pulled into the one before it (`pulled` in `NewbornShape.Parts`), and stays thick. `baby_brow`, `baby_bridge` and `baby_eye` are hidden inside the head of an adult |
 | Dunkleosteus | 1.62 | 3.0, `eye_ring` 2.9 | 1.22, `neck_upper` 1.32 | | | 0.9 to 0.44 | `newbornSize` 0.24. `torso` 1.07 and `chest` 1.18 are listed on purpose and make the trunk round. The armor over the eyes and the jaw are raised (`sunken` below 0) |
 | Ichthyosaurus | 1.55 | 1.7 | 1, `neck_lower` 1.08 | | | 0.88 to 0.56 | `newbornSize` 0.28. `baby_brow` and `baby_cheek` 1.75: bones that are hidden inside the head of an adult and make a round forehead and cheeks |

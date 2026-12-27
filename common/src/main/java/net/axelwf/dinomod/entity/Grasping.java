@@ -165,7 +165,9 @@ public final class Grasping {
         if (grasp == null) {
             return;
         }
-        if (grasp.jaws() != null) {
+        if (dinosaur.mauling().isAble()) {
+            dinosaur.mauling().startWithRider();
+        } else if (grasp.jaws() != null) {
             dinosaur.drowning().act();
         } else if (grasp.trunk() != null) {
             if (prey() == null) {
@@ -313,6 +315,19 @@ public final class Grasping {
         }
     }
 
+    /** Lets go of what is in its mouth. */
+    void spitOut() {
+        LivingEntity prey = prey();
+        if (prey != null) {
+            letGo(prey);
+        }
+    }
+
+    /** What being held costs each time. */
+    float squeeze() {
+        return grasp.squeeze() * dinosaur.might().damage();
+    }
+
     /** Opens its mouth and pushes it aside, or its head would come down on it. Nobody holds this one again for a while. */
     private void letGo(LivingEntity prey) {
         release(prey, Vec3.directionFromRotation(0.0F, dinosaur.yBodyRot - 90.0F).scale(SPIT_SPEED));
@@ -364,7 +379,7 @@ public final class Grasping {
     }
 
     /** Where its jaws are: the middle of whatever is between them. */
-    Vec3 mouth() {
+    public Vec3 mouth() {
         return dinosaur.point(bones[0], placeInMouth(prey()));
     }
 

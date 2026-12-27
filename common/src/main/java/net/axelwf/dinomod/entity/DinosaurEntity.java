@@ -26,11 +26,11 @@ import net.axelwf.dinomod.entity.ai.HerdHomeGoal;
 import net.axelwf.dinomod.entity.ai.HerdTargetGoal;
 import net.axelwf.dinomod.entity.ai.Herding;
 import net.axelwf.dinomod.entity.ai.HomeGoal;
+import net.axelwf.dinomod.entity.ai.Pack;
 import net.axelwf.dinomod.entity.ai.PaddockHomeGoal;
 import net.axelwf.dinomod.entity.ai.SearchGoal;
-import net.axelwf.dinomod.entity.ai.TroughGoal;
-import net.axelwf.dinomod.entity.ai.Pack;
 import net.axelwf.dinomod.entity.ai.TreeBreaker;
+import net.axelwf.dinomod.entity.ai.TroughGoal;
 import net.axelwf.dinomod.entity.hitbox.DinosaurPart;
 import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
@@ -90,6 +90,7 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
@@ -294,6 +295,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private final Swallowing swallowing;
     private final Lunging lunging = new Lunging(this);
     private final Drowning drowning = new Drowning(this);
+    private final Mauling mauling = new Mauling(this);
     private final Diving diving;
     private final Gliding gliding = new Gliding(this);
     private final Charging charging;
@@ -956,6 +958,10 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     public Drowning drowning() {
         return drowning;
+    }
+
+    public Mauling mauling() {
+        return mauling;
     }
 
     Vector3f aim() {
@@ -2313,7 +2319,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         grasping.tickBite();
         animator.tickPerched(perching.isActive());
         animator.tickFlight((float) moved.length() / growth.pace(), (float) moved.y / growth.pace(), isAirborne());
-        attitude.tick(moved, Mth.wrapDegrees(yBodyRot - yBodyRotO), isFree());
+        attitude.tick(moved, Mth.wrapDegrees(yBodyRot - yBodyRotO), isFree() && !action().tiltsItself());
         rolling.turnOver();
         elbowroom.tick();
         updateParts();
@@ -2378,6 +2384,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             grasping.tick();
             lunging.tick();
             drowning.tick();
+            mauling.tick();
             stranding.tick();
             charging.tick();
             shaking.tick();
@@ -2515,6 +2522,13 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return new Vector3f(species.mount().seats().get(seat)).sub(species.skeleton().bones().get(seatBone).pivot());
     }
 
+    /** Boats do not save anyone from the giants of the sea. */
+    protected void breakBoat(Entity target, float damage) {
+        if (target.getVehicle() instanceof Boat boat) {
+            boat.hurt(damageSources().mobAttack(this), damage * DinoModConfig.get().fighting().damage(isTame()));
+        }
+    }
+
     /** Heard from far away, before it is in the world. */
     void call(ServerLevel level) {
         DinosaurSounds.Sound roar = species.sounds().roar();
@@ -2528,7 +2542,12 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         }
     }
 
-    void playBiteSound() {
+    /** A quiet threat of somebody who does not show himself yet. */
+    public void growl() {
+        play(species.sounds().warning());
+    }
+
+    public void playBiteSound() {
         play(species.sounds().bite());
     }
 
@@ -2583,7 +2602,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         return target instanceof DinosaurEntity giant ? giant.closestPointBelow(from) : closestPoint(target, from);
     }
 
-    void biteOnce(LivingEntity target) {
+    public void biteOnce(LivingEntity target) {
         if (hasBitten(target) || !cover.letsHit(target)) {
             return;
         }

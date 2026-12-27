@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.axelwf.dinomod.animation.NewbornShape;
-import net.axelwf.dinomod.config.DinoModConfig;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
 import net.axelwf.dinomod.entity.Sexes.Look;
 import net.axelwf.dinomod.entity.ai.AttackOnSightGoal;
@@ -36,7 +35,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
-import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -206,9 +204,7 @@ public class MegalodonEntity extends DinosaurEntity {
     /** Boats do not save anyone from it. */
     @Override
     public boolean doHurtTarget(Entity target) {
-        if (target.getVehicle() instanceof Boat boat) {
-            boat.hurt(damageSources().mobAttack(this), BOAT_DAMAGE * DinoModConfig.get().fighting().damage(isTame()));
-        }
+        breakBoat(target, BOAT_DAMAGE);
         return super.doHurtTarget(target);
     }
 

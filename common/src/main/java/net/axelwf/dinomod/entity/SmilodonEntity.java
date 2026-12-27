@@ -187,7 +187,7 @@ public class SmilodonEntity extends DinosaurEntity {
     }
 
     @Override
-    void playBiteSound() {
+    public void playBiteSound() {
         if (isSwipe(action())) {
             play(PAW);
         } else {
