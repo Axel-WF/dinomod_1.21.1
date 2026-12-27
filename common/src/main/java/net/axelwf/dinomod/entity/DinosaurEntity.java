@@ -10,6 +10,7 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.animation.Animation;
 import net.axelwf.dinomod.animation.AnimationSet;
 import net.axelwf.dinomod.animation.Attitude;
@@ -46,6 +47,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
@@ -268,6 +270,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private final Stamina stamina;
     private final Food food;
     private final Taming taming;
+    private final TagKey<EntityType<?>> rivals;
     private final HandFeeding handFeeding;
     private final Work work = new Work(this);
     private final Herding herding = new Herding(this);
@@ -347,6 +350,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     protected DinosaurEntity(EntityType<? extends DinosaurEntity> type, Level level, DinosaurSpecies species) {
         super(type, level);
         this.species = species;
+        this.rivals = TagKey.create(Registries.ENTITY_TYPE, DinoMod.id(species.name() + "_rivals"));
         int[] neck = neckBones().stream().filter(species.skeleton()::has).mapToInt(species.skeleton()::index).toArray();
         this.elbowroom = new Elbowroom(this, neck);
         this.animator = new DinosaurAnimator(species.animations(), neck,
@@ -2556,6 +2560,16 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         if (!isSilent()) {
             level().playSound(null, this, sound.event(), getSoundSource(), sound.volume() * growth.loudness(), sound.pitch() * growth.pitch());
         }
+    }
+
+    /** Whether its species fights this one for its place. Who that is says the entity type tag {@code dinomod:<species>_rivals}. */
+    public boolean isRival(Entity other) {
+        return other.getType().is(rivals);
+    }
+
+    /** How it fights a rival in the sea, or null if it does not. */
+    public @Nullable DuelStyle duelStyle() {
+        return null;
     }
 
     /** A quiet threat of somebody who does not show himself yet. */

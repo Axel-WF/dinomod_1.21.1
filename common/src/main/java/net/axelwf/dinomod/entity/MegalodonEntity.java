@@ -13,6 +13,7 @@ import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
 import net.axelwf.dinomod.entity.Sexes.Look;
 import net.axelwf.dinomod.entity.ai.AttackOnSightGoal;
 import net.axelwf.dinomod.entity.ai.CruiseGoal;
+import net.axelwf.dinomod.entity.ai.DuelGoal;
 import net.axelwf.dinomod.entity.ai.FloatInPlaceGoal;
 import net.axelwf.dinomod.entity.ai.HuntGoal;
 import net.axelwf.dinomod.entity.ai.LostGoal;
@@ -38,6 +39,7 @@ import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 /** The ruler of the sea. Never leaves the water, and dies when it has to. */
@@ -67,6 +69,9 @@ public class MegalodonEntity extends DinosaurEntity {
         new Dive(new FreeMotion(9.0F, 15.0F, 1.5F, 5.0F, 8.0F, 2.5F, 50.0F, 45.0F), 15.0F, 0.0F, 3.1F, 10.6F, 8.2F, 0.0F, 1.0F, true), null, true, hitRegions(),
         newborn(),
         Sexes.of(Look.scaled(0.85), Look.SAME));
+
+    /** Holds the other one at the trunk, right in front of his fin. */
+    private static final DuelStyle DUEL = new DuelStyle(new Vec3(1.4, -1.0, 9.9), 110.0F);
 
     private boolean feeding;
 
@@ -147,6 +152,7 @@ public class MegalodonEntity extends DinosaurEntity {
     protected void registerGoals() {
         goalSelector.addGoal(0, new SwimAwayGoal(this));
         goalSelector.addGoal(1, new SearchYoungGoal(this));
+        goalSelector.addGoal(1, new DuelGoal(this));
         goalSelector.addGoal(2, new SeaHuntGoal(this, new HuntGoal.Reach(10.0F, 14.5F), new HuntGoal.Reach(7.5F, 12.0F)));
         goalSelector.addGoal(3, new FloatInPlaceGoal(this));
         goalSelector.addGoal(3, new SwimForFoodGoal(this));
@@ -193,6 +199,11 @@ public class MegalodonEntity extends DinosaurEntity {
     @Override
     public int getMaxAirSupply() {
         return BREATH;
+    }
+
+    @Override
+    public DuelStyle duelStyle() {
+        return DUEL;
     }
 
     /** They keep off each other, unless one of them started it. */

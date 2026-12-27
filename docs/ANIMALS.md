@@ -73,7 +73,7 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 | 32 | Pteranodon (in the mod) | Late Cretaceous | 6 m wingspan | 1.9x | **11.4 blocks** wingspan | First flying mount |
 | 33 | Quetzalcoatlus (in the mod) | Late Cretaceous | 10.5 m wingspan | 1.9x | **20.0 blocks** wingspan, 10 high | Flying truck: three seats, a chest, and other dinosaurs in a net. Slow, but flies the farthest |
 | 34 | Dimorphodon | Early Jurassic | 1.55 m wingspan, 1 m long | 3x | **4.7 blocks** wingspan, 3 long | Small flying attack pet |
-| 35 | Mosasaurus (in the mod) | Late Cretaceous | 13 m | 1.9x | **24.9 blocks** | King of the deep sea. Comes straight up from below, seizes and shakes his prey |
+| 35 | Mosasaurus (in the mod) | Late Cretaceous | 13 m | 1.9x | **24.9 blocks** | King of the deep sea. Comes straight up from below, seizes and shakes his prey, and fights the Megalodon |
 | 36 | Megalodon (in the mod) | Miocene to Pliocene | 24.3 m | 1x | **25.0 blocks** | Giant shark, smells blood from far away, rival of the Mosasaurus |
 | 37 | Elasmosaurus (in the mod) | Late Cretaceous | 10.3 m | 1.9x | **19.6 blocks** | Long-necked sea mount. The mother guards her calf, which eats from a hand |
 | 38 | Ichthyosaurus (in the mod) | Early Jurassic | 3 m | 1.9x | **5.7 blocks** | First sea mount. Groups that leap one after another, young ones that eat from a hand |

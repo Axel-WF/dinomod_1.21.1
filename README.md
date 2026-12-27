@@ -798,8 +798,9 @@ A Mosasaurus is as long as a Megalodon, 24.9 blocks, and swims alone in the deep
 - **He seizes his prey.** Whoever is small enough, so any player, hangs in his jaws and is shaken for 2 seconds. Hurt him enough and he lets go. A shield stops his jaws.
 - Whoever gets close behind him is hit by the tail.
 - **Tame ones** can be ridden with the throne, at 8.5 blocks per second or 15.5 while sprinting. Its two sea lanterns shine. Attack bites, G seizes what is in front of him or lets go of it, R roars.
+- **He and the Megalodon are rivals.** When two grown wild ones meet, it comes to a duel 2 times out of 5: they circle around each other, ram each other and bite, until one of them is down to a third of his health and flees. Seldom one of them dies. After that they leave each other alone for a Minecraft day. They only care about each other then, so it is a good moment to watch, or to get away. Tame ones fight like that as well when you send yours at a wild one, but not while you ride him.
 
-For another one that does this, see `Mauling` and `StrikeFromBelowGoal` in the [code guide](docs/CODE_GUIDE.md#shared-systems-who-uses-what).
+For another one that does this, see `Mauling`, `StrikeFromBelowGoal` and `DuelGoal` in the [code guide](docs/CODE_GUIDE.md#shared-systems-who-uses-what).
 
 ## The first mount for the sea
 

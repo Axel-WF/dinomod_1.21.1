@@ -14,6 +14,7 @@ import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
 import net.axelwf.dinomod.entity.Sexes.Look;
 import net.axelwf.dinomod.entity.ai.AttackOnSightGoal;
 import net.axelwf.dinomod.entity.ai.CruiseGoal;
+import net.axelwf.dinomod.entity.ai.DuelGoal;
 import net.axelwf.dinomod.entity.ai.FloatInPlaceGoal;
 import net.axelwf.dinomod.entity.ai.HuntGoal;
 import net.axelwf.dinomod.entity.ai.LostGoal;
@@ -80,6 +81,8 @@ public class MosasaurusEntity extends DinosaurEntity {
         new Blow(DinosaurAction.TAIL_WHIP_LEFT, null, SLAP, new Blow.Arc(BEHIND, -146.0F, false), 0.6F, 1.3F, 0.3F, 60),
         new Blow(DinosaurAction.TAIL_WHIP_RIGHT, null, SLAP, new Blow.Arc(BEHIND, 146.0F, true), 0.6F, 1.3F, 0.3F, 60));
 
+    /** Holds the other one at the trunk, right in front of his fin. */
+    private static final DuelStyle DUEL = new DuelStyle(new Vec3(1.9, 0.5, 10.3), 130.0F);
 
     private boolean feeding;
 
@@ -157,6 +160,7 @@ public class MosasaurusEntity extends DinosaurEntity {
     protected void registerGoals() {
         goalSelector.addGoal(0, new SwimAwayGoal(this));
         goalSelector.addGoal(1, new SearchYoungGoal(this));
+        goalSelector.addGoal(1, new DuelGoal(this));
         goalSelector.addGoal(2, new StrikeFromBelowGoal(this, new Vec3(0.6, 14.6, 3.8)));
         goalSelector.addGoal(3, new SeaHuntGoal(this, new HuntGoal.Reach(9.5F, 14.0F), new HuntGoal.Reach(7.0F, 11.5F)));
         goalSelector.addGoal(4, new FloatInPlaceGoal(this));
@@ -175,6 +179,11 @@ public class MosasaurusEntity extends DinosaurEntity {
     @Override
     public Grasp grasp() {
         return GRASP;
+    }
+
+    @Override
+    public DuelStyle duelStyle() {
+        return DUEL;
     }
 
     @Override

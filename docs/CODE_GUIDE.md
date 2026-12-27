@@ -28,7 +28,7 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 | Taming: mammal | a `Mammal` instead of eggs and meals, `LostGoal`, social, `HurtByTargetGoal` and `JoinPackGoal`, so the grown ones defend their young. [Fed by hand](PROGRESSION.md#hand-feeding) | Smilodon |
 | Food: what it eats | item tags `<species>_favorites` and `<species>_foods`, `ScavengeGoal` twice (once for staying). Plant eaters `GrazeGoal` twice, hunters `HuntPreyGoal` | Triceratops, Smilodon |
 | Food: who eats it | its loot drops the mod's meat, which the meat eaters' tags take. `dinomod:easy_prey` if even a Compsognathus dares | all |
-| Fear and rivals | `Attacks.BITES` makes plant eaters run from it. `AlarmGoal` and `FleeGoal` for the shy, `RivalGoal` with `<species>_rivals`, `quietness()` for who treads softly | Parasaurolophus, Deinosuchus |
+| Fear and rivals | `Attacks.BITES` makes plant eaters run from it. `AlarmGoal` and `FleeGoal` for the shy, `RivalGoal` with `<species>_rivals`, in the sea the `DuelGoal`, `quietness()` for who treads softly | Parasaurolophus, Deinosuchus |
 | Water and terrain | `swim`, `swim_idle` and the swimming numbers, `Dive` and the tag `can_breathe_under_water` for divers, `LeaveWaterGoal`; for the big ones `TreeBreaker`, `tramples()`, `bellyHeight()` | Spinosaurus, Brachiosaurus |
 | Flying | `Flight` in `load` | Pteranodon, Argentavis, Quetzalcoatlus |
 | Sounds | `DinosaurSounds` in `load` | Compsognathus |
@@ -111,6 +111,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `Drowning`, `DrownGoal` | What happens to prey in the jaws: dragging it into the water, rolling with it, shaking it, letting go or eating it | `DeathRoll` in `Jaws` | Deinosuchus |
 | `Mauling` | Seizing prey under water, shaking it and flinging it away. `SeaHuntGoal` and the rider's key start it instead of a bite, when the prey is small enough | `Jaws` without a `DeathRoll`, animation `seize` | Mosasaurus |
 | `StrikeFromBelowGoal` | Going down below its target, warning with growls and bubbles, and coming straight up with open jaws. The goal carries it up, because nothing in the animation does | where its jaws are when they shut, animation `ambush`, the goal before `SeaHuntGoal` | Mosasaurus |
+| `DuelGoal`, `Duel` | Two giants of the sea that meet circle around each other, ram each other and bite until one flees. Both animations of a round start in the same tick, and both are moved to where they fit together | `duelStyle()`, the tag `<species>_rivals`, animations `duel_circle`, `duel_ram`, `duel_bite`, `duel_hit` with the same times as those of the rival | Megalodon, Mosasaurus |
 | `RivalGoal` | Two species that fight when they meet, until one gives up | entity type tag `<species>_rivals`, and how close | Spinosaurus, Deinosuchus |
 | `GuardNestGoal` | Warning, and then attacking, whoever stays at its [wild nest](SPAWNING.md#the-family) | none | All, added by `DinosaurEntity` |
 | `CircleNestGoal` | A fish circles above its nest, comes back when it is too far away, and turns towards whoever comes near while `GuardNestGoal` warns him | none | Dunkleosteus |
@@ -206,6 +207,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `HitTest_archelon.java` | Speeds with and without a rider, `BreatheGoal`, the chest with its lid, biting back, warm eggs, loot. `DINO_CASE` picks cases. `ClientShow_archelon.java` takes the pictures |
 | `HitTest_beach_night.java` | A whole night from sea to sea, how tracks get old, the brush, the egg and who hatches, the young ones, defending the nest, what is there in the morning, nothing where a player has built, and the cost. `ClientShow_beach_night.java` shows it on a real beach |
 | `HitTest_mosasaurus.java` | `StrikeFromBelowGoal` at one who stays, one who swims away, a boat and a big one, `Mauling` with and without a rider, hit regions, loot. `DINO_CASE` picks cases |
+| `HitTest_sea_duel.java` | A `Duel` between a Mosasaurus and a Megalodon, wild, tame and with a rider who interferes: every phase, and how exactly the bitten one is in the jaws. `DINO_CASE` picks cases |
 | `HitTest_seafinds.java` | Old saves of a Megalodon from the time when one tamed him with arrows, and what the blocks of a real dig site under the sea hold. Needs `DINO_LEVEL=dinomod:land` and `DINO_SEED=335` |
 | `HitTest_pups.java` | Young ones that live alone: where their rule puts them, whether their mother finds a way, who hides from her. `DINO_SPECIES` picks the species, `DINO_CASE` cases, and it needs `DINO_LEVEL=dinomod:land` |
 | `HitTest_megaloceros.java` | `Sexes`, `Shedding`, `males` in a spawn rule, `RearguardGoal`, `DefendYoungGoal`, `SparGoal`, charge, kick, jump and fall with a rider |

@@ -3,6 +3,7 @@ package net.axelwf.dinomod.entity.ai;
 import java.util.ArrayList;
 import java.util.List;
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.Duel;
 import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -20,6 +21,8 @@ public final class Pack {
     private SparGoal.@Nullable Bout bout;
     private @Nullable Shoal shoal;
     private LeapTogetherGoal.@Nullable Turn turn;
+    private @Nullable Duel duel;
+    private int peaceUntil;
     /** Where it walks with the others while they are calm, and until when. */
     private @Nullable Vec3 way;
     private int walkUntil;
@@ -89,6 +92,24 @@ public final class Pack {
 
     void setShoal(@Nullable Shoal shoal) {
         this.shoal = shoal;
+    }
+
+    /** The fight with a rival it takes part in, or null. */
+    @Nullable Duel duel() {
+        return duel;
+    }
+
+    void setDuel(@Nullable Duel duel) {
+        this.duel = duel;
+    }
+
+    /** In its own ticks: until when it lets its rivals pass. */
+    int peaceUntil() {
+        return peaceUntil;
+    }
+
+    void keepPeace(int until) {
+        peaceUntil = until;
     }
 
     /** When it leaps out of the water with the others, or null. */
