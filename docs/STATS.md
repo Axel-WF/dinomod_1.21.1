@@ -9,8 +9,9 @@ Every dinosaur is one of a kind: born with its own strengths, trained by its own
 - Dinosaurs have levels and stats, like in ARK.
 - Wild ones have a level from **1 to 100**. Its points go into the stats by themselves, at random.
 - Tame ones gain levels, and the player chooses what gets better.
-- **One level is one point.** Level 1 starts with one point.
-- **A mutation gives a level.** A baby that would start at level 1 starts at level 2 with it, and has 2 points instead of 1.
+- **A baby is born at level 1 with the stats of its parents,** a mix of both. His example: the father is a wild level 100 with 40 points in health, the mother has 40 in attack. Their baby can have 40 in health and 40 in attack, and is still level 1.
+- **One level is one point.** Level 1 starts with one point, on top of what it was born with.
+- **A mutation gives a level.** The baby starts at level 2 with it, and has 2 points instead of 1.
 - Weight like in ARK does not fit, unless it opens more slots in the inventory.
 
 Everything else here is a suggestion, and every number a first value to tune by playing.
@@ -40,11 +41,12 @@ Everything else here is a suggestion, and every number a first value to tune by 
 - High levels are rare: about half are below 30, and 1 in 20 is above 80.
 - Both parents of a nest have a level, and their eggs come from them. So the nest of a strong pair is worth more, and harder to rob.
 - One can see the level before trying: through a spyglass, or with the [camera](COMPENDIUM.md#camera).
+- **For a wild one the level says how strong it was born, for a tame one how far it is trained.** So whoever hatches from a wild egg or is won over by hand keeps its points and starts at level 1 like a bred one.
 
 ## Training
 
 - Levels come from what the animal does with its owner: fighting, travelling with him, working. Never from standing around.
-- Up to 50 levels on top of those it was born with.
+- Up to level 50.
 - The points are given out on its inventory screen, next to the bars that are there already.
 - **Trained levels are not inherited,** only what it was born with. So raising one animal and breeding a line are both worth it.
 - A baby gains levels once it is a juvenile.
@@ -52,20 +54,21 @@ Everything else here is a suggestion, and every number a first value to tune by 
 ## Breeding
 
 - Every stat comes from one of the parents, with the points that one was born with. This was decided before, see [TAMING.md](TAMING.md#stats).
-- So the best baby takes the best stat of each parent, and its level is the sum of its points.
-- **A mutation adds one point on top, in one stat.** That is how a line gets higher than anything in the wild.
+- So the best baby takes the best stat of each parent.
+- **The point of a mutation is born, so it is inherited,** and that is how a line gets higher than anything in the wild. The one everybody has at level 1 is not, or every generation would get stronger by itself.
+- **The screen shows both apart:** the points it was born with, for breeding, and its level. A level 1 out of strong parents may be stronger than a wild level 100, and one has to see why.
 - The colors of a mutation are built, with a chance of 5%, or about 10% with the Amber Deinocroton. Suggestion: one roll for both. Who gets a strange color also gets the level, so that one sees it.
 - Cloned ones come back with the points they were born with. What they were trained is gone.
 
 ## How to build it
 
-- One record with two numbers per stat, born and trained, saved with the dinosaur, its egg and its `Remains`.
+- One record with two numbers per stat, born and trained, and the level, saved with the dinosaur, its egg and its `Remains`.
 - `Growth` and the bonus of the egg already work with modifiers on the attributes, and the points do the same with an id of their own. `Stamina.max()`, torpor and food ask the record.
 - No checks for a species in shared classes: `DinosaurSpecies` says which stats somebody has.
 - Old worlds: a tame one without the record gets level 1, a wild one rolls.
 
 ## Open
 
-- **At which level does a baby start?** Written down here is the way of ARK: its level is the sum of what it inherited, plus 1 for a mutation. The other way to read the rule: everybody is born at level 1, or 2 with a mutation, and wild levels are never inherited. Then the best wild parents would not matter.
+- Whether the player chooses where the points of level 1 and of a mutation go, or they are rolled. Suggestion: he chooses that of the level, and the mutation is rolled.
 - How many mutations a line can collect. Without a limit it ends in mass breeding like in ARK. Suggestion: 20.
 - Whether the bonus of the egg stays 10%, or turns into levels.
