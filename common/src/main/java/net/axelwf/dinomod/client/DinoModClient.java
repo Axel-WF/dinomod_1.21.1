@@ -75,7 +75,9 @@ public final class DinoModClient {
         EntityRendererRegistry.register(ModEntityTypes.UTAHRAPTOR, context -> new DinosaurRenderer<>(context, UtahraptorEntity.SPECIES, 1.5F));
         EntityRendererRegistry.register(ModEntityTypes.PTERANODON, context -> new DinosaurRenderer<>(context, PteranodonEntity.SPECIES, 1.5F));
         EntityRendererRegistry.register(ModEntityTypes.SPINOSAURUS, context -> new DinosaurRenderer<>(context, SpinosaurusEntity.SPECIES, 3.5F));
-        EntityRendererRegistry.register(ModEntityTypes.MEGALODON, context -> new DinosaurRenderer<>(context, MegalodonEntity.SPECIES, 3.5F));
+        EntityRendererRegistry.register(ModEntityTypes.MEGALODON, context -> new DinosaurRenderer<>(context, MegalodonEntity.SPECIES, 3.5F,
+            new Overlay("scratches", "", dinosaur -> dinosaur instanceof MegalodonEntity shark && shark.hasScratches()),
+            new Overlay("scars", "", dinosaur -> dinosaur instanceof MegalodonEntity shark && shark.hasScars())));
         EntityRendererRegistry.register(ModEntityTypes.ICHTHYOSAURUS, context -> new DinosaurRenderer<>(context, IchthyosaurusEntity.SPECIES, 1.2F));
         EntityRendererRegistry.register(ModEntityTypes.ELASMOSAURUS, context -> new DinosaurRenderer<>(context, ElasmosaurusEntity.SPECIES, 3.0F));
         EntityRendererRegistry.register(ModEntityTypes.DUNKLEOSTEUS, context -> new DinosaurRenderer<>(context, DunkleosteusEntity.SPECIES, 2.0F,

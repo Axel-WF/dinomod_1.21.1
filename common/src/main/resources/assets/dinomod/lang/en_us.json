@@ -146,6 +146,7 @@
   "feeding.dinomod.other": "%s trusts somebody else more than you",
   "feeding.dinomod.chewing": "%s is still chewing, try again in %s s",
   "feeding.dinomod.guarded": "%s does not eat while a grown one is watching",
+  "feeding.dinomod.listening": "%s listens: its mother is coming",
   "feeding.dinomod.picky": "%s wants something better than that",
   "feeding.dinomod.scared": "%s is too scared to eat",
   "feeding.dinomod.too_old": "%s is too old to trust you",

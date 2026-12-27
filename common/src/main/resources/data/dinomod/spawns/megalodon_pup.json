@@ -8,7 +8,7 @@
     "#minecraft:is_beach",
     "dinomod:shallow_sea"
   ],
-  "weight": 3,
+  "weight": 2,
   "group": {
     "min": 1,
     "max": 1,
@@ -22,6 +22,6 @@
   },
   "grown": {
     "min": 0.02,
-    "max": 0.25
+    "max": 0.15
   }
 }

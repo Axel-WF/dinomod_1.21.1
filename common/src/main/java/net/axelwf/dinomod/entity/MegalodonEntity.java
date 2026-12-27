@@ -1,11 +1,13 @@
 package net.axelwf.dinomod.entity;
 
+import static java.util.Map.entry;
 import static net.axelwf.dinomod.entity.ColorPalette.natural;
 import static net.axelwf.dinomod.entity.DinosaurColor.*;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.axelwf.dinomod.animation.NewbornShape;
 import net.axelwf.dinomod.config.DinoModConfig;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
@@ -51,14 +53,21 @@ public class MegalodonEntity extends DinosaurEntity {
     private static final float HEALING = 0.05F;
     /** Enough to break any boat. */
     private static final float BOAT_DAMAGE = 20.0F;
+    private static final List<String> TEETH = List.of("up_teeth_1", "up_teeth_corner_1", "up_teeth_side_1", "up_teeth_2", "up_teeth_corner_2", "up_teeth_side_2", "low_teeth_1", "low_teeth_corner_1", "low_teeth_side_1", "low_teeth_2", "low_teeth_corner_2", "low_teeth_side_2");
+    /** When she calls while she looks for her pup, and when a pup slaps the water for joy, in ticks. */
+    private static final int CALL_TICK = 51;
+    private static final Set<Integer> SLAPS = Set.of(22, 31, 40);
+    private static final float SLAP_LOUDNESS = 0.3F;
+    /** From here on it has marks of its prey at its snout, as a share of an adult. One of so many grown males has scars. */
+    private static final float SCRATCHED = 0.7F;
+    private static final int SCARRED = 3;
     /** They live alone in shallow water at the coast, and their mother only comes now and then. */
     private static final Mammal YOUNG = new Mammal(12, 25 * 20, 3, new Sound(SoundEvents.ELDER_GUARDIAN_AMBIENT, 1.6F, 1.7F), new Gestation(60, 0.1F)).withVisits();
     public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("megalodon", 0.0F, 0.0F, 13.0F, 1100.0F, 220.0F, 25.0F, 120, YOUNG, naturalColors(),
         new Physique(1.0F, 0.0F, 5.9F, 0.9F, 0.5F, 16.0F, 1.0F, 4.5F, 0.1F, 0.0F, 200, false, new Physique.Agility(4.0F, 1.0F, 0.02F, 0.05F)), sounds(),
         new Mount("chest_top", new Vector3f(0.0F, 85.3F, -46.0F), 0.0F, 0.0F, new Mount.BiteArea(3.0F, 15.0F, 8.0F, 6.0F, 2.0F), 0.0F, 4.0F, 19.0F), Attacks.BITES, null, null,
         new Dive(new FreeMotion(9.0F, 15.0F, 1.5F, 5.0F, 8.0F, 2.5F, 50.0F, 45.0F), 15.0F, 0.0F, 3.1F, 10.6F, 8.2F, 0.0F, 1.0F, true), null, true, hitRegions(),
-        // Shark pups look a lot like their parents. The end of the trunk grows with the head, or there would be a step behind it.
-        new NewbornShape.Parts(Map.of("neck_upper", 1.12F, "head", 1.25F, "eye", 1.7F, "eyelid", 1.7F, "dorsal_fin", 0.8F, "pectoral", 0.85F, "tail_1", 0.85F)),
+        newborn(),
         Sexes.of(Look.scaled(0.85), Look.SAME));
 
     private boolean feeding;
@@ -96,15 +105,32 @@ public class MegalodonEntity extends DinosaurEntity {
             List.of(natural(IVORY, 10), natural(BONE, 6), natural(CREAM, 3))));
     }
 
+    /** Its skin lies on plates of their own around the old body. Small ones that others cover have no box of their own. */
     private static Map<String, HitRegion> hitRegions() {
         Map<String, HitRegion> regions = new HashMap<>();
-        List.of("head", "snout", "jaw").forEach(bone -> regions.put(bone, HitRegion.HEAD));
-        List.of("neck_upper", "neck_lower", "chest", "torso", "body", "body_low", "torso_low", "chest_low", "body_top", "torso_top", "chest_top", "dorsal_fin").forEach(bone -> regions.put(bone, HitRegion.BODY));
-        List.of("tail_1", "tail_2", "tail_3", "tail_4", "tail_5", "tail_fin_upper", "tail_fin_upper_2", "tail_fin_lower").forEach(bone -> regions.put(bone, HitRegion.TAIL));
+        List.of("head", "snout", "jaw", "head_top", "snout_top", "jaw_front").forEach(bone -> regions.put(bone, HitRegion.HEAD));
+        List.of("neck_upper", "neck_lower", "chest", "torso", "body", "body_low", "torso_low", "chest_low", "body_top", "torso_top", "chest_top", "dorsal_fin", "neck_upper_top", "neck_upper_low", "neck_lower_top", "neck_lower_low")
+            .forEach(bone -> regions.put(bone, HitRegion.BODY));
+        List.of("tail_1", "tail_2", "tail_3", "tail_4", "tail_5", "tail_1_top", "tail_1_low", "tail_2_top", "tail_2_low", "tail_fin_upper", "tail_fin_upper_2", "tail_fin_lower").forEach(bone -> regions.put(bone, HitRegion.TAIL));
         for (String side : List.of("left_", "right_")) {
+            List.of("head_side", "snout_side", "jaw_side").forEach(bone -> regions.put(side + bone, HitRegion.HEAD));
+            List.of("neck_upper_side", "neck_lower_side", "chest_side", "chest_upper", "chest_lower", "torso_side", "torso_upper", "torso_lower", "body_side", "body_upper", "body_lower").forEach(bone -> regions.put(side + bone, HitRegion.BODY));
+            List.of("tail_1_side", "tail_2_side").forEach(bone -> regions.put(side + bone, HitRegion.TAIL));
             List.of("pectoral", "pectoral_2").forEach(bone -> regions.put(side + bone, HitRegion.LEG));
         }
         return regions;
+    }
+
+    /** Short and round, with a big head and big eyes. */
+    private static NewbornShape.Parts newborn() {
+        Map<String, Float> sizes = new HashMap<>(Map.ofEntries(entry("body", 1.1F), entry("torso", 1.16F), entry("chest", 1.22F), entry("neck_lower", 1.3F), entry("neck_upper", 1.42F), entry("head", 1.68F),
+            entry("snout", 1.6F), entry("jaw_upper", 1.6F), entry("jaw", 1.6F), entry("eye", 3.9F), entry("eyelid", 3.85F), entry("tail_1", 1.08F),
+            entry("tail_2", 0.96F), entry("tail_3", 0.78F), entry("tail_4", 0.6F), entry("tail_5", 0.54F), entry("tail_fin_upper", 0.74F), entry("tail_fin_lower", 0.78F),
+            entry("dorsal_fin", 0.72F), entry("dorsal_fin_3", 0.78F), entry("pectoral", 1.3F), entry("pelvic", 1.05F)));
+        TEETH.forEach(teeth -> sizes.put(teeth, 0.78F));
+        return new NewbornShape.Parts(sizes, Map.of("eye", 3.0F, "eyelid", -2.4F, "body_low", 2.0F, "torso_low", 3.0F, "chest_low", 2.0F), 0.0F,
+            Map.ofEntries(entry("torso", 23.0F), entry("chest", 26.0F), entry("neck_lower", 6.0F), entry("neck_upper", 4.0F), entry("head", 11.0F), entry("snout", 7.0F),
+                entry("jaw_upper", 3.0F), entry("jaw", 2.0F), entry("tail_1", -26.0F), entry("tail_2", -12.0F), entry("tail_3", -9.0F), entry("tail_4", -7.0F)));
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -135,6 +161,35 @@ public class MegalodonEntity extends DinosaurEntity {
         targetSelector.addGoal(3, new HurtByTargetGoal(this));
         targetSelector.addGoal(4, new AttackOnSightGoal(this, SIGHT, WATER_SIGHT));
         targetSelector.addGoal(5, new SmellPreyGoal(this));
+    }
+
+    /** Whether prey has left marks at its snout. */
+    public boolean hasScratches() {
+        return growth().share() >= SCRATCHED;
+    }
+
+    /** Whether it carries the scars of old fights. Always the same ones do. */
+    public boolean hasScars() {
+        return !isFemale() && growth().isAdult() && Math.floorMod(getUUID().hashCode(), SCARRED) == 0;
+    }
+
+    @Override
+    protected void onActionTick(DinosaurAction action, int tick) {
+        if (action == DinosaurAction.SEARCH && tick == CALL_TICK) {
+            play(species().sounds().roar());
+        } else if (action == DinosaurAction.LEAP && SLAPS.contains(tick)) {
+            splash(SLAP_LOUDNESS);
+        }
+    }
+
+    @Override
+    protected int takingTick() {
+        return 18;
+    }
+
+    @Override
+    protected float newbornSize() {
+        return 0.16F;
     }
 
     @Override

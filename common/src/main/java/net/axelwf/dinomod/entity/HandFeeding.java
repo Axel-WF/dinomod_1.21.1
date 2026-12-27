@@ -74,9 +74,13 @@ public final class HandFeeding {
         return taming != null && !dinosaur.isTame() && (taming.atAnyAge() || !trust.isEmpty() || !dinosaur.growth().hasReached(GrowthStage.ADOLESCENT));
     }
 
-    /** The same, and grown ones nearby do not keep it from eating. */
+    /** The same, and neither grown ones nearby nor the call of its mother keep it from eating. */
     public boolean isApproachable() {
-        return isPossible() && !(taming.guarded() && isGuarded());
+        return isPossible() && !hearsMother() && !(taming.guarded() && isGuarded());
+    }
+
+    private boolean hearsMother() {
+        return visits != null && visits.isExpected();
     }
 
     /** Whether it can still be won over, and there is no grown one of its kind around. A mother who only looks after it now and then does not change what it does. */
@@ -163,6 +167,9 @@ public final class HandFeeding {
         }
         if (dinosaur.threat() != null) {
             return message("scared");
+        }
+        if (hearsMother()) {
+            return message("listening");
         }
         if (taming.guarded() && isGuarded()) {
             return message("guarded");
