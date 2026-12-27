@@ -12,6 +12,7 @@ import net.axelwf.dinomod.nest.TurtleNestBlock;
 import net.axelwf.dinomod.nest.TurtleNestBlockEntity;
 import net.axelwf.dinomod.nest.TurtleTrackBlock;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
@@ -21,6 +22,10 @@ public final class NestAshoreGoal extends Goal {
     /** How fast she swims there, in blocks per second, and how far over the ground. */
     private static final float SWIM_SPEED = 2.4F;
     private static final double SWIM_HEIGHT = 1.5;
+    /** The same while she only comes up, and how far below the surface she arrives, in blocks. */
+    private static final float RISING_SPEED = 0.4F;
+    private static final double SWIM_DEPTH = 1.5;
+    private static final double NEAR_SURFACE = 1.0;
     /** Close enough to deep water, to the shore, and to every place on land, in blocks. */
     private static final double NEAR_SEA = 6.0;
     private static final double NEAR_SHORE = 2.5;
@@ -133,18 +138,25 @@ public final class NestAshoreGoal extends Goal {
         closestAt = dinosaur.tickCount;
     }
 
-    /** First to the deep water in front of the beach, and from there straight to the shore. */
+    /** First to the deep water in front of the beach, then up to the surface, and from there straight to the shore. */
     private void come(BeachRoute route) {
+        Vec3 shore = route.up().getFirst().middle();
+        Vec3 sea = Vec3.atBottomCenterOf(route.sea().atY(route.up().getFirst().pos().getY())).subtract(0.0, SWIM_DEPTH, 0.0);
+        Vec3 wayOut = sea.subtract(dinosaur.diving().center());
+        Vec3 wayIn = shore.subtract(dinosaur.position());
         boolean outside = landfall.step() == 0;
-        Vec3 place = outside ? Vec3.atBottomCenterOf(route.sea()) : route.up().getFirst().middle();
-        double distance = place.subtract(dinosaur.position()).horizontalDistance();
-        if (outside && distance < NEAR_SEA) {
-            landfall.advance();
+        if (outside && wayOut.horizontalDistance() > NEAR_SEA) {
+            dinosaur.diving().swimThrough(sea, SWIM_SPEED);
             return;
         }
-        dinosaur.diving().swimThrough(place.add(0.0, outside ? SWIM_HEIGHT : 0.0, 0.0), SWIM_SPEED);
-        if (!outside && (distance < NEAR_SHORE || !dinosaur.isDiving())) {
-            // It is too shallow to go under.
+        if (outside && wayOut.y < NEAR_SURFACE) {
+            landfall.advance();
+        }
+        // Under water a beach can be a cliff, so she does not come up on her way.
+        float yaw = (float) (Mth.atan2(wayIn.z, wayIn.x) * Mth.RAD_TO_DEG) - 90.0F;
+        dinosaur.diving().swim(new Course(yaw, 0.0F, outside ? RISING_SPEED : SWIM_SPEED, false), wayOut.y);
+        if (!outside && (wayIn.horizontalDistance() < NEAR_SHORE || !dinosaur.isDiving())) {
+            // Or it is too shallow to go under.
             enter(Landfall.Phase.CLIMB);
         }
     }
@@ -173,7 +185,7 @@ public final class NestAshoreGoal extends Goal {
             if (landfall.phase() == Landfall.Phase.CLIMB && landfall.step() % BREATH == 0 && landfall.step() < steps.size() - 1 && !dinosaur.isInWater()) {
                 dinosaur.animate(DinosaurAction.PANT);
             }
-        } else if (dinosaur.isDiving()) {
+        } else if (dinosaur.isDiving() && landfall.phase() == Landfall.Phase.LEAVE) {
             dinosaur.diving().swimThrough(step.middle().add(0.0, SWIM_HEIGHT, 0.0), SWIM_SPEED);
         } else {
             dinosaur.getMoveControl().setWantedPosition(step.pos().getX() + 0.5, step.pos().getY(), step.pos().getZ() + 0.5, 1.0);

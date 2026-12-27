@@ -32,7 +32,8 @@ public record BeachRoute(List<Step> up, List<Step> back, BlockPos nest, BlockPos
     /** From the water to where she digs, in blocks. */
     private static final double NEAREST = 7.0;
     private static final double FURTHEST = 20.0;
-    /** How far out the sea has to carry her, in blocks, and how deep it is there. */
+    /** At least and at most how far out the sea carries her, in blocks, and how deep it is there. */
+    private static final int OUT = 6;
     private static final int SHALLOWS = 24;
     private static final int DEEP = 4;
     /** From the middle of her body back to the middle of the nest, in blocks. */
@@ -184,7 +185,7 @@ public record BeachRoute(List<Step> up, List<Step> back, BlockPos nest, BlockPos
             return null;
         }
         for (int side = -SIDE; side <= SIDE; side++) {
-            BlockPos beside = next.offset(TurtleTrackBlock.alongX(way + 2) * side, 0, TurtleTrackBlock.alongZ(way + 2) * side);
+            BlockPos beside = beside(next, way, side);
             int y = height(level, beside);
             if (y > next.getY() + STEP || y > next.getY() - STEP && !level.getBlockState(beside.atY(y - 1)).is(ModTags.NATURAL)) {
                 return null;
@@ -193,16 +194,30 @@ public record BeachRoute(List<Step> up, List<Step> back, BlockPos nest, BlockPos
         return next;
     }
 
+    /** Whether there is land next to her in the water. */
+    private static boolean hasBank(ServerLevel level, BlockPos surface, int way) {
+        for (int side = -SIDE; side <= SIDE; side++) {
+            if (!isWet(level, beside(surface, way, side))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static BlockPos beside(BlockPos place, int way, int blocks) {
+        return place.offset(TurtleTrackBlock.alongX(way + 2) * blocks, 0, TurtleTrackBlock.alongZ(way + 2) * blocks);
+    }
+
     /** The bottom of the first place where it is deep enough. */
     private static @Nullable BlockPos deepWater(ServerLevel level, BlockPos from, int way) {
         BlockPos place = from;
         for (int i = 0; i < SHALLOWS; i++) {
             BlockPos surface = ground(level, place);
-            if (surface == null || !isWet(level, surface)) {
+            if (surface == null || !isWet(level, surface) || i > 0 && hasBank(level, surface, way)) {
                 return null;
             }
             BlockPos floor = floor(level, place);
-            if (surface.getY() - floor.getY() >= DEEP) {
+            if (i >= OUT && surface.getY() - floor.getY() >= DEEP) {
                 return SpawnPlaces.isSea(level, floor.getX(), floor.getZ()) ? floor : null;
             }
             place = TurtleTrackBlock.step(floor, way);

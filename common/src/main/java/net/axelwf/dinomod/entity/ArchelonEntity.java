@@ -77,8 +77,10 @@ public class ArchelonEntity extends DinosaurEntity implements BeachNester {
     private static final double PRIVACY = 7.0;
     private static final double TOO_CLOSE = 3.0;
     private static final int WARNINGS = 2;
+    /** Who only stands there and watches hears no more than that from her for so long, in ticks, so that she gets on with her work. */
+    private static final int WARN_PAUSE = 600;
     /** How far from the water a wild one stays without a reason, in blocks. */
-    private static final double SHORE = 1.0;
+    private static final double SHORE = 0.0;
     /** She hisses with her beak open. */
     private static final int HISS_TICK = 11;
     /** When sand flies in each turn of an animation, in ticks, and how long that is. */
@@ -220,7 +222,7 @@ public class ArchelonEntity extends DinosaurEntity implements BeachNester {
         targetSelector.addGoal(1, new OwnerHurtByTargetGoal(this));
         targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));
         targetSelector.addGoal(3, new HurtByTargetGoal(this));
-        targetSelector.addGoal(4, new WarnOffGoal(this, PRIVACY, TOO_CLOSE, WARNINGS, () -> landfall().isAshore()));
+        targetSelector.addGoal(4, new WarnOffGoal(this, PRIVACY, TOO_CLOSE, WARNINGS, WARN_PAUSE, () -> landfall().isAshore()));
     }
 
     @Override

@@ -70,8 +70,8 @@ public final class BeachNights extends SavedData {
     private static final double OUT_OF_SIGHT = 64.0;
     /** The cosine of the angle from the middle of the view that is not in the picture anymore. */
     private static final double EDGE_OF_VIEW = 0.26;
-    /** Above the ground of the sea, in blocks. */
-    private static final double DEPTH = 0.5;
+    /** How far below the surface she appears, in blocks. The sea is at least that deep there. */
+    private static final double DEPTH = 4.0;
     /** When the wind has blown half of a track away and when all of it, in ticks. Every piece goes a bit later, up to so much. */
     private static final int OLD = 9600;
     private static final int OLD_LATER = 4800;
@@ -237,7 +237,8 @@ public final class BeachNights extends SavedData {
     /** Sends the closest wild female there, or a new one. False if somebody would see that one appear. */
     private boolean come(ServerLevel level, BeachRoute route) {
         EntityType<?> type = nester(level, route.sea());
-        Vec3 sea = Vec3.atBottomCenterOf(route.sea()).add(0.0, DEPTH, 0.0);
+        // The beach is about as high as the water.
+        Vec3 sea = Vec3.atBottomCenterOf(route.sea().atY(route.up().getFirst().pos().getY())).subtract(0.0, DEPTH, 0.0);
         if (type == null || !level.isPositionEntityTicking(route.sea()) || !level.isPositionEntityTicking(route.nest())) {
             return false;
         }

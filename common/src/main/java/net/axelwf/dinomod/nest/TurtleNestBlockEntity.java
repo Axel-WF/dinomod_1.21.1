@@ -41,9 +41,9 @@ public final class TurtleNestBlockEntity extends NestBlockEntity {
     private static final int STAYING = 5;
     /** Its mother comes back if she is not further away than this, in blocks. */
     private static final double MOTHER = 24.0;
-    /** Where the eggs stand, from the middle to the side and to the back, in pixels. */
+    /** Where the eggs lie, from the middle to the side and to the back, in pixels. They are stuck in the sand, so they start below the ground, in blocks. */
     private static final double[][] SPOTS = {{0.0, -4.6}, {-4.4, 3.2}, {4.5, 3.0}};
-    private static final double FLOOR = 0.06;
+    private static final double FLOOR = -0.24;
     private static final String FULL_TAG = "Full";
     private static final String LAID_TAG = "Laid";
     private static final String MOTHER_TAG = "Mother";

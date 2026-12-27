@@ -22,10 +22,11 @@ public final class WarnOffGoal extends TargetGoal {
     private final double tooClose;
     private final double distance;
     private final int patience;
+    private final int pause;
     private final BooleanSupplier touchy;
     private final TargetingConditions conditions = TargetingConditions.forCombat();
     private int nextLook;
-    private int nextWarning;
+    private int warnedAt = -WARN_INTERVAL;
     private int warnings;
     private int calmAt;
 
@@ -39,16 +40,20 @@ public final class WarnOffGoal extends TargetGoal {
 
     /** @param patience how often it warns before it has had enough */
     public WarnOffGoal(DinosaurEntity dinosaur, double distance, double tooClose, int patience) {
-        this(dinosaur, distance, tooClose, patience, () -> true);
+        this(dinosaur, distance, tooClose, patience, WARN_INTERVAL, () -> true);
     }
 
-    /** @param touchy whether it wants to be left alone right now */
-    public WarnOffGoal(DinosaurEntity dinosaur, double distance, double tooClose, int patience, BooleanSupplier touchy) {
+    /**
+     * @param pause ticks between two warnings for whoever stays although he has had enough of them
+     * @param touchy whether it wants to be left alone right now
+     */
+    public WarnOffGoal(DinosaurEntity dinosaur, double distance, double tooClose, int patience, int pause, BooleanSupplier touchy) {
         super(dinosaur, true);
         this.dinosaur = dinosaur;
         this.tooClose = tooClose;
         this.distance = distance;
         this.patience = patience;
+        this.pause = pause;
         this.touchy = touchy;
         setFlags(EnumSet.of(Flag.TARGET));
     }
@@ -67,15 +72,15 @@ public final class WarnOffGoal extends TargetGoal {
             return false;
         }
         calmAt = dinosaur.tickCount + CALM_TICKS;
-        if (dinosaur.tickCount < nextWarning) {
+        if (dinosaur.tickCount < warnedAt + WARN_INTERVAL) {
             return false;
         }
         if (warnings >= patience && distanceTo(intruder) < tooClose) {
             targetMob = intruder;
             return true;
         }
-        if (dinosaur.perform(DinosaurAction.WARN)) {
-            nextWarning = dinosaur.tickCount + WARN_INTERVAL;
+        if ((warnings < patience || dinosaur.tickCount >= warnedAt + pause) && dinosaur.perform(DinosaurAction.WARN)) {
+            warnedAt = dinosaur.tickCount;
             warnings++;
         }
         return false;

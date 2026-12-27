@@ -1,6 +1,7 @@
 package net.axelwf.dinomod.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import java.util.List;
 import java.util.stream.IntStream;
 import net.axelwf.dinomod.DinoMod;
@@ -20,6 +21,9 @@ import net.minecraft.world.phys.AABB;
 public final class TurtleNestRenderer implements BlockEntityRenderer<TurtleNestBlockEntity> {
     private static final int VIEW_DISTANCE = 96;
     private static final int LAYERS = 3;
+    /** Eggs lie around crooked: degrees for each block to the side, and how far they lean. */
+    private static final double TURN = 130.0;
+    private static final float LEAN = 14.0F;
     private static final ResourceLocation TEXTURE = DinoMod.id("textures/block/turtle_nest.png");
     private static final ResourceLocation RED_TEXTURE = DinoMod.id("textures/block/turtle_nest_red.png");
 
@@ -55,6 +59,8 @@ public final class TurtleNestRenderer implements BlockEntityRenderer<TurtleNestB
             block.eggs((egg, place) -> {
                 pose.pushPose();
                 pose.translate(place.x, place.y, place.z);
+                pose.mulPose(Axis.YP.rotationDegrees((float) (place.x * TURN)));
+                pose.mulPose(Axis.ZP.rotationDegrees(LEAN));
                 shells.render(egg, pose, buffers, light, overlay);
                 pose.popPose();
             });

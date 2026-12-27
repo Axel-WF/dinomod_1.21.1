@@ -201,7 +201,7 @@
   "block.dinomod.turtle_track": "Turtle Track",
   "nest.dinomod.no_room": "A nest needs more level and free ground",
   "nest.dinomod.wrong_size": "The %s does not fit into this nest",
-  "nest.dinomod.no_sand": "Turtles only bury their eggs in sand or gravel",
+  "nest.dinomod.no_sand": "This needs 2 by 2 blocks of free sand or gravel",
   "nest.dinomod.buried": "Eggs may be buried here. Brush the sand away",
   "nest.dinomod.full": "There is no room for another egg",
   "egg.dinomod.progress": "%s%% of its time to hatch",
