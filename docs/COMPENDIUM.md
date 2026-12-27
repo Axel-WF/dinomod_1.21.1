@@ -13,7 +13,8 @@ A book, later a computer, with a page for every animal. It fills up with what a 
 - A **camera**. Its pictures go into the compendium, and pictures of an animal doing something count as research: eating, sleeping, a baby, a nest.
 - A **hologram** of a dinosaur.
 - **Amber** is the special material of the mod.
-- **Statues** as a reward: whoever reaches a goal gets one that he can put up at home.
+- **Statues** as a reward, to put up at home: the **skull** of the species in metal. A third of its page gives copper, two thirds silver, and the whole page gold.
+- Friends cannot show each other their pages. The book only opens a screen, it is nothing one can hand over.
 
 Everything else is a suggestion.
 
@@ -81,14 +82,15 @@ Less than it sounds, because the picture never has to leave the computer of the 
 
 Called statues here, because the teeth, horns and claws in [LOOT.md](LOOT.md#what-each-one-drops) already are the trophies.
 
-- One block, on a base with a small brass sign: the name of the animal, the goal, and the player who reached it.
+- One block, on a base with a small brass sign: the name of the animal and of the player who earned it.
 - **The problem:** a Megalodon is 25 blocks long. Shrunk to one block his fins are thinner than a pixel, and the whole thing flickers.
-- **Suggestion: a bust,** only head and neck, taken from the real model. A head is short and thick, so it stays big enough, and one knows everybody by the head. Every species has a bone `head`, so it works for all of them without 50 new models. Who has no real head, like a trilobite, is shown whole.
-- **One metal instead of the painted skin.** That takes away the fine pixels, and it looks like a statue.
-- **The metal says which goal:** bronze for raised, silver for bred, gold for a golden page, amber for a mutation he has bred.
+- **So it is the skull,** the owner's idea: big eye holes, teeth and horns stay readable, and it has one color anyway. All 58 skeleton models have a bone `head`, so nobody has to make 58 new models. The Megalodon gets his jaws.
+- **In metal,** so that nobody takes it for a fossil. Those stay the color of bone.
+- **Three per species:** a [page](#a-page) has six steps, so copper comes after two of them, silver after four and gold after all six.
+- **Amber is open.** Suggestion: not a fourth metal, but a clear block of amber with the skull inside, like an insect in resin, for a mutation he has bred. The owner decides by a picture.
 - **A few special ones made by hand** for the big moments: the first stolen egg, the first ride, the last Hunt, a full museum.
 - As an item it has a flat icon: the base with the trophy of that species on it.
-- The compendium hands it out once for each goal. It is only there to show, nothing needs it. When it is broken it drops.
+- The compendium hands out each one once. It is only there to show, nothing needs it. When it is broken it drops.
 - A shelf full of them must stay cheap: worked out once like the skeletons (`FigureMesh`), without the smallest cubes, and not drawn from far away.
 
 ## Amber
@@ -109,5 +111,4 @@ Called statues here, because the teeth, horns and claws in [LOOT.md](LOOT.md#wha
 
 ## Open
 
-- Whether friends can show each other their pages.
-- What a golden page gives, apart from the hologram.
+- Whether there is an amber statue, and how it looks.
