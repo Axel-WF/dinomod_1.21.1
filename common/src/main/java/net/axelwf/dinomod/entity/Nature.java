@@ -1,5 +1,6 @@
 package net.axelwf.dinomod.entity;
 
+import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
 import org.jetbrains.annotations.Nullable;
@@ -22,6 +23,8 @@ public enum Nature implements StringRepresentable {
     private static final int LEAST = 10;
     private static final float SHARE = 0.25F;
     private static final int MANY = 40;
+    /** Who gives the name when several are equally best. */
+    private static final List<Nature> ORDER = List.of(VIOLENT, TOUGH, SWIFT, TIRELESS, RESILIENT, STUBBORN, DILIGENT, STURDY, GLUTTON);
 
     private final String name;
     private final @Nullable Stat stat;
@@ -31,20 +34,27 @@ public enum Nature implements StringRepresentable {
         this.stat = stat;
     }
 
-    public static Nature of(Talents talents) {
+    /**
+     * When a few stats are equally best it is that of the first one in {@link #ORDER}, but not when that is half of them.
+     *
+     * @param stats how many its species has
+     */
+    public static Nature of(Talents talents, int stats) {
         Nature nature = BALANCED;
         int most = LEAST - 1;
-        for (Nature other : values()) {
-            int points = other.stat == null ? 0 : talents.points(other.stat);
+        int equal = 0;
+        for (Nature other : ORDER) {
+            int points = talents.points(other.stat);
             if (points > most) {
                 nature = other;
                 most = points;
+                equal = 1;
             } else if (points == most) {
-                // Two that are just as good.
-                nature = BALANCED;
+                equal++;
             }
         }
-        return most >= talents.total() * SHARE || most >= MANY ? nature : BALANCED;
+        boolean standsOut = most >= talents.total() * SHARE || most >= MANY;
+        return standsOut && equal * 2 < stats ? nature : BALANCED;
     }
 
     /** What it is best at, or null if that is nothing in particular. */

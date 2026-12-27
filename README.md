@@ -345,7 +345,7 @@ Every dinosaur has points in up to nine stats, and its level is the sum of them.
 - **Its inventory shows its points,** next to its health and food. Each bar has three parts: orange for those from birth, white for those from mutations, and blue for those from training. Point at a stat to see what it does. The arrow folds the panel away, and with JEI, EMI or REI it is folded from the start, because their lists are there as well.
 - **Its young ones inherit** each stat from one of the two parents, with the orange and the white points. So the best baby takes the best of both, and may be born with more than level 100.
 - **It learns** once it is a juvenile, up to 50 levels, and you give out a point for each with the + in its inventory:
-  - From what it kills itself: 5 for a zombie, about 50 for a Triceratops, more for one with a high level. Young ones, tame ones, animals somebody has bred, players and golems give nothing, and mobs out of a spawner a fifth. You still get your own experience.
+  - From what it kills itself: 5 for a zombie, about 50 for a Triceratops, more for one with a high level. Young ones, tame ones, animals somebody has bred, players and golems give nothing, and mobs out of a spawner a fifth. After 20 monsters in the same place it learns less and less there, until some time has passed. You still get your own experience.
   - From carrying you somewhere: about 15 a minute, for slow ones and fast ones. Riding in circles gives nothing.
   - From [work](#work-antennas): up to 3 a minute.
 - **You can give it your own experience:** right-click it with a bottle o' enchanting, or press the orb in its inventory to give it one of your levels.

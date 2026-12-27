@@ -81,8 +81,9 @@ A name for what an animal was born to be. The owner's idea, and he approved thes
 | Work | Diligent |
 | Nothing in particular | Balanced |
 
-- **It is read from the points,** nothing is saved for it: the name of the best stat from birth, when that has at least 10 points, and a quarter of all points or 40 of them. Otherwise it is Balanced, also when several stats are equally best.
-- **How many have one:** hardly any wild one below level 30, and about 1 in 3 of all of them. Of those with level 100 it is 2 in 3, and Violent is 1 in 12. With a job there is a ninth stat to share with, and then it is a bit more than half, and 1 in 17.
+- **It is read from the points,** nothing is saved for it: the name of the best stat from birth, when that has at least 10 points, and a quarter of all points or 40 of them. Otherwise it is Balanced.
+- **When several stats are equally best,** the first of them in this order gives the name: attack, health, speed, stamina, recovery, torpor, work, carrying, food. So a baby with 40 in health and 40 in attack is Violent. When it is at least half of its stats, it is Balanced.
+- **How many have one:** hardly any wild one below level 30, and about 1 in 3 of all of them. Of those with level 100 it is 2 in 3, and Violent is 1 in 11. With a job there is a ninth stat to share with, and then it is a bit more than half, and 1 in 16.
 - Bred ones get theirs the same way, out of what they inherited.
 - **One sees it from afar,** next to the level: "Violent Triceratops, level 87". So one knows whose nest is worth robbing, and finds out the exact points after hatching.
 - It only is a name and gives nothing on top. Later it could show in how they behave: a violent one warns for a shorter time, a glutton begs for food.
@@ -110,7 +111,7 @@ A name for what an animal was born to be. The owner's idea, and he approved thes
 | Work | 1 for every 20 seconds, 3 for one task at most | 30 hours |
 | A bottle o' enchanting | 3 to 11, as when it is thrown | About 770 bottles |
 
-- **No farms:** nothing for young ones, for what is tame or was bred, for players and golems, and a fifth for mobs from a spawner. A dark room full of monsters still works, but its owner could give away the experience he gets there anyway.
+- **No farms:** nothing for young ones, for what is tame or was bred, for players and golems, and a fifth for mobs from a spawner. After 20 monsters in a row within 16 blocks each further one gives less, and after 40 nothing. It forgets one of them every 30 seconds, and everything in a new place. Dinosaurs always count in full.
 - What it kills itself gives experience to it, and the player loses none of his own.
 - The level on the screen is always the sum: born, mutated and trained. On paper that ends at 980, 100 in each of 9 stats, 30 mutations and 50 trained. A very good line gets to about 300.
 - The points are given out on its inventory screen, next to the bars that are there already.

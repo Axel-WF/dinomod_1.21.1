@@ -65,6 +65,7 @@ public final class Levels {
 
     private final DinosaurEntity dinosaur;
     private final Journey journey;
+    private final KillingGround ground = new KillingGround();
     private Talents talents = Talents.NONE;
     /** Points its owner has given out, by stat. */
     private final int[] trained = new int[Stat.values().length];
@@ -97,7 +98,7 @@ public final class Levels {
 
     private void sync() {
         int level = Math.max(talents.total() + training, 1);
-        dinosaur.syncRank(level | Nature.of(talents).ordinal() << NATURE_SHIFT | points(Stat.SPEED) << SPEED_SHIFT);
+        dinosaur.syncRank(level | Nature.of(talents, stats().size()).ordinal() << NATURE_SHIFT | points(Stat.SPEED) << SPEED_SHIFT);
     }
 
     // ---- its points, only known on the server
@@ -303,7 +304,11 @@ public final class Levels {
     }
 
     void killed(LivingEntity victim) {
-        learn(worth(victim));
+        float worth = canLearn() ? worth(victim) : 0.0F;
+        if (worth > 0.0F && !(victim instanceof DinosaurEntity)) {
+            worth *= ground.next(victim.position(), dinosaur.tickCount);
+        }
+        learn(worth);
     }
 
     /** Nothing for what somebody has raised or built, for players and for the young. */
@@ -419,7 +424,7 @@ public final class Levels {
             return false;
         }
         Talents changed = talents;
-        for (int i = 0; i < Talents.MOST_BORN && Nature.of(changed) != nature; i++) {
+        for (int i = 0; i < Talents.MOST_BORN && Nature.of(changed, all.size()) != nature; i++) {
             Talents now = changed;
             Stat from = all.stream().filter(stat -> stat != nature.stat() && now.born(stat) > 0).max(Comparator.comparingInt(now::points)).orElse(null);
             Stat to = nature.stat() != null ? nature.stat() : all.stream().min(Comparator.comparingInt(now::points)).orElseThrow();
