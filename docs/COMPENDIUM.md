@@ -14,7 +14,7 @@ A book, later a computer, with a page for every animal. It fills up with what a 
 - A **hologram** of a dinosaur.
 - **Amber** is the special material of the mod.
 - **Statues** as a reward, to put up at home: the **skull** of the species in metal. A third of its page gives copper, two thirds silver, and the whole page gold.
-- **The look is approved:** the book as an explorer's notebook, and the skulls in metal. The pictures are in `Blockbench-models/compendium previews`. The computer gets a much more technical look, and comes last.
+- **The look is approved:** the book as an explorer's notebook, the skulls in metal, the hologram, and the computer with its family tree, which he loves most. The pictures are in `Blockbench-models/compendium previews`. The computer is built last.
 - Friends cannot show each other their pages. The book only opens a screen, it is nothing one can hand over.
 
 Everything else is a suggestion.
