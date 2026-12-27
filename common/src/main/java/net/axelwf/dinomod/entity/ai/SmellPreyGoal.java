@@ -8,7 +8,7 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 
-/** Smells blood in the water from far away, even through rock. When it is hungry, anything that swims nearby will do as well. */
+/** Smells blood in the water from far away, even through rock. When it is hungry, anything that swims nearby will do as well. It does not hunt its rivals. */
 public final class SmellPreyGoal extends NearestAttackableTargetGoal<LivingEntity> {
     private static final int INTERVAL = 20;
     /** On average, in ticks. */
@@ -42,7 +42,7 @@ public final class SmellPreyGoal extends NearestAttackableTargetGoal<LivingEntit
     }
 
     private boolean isPrey(LivingEntity target) {
-        if (target.getType() == dinosaur.getType() || !target.getRootVehicle().isInWater() || !(target instanceof Mob || target instanceof Player)) {
+        if (target.getType() == dinosaur.getType() || dinosaur.isRival(target) || !target.getRootVehicle().isInWater() || !(target instanceof Mob || target instanceof Player)) {
             return false;
         }
         if (onlyFish && !Food.isFish(target)) {

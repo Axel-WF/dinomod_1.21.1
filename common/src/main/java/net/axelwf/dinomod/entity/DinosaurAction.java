@@ -197,7 +197,12 @@ public enum DinosaurAction {
     /** Seizing prey under water and shaking it, see {@link Mauling}. */
     MAUL("seize", true),
     /** Coming straight up out of the deep with open jaws, see {@link net.axelwf.dinomod.entity.ai.StrikeFromBelowGoal}. */
-    AMBUSH("ambush", true);
+    AMBUSH("ambush", true),
+    /** Fighting a rival in the sea, see {@link Duel}: around each other, into each other, biting and being bitten. */
+    DUEL_CIRCLE("duel_circle", true),
+    DUEL_RAM("duel_ram", true),
+    DUEL_BITE("duel_bite", true),
+    DUEL_HIT("duel_hit", true);
 
     /** When the body hits the ground while passing out. */
     public static final int FALL_IMPACT_TICK = 31;
@@ -240,7 +245,7 @@ public enum DinosaurAction {
 
     /** Whether it goes on until something else happens. */
     public boolean isEndless() {
-        return this == TUMBLE || this == BURIED || this == SPAR || this == DEATH_ROLL || this == SUNBATHE || this == ROLL || this == HIDE || this == DANCE || this == SIT || this == ROOST || this == PERCH;
+        return this == TUMBLE || this == BURIED || this == SPAR || this == DEATH_ROLL || this == SUNBATHE || this == ROLL || this == HIDE || this == DANCE || this == SIT || this == ROOST || this == PERCH || this == DUEL_CIRCLE;
     }
 
     /** Whether another one follows that starts in its last pose. */
@@ -266,7 +271,7 @@ public enum DinosaurAction {
     /** Whether it stops doing this for anything else. */
     public boolean isIdle() {
         return this == GRAZE || this == SHED || this == LEAP || this == SPAR_START || this == SPAR || this == SPAR_END || this == SUNBATHE || this == GRAZE_LOW || this == BROWSE || this == SOMERSAULT
-            || this == STARE || this == SHY || this == WHIMPER || this == DANCE || this == SIT || this == ROOST || this == PERCH;
+            || this == STARE || this == DUEL_CIRCLE || this == SHY || this == WHIMPER || this == DANCE || this == SIT || this == ROOST || this == PERCH;
     }
 
     /** Whether it turns its body around its own length. */
@@ -276,12 +281,12 @@ public enum DinosaurAction {
 
     /** Whether it can do this under water, although it moves its whole body. */
     boolean worksUnderWater() {
-        return isRoll() || this == LUNGE || this == LUNGE_MISS || this == SUNBATHE || this == MAUL || this == AMBUSH;
+        return isRoll() || this == LUNGE || this == LUNGE_MISS || this == SUNBATHE || this == MAUL || this == AMBUSH || this == DUEL_CIRCLE || this == DUEL_RAM || this == DUEL_BITE || this == DUEL_HIT;
     }
 
     /** Whether its animation tilts the whole body, so the way it moves in the water does not. */
     boolean tiltsItself() {
-        return this == AMBUSH;
+        return this == AMBUSH || this == DUEL_RAM || this == DUEL_BITE || this == DUEL_HIT;
     }
 
     /** Ticks in which it pulls something off and chews it. */

@@ -2,14 +2,9 @@ package net.axelwf.dinomod.entity.ai;
 
 import java.util.Comparator;
 import java.util.EnumSet;
-import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.GrowthStage;
 import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.goal.target.TargetGoal;
 import org.jetbrains.annotations.Nullable;
 
@@ -27,7 +22,6 @@ public final class RivalGoal extends TargetGoal {
     private static final int PEACE_TICKS = 2400;
 
     private final DinosaurEntity dinosaur;
-    private final TagKey<EntityType<?>> rivals;
     private final double distance;
     private @Nullable DinosaurEntity rival;
     private int nextLook;
@@ -37,7 +31,6 @@ public final class RivalGoal extends TargetGoal {
         super(dinosaur, true);
         this.dinosaur = dinosaur;
         this.distance = distance;
-        this.rivals = TagKey.create(Registries.ENTITY_TYPE, DinoMod.id(BuiltInRegistries.ENTITY_TYPE.getKey(dinosaur.getType()).getPath() + "_rivals"));
         setFlags(EnumSet.of(Flag.TARGET));
     }
 
@@ -56,7 +49,7 @@ public final class RivalGoal extends TargetGoal {
         }
         nextLook = dinosaur.tickCount + LOOK_INTERVAL;
         rival = ((DinosaurTracker) dinosaur.level()).dinomod$dinosaurs().stream()
-            .filter(other -> other.getType().is(rivals) && other.closerThan(dinosaur, distance) && fights(other) && dinosaur.canAttack(other) && dinosaur.getSensing().hasLineOfSight(other))
+            .filter(other -> dinosaur.isRival(other) && other.closerThan(dinosaur, distance) && fights(other) && dinosaur.canAttack(other) && dinosaur.getSensing().hasLineOfSight(other))
             .min(Comparator.comparingDouble(dinosaur::distanceToSqr)).orElse(null);
         return rival != null;
     }
