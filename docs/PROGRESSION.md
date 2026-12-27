@@ -28,7 +28,7 @@ Nothing is locked. Whoever dares to rob a Tyrannosaurus on the first day may try
 | 1. Survivor | Wood, stone, copper | Stay alive, find the first nest | Adalatherium: seeds and small fields. Castorocauda: waters crops | Remade farm animals |
 | 2. Egg thief | Iron, tranquilizer arrows | Steal a first egg and hatch it at a campfire | Doedicurus: stone. Dung beetle: fertilizer | Parasaurolophus, Utahraptor, Compsognathus: picks things up |
 | 3. Rider | First saddle, thermometer | Ride, travel, steal from guarded nests | Parasaurolophus: berries and seeds | Pteranodon, Pachycephalosaurus: knocks out without arrows, Triceratops, Stegosaurus, Chimerarachne, Pulmonoscorpius, Smilodon, Megaloceros, Ichthyosaurus: the first mount for the sea, Archelon: a slow one with a chest, from eggs nobody guards in the morning |
-| 4. Rancher | Diamonds, redstone incubator | Raise the giants, start breeding | Ankylosaurus: ore. Mammoth: wood | Ankylosaurus, Spinosaurus, Allosaurus, Argentavis, Mammoth, Deinosuchus |
+| 4. Rancher | Diamonds, redstone incubator | Raise the giants, start breeding | Ankylosaurus: ore. Mammoth: wood | Ankylosaurus, Spinosaurus, Allosaurus, Argentavis, Mammoth, Deinosuchus, Elasmosaurus: a ship that swims, Dunkleosteus: its egg hatches under water |
 | 5. Master | Nether, smart incubator, cloning machine | Breed for stats and colors, win the Great Hunt | | Tyrannosaurus, Megalodon, Brachiosaurus: a base that walks. Quetzalcoatlus: flies your dinosaurs over the sea |
 
 - Strong and slow is a puzzle of its own: nobody beats an Ankylosaurus early, but everybody can outrun him with his egg.
@@ -94,7 +94,7 @@ What the block decides is in `RosterHost`: how many places there are, who fits, 
 
 ## Hand feeding
 
-For mammals and other small animals that lay no eggs. **Built** (`HandFeeding`), for the Smilodon, the Mammoth, the Megaloceros, the Doedicurus and the Ichthyosaurus. How it works for the player is in the [README](../README.md#feeding-by-hand).
+For mammals and other small animals that lay no eggs. **Built** (`HandFeeding`), for the Smilodon, the Mammoth, the Megaloceros, the Doedicurus, the Ichthyosaurus, the Elasmosaurus and the Megalodon. How it works for the player is in the [README](../README.md#feeding-by-hand).
 
 Decided by the owner:
 
@@ -102,16 +102,16 @@ Decided by the owner:
 - It has to be less than half grown when it starts. Once it has eaten from a hand it does not outgrow the chance, as long as it still trusts somebody.
 - Its favorite food raises its **trust**. Then it chews for about 2 minutes before it takes more.
 - Come slowly. Running scares it away, and hitting it costs trust.
-- The Ichthyosaurus is the exception and easy to win: his young ones eat from a hand while the grown ones watch, and only chew for 12 seconds.
+- The Ichthyosaurus is the exception and easy to win: his young ones eat from a hand while the grown ones watch, and only chew for 12 seconds. The mother of an Elasmosaurus guards hers like on land, and warns first.
 - Trust fades slowly when nobody comes for a day. It belongs to whoever fed it the most.
 
 For the next mammal, first values:
 
-- The Smilodon needs 5 meals, the Megaloceros 6, the Mammoth 8, the Doedicurus 10 and the Ichthyosaurus 5. That, the pause, what one costs in a herd and how its young whimper are in its `Mammal`.
+- The Smilodon needs 5 meals, the Megaloceros 6, the Mammoth 8, the Doedicurus 10, the Ichthyosaurus 5, the Elasmosaurus 8 and the Megalodon 12. That, the pause, what one costs in a herd and how its young whimper are in its `Mammal`.
 - In its goals it needs the `LostGoal`, and in the water the `SwimForFoodGoal` as well. In its class `social` has to be true, or its parents are nobody to it.
 - Its spawn rule says how many young come with a pair, see [SPAWNING.md](SPAWNING.md#who-lives-where). Nothing but a young one ever makes a tame one, so do not make them too rare.
 - Its `Mammal` ends with a `Gestation`: how many minutes a mother carries her young, and how often there are two.
-- Megalodons are no mammals and lay no eggs either. They are tamed while knocked out, and [bear their pups alive](../README.md#pregnancy).
+- Megalodons are no mammals and lay no eggs either. Their [pups](../README.md#pups-at-the-coast) are fed by hand, 12 meals, and their mother comes back again and again. Tame ones [bear their pups alive](../README.md#pregnancy).
 
 ## New helpers
 
@@ -199,4 +199,3 @@ The offering decides who comes. Most trophies have no other use yet, see [LOOT.m
 
 - What powers the incubators and the cloning machine: fuel, redstone or something of our own.
 - Hunts for several players: more animals come for more players, and everybody registers his own dinosaurs, that is decided. Open is whether it is lost with the first death or the last, and whether they share the points. Suggestion: the last, and everybody has points of his own.
-- How to get a Megalodon.

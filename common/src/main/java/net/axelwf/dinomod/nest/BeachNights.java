@@ -228,7 +228,7 @@ public final class BeachNights extends SavedData {
     private static @Nullable EntityType<?> nester(ServerLevel level, BlockPos sea) {
         return BuiltInRegistries.ENTITY_TYPE.stream().filter(type -> {
             EggTraits eggs = DinosaurSpecies.of(type) == null ? null : DinosaurSpecies.of(type).eggs();
-            return eggs != null && eggs.buried() && SpawnRules.livesInSea(type, level.getBiome(sea));
+            return eggs != null && eggs.isBuried() && SpawnRules.livesInSea(type, level.getBiome(sea));
         }).findFirst().orElse(null);
     }
 

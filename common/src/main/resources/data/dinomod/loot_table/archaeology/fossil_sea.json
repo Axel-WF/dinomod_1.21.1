@@ -16,6 +16,16 @@
         },
         {
           "type": "minecraft:item",
+          "name": "dinomod:fossil_elasmosaurus",
+          "weight": 85
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinomod:fossil_dunkleosteus",
+          "weight": 85
+        },
+        {
+          "type": "minecraft:item",
           "name": "dinomod:fossil_archelon",
           "weight": 85
         },
@@ -67,7 +77,7 @@
         {
           "type": "minecraft:loot_table",
           "value": "dinomod:archaeology/fossil",
-          "weight": 180
+          "weight": 210
         }
       ]
     }

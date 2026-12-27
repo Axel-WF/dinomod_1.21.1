@@ -48,9 +48,16 @@ public final class LeapTogetherGoal extends Goal {
     private @Nullable Turn turn;
     private int nextLook;
     private boolean leaped;
+    private final int rarity;
 
     public LeapTogetherGoal(DinosaurEntity dinosaur) {
+        this(dinosaur, 1);
+    }
+
+    /** @param rarity so many times less often */
+    public LeapTogetherGoal(DinosaurEntity dinosaur, int rarity) {
         this.dinosaur = dinosaur;
+        this.rarity = rarity;
         setFlags(EnumSet.of(Flag.MOVE));
     }
 
@@ -82,7 +89,7 @@ public final class LeapTogetherGoal extends Goal {
 
     private void invite() {
         Player audience = dinosaur.level().getNearestPlayer(dinosaur, AUDIENCE);
-        if (dinosaur.getRandom().nextInt(audience == null ? SELDOM : OFTEN) == 0) {
+        if (dinosaur.getRandom().nextInt(rarity * (audience == null ? SELDOM : OFTEN)) == 0) {
             Vec3 way = findWay(audience);
             if (way != null) {
                 start(dinosaur, way);

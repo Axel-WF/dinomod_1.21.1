@@ -1,0 +1,35 @@
+{
+  "species": "dinomod:elasmosaurus",
+  "biomes": [
+    "minecraft:warm_ocean",
+    "minecraft:lukewarm_ocean",
+    "minecraft:deep_lukewarm_ocean",
+    "minecraft:ocean",
+    "minecraft:deep_ocean",
+    "minecraft:cold_ocean",
+    "minecraft:deep_cold_ocean",
+    "dinomod:shallow_sea"
+  ],
+  "weight": 3,
+  "group": {
+    "min": 1,
+    "max": 2,
+    "even": true
+  },
+  "young": {
+    "chance": 1.0,
+    "count": {
+      "min": 1,
+      "max": 1
+    },
+    "youngest": 0.02,
+    "oldest": 0.3,
+    "single": true
+  },
+  "realm": "large",
+  "place": "sea",
+  "depth": {
+    "min": 3,
+    "max": 18
+  }
+}

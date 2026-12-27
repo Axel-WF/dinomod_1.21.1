@@ -9,6 +9,7 @@ import java.util.Locale;
 import java.util.stream.Collectors;
 import net.axelwf.dinomod.config.DinoModConfig;
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.GrowthStage;
 import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.SectionPos;
@@ -96,16 +97,19 @@ public final class Census {
         }
         SpawnRule home = rules.getFirst();
         if (rules.size() > 1) {
+            boolean young = !dinosaur.growth().hasReached(GrowthStage.ADOLESCENT);
             boolean sea = rules.stream().anyMatch(rule -> rule.place().isSea())
                 && SpawnRules.isSea(level.getNoiseBiome(QuartPos.fromBlock(dinosaur.getBlockX()), QuartPos.fromBlock(dinosaur.getBlockY()), QuartPos.fromBlock(dinosaur.getBlockZ())));
             // It is dark deep down in the sea as well.
-            home = home(rules, sea, !sea && level.getBrightness(LightLayer.SKY, dinosaur.blockPosition()) == 0);
+            home = home(rules, young, sea, !sea && level.getBrightness(LightLayer.SKY, dinosaur.blockPosition()) == 0);
         }
         return home.place().isSea() && SpawnPlaces.isUnderRock(level, dinosaur.blockPosition()) ? null : home;
     }
 
-    /** Some species have several rules. All of those above the ground share one count, and so do all in caves and all in the sea. */
-    private static SpawnRule home(List<SpawnRule> rules, boolean sea, boolean cave) {
+    /** Some species have several rules. All of those above the ground share one count, and so do all in caves, all in the sea, and the young ones that live alone. */
+    private static SpawnRule home(List<SpawnRule> all, boolean young, boolean sea, boolean cave) {
+        List<SpawnRule> rules = all.stream().filter(rule -> rule.grown().isPresent() == young).toList();
+        rules = rules.isEmpty() ? all : rules;
         return rules.stream().filter(rule -> rule.place().isSea() == sea && (rule.place() == SpawnRule.Place.CAVE) == cave).findFirst().orElse(rules.getFirst());
     }
 
@@ -160,7 +164,7 @@ public final class Census {
 
     /** Whether another group may come. */
     boolean hasRoomFor(SpawnRule rule) {
-        int known = residents.getInt(home(SpawnRules.of(rule.species()), rule.place().isSea(), rule.place() == SpawnRule.Place.CAVE));
+        int known = residents.getInt(home(SpawnRules.of(rule.species()), rule.grown().isPresent(), rule.place().isSea(), rule.place() == SpawnRule.Place.CAVE));
         return known < rule.group().min() * Math.max(rule.crowd().groups() * DinoModConfig.get().world().dinosaurs(), 1.0F) && roomFor(rule) >= rule.group().min();
     }
 

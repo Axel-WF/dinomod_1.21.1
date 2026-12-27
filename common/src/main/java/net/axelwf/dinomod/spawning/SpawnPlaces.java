@@ -37,11 +37,16 @@ public final class SpawnPlaces {
     /** How far the water may be from a shore. */
     private static final int SHORE = 24;
     private static final int SHORE_LOOKS = 16;
+    /** The deepest water at a coast. */
+    private static final int COAST_DEPTH = 12;
     /** The least for somebody who lies in shallow water. */
     private static final int LEAST_WATER = 2;
     /** Water between the ground of the sea and whoever appears above it, and how much higher than that those who stay close to it are, in blocks. */
     private static final double OFF_BOTTOM = 0.3;
     private static final double CLOSE_TO_BOTTOM = 2.0;
+    /** Blocks between two places where the water is measured, and how close to a player nobody appears even behind a rock. */
+    private static final double SOUNDING = 4.0;
+    private static final double HIDDEN_NEAREST = 32.0;
     /** The depth for whoever does not care. */
     private static final SpawnRule.Depth ANY_DEPTH = new SpawnRule.Depth(0.0F, Float.MAX_VALUE);
     /** How far above and below somebody in a cave they look for a floor. */
@@ -61,7 +66,7 @@ public final class SpawnPlaces {
         RandomSource random = level.random;
         float yaw = random.nextFloat() * 360.0F;
         double y = switch (place) {
-            case SEA -> swimmingHeight(level, dinosaur, x, z);
+            case SEA, COAST -> swimmingHeight(level, dinosaur, x, z);
             case SEA_FLOOR -> seaFloor(level, dinosaur, x, z);
             case SHALLOWS -> wadingHeight(level, dinosaur, x, z);
             case CAVE -> caveFloor(level, column);
@@ -77,6 +82,7 @@ public final class SpawnPlaces {
         // The trees in the way of a giant are no obstacle.
         return (place == SpawnRule.Place.OPEN || level.noCollision(dinosaur)) && switch (place) {
             case SEA, SEA_FLOOR -> true;
+            case COAST -> waterDepth(level, x, z) <= COAST_DEPTH && hasLand(level, x, z);
             case CAVE -> hasRoomToMove(level, dinosaur);
             case SHALLOWS -> isLevel(level, dinosaur, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z));
             case LAND -> isLevel(level, dinosaur, dinosaur.getBlockY());
@@ -254,6 +260,44 @@ public final class SpawnPlaces {
         return pos.getY() + 1;
     }
 
+    /** Blocks of water in a column of the sea. */
+    static int waterDepth(ServerLevel level, int x, int z) {
+        return level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
+    }
+
+    private static boolean hasLand(ServerLevel level, int x, int z) {
+        for (int look = 0; look < SHORE_LOOKS; look++) {
+            BlockPos pos = new BlockPos(x + Mth.nextInt(level.random, -SHORE, SHORE), 0, z + Mth.nextInt(level.random, -SHORE, SHORE));
+            if (level.isLoaded(pos) && level.getFluidState(pos.atY(level.getHeight(Heightmap.Types.WORLD_SURFACE, pos.getX(), pos.getZ()) - 1)).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Puts a big one into the sea on the way to a place, so many blocks away from it, where nobody sees it appear. All the way there has to be deep
+     * enough for it, until it is close. Returns false if it did not find anything this time.
+     *
+     * @param nearest how far from the place at least
+     * @param furthest the same at most
+     * @param close from here on it does not have to get any closer
+     */
+    public static boolean settleOnTheWay(ServerLevel level, DinosaurEntity dinosaur, Vec3 goal, double nearest, double furthest, double close) {
+        double angle = level.random.nextDouble() * Math.TAU;
+        double away = Mth.nextDouble(level.random, nearest, furthest);
+        Vec3 way = new Vec3(Math.cos(angle), 0.0, Math.sin(angle));
+        int needed = Mth.ceil(dinosaur.getBbHeight()) + LEAST_WATER;
+        for (double step = close; step <= away; step += SOUNDING) {
+            int x = Mth.floor(goal.x + way.x * step);
+            int z = Mth.floor(goal.z + way.z * step);
+            if (!level.isLoaded(new BlockPos(x, 0, z)) || !isSea(level, x, z) || waterDepth(level, x, z) < needed) {
+                return false;
+            }
+        }
+        return settle(level, dinosaur, SpawnRule.Place.SEA, BlockPos.containing(goal.add(way.scale(away)))) && isHidden(level, dinosaur, HIDDEN_NEAREST);
+    }
+
     private static boolean hasWater(ServerLevel level, int x, int z) {
         for (int look = 0; look < SHORE_LOOKS; look++) {
             int waterX = x + Mth.nextInt(level.random, -SHORE, SHORE);
@@ -277,7 +321,7 @@ public final class SpawnPlaces {
     }
 
     /** Whether nobody would see it appear: it is far away, behind everyone, or behind something. Never closer than {@code nearest} blocks. */
-    static boolean isHidden(ServerLevel level, DinosaurEntity dinosaur, double nearest) {
+    public static boolean isHidden(ServerLevel level, DinosaurEntity dinosaur, double nearest) {
         if (!isAway(level, dinosaur, nearest)) {
             return false;
         }

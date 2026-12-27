@@ -191,7 +191,7 @@ public final class DinosaurSpawner {
         }
         Census census = Census.around(level, arrival.player.position());
         SpawnRule rule = pick(candidates(census, arrival.crowd), level.getBiome(middle), random);
-        if (rule == null || !(rule.species().create(level) instanceof DinosaurEntity first)) {
+        if (rule == null || !(rule.create(level) instanceof DinosaurEntity first)) {
             return null;
         }
         double nearest = rule.nearest();
@@ -266,7 +266,7 @@ public final class DinosaurSpawner {
             }
             BlockPos place = cave ? new BlockPos(x, player.getBlockY(), z) : surface(x, z);
             SpawnRule rule = pick(rules, level.getBiome(place), random);
-            if (rule != null && rule.species().create(level) instanceof DinosaurEntity first && SpawnPlaces.settle(level, first, rule.place(), place) && SpawnPlaces.isHidden(level, first, rule.nearest())) {
+            if (rule != null && rule.create(level) instanceof DinosaurEntity first && SpawnPlaces.settle(level, first, rule.place(), place) && SpawnPlaces.isHidden(level, first, rule.nearest())) {
                 int size = rule.group().size(random);
                 if (empty) {
                     Census.sendAway(level, rule, size - census.roomFor(rule));

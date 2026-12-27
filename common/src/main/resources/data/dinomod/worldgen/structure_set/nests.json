@@ -105,6 +105,18 @@
     {
       "structure": "dinomod:nest_beelzebufo",
       "weight": 5
+    },
+    {
+      "structure": "dinomod:nest_proganochelys",
+      "weight": 5
+    },
+    {
+      "structure": "dinomod:nest_dunkleosteus",
+      "weight": 4
+    },
+    {
+      "structure": "dinomod:nest_dunkleosteus_reef",
+      "weight": 4
     }
   ]
 }

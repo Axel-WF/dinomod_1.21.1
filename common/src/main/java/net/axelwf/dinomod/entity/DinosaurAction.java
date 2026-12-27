@@ -195,7 +195,11 @@ public enum DinosaurAction {
     LAY("lay", true),
     COVER("cover", true),
     /** Catching her breath on the way there and back. */
-    PANT("pant", true);
+    PANT("pant", true),
+    /** Calling for its parents. Only moves the neck and the head. */
+    WHIMPER("whimper", false),
+    /** Looking around for whoever is with its young one. Only moves the front of the body. */
+    SEARCH("search", false);
 
     /** When the body hits the ground while passing out. */
     public static final int FALL_IMPACT_TICK = 31;
@@ -265,7 +269,7 @@ public enum DinosaurAction {
     /** Whether it stops doing this for anything else. */
     public boolean isIdle() {
         return this == GRAZE || this == SHED || this == LEAP || this == SPAR_START || this == SPAR || this == SPAR_END || this == SUNBATHE || this == GRAZE_LOW || this == BROWSE || this == SOMERSAULT
-            || this == STARE || this == SHY || this == DANCE || this == SIT || this == ROOST || this == PERCH || this == DIG || this == LAY || this == COVER || this == PANT;
+            || this == STARE || this == SHY || this == WHIMPER || this == DANCE || this == SIT || this == ROOST || this == PERCH || this == DIG || this == LAY || this == COVER || this == PANT;
     }
 
     /** Whether it turns its body around its own length. */

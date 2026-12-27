@@ -24,6 +24,8 @@ public final class Shoal {
 
     private DinosaurEntity leader;
     private int size = 1;
+    /** How fast its slowest one swims without hurrying, in blocks per second. */
+    private float slowest = Float.MAX_VALUE;
 
     private Shoal(DinosaurEntity leader) {
         this.leader = leader;
@@ -42,6 +44,10 @@ public final class Shoal {
         return leader;
     }
 
+    float slowest() {
+        return slowest;
+    }
+
     double spread() {
         return spread(leader, size);
     }
@@ -52,6 +58,8 @@ public final class Shoal {
         if (shoal != null && shoal.leader == dinosaur) {
             List<DinosaurEntity> others = dinosaur.pack().mates(lost(dinosaur)).stream().filter(mate -> mate.pack().shoal() == shoal).toList();
             shoal.size = 1 + others.size();
+            shoal.slowest = Float.MAX_VALUE;
+            others.forEach(mate -> shoal.slowest = Math.min(shoal.slowest, mate.diving().motion().speed()));
             if (!dinosaur.growth().hasReached(GrowthStage.ADOLESCENT)) {
                 // The young follow the old.
                 others.stream().filter(mate -> mate.isDiving() && mate.growth().hasReached(GrowthStage.ADOLESCENT)).findFirst().ifPresent(mate -> shoal.leader = mate);

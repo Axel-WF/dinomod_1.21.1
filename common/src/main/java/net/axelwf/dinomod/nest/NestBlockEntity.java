@@ -94,7 +94,7 @@ public class NestBlockEntity extends BlockEntity {
 
     /** Whether a tame dinosaur would lay this one into it. Wild nests belong to somebody else. */
     public boolean hasRoomFor(DinosaurEgg egg) {
-        return family == 0 && egg.traits().size() == size() && (species == null || species == egg.species()) && first(false, spot -> spot) >= 0;
+        return family == 0 && egg.traits().size() == size() && getBlockState().getBlock() instanceof NestBlock nest && nest.suits(egg) && (species == null || species == egg.species()) && first(false, spot -> spot) >= 0;
     }
 
     /** Puts one into the first spot without an egg. False if there is none. */

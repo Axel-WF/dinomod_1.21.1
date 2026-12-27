@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "WTN",
+    "LSL",
+    "PPP"
+  ],
+  "key": {
+    "W": {
+      "tag": "minecraft:wool"
+    },
+    "T": {
+      "item": "minecraft:stick"
+    },
+    "N": {
+      "item": "minecraft:lantern"
+    },
+    "L": {
+      "tag": "dinomod:saddle_leather"
+    },
+    "S": {
+      "item": "minecraft:string"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "id": "dinomod:elasmosaurus_saddle",
+    "count": 1
+  }
+}

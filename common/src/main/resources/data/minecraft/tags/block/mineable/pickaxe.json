@@ -9,6 +9,8 @@
     "dinomod:post_lamp",
     "dinomod:warning_sign",
     "dinomod:paddock_station",
-    "dinomod:skeleton_stand"
+    "dinomod:skeleton_stand",
+    "dinomod:nest_sea",
+    "dinomod:nest_reef"
   ]
 }

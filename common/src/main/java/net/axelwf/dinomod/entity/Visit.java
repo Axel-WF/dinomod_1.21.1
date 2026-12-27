@@ -20,11 +20,14 @@ public final class Visit {
     private static final double OUT_OF_SIGHT = 80.0;
     private static final double LOST = 40.0;
     private static final String TAG = "Visit";
+    private static final String INTERRUPTED_TAG = "VisitInterrupted";
     private static final String LEFT_TAG = "Left";
     private static final String ALONE_TAG = "Alone";
 
     private final DinosaurEntity dinosaur;
     private boolean active;
+    /** Whether it only stays for as long as it trusts somebody. */
+    private boolean interrupted;
     private boolean fleeting;
     private boolean over;
     /** For how many ticks, and when it looked the last time. */
@@ -52,6 +55,23 @@ public final class Visit {
     /** It stays for good. */
     public void end() {
         active = false;
+        interrupted = false;
+    }
+
+    /** It stays for now, because it got to know somebody. */
+    void interrupt() {
+        interrupted |= active;
+        active = false;
+    }
+
+    /** It has forgotten him. */
+    void resume() {
+        if (interrupted) {
+            interrupted = false;
+            alone = 0;
+            lastLook = 0L;
+            active = true;
+        }
     }
 
     public boolean isActive() {
@@ -80,6 +100,9 @@ public final class Visit {
     }
 
     void save(CompoundTag tag) {
+        if (interrupted) {
+            tag.putBoolean(INTERRUPTED_TAG, true);
+        }
         if (active) {
             CompoundTag visit = new CompoundTag();
             visit.putLong(LEFT_TAG, dinosaur.level().getGameTime());
@@ -89,6 +112,7 @@ public final class Visit {
     }
 
     void load(CompoundTag tag) {
+        interrupted = tag.getBoolean(INTERRUPTED_TAG);
         active = tag.contains(TAG);
         if (active) {
             CompoundTag visit = tag.getCompound(TAG);

@@ -29,6 +29,7 @@ import net.axelwf.dinomod.nest.BeachNights;
 import net.axelwf.dinomod.nest.NestBlock;
 import net.axelwf.dinomod.nest.NestBlockEntity;
 import net.axelwf.dinomod.nest.NestPiece;
+import net.axelwf.dinomod.nest.NestScenery;
 import net.axelwf.dinomod.nest.NestStructure;
 import net.axelwf.dinomod.nest.TurtleNestBlock;
 import net.axelwf.dinomod.nest.TurtleNestBlockEntity;
@@ -173,12 +174,12 @@ public final class DinoModCommand {
     private static int placeNest(CommandContext<CommandSourceStack> context, EntityType<?> type, EggTraits eggs) throws CommandSyntaxException {
         ServerLevel level = context.getSource().getLevel();
         BlockPos place = BlockPosArgument.getLoadedBlockPos(context, PLACE);
-        NestBlock block = ModBlocks.NESTS.get(eggs.size()).get();
-        if (eggs.buried() ? !TurtleNestBlock.fits(level, place) : !block.fits(level, place)) {
-            context.getSource().sendFailure(Component.translatable(eggs.buried() ? "nest.dinomod.no_sand" : "nest.dinomod.no_room"));
+        NestBlock block = ModBlocks.nest(eggs, NestScenery.of(level.getBiome(place)));
+        if (eggs.isBuried() ? !TurtleNestBlock.fits(level, place) : !block.fits(level, place)) {
+            context.getSource().sendFailure(Component.translatable(eggs.isBuried() ? "nest.dinomod.no_sand" : eggs.isAquatic() ? "nest.dinomod.no_room.sea" : "nest.dinomod.no_room"));
             return 0;
         }
-        if (eggs.buried()) {
+        if (eggs.isBuried()) {
             TurtleNestBlockEntity nest = TurtleNestBlock.build(level, place, 0);
             nest.dig(BeachNights.night(level.getDayTime()), null, null);
             nest.fill();

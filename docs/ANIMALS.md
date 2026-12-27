@@ -75,7 +75,7 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 | 34 | Dimorphodon | Early Jurassic | 1.55 m wingspan, 1 m long | 3x | **4.7 blocks** wingspan, 3 long | Small flying attack pet |
 | 35 | Mosasaurus | Late Cretaceous | 12 m | 1.9x | **22.8 blocks** | Ocean apex |
 | 36 | Megalodon (in the mod) | Miocene to Pliocene | 24.3 m | 1x | **25.0 blocks** | Giant shark, smells blood from far away, rival of the Mosasaurus |
-| 37 | Elasmosaurus | Late Cretaceous | 10.3 m | 1.9x | **19.6 blocks** | Long-necked sea mount |
+| 37 | Elasmosaurus (in the mod) | Late Cretaceous | 10.3 m | 1.9x | **19.6 blocks** | Long-necked sea mount. The mother guards her calf, which eats from a hand |
 | 38 | Ichthyosaurus (in the mod) | Early Jurassic | 3 m | 1.9x | **5.7 blocks** | First sea mount. Groups that leap one after another, young ones that eat from a hand |
 | 39 | Leedsichthys | Middle Jurassic | 16.5 m | 1.9x | **31.4 blocks** | Gentle giant fish, huge food source |
 | 40 | Archelon (in the mod) | Late Cretaceous | 4.6 m | 2.1x | **9.7 blocks** | Giant turtle that carries an island, and buries her eggs in beaches at night |
@@ -84,6 +84,7 @@ Every animal planned for the mod, with its size in blocks. One block is one mete
 | 42 | Beelzebufo (in the mod) | Late Cretaceous | 23 cm | 2.6x | **0.6 blocks** | Toad of the swamps, bites back |
 | 51 | Argentavis (in the mod) | Miocene | 8 m wingspan | 1.9x | **15.2 blocks** wingspan | Majestic bird of prey, dives and carries its prey away, long gliding mount |
 | 54 | Archaeopteryx | Late Jurassic | 70 cm wingspan, 50 cm long | 4x | **2.8 blocks** wingspan, 2 long | Small feathered climber, glides from tree to tree |
+| 55 | Dunkleosteus (in the mod) | Late Devonian | 4.1 m | 2.1x | **8.5 blocks** | Armored fish with a bite like a trap. Both parents guard a nest on the bottom of the sea, and his egg hatches under water |
 
 ## Bugs
 

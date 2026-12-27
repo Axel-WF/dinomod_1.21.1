@@ -33,6 +33,8 @@ final class Laying implements Delivery {
     /** How far next to her body the egg can be without a nest, in blocks, and how much higher or lower. */
     private static final int EGG_DISTANCE = 3;
     private static final int EGG_HEIGHT = 2;
+    /** Eggs of a fish sink to the bottom, up to this many blocks below her. */
+    private static final int SINKING = 24;
 
     private final DinosaurEntity mother;
 
@@ -74,7 +76,7 @@ final class Laying implements Delivery {
     /** The closest one next to her with room for this egg. */
     private @Nullable NestBlockEntity findNest(ServerLevel level, DinosaurEgg egg) {
         NestBlockEntity closest = null;
-        double distance = NEST_DISTANCE;
+        double distance = reachDown(egg);
         double reach = mother.bodyRadius() + NEST_DISTANCE;
         for (int x = SectionPos.blockToSectionCoord(mother.getX() - reach); x <= SectionPos.blockToSectionCoord(mother.getX() + reach); x++) {
             for (int z = SectionPos.blockToSectionCoord(mother.getZ() - reach); z <= SectionPos.blockToSectionCoord(mother.getZ() + reach); z++) {
@@ -85,8 +87,9 @@ final class Laying implements Delivery {
                 for (BlockEntity block : chunk.getBlockEntities().values()) {
                     if (block instanceof NestBlockEntity nest && nest.hasRoomFor(egg)) {
                         Vec3 middle = Vec3.atBottomCenterOf(nest.getBlockPos());
-                        double away = mother.closestPoint(middle).distanceTo(middle);
-                        if (away <= distance) {
+                        Vec3 way = mother.closestPoint(middle).subtract(middle);
+                        double away = way.length();
+                        if (away <= distance && way.horizontalDistance() <= NEST_DISTANCE) {
                             distance = away;
                             closest = nest;
                         }
@@ -97,13 +100,19 @@ final class Laying implements Delivery {
         return closest;
     }
 
+    /** How far away a nest may be. Above it she only has to let the egg sink. */
+    private static double reachDown(DinosaurEgg egg) {
+        return egg.traits().isAquatic() ? SINKING : NEST_DISTANCE;
+    }
+
     /** Behind her if there is room, or else next to her, but not on the other side of a wall. */
     private @Nullable BlockPos findGround(ServerLevel level, BlockState egg) {
         float half = mother.getBbWidth() / 2.0F;
         Vec3 behind = mother.position().subtract(Vec3.directionFromRotation(0.0F, mother.yBodyRot).scale(half + 1.0));
         Vec3 from = mother.position().add(0.0, 1.0, 0.0);
         int reach = Mth.ceil(half) + EGG_DISTANCE;
-        return BlockPos.betweenClosedStream(mother.blockPosition().offset(-reach, -EGG_HEIGHT, -reach), mother.blockPosition().offset(reach, EGG_HEIGHT, reach))
+        int down = egg.getValue(EggBlock.WATERLOGGED) ? SINKING : EGG_HEIGHT;
+        return BlockPos.betweenClosedStream(mother.blockPosition().offset(-reach, -down, -reach), mother.blockPosition().offset(reach, EGG_HEIGHT, reach))
             .map(BlockPos::immutable)
             .sorted(Comparator.comparingDouble(pos -> Vec3.atBottomCenterOf(pos).distanceToSqr(behind)))
             .filter(pos -> EggBlock.fits(level, pos, egg) && isFree(level, pos)

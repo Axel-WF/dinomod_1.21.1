@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "dinomod:savanna",
+    "dinomod:savanna_plateau",
+    "dinomod:windswept_savanna",
+    "minecraft:savanna",
+    "minecraft:savanna_plateau",
+    "minecraft:windswept_savanna",
+    "minecraft:desert",
+    "minecraft:beach",
+    "dinomod:bone_desert"
+  ]
+}

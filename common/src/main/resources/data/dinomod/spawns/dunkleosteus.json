@@ -1,0 +1,24 @@
+{
+  "species": "dinomod:dunkleosteus",
+  "biomes": [
+    "minecraft:warm_ocean",
+    "minecraft:lukewarm_ocean",
+    "minecraft:deep_lukewarm_ocean",
+    "minecraft:ocean",
+    "minecraft:deep_ocean",
+    "minecraft:cold_ocean",
+    "minecraft:deep_cold_ocean"
+  ],
+  "weight": 5,
+  "group": {
+    "min": 1,
+    "max": 2,
+    "even": true
+  },
+  "realm": "medium",
+  "place": "sea",
+  "depth": {
+    "min": 4,
+    "max": 20
+  }
+}

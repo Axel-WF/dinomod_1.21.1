@@ -31,8 +31,10 @@ import net.axelwf.dinomod.entity.ChimerarachneEntity;
 import net.axelwf.dinomod.entity.CompsognathusEntity;
 import net.axelwf.dinomod.entity.DeinosuchusEntity;
 import net.axelwf.dinomod.entity.DinosaurColor;
-import net.axelwf.dinomod.entity.DoedicurusEntity;
 import net.axelwf.dinomod.entity.DodoEntity;
+import net.axelwf.dinomod.entity.DoedicurusEntity;
+import net.axelwf.dinomod.entity.DunkleosteusEntity;
+import net.axelwf.dinomod.entity.ElasmosaurusEntity;
 import net.axelwf.dinomod.entity.GrowthStage;
 import net.axelwf.dinomod.entity.IchthyosaurusEntity;
 import net.axelwf.dinomod.entity.MammothEntity;
@@ -79,6 +81,9 @@ public final class DinoModClient {
         EntityRendererRegistry.register(ModEntityTypes.ICHTHYOSAURUS, context -> new DinosaurRenderer<>(context, IchthyosaurusEntity.SPECIES, 1.2F));
         EntityRendererRegistry.register(ModEntityTypes.ARCHELON, context -> new DinosaurRenderer<>(context, ArchelonEntity.SPECIES, 2.8F,
             new Overlay("barnacles", "", dinosaur -> dinosaur instanceof ArchelonEntity archelon && archelon.hasBarnacles())));
+        EntityRendererRegistry.register(ModEntityTypes.ELASMOSAURUS, context -> new DinosaurRenderer<>(context, ElasmosaurusEntity.SPECIES, 3.0F));
+        EntityRendererRegistry.register(ModEntityTypes.DUNKLEOSTEUS, context -> new DinosaurRenderer<>(context, DunkleosteusEntity.SPECIES, 2.0F,
+            new Overlay("scars", "", dinosaur -> dinosaur instanceof DunkleosteusEntity fish && fish.hasScars())));
         EntityRendererRegistry.register(ModEntityTypes.TRICERATOPS, context -> new DinosaurRenderer<>(context, TriceratopsEntity.SPECIES, 3.0F));
         EntityRendererRegistry.register(ModEntityTypes.PARASAUROLOPHUS, context -> new DinosaurRenderer<>(context, ParasaurolophusEntity.SPECIES, 2.0F));
         EntityRendererRegistry.register(ModEntityTypes.ANKYLOSAURUS, context -> new DinosaurRenderer<>(context, AnkylosaurusEntity.SPECIES, 3.0F));

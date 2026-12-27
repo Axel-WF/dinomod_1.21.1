@@ -1,5 +1,6 @@
 package net.axelwf.dinomod.nest;
 
+import java.util.List;
 import java.util.Objects;
 import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.entity.DinosaurSpecies;
@@ -15,6 +16,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
@@ -23,13 +25,16 @@ import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.GrowingPlantHeadBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SeaPickleBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * A wild nest and what is around it. The game builds it chunk by chunk, each on its own and in any order. So every random number comes from the
@@ -56,6 +61,9 @@ public final class NestPiece extends StructurePiece implements Landmark {
     private static final int TRUNK_HALF = 6;
     private static final double POOL_RADIUS = 3.0;
     private static final double POOL_RIM = 1.4;
+    private static final List<Block> CORALS = List.of(Blocks.TUBE_CORAL_BLOCK, Blocks.BRAIN_CORAL_BLOCK, Blocks.BUBBLE_CORAL_BLOCK, Blocks.FIRE_CORAL_BLOCK, Blocks.HORN_CORAL_BLOCK);
+    private static final List<Block> CORAL_PLANTS = List.of(Blocks.TUBE_CORAL, Blocks.BRAIN_CORAL, Blocks.BUBBLE_CORAL, Blocks.FIRE_CORAL, Blocks.HORN_CORAL);
+    private static final List<Block> CORAL_FANS = List.of(Blocks.TUBE_CORAL_FAN, Blocks.BRAIN_CORAL_FAN, Blocks.BUBBLE_CORAL_FAN, Blocks.FIRE_CORAL_FAN, Blocks.HORN_CORAL_FAN);
     private static final String SPECIES_TAG = "Species";
     private static final String SPOT_TAG = "Spot";
     private static final String SCENERY_TAG = "Scenery";
@@ -107,8 +115,8 @@ public final class NestPiece extends StructurePiece implements Landmark {
     @Override
     public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource chunkRandom, BoundingBox box, ChunkPos chunk, BlockPos pivot) {
         DinosaurSpecies known = Objects.requireNonNull(DinosaurSpecies.of(species));
-        EggTraits.Size size = Objects.requireNonNull(known.eggs()).size();
-        new Site(level, box, RandomSource.create(nest.asLong()), NestBlock.radius(size) + FLAT).build(size, !known.diet().grazes());
+        EggTraits eggs = Objects.requireNonNull(known.eggs());
+        new Site(level, box, RandomSource.create(nest.asLong()), NestBlock.radius(eggs.size()) + FLAT).build(eggs, !known.diet().grazes());
     }
 
     /** The part of all this that belongs to one chunk. */
@@ -129,7 +137,7 @@ public final class NestPiece extends StructurePiece implements Landmark {
             this.flat = flat;
         }
 
-        private void build(EggTraits.Size size, boolean eatsMeat) {
+        private void build(EggTraits eggs, boolean eatsMeat) {
             if (spot.isOutside()) {
                 shapeGround();
                 surround();
@@ -140,7 +148,7 @@ public final class NestPiece extends StructurePiece implements Landmark {
                 digOut();
                 spin();
             }
-            NestBlock block = ModBlocks.NESTS.get(size).get();
+            NestBlock block = ModBlocks.nest(eggs, scenery);
             block.parts().forEach((offset, state) -> {
                 put(nest.offset(offset), state);
                 if (!offset.equals(BlockPos.ZERO) && box.isInside(nest.offset(offset))) {
@@ -148,7 +156,7 @@ public final class NestPiece extends StructurePiece implements Landmark {
                     level.getChunk(nest.offset(offset)).removeBlockEntity(nest.offset(offset));
                 }
                 for (int up = 1; up <= 3; up++) {
-                    put(nest.offset(offset).above(up), Blocks.AIR.defaultBlockState());
+                    clear(nest.offset(offset).above(up));
                 }
             });
             if (box.isInside(nest) && level.getBlockEntity(nest) instanceof NestBlockEntity middle) {
@@ -169,7 +177,7 @@ public final class NestPiece extends StructurePiece implements Landmark {
                     boolean wet = !level.getFluidState(new BlockPos(x, ground + 1, z)).isEmpty();
                     if (beyond <= SLOPE) {
                         int slack = Mth.ceil(beyond * (0.6F + 0.8F * noise(x, z, 0, 4)));
-                        ground = level(x, z, ground, surface, floor - slack, floor + slack, wet && beyond > 1.0);
+                        ground = level(x, z, ground, surface, floor - slack, floor + slack, wet && beyond > 1.0 && spot != NestSpot.SEABED);
                     }
                     boolean step = isStep(x - nest.getX(), z - nest.getZ(), away, trail);
                     // On a ledge there is only room next to the nest.
@@ -179,7 +187,7 @@ public final class NestPiece extends StructurePiece implements Landmark {
                     }
                     if (beyond <= 1.0 || step && !wet) {
                         for (int up = 1; up <= (step ? 1 : CLEARED); up++) {
-                            put(new BlockPos(x, ground + up, z), Blocks.AIR.defaultBlockState());
+                            clear(new BlockPos(x, ground + up, z));
                         }
                     }
                 }
@@ -190,7 +198,7 @@ public final class NestPiece extends StructurePiece implements Landmark {
         private int level(int x, int z, int ground, BlockState surface, int lowest, int highest, boolean keepWater) {
             if (ground > highest) {
                 for (int y = ground; y > highest; y--) {
-                    put(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState());
+                    clear(new BlockPos(x, y, z));
                 }
                 put(new BlockPos(x, highest, z), surface);
                 return highest;
@@ -246,6 +254,11 @@ public final class NestPiece extends StructurePiece implements Landmark {
 
         // ---- things around it
 
+        /** Leaves nothing there but air, or water in the sea. */
+        private void clear(BlockPos pos) {
+            put(pos, (spot == NestSpot.SEABED && pos.getY() < level.getSeaLevel() ? Blocks.WATER : Blocks.AIR).defaultBlockState());
+        }
+
         private void surround() {
             switch (spot) {
                 case HIDDEN -> {
@@ -282,6 +295,13 @@ public final class NestPiece extends StructurePiece implements Landmark {
                         boulder(ring(1.0, 4.0), 0.8 + random.nextDouble() * 0.8);
                     }
                 }
+                case SEABED -> {
+                    if (scenery.underWater() == NestLook.REEF) {
+                        reef();
+                    } else {
+                        kelp();
+                    }
+                }
                 default -> { }
             }
             if (scenery == NestScenery.VOLCANO) {
@@ -306,7 +326,7 @@ public final class NestPiece extends StructurePiece implements Landmark {
         private void onGround(int x, int z, int up, BlockState state) {
             if (box.isInside(new BlockPos(x, nest.getY(), z))) {
                 BlockPos pos = new BlockPos(x, ground(x, z) + up, z);
-                if (level.getFluidState(pos).isEmpty() && (up == 0 || isFree(level.getBlockState(pos)))) {
+                if ((spot == NestSpot.SEABED || level.getFluidState(pos).isEmpty()) && (up == 0 || isFree(level.getBlockState(pos)) || spot == NestSpot.SEABED && level.getBlockState(pos).canBeReplaced())) {
                     put(pos, state);
                 }
             }
@@ -335,7 +355,67 @@ public final class NestPiece extends StructurePiece implements Landmark {
             }
         }
 
+        /** Mossy rocks on one side, and kelp and seagrass all around it. */
+        private void kelp() {
+            float side = random.nextFloat() * Mth.TWO_PI;
+            for (int i = 0; i < 6; i++) {
+                boulder(ring(side + (i - 2.5F) * 0.5F, 1.8, 5.0), 1.2 + random.nextDouble() * 1.6);
+            }
+            for (int i = 0; i < 18; i++) {
+                BlockPos place = ring(1.5, 9.0);
+                int height = 4 + random.nextInt(9);
+                for (int up = 1; up <= height; up++) {
+                    plant(place, up, up == height ? Blocks.KELP.defaultBlockState().setValue(GrowingPlantHeadBlock.AGE, GrowingPlantHeadBlock.MAX_AGE) : Blocks.KELP_PLANT.defaultBlockState());
+                }
+            }
+            for (int i = 0; i < 26; i++) {
+                plant(ring(0.5, 9.0), 1, Blocks.SEAGRASS.defaultBlockState());
+            }
+            pickles(10);
+        }
+
+        /** Lumps of coral with fans on them, and lights between them. */
+        private void reef() {
+            for (int i = 0; i < 9; i++) {
+                int kind = random.nextInt(CORALS.size());
+                BlockPos middle = ring(1.6, 7.0);
+                double radius = 1.0 + random.nextDouble() * 1.3;
+                boulder(middle, radius, CORALS.get(kind));
+                for (int branch = 0; branch < 4; branch++) {
+                    BlockPos place = middle.offset(random.nextInt(3) - 1, 0, random.nextInt(3) - 1);
+                    plant(place, 1, (branch < 2 ? CORAL_FANS : CORAL_PLANTS).get(random.nextInt(CORALS.size())).defaultBlockState());
+                }
+            }
+            for (int i = 0; i < 16; i++) {
+                plant(ring(0.0, 8.0), 1, (random.nextBoolean() ? CORAL_FANS : CORAL_PLANTS).get(random.nextInt(CORALS.size())).defaultBlockState());
+            }
+            pickles(8);
+        }
+
+        /** They glow, or nobody would see anything of the nest down there. */
+        private void pickles(int groups) {
+            for (int i = 0; i < groups; i++) {
+                plant(ring(0.0, 4.0), 1, Blocks.SEA_PICKLE.defaultBlockState().setValue(SeaPickleBlock.PICKLES, 2 + random.nextInt(3)));
+            }
+        }
+
+        /** Something that grows in the water, with water above it. */
+        private void plant(BlockPos column, int up, BlockState plant) {
+            if (!box.isInside(new BlockPos(column.getX(), nest.getY(), column.getZ()))) {
+                return;
+            }
+            BlockPos pos = new BlockPos(column.getX(), ground(column.getX(), column.getZ()) + up, column.getZ());
+            if (level.getBlockState(pos).is(Blocks.WATER) && level.getFluidState(pos.above()).is(FluidTags.WATER) && plant.canSurvive(level, pos)) {
+                put(pos, plant);
+            }
+        }
+
         private void boulder(BlockPos middle, double radius) {
+            boulder(middle, radius, null);
+        }
+
+        /** @param block what it is made of, or null for the rock of that place */
+        private void boulder(BlockPos middle, double radius, @Nullable Block block) {
             int reach = Mth.ceil(radius);
             for (int x = -reach; x <= reach; x++) {
                 for (int z = -reach; z <= reach; z++) {
@@ -345,7 +425,7 @@ public final class NestPiece extends StructurePiece implements Landmark {
                         continue;
                     }
                     int ground = ground(middle.getX() + x, middle.getZ() + z);
-                    BlockState rock = rock(level.getBlockState(new BlockPos(middle.getX() + x, ground, middle.getZ() + z)), chance);
+                    BlockState rock = block != null ? block.defaultBlockState() : rock(level.getBlockState(new BlockPos(middle.getX() + x, ground, middle.getZ() + z)), chance);
                     for (int up = 1; up <= Math.round(Math.sqrt(height)); up++) {
                         put(new BlockPos(middle.getX() + x, ground + up, middle.getZ() + z), rock);
                     }
@@ -355,7 +435,7 @@ public final class NestPiece extends StructurePiece implements Landmark {
 
         private BlockState rock(BlockState ground, float chance) {
             Block block;
-            if (ground.is(Blocks.SAND) || ground.is(Blocks.SANDSTONE)) {
+            if (spot != NestSpot.SEABED && (ground.is(Blocks.SAND) || ground.is(Blocks.SANDSTONE))) {
                 block = chance < 0.5F ? Blocks.SANDSTONE : Blocks.SMOOTH_SANDSTONE;
             } else if (ground.is(BlockTags.TERRACOTTA) || ground.is(Blocks.RED_SAND)) {
                 block = chance < 0.6F ? Blocks.RED_SANDSTONE : Blocks.TERRACOTTA;

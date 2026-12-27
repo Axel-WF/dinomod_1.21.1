@@ -66,6 +66,11 @@ public final class Nesting {
         return home == null ? 0.0 : Vec3.atCenterOf(home).subtract(dinosaur.position()).horizontalDistance();
     }
 
+    /** Whether a fish may swim there by itself. Those that walk go home on their own legs. */
+    public boolean mayGoTo(Vec3 goal) {
+        return home == null || !dinosaur.diving().isAquatic() || Vec3.atCenterOf(home).subtract(goal).horizontalDistance() <= range();
+    }
+
     /** Whether it has to fly to get home. */
     public boolean isLost() {
         return home != null && distance() > range() * 2.0;

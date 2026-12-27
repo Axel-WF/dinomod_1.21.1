@@ -28,7 +28,11 @@ public enum NestScenery implements StringRepresentable {
     /** Burnt wood and glowing rock. */
     VOLCANO(Blocks.STRIPPED_DARK_OAK_LOG, Blocks.DARK_OAK_LEAVES),
     /** Dead wood. */
-    TAR(Blocks.STRIPPED_DARK_OAK_LOG, Blocks.DARK_OAK_LEAVES);
+    TAR(Blocks.STRIPPED_DARK_OAK_LOG, Blocks.DARK_OAK_LEAVES),
+    /** Rocks and kelp. The wood is for what else lies there. */
+    SEA(Blocks.OAK_LOG, Blocks.OAK_LEAVES),
+    /** Corals. */
+    REEF(Blocks.OAK_LOG, Blocks.OAK_LEAVES);
 
     static final Codec<NestScenery> CODEC = StringRepresentable.fromEnum(NestScenery::values);
     private static final Set<String> CONIFERS = Set.of("redwood_forest", "taiga", "snowy_taiga", "grove", "old_growth_pine_taiga", "old_growth_spruce_taiga", "windswept_forest");
@@ -55,8 +59,14 @@ public enum NestScenery implements StringRepresentable {
             case "swamp", "mangrove_swamp", "floodplain" -> MANGROVE;
             case "araucaria_highlands" -> ACACIA;
             case "misty_valley" -> JUNGLE;
-            default -> name.contains("birch") ? BIRCH : name.contains("jungle") ? JUNGLE : name.contains("savanna") ? ACACIA : CONIFERS.contains(name) ? SPRUCE : OAK;
+            case "warm_ocean", "lukewarm_ocean", "shallow_sea" -> REEF;
+            default -> name.contains("ocean") ? SEA : name.contains("birch") ? BIRCH : name.contains("jungle") ? JUNGLE : name.contains("savanna") ? ACACIA : CONIFERS.contains(name) ? SPRUCE : OAK;
         };
+    }
+
+    /** What a nest looks like there that lies in water. */
+    public NestLook underWater() {
+        return this == REEF ? NestLook.REEF : NestLook.SEA;
     }
 
     public Block log() {

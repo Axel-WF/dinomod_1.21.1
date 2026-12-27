@@ -23,6 +23,8 @@ public final class NewbornShape {
     final float[] sizes;
     /** How far each bone is lowered into the one it hangs on, in pixels. */
     final float[] sunken;
+    /** The same towards its tail. */
+    final float[] pulled;
     /** Bones whose joint touches the ground. Empty without legs. */
     final int[] soles;
     /** Any bone that is as big as its legs, or -1 without any. The paws may be bigger. */
@@ -42,6 +44,7 @@ public final class NewbornShape {
         List<Skeleton.Bone> bones = skeleton.bones();
         sizes = spread(skeleton, parts.sizes());
         sunken = sink(skeleton, parts.sunken());
+        pulled = sink(skeleton, parts.pulled());
         Matrix4f[] frames = skeleton.createFrames();
         skeleton.apply(new Pose(skeleton), frames);
         int[] tips = find(i -> TIPS.contains(withoutSide(bones.get(i).name())));
@@ -128,10 +131,15 @@ public final class NewbornShape {
      *               the short legs
      * @param chinHeight the neck bends up until the chin is at least this high above the ground, as a share of how high the adult's is
      *                   in the same pose. For species that carry their head low. 0 only keeps it out of the ground
+     * @param pulled pixels by which a bone is drawn back towards the tail, into the one it hangs on. A long neck gets short that way and stays thick
      */
-    public record Parts(Map<String, Float> sizes, Map<String, Float> sunken, float chinHeight) {
+    public record Parts(Map<String, Float> sizes, Map<String, Float> sunken, float chinHeight, Map<String, Float> pulled) {
         /** The same shape as the adult. */
         public static final Parts SAME = new Parts(Map.of());
+
+        public Parts(Map<String, Float> sizes, Map<String, Float> sunken, float chinHeight) {
+            this(sizes, sunken, chinHeight, Map.of());
+        }
 
         public Parts(Map<String, Float> sizes, Map<String, Float> sunken) {
             this(sizes, sunken, 0.0F);

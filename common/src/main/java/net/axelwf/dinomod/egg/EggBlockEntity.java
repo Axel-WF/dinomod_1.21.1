@@ -22,11 +22,13 @@ import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -48,6 +50,8 @@ public final class EggBlockEntity extends BlockEntity {
     private static final int REACH = 3;
     /** Only the closest ones count, or a lake of lava would cook it from far away. */
     private static final int FIRES = 2;
+    /** From so many minutes before there are too many algae on it a hand notices them. */
+    private static final float GREEN_MINUTES = 4.0F;
     private static final int STRAW_TICKS = 10 * 60 * 20;
     private static final int NIGHTFALL = 13000;
     private static final int DAYBREAK = 23000;
@@ -113,6 +117,16 @@ public final class EggBlockEntity extends BlockEntity {
         show();
     }
 
+    void brush() {
+        care = care.brushed(traits());
+        show();
+    }
+
+    /** Whether it has to lie in water. */
+    public boolean isAquatic() {
+        return traits().isAquatic();
+    }
+
     /** Runs on the server. */
     void tick() {
         if (egg == null || !(level instanceof ServerLevel world)) {
@@ -140,7 +154,8 @@ public final class EggBlockEntity extends BlockEntity {
 
     private EggCare.Surroundings surroundings(ServerLevel world) {
         float air = FREEZING_BIOME + BIOME_WARMTH * world.getBiome(worldPosition).value().getBaseTemperature();
-        boolean raining = world.isRainingAt(worldPosition.above());
+        boolean aquatic = isAquatic();
+        boolean raining = !aquatic && world.isRainingAt(worldPosition.above());
         float fire = 0.0F;
         float cooling = 0.0F;
         int fires = 0;
@@ -158,13 +173,13 @@ public final class EggBlockEntity extends BlockEntity {
                 if (fires < FIRES && state.is(ModTags.WARMS_EGGS) && state.getOptionalValue(BlockStateProperties.LIT).orElse(true)) {
                     fire += strength;
                     fires++;
-                } else if (cooling == 0.0F && state.is(ModTags.COOLS_EGGS)) {
+                } else if (cooling == 0.0F && state.is(ModTags.COOLS_EGGS) && !(aquatic && state.is(Blocks.WATER))) {
                     cooling = strength / REACH;
                 }
             }
         }
         float warmth = air + fire - cooling + (isNight(world) ? NIGHT : 0.0F) + (raining ? RAIN : 0.0F) + (hasStraw() ? STRAW : 0.0F);
-        return new EggCare.Surroundings(warmth, fire, raining);
+        return new EggCare.Surroundings(warmth, fire, aquatic ? getBlockState().getFluidState().is(FluidTags.WATER) : raining);
     }
 
     private static boolean isNight(Level level) {
@@ -173,7 +188,7 @@ public final class EggBlockEntity extends BlockEntity {
     }
 
     private void die(ServerLevel world) {
-        Component reason = Component.translatable("egg.dinomod.died." + (care.suffersFromWarmth(traits()) ? care.chill() > 0.0F ? "cold" : "hot" : care.thirst(traits()) > 0.0F ? "dry" : "wet"), egg.name());
+        Component reason = Component.translatable("egg.dinomod.died." + (care.suffersFromWarmth(traits()) ? care.chill() > 0.0F ? "cold" : "hot" : care.thirst(traits()) > 0.0F ? "dry" : isAquatic() ? "overgrown" : "wet"), egg.name());
         breakShell(world);
         world.playSound(null, worldPosition, SoundEvents.TURTLE_EGG_BREAK, SoundSource.BLOCKS, 1.0F, 0.6F);
         world.removeBlock(worldPosition, false);
@@ -250,7 +265,7 @@ public final class EggBlockEntity extends BlockEntity {
     void steam() {
         if (level != null && level.random.nextFloat() < heat() * MOST_STEAM) {
             float size = traits().size().width() / 16.0F;
-            level.addParticle(ParticleTypes.CLOUD, worldPosition.getX() + 0.5 + (level.random.nextFloat() - 0.5F) * size, worldPosition.getY() + traits().size().height() / 16.0,
+            level.addParticle(getBlockState().getFluidState().isEmpty() ? ParticleTypes.CLOUD : ParticleTypes.BUBBLE_COLUMN_UP, worldPosition.getX() + 0.5 + (level.random.nextFloat() - 0.5F) * size, worldPosition.getY() + traits().size().height() / 16.0,
                 worldPosition.getZ() + 0.5 + (level.random.nextFloat() - 0.5F) * size, 0.0, 0.03, 0.0);
         }
     }
@@ -267,7 +282,16 @@ public final class EggBlockEntity extends BlockEntity {
     /** Warns before it is too late, because it always changes. */
     private Component moistureWord(EggCare.Surroundings around) {
         float thirst = care.thirst(traits());
-        if (thirst == 0.0F && around.raining()) {
+        if (isAquatic()) {
+            if (thirst == 0.0F && !around.wet()) {
+                return Component.translatable("egg.dinomod.feels.drying").withStyle(ChatFormatting.YELLOW);
+            }
+            if (thirst == 0.0F && care.minutesToBrush(traits()) < GREEN_MINUTES) {
+                return Component.translatable("egg.dinomod.feels.green").withStyle(ChatFormatting.YELLOW);
+            }
+            return word(thirst, "dry", "overgrown", "clean");
+        }
+        if (thirst == 0.0F && around.wet()) {
             return Component.translatable("egg.dinomod.feels.wetter").withStyle(ChatFormatting.YELLOW);
         }
         if (thirst == 0.0F && care.minutesToWater(around, traits()) == 0.0F) {
@@ -277,7 +301,14 @@ public final class EggBlockEntity extends BlockEntity {
     }
 
     private Component waterHint(EggCare.Surroundings around) {
-        if (around.raining()) {
+        if (isAquatic()) {
+            if (!around.wet()) {
+                return Component.translatable("egg.dinomod.measure.sink").withStyle(ChatFormatting.YELLOW);
+            }
+            int left = Mth.floor(care.minutesToBrush(traits()));
+            return left == 0 ? Component.translatable("egg.dinomod.measure.brush_now").withStyle(ChatFormatting.YELLOW) : Component.translatable("egg.dinomod.measure.brush", left);
+        }
+        if (around.wet()) {
             return Component.translatable("egg.dinomod.measure.rain").withStyle(ChatFormatting.YELLOW);
         }
         int minutes = Mth.ceil(care.minutesToWater(around, traits()));
@@ -308,7 +339,8 @@ public final class EggBlockEntity extends BlockEntity {
         }
         return Component.translatable("egg.dinomod.measure",
             Component.translatable("egg.dinomod.measure.warmth", warmth, Math.round(EggTraits.COLDEST), Math.round(EggTraits.HOTTEST)).withStyle(color(care.chill())),
-            Component.translatable("egg.dinomod.measure.moisture", Math.round(care.moisture()), Math.round(traits.driest()), Math.round(traits.wettest())).withStyle(color(care.thirst(traits))),
+            (traits.isAquatic() ? Component.translatable("egg.dinomod.measure.algae", Math.round(care.algae(traits)))
+                : Component.translatable("egg.dinomod.measure.moisture", Math.round(care.moisture()), Math.round(traits.driest()), Math.round(traits.wettest()))).withStyle(color(care.thirst(traits))),
             waterHint(around), Mth.ceil(care.health()), Mth.ceil(traits.hatchMinutes() - care.age()));
     }
 
