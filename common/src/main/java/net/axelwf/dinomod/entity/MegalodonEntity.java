@@ -6,19 +6,22 @@ import static net.axelwf.dinomod.entity.DinosaurColor.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import net.axelwf.dinomod.config.DinoModConfig;
 import net.axelwf.dinomod.animation.NewbornShape;
+import net.axelwf.dinomod.config.DinoModConfig;
 import net.axelwf.dinomod.entity.DinosaurSounds.Sound;
 import net.axelwf.dinomod.entity.Sexes.Look;
 import net.axelwf.dinomod.entity.ai.AttackOnSightGoal;
 import net.axelwf.dinomod.entity.ai.CruiseGoal;
 import net.axelwf.dinomod.entity.ai.FloatInPlaceGoal;
 import net.axelwf.dinomod.entity.ai.HuntGoal;
+import net.axelwf.dinomod.entity.ai.LostGoal;
 import net.axelwf.dinomod.entity.ai.ScavengeGoal;
 import net.axelwf.dinomod.entity.ai.SeaHuntGoal;
+import net.axelwf.dinomod.entity.ai.SearchYoungGoal;
 import net.axelwf.dinomod.entity.ai.SmellPreyGoal;
 import net.axelwf.dinomod.entity.ai.SwimAfterOwnerGoal;
 import net.axelwf.dinomod.entity.ai.SwimAwayGoal;
+import net.axelwf.dinomod.entity.ai.SwimForFoodGoal;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -48,10 +51,12 @@ public class MegalodonEntity extends DinosaurEntity {
     private static final float HEALING = 0.05F;
     /** Enough to break any boat. */
     private static final float BOAT_DAMAGE = 20.0F;
-    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("megalodon", 0.0F, 0.0F, 13.0F, 1100.0F, 220.0F, 25.0F, 120, new Gestation(60, 0.1F), 35, naturalColors(),
+    /** They live alone in shallow water at the coast, and their mother only comes now and then. */
+    private static final Mammal YOUNG = new Mammal(12, 25 * 20, 3, new Sound(SoundEvents.ELDER_GUARDIAN_AMBIENT, 1.6F, 1.7F), new Gestation(60, 0.1F)).withVisits();
+    public static final DinosaurSpecies SPECIES = DinosaurSpecies.load("megalodon", 0.0F, 0.0F, 13.0F, 1100.0F, 220.0F, 25.0F, 120, YOUNG, naturalColors(),
         new Physique(1.0F, 0.0F, 5.9F, 0.9F, 0.5F, 16.0F, 1.0F, 4.5F, 0.1F, 0.0F, 200, false, new Physique.Agility(4.0F, 1.0F, 0.02F, 0.05F)), sounds(),
         new Mount("chest_top", new Vector3f(0.0F, 85.3F, -46.0F), 0.0F, 0.0F, new Mount.BiteArea(3.0F, 15.0F, 8.0F, 6.0F, 2.0F), 0.0F, 4.0F, 19.0F), Attacks.BITES, null, null,
-        new Dive(new FreeMotion(9.0F, 15.0F, 1.5F, 5.0F, 8.0F, 2.5F, 50.0F, 45.0F), 15.0F, 0.0F, 3.1F, 10.6F, 8.2F, 0.0F, 1.0F, true), null, false, hitRegions(),
+        new Dive(new FreeMotion(9.0F, 15.0F, 1.5F, 5.0F, 8.0F, 2.5F, 50.0F, 45.0F), 15.0F, 0.0F, 3.1F, 10.6F, 8.2F, 0.0F, 1.0F, true), null, true, hitRegions(),
         // Shark pups look a lot like their parents. The end of the trunk grows with the head, or there would be a step behind it.
         new NewbornShape.Parts(Map.of("neck_upper", 1.12F, "head", 1.25F, "eye", 1.7F, "eyelid", 1.7F, "dorsal_fin", 0.8F, "pectoral", 0.85F, "tail_1", 0.85F)),
         Sexes.of(Look.scaled(0.85), Look.SAME));
@@ -117,11 +122,14 @@ public class MegalodonEntity extends DinosaurEntity {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new SwimAwayGoal(this));
-        goalSelector.addGoal(1, new SeaHuntGoal(this, new HuntGoal.Reach(10.0F, 14.5F), new HuntGoal.Reach(7.5F, 12.0F)));
-        goalSelector.addGoal(2, new FloatInPlaceGoal(this));
-        goalSelector.addGoal(3, new ScavengeGoal(this, 1.0, new HuntGoal.Reach(0.0F, 12.0F), false));
-        goalSelector.addGoal(3, new SwimAfterOwnerGoal(this));
-        goalSelector.addGoal(4, new CruiseGoal(this));
+        goalSelector.addGoal(1, new SearchYoungGoal(this));
+        goalSelector.addGoal(2, new SeaHuntGoal(this, new HuntGoal.Reach(10.0F, 14.5F), new HuntGoal.Reach(7.5F, 12.0F)));
+        goalSelector.addGoal(3, new FloatInPlaceGoal(this));
+        goalSelector.addGoal(3, new SwimForFoodGoal(this));
+        goalSelector.addGoal(4, new ScavengeGoal(this, 1.0, new HuntGoal.Reach(0.0F, 12.0F), false));
+        goalSelector.addGoal(4, new SwimAfterOwnerGoal(this));
+        goalSelector.addGoal(5, new LostGoal(this));
+        goalSelector.addGoal(6, new CruiseGoal(this));
         targetSelector.addGoal(1, new OwnerHurtByTargetGoal(this));
         targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));
         targetSelector.addGoal(3, new HurtByTargetGoal(this));

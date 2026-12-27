@@ -205,6 +205,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** How long a hit by a player's dinosaur counts as one by the player. The same as vanilla's for players. */
     private static final int PLAYER_CREDIT_TICKS = 100;
     private static final int ROAR_SOUND_TICK = 11;
+    /** Of somebody who is still far away. That is heard up to 16 times as many blocks. */
+    private static final float CALL_LOUDNESS = 7.0F;
     /** What is left of its falling speed after each tick for those that flutter down. The same as for a chicken. */
     private static final double FLUTTERING = 0.6;
     /** Torpor from one narcotic. For a Tyrannosaurus that is one more minute of sleep. */
@@ -1130,7 +1132,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
 
     /** Whether it looks for prey and players by itself. The young ones only defend themselves. */
     public boolean isWildHunter() {
-        return !isTame() && growth.hasReached(GrowthStage.ADOLESCENT);
+        return !isTame() && growth.hasReached(GrowthStage.ADOLESCENT) && handFeeding.young() == null;
     }
 
     public Flying flying() {
@@ -2511,6 +2513,12 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             return toSaddle(position().add(new Vec3(seats.get(seat))));
         }
         return new Vector3f(species.mount().seats().get(seat)).sub(species.skeleton().bones().get(seatBone).pivot());
+    }
+
+    /** Heard from far away, before it is in the world. */
+    void call(ServerLevel level) {
+        DinosaurSounds.Sound roar = species.sounds().roar();
+        level.playSound(null, getX(), getY(), getZ(), roar.event(), getSoundSource(), CALL_LOUDNESS, roar.pitch());
     }
 
     /** The sound moves along with it. */

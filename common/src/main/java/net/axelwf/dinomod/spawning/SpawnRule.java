@@ -6,10 +6,12 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.DinosaurSpecies;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
@@ -17,6 +19,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.biome.Biome;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Where a species appears in the wild. One file each in {@code data/dinomod/spawns}, so data packs can change them. Whoever lives above the
@@ -30,8 +33,9 @@ import net.minecraft.world.level.biome.Biome;
  * @param realm how big it is, or that it lives in caves. That decides how many of them there are
  * @param place what it needs around it
  * @param depth only in the sea: between which depths it appears and swims around, or nothing if it likes all of them
+ * @param grown how far all of them are grown, or nothing for everybody else. For young ones that live alone. Their species has another rule for the grown ones
  */
-public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLocation> biomes, int weight, Group group, Optional<Males> males, Optional<Young> young, Realm realm, Place place, Optional<Depth> depth) {
+public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLocation> biomes, int weight, Group group, Optional<Males> males, Optional<Young> young, Realm realm, Place place, Optional<Depth> depth, Optional<Grown> grown) {
     private static final double TINY_NEAREST = 24.0;
     private static final double SEA_NEAREST = 16.0;
     public static final Codec<SpawnRule> CODEC = RecordCodecBuilder.create(rule -> rule.group(
@@ -44,7 +48,8 @@ public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLoca
         Young.CODEC.optionalFieldOf("young").forGetter(SpawnRule::young),
         StringRepresentable.fromEnum(Realm::values).fieldOf("realm").forGetter(SpawnRule::realm),
         StringRepresentable.fromEnum(Place::values).fieldOf("place").forGetter(SpawnRule::place),
-        Depth.CODEC.optionalFieldOf("depth").forGetter(SpawnRule::depth)
+        Depth.CODEC.optionalFieldOf("depth").forGetter(SpawnRule::depth),
+        Grown.CODEC.optionalFieldOf("grown").forGetter(SpawnRule::grown)
     ).apply(rule, SpawnRule::new));
 
     /** Who it shares its room with. */
@@ -54,6 +59,15 @@ public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLoca
 
     public boolean livesIn(Holder<Biome> biome) {
         return biomes.stream().anyMatch(name -> name.tag() ? biome.is(TagKey.create(Registries.BIOME, name.id())) : biome.is(name.id()));
+    }
+
+    /** One of them, which is not in the world yet, or null if its species cannot be made. */
+    @Nullable DinosaurEntity create(ServerLevel level) {
+        if (!(species.create(level) instanceof DinosaurEntity dinosaur)) {
+            return null;
+        }
+        grown.ifPresent(share -> dinosaur.growth().set(Mth.nextFloat(level.random, share.min, share.max)));
+        return dinosaur;
     }
 
     /** Closer to a player than this nobody appears, in blocks. */
@@ -76,6 +90,14 @@ public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLoca
         public double choose(RandomSource random, double surface, double lowest, double highest) {
             return Mth.lerp(random.nextDouble(), Mth.clamp(surface - max, lowest, highest), Mth.clamp(surface - min, lowest, highest));
         }
+    }
+
+    /** Shares of an adult, from 0 to 1. */
+    public record Grown(float min, float max) {
+        private static final Codec<Grown> CODEC = RecordCodecBuilder.<Grown>create(grown -> grown.group(
+            Codec.floatRange(0.0F, 1.0F).fieldOf("min").forGetter(Grown::min),
+            Codec.floatRange(0.0F, 1.0F).fieldOf("max").forGetter(Grown::max)
+        ).apply(grown, Grown::new)).validate(grown -> grown.min > grown.max ? DataResult.error(() -> "Nobody can be grown min " + grown.min + " and max " + grown.max) : DataResult.success(grown));
     }
 
     /** @param even whether every size is as likely as the others. Otherwise small ones come more often */
@@ -234,7 +256,9 @@ public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLoca
         /** In water of any depth, like rivers and swamps, with its feet on the bottom where it is shallow. The bank may be under a part of its body. */
         SHALLOWS,
         /** The dark below the surface. Only while a player is down there as well. */
-        CAVE;
+        CAVE,
+        /** In shallow sea with land close by. */
+        COAST;
 
         /** Whether that is in a river or a swamp. */
         boolean isWater() {
@@ -242,7 +266,7 @@ public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLoca
         }
 
         boolean isSea() {
-            return this == SEA || this == SEA_FLOOR;
+            return this == SEA || this == SEA_FLOOR || this == COAST;
         }
 
         /** See {@link SpawnRule#nearest}. Rock hides more than a hill does, and nobody gets far in a cave. */
@@ -252,7 +276,7 @@ public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLoca
 
         /** How many places in a square of land are worth a try. Next to water that is a lot, because in a jungle only 2 of 100 fit. */
         int tries() {
-            return this == SHORE ? 40 : 12;
+            return this == SHORE || this == COAST ? 40 : 12;
         }
 
         @Override

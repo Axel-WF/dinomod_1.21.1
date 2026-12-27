@@ -137,17 +137,20 @@ The room for the next ones is there. What they should get:
 | Dunkleosteus, in the mod | `medium` | 5 | 1 to 2 | none, it nests | 4 to 20 | all oceans but the shallow sea |
 | Archelon | `medium` | 5 | 1 to 2 | none, it nests | 1 to 10 | warm and lukewarm oceans, `dinomod:shallow_sea`, `#minecraft:is_beach` |
 | Elasmosaurus, in the mod | `large` | 3 | 1 to 2 | always 1 | 3 to 18 | all but the frozen oceans |
+| Megalodon, his pups, in the mod | `medium` | 3 | 1 | it is one | 1.5 to 8 | all but the frozen oceans and the deep ones, beaches, `dinomod:shallow_sea`, only at the `coast` |
 | Mosasaurus | `large` | 2 | 1 | see below | 5 to 40 | `#minecraft:is_deep_ocean` |
 
 Together the weights of the medium ones are 18 of 20, so somebody nearly always comes. Those of the large ones with the Megalodon (3) are 8 of 8.
 
-**Young ones at sea** (decided by the owner on 27.12.2026, built for the Ichthyosaurus and the Elasmosaurus). Players feed the young of these four by hand, so there have to be some in the wild:
+**Young ones at sea** (decided by the owner on 27.12.2026, built for the Ichthyosaurus, the Elasmosaurus and the Megalodon). Players feed the young of these four by hand, so there have to be some in the wild:
 
 - **Ichthyosaurus and Elasmosaurus** bring them along. `young` in the rule does that already: `{"chance": 0.5, "count": {"min": 1, "max": 2}, "youngest": 0.1, "oldest": 0.4}`. It takes a group of at least two, or `"single": true` for a mother who may come alone with them, and `oldest` has to stay under 0.5.
-- **Megalodon and Mosasaurus:** their young live in shallow water near the coast, away from the mother. A rule cannot say that yet. It takes three small things:
-  1. **A rule for young ones alone.** `young` only comes on top of a pair. A field like `"grown": {"min": 0.05, "max": 0.35}` would say how far everybody in the group is grown, and `ArrivingGroup.placeNext` would set it with `grow`.
-  2. **A place.** Either the biomes `dinomod:shallow_sea` and `#minecraft:is_beach` are enough, or `Place` gets a `COAST`: `sea` with at most 10 blocks of water and land within 24 blocks, which `hasWater` in `SpawnPlaces` already looks for the other way round.
-  3. **Room.** They should be `medium` there, or one of them would take the place of a grown one. Two files of one species with different sizes are fine, but `Census.home` takes the first of its rules in the sea, so it has to ask how far it is grown as well.
+- **Megalodon, later the Mosasaurus:** their young live alone at the coast. They have a second file (`megalodon_pup.json`):
+  1. **`grown`** says how far everybody in the group is grown: `{"min": 0.02, "max": 0.25}`. Then `depth` and the way of the grown ones come from the other rule.
+  2. **`"place": "coast"`** is sea with at most 12 blocks of water and land within 24 blocks.
+  3. **Room:** they are `medium`, so they never take the place of a grown one. `Census.home` asks whether somebody is less than half grown, and gives him the rule with `grown` if his species has one.
+  - One that somebody has fed stays for as long as it trusts him. Once it has forgotten him it leaves like all the others (`Visit.interrupt`, `resume`).
+  - `withVisits()` on the `Mammal` brings [the mother back](../README.md#pups-at-the-coast) every 3 to 4 meals. `MotherVisits` looks for a way for her: sea that is deep enough all along, 44 to 80 blocks, and nobody who sees her appear. At the coast near the spawn of seed 335 that works for 39 of 42 places, and without one she does not come. She is a real animal, of which nothing is saved.
 - `LostGoal` lets those of the sea drift instead of standing, and `SwimForFoodGoal` brings them to whoever holds their food. Whose grown ones do not mind says `trusting()` on its `Mammal`.
 - **Nests:** the Dunkleosteus lays on the sea floor, see [In the sea](#in-the-sea). The Archelon lays on beaches: `OPEN` with the beaches as biomes. Its parents have to appear in the sea next to it, and only come ashore for the eggs. It needs nothing from the spawner.
 
@@ -244,6 +247,7 @@ One file per species in `data/dinomod/spawns/` (`SpawnRule`), so that data packs
 | Dunkleosteus | All oceans but the frozen ones | 1 to 2 | 5 |
 | Ichthyosaurus | All oceans but the frozen ones, shallow sea | 4 to 8, and 1 or 2 young ones with 3 of 4 groups | 8 |
 | Megalodon | Deep oceans, shallow sea | 1 | 3 |
+| Megalodon, a pup | Coasts of all seas but the frozen ones | 1, less than a quarter grown | 3 |
 | Deinosuchus | Swamps, mangroves, rivers, in the water | 1 | 2 |
 | Tyrannosaurus | Forests, taigas, plains | 1, seldom 2 | 2, and 4 in redwood forests (a second file, weights add up) |
 | Brachiosaurus | Plains, savannas | 2 to 3, and a young one with every third herd | 1 |

@@ -56,11 +56,17 @@ public final class HandFeeding {
     /** Whose hand it takes something out of right now. */
     private @Nullable Player giver;
     private boolean joyful;
+    /** Its mother, if she looks after it now and then. */
+    private final @Nullable MotherVisits visits;
+    /** The one it has come to look after, if it is such a mother. */
+    private @Nullable DinosaurEntity young;
     private int nextShy;
 
     HandFeeding(DinosaurEntity dinosaur, @Nullable HandTaming taming) {
         this.dinosaur = dinosaur;
         this.taming = taming;
+        Mammal mammal = dinosaur.species().mammal();
+        this.visits = mammal != null && mammal.visited() ? new MotherVisits(dinosaur) : null;
     }
 
     /** Whether it can still be won over: its species trusts at any age, it is less than half grown, or it already trusts somebody a little. Such a wild one runs instead of fighting. */
@@ -73,13 +79,26 @@ public final class HandFeeding {
         return isPossible() && !(taming.guarded() && isGuarded());
     }
 
-    /** Whether it can still be won over, and there is no grown one of its kind around. */
+    /** Whether it can still be won over, and there is no grown one of its kind around. A mother who only looks after it now and then does not change what it does. */
     public boolean isAlone() {
-        return isPossible() && !isGuarded();
+        return isPossible() && dinosaur.pack().mates(GUARDED).stream().noneMatch(mate -> keepsAway(mate) && mate.handFeeding().young == null);
     }
 
     private boolean isGuarded() {
-        return dinosaur.pack().mates(GUARDED).stream().anyMatch(mate -> mate.growth().hasReached(GrowthStage.ADOLESCENT) && !mate.handFeeding().isPossible());
+        return dinosaur.pack().mates(GUARDED).stream().anyMatch(HandFeeding::keepsAway);
+    }
+
+    private static boolean keepsAway(DinosaurEntity mate) {
+        return mate.growth().hasReached(GrowthStage.ADOLESCENT) && !mate.handFeeding().isPossible();
+    }
+
+    void lookAfter(DinosaurEntity young) {
+        this.young = young;
+    }
+
+    /** The one it has come to look after, or null for everybody else. */
+    public @Nullable DinosaurEntity young() {
+        return young;
     }
 
     /** From 0 to 1. */
@@ -164,13 +183,16 @@ public final class HandFeeding {
 
     private void eat(Player player, ItemStack meal) {
         long now = dinosaur.level().getGameTime();
-        dinosaur.visit().end();
+        dinosaur.visit().interrupt();
         dinosaur.food().eat(meal);
         trust.merge(player.getUUID(), DinoModConfig.get().taming().speed(), Float::sum);
         readyAt = now + taming.pause();
         forgetsAt = now + MEMORY;
         if (total() < taming.meals() * ENOUGH) {
             showTrust();
+            if (visits != null) {
+                visits.fed();
+            }
             player.displayClientMessage(message("ate", Mth.floor(progress() * 100.0F)), true);
             return;
         }
@@ -203,6 +225,9 @@ public final class HandFeeding {
 
     /** Runs on the server. */
     void tick() {
+        if (visits != null && isPossible()) {
+            visits.tick();
+        }
         if (giver != null && dinosaur.action() != DinosaurAction.TAKE_FOOD) {
             giver = null;
         } else if (giver != null && dinosaur.actionTicks() == dinosaur.takingTick()) {
@@ -222,6 +247,9 @@ public final class HandFeeding {
         while (!trust.isEmpty() && dinosaur.level().getGameTime() >= forgetsAt) {
             lose(1.0F);
             forgetsAt += FORGETTING;
+        }
+        if (trust.isEmpty()) {
+            dinosaur.visit().resume();
         }
     }
 

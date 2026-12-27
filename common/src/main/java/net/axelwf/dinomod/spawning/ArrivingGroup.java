@@ -69,7 +69,7 @@ final class ArrivingGroup {
                 // Only a mother comes alone with her young.
                 first.setFemale(true);
             }
-        } else if (rule.species().create(level) instanceof DinosaurEntity next && settle(next)) {
+        } else if (rule.create(level) instanceof DinosaurEntity next && settle(next)) {
             add(next);
             chooseSex(next);
             if (rule.young().isPresent()) {
@@ -79,7 +79,7 @@ final class ArrivingGroup {
                 } else if (placed == 1 && males < 0) {
                     next.setFemale(!first.isFemale());
                 }
-            } else if (placed >= FAMILY - 1 && level.random.nextFloat() < YOUNG_CHANCE) {
+            } else if (placed >= FAMILY - 1 && rule.grown().isEmpty() && level.random.nextFloat() < YOUNG_CHANCE) {
                 // The first two are the parents.
                 grow(next, YOUNGEST, OLDEST);
             }

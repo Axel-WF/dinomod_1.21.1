@@ -56,7 +56,7 @@ Built, in the package `zoo`. How players use it is in the [README](../README.md#
 
 - Thick, and does not show the surface of the water behind it, so one looks right in.
 - A Megalodon is 25 blocks long. How big his tank has to be needs a test: `SeaHuntGoal`, `CruiseGoal` and `Diving` were made for the open sea. For the Spinosaurus and the Deinosuchus a pool with one glass side is enough.
-- How to get a Megalodon is still open, see [PROGRESSION.md](PROGRESSION.md#open).
+- A Megalodon is won over as a [pup](../README.md#pups-at-the-coast), so he may grow up in his tank.
 
 ## Paddock station
 

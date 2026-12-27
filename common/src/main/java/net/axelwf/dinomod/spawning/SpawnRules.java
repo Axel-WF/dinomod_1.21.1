@@ -56,7 +56,8 @@ public final class SpawnRules extends SimpleJsonResourceReloadListener {
     /** How deep this species swims in the sea, or null if it does not care or does not live there. */
     public static SpawnRule.@Nullable Depth depth(EntityType<?> species) {
         for (SpawnRule rule : of(species)) {
-            if (rule.depth().isPresent()) {
+            // Young ones that live alone do not go anywhere.
+            if (rule.depth().isPresent() && rule.grown().isEmpty()) {
                 return rule.depth().get();
             }
         }

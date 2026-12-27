@@ -13,6 +13,8 @@ public final class ModTags {
     /** Fires, as long as they burn. */
     public static final TagKey<Block> WARMS_EGGS = TagKey.create(Registries.BLOCK, DinoMod.id("warms_eggs"));
     public static final TagKey<Block> COOLS_EGGS = TagKey.create(Registries.BLOCK, DinoMod.id("cools_eggs"));
+    /** Plants under water behind which nobody finds a diver, and between which young ones hide. */
+    public static final TagKey<Block> HIDES_DIVERS = TagKey.create(Registries.BLOCK, DinoMod.id("hides_divers"));
 
     /** Whoever has no blood to lose. */
     public static final TagKey<EntityType<?>> BLOODLESS = TagKey.create(Registries.ENTITY_TYPE, DinoMod.id("bloodless"));

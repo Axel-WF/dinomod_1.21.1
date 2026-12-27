@@ -191,7 +191,9 @@ public enum DinosaurAction {
     /** A young one backs off from somebody it does not trust yet, and peeks at him. */
     SHY("shy", true),
     /** Calling for its parents. Only moves the neck and the head. */
-    WHIMPER("whimper", false);
+    WHIMPER("whimper", false),
+    /** Looking around for whoever is with its young one. Only moves the front of the body. */
+    SEARCH("search", false);
 
     /** When the body hits the ground while passing out. */
     public static final int FALL_IMPACT_TICK = 31;
