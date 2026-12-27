@@ -57,7 +57,7 @@ Everything else here is a suggestion, and every number a first value to tune by 
 ## Wild ones
 
 - High levels are rare: about half are below 30, and 1 in 20 is above 80.
-- **Uneven dice:** dealt out evenly the 100 points of a wild one would never give 40 in one stat (none in 200 000), and all would be alike. So each one first rolls which stats it is lucky with (a Dirichlet roll with 2 for every stat), and then the points. It is not stronger for that, only less even. Of those with level 100 then 1 in 28 has 40 or more in some stat, and 1 in 5000 has 60. 80 did not turn up in 200 000.
+- **Uneven dice:** dealt out evenly the 100 points of a wild one would never give 40 in one stat (none in 200 000), and all would be alike. So each one first rolls which stats it is lucky with (a Dirichlet roll with 2 for every stat), and then the points. It is not stronger for that, only less even. Of those with level 100 and nine stats then 1 in 28 has 40 or more in some stat, and 1 in 5000 has 60. 80 did not turn up in 200 000. Most species know no job and share the points among eight, and then it is 1 in 15 and 1 in 1500.
 - **That has nothing to do with the species.** A Triceratops may be born for attack, and a Utahraptor for health. What a species is good at is in its own values already, and the points are a share of those.
 - So the 100 in one stat is a limit on paper. What counts is to find a 45 or 50, and to bring the best of many animals together.
 - Both parents of a nest have a level, and their eggs come from them. So the nest of a strong pair is worth more, and harder to rob.
@@ -105,7 +105,7 @@ A name for what an animal was born to be. The owner's idea, and he approved thes
 
 | What | Experience | Until all 50 levels, born with 1 |
 |---|---|---|
-| Prey | A quarter of its health, and up to twice that for a dinosaur of level 100. 5 for a zombie, about 50 for a wild Triceratops | About 110 Triceratops |
+| Prey | A quarter of its health, and up to twice that for a dinosaur of level 100. 5 for a zombie, about 50 for a wild Triceratops | About 75 Triceratops of ordinary levels |
 | Travelling with a rider | 1 for every 4 seconds, whenever it gets 64 blocks away from the last 8 places | 6 hours |
 | Work | 1 for every 20 seconds, 3 for one task at most | 30 hours |
 | A bottle o' enchanting | 3 to 11, as when it is thrown | About 770 bottles |
