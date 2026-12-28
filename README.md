@@ -786,7 +786,7 @@ Nobody tames a grown Megalodon or a grown [Mosasaurus](#the-king-of-the-deep-sea
 - **Win one over:** hold raw beef, porkchop, mutton or prime meat and wait in the water. It takes 12 meals with 25 seconds in between. Whoever sprints or hits it scares it away.
 - **Its mother comes back** every 3 or 4 meals (`MotherVisits`, `SearchYoungGoal`). First you hear her roar far away. From then on her pup listens and takes nothing more, and about 7 seconds later she comes out of the deep. She circles around her pup for half a minute and calls.
 - **Hide from her:** between kelp or seagrass (4 blocks of it right around you), behind rocks, on land, or simply more than 24 blocks away from the pup. She does not find you then and leaves. Right next to the pup she always does.
-- When she has found you, she attacks. Get out of the water or 40 blocks away from the pup, and she lets go and swims off. After 45 seconds she does that anyway.
+- When she has found you, she attacks. Get out of the water or 40 blocks away from the pup, and she lets go and swims off. After 70 seconds she does that anyway.
 - She only comes where the water is deep enough for her. Right at the shore, in less than about 5 blocks of water, she does not get to you, and gives up.
 - For another species: `withVisits()` on its `Mammal`, the `SearchYoungGoal`, and a [spawn rule](docs/SPAWNING.md#the-sea) with `grown` for its pups. `dinomod:hides_divers` are the plants.
 
