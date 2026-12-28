@@ -102,13 +102,14 @@ final class MotherVisits {
             }
             return;
         }
-        if (!SpawnPlaces.isHidden(level, next, NEAREST / 2.0)) {
+        float yaw = FreeSteering.yawOf(young.position().subtract(next.position()));
+        next.setYRot(yaw);
+        if (!SpawnPlaces.isAllHidden(level, next, SpawnPlaces.HIDDEN_NEAREST)) {
             // Somebody looks there now, so she takes another way.
             mother = null;
             triesLeft = TRIES;
             return;
         }
-        float yaw = FreeSteering.yawOf(young.position().subtract(next.position()));
         Vec3 place = next.position();
         next.finalizeSpawn(level, level.getCurrentDifficultyAt(next.blockPosition()), MobSpawnType.EVENT, null);
         next.setFemale(true);

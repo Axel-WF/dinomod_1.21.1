@@ -46,7 +46,7 @@ public final class SpawnPlaces {
     private static final double CLOSE_TO_BOTTOM = 2.0;
     /** Blocks between two places where the water is measured, and how close to a player nobody appears even behind a rock. */
     private static final double SOUNDING = 4.0;
-    private static final double HIDDEN_NEAREST = 32.0;
+    public static final double HIDDEN_NEAREST = 42.0;
     /** The depth for whoever does not care. */
     private static final SpawnRule.Depth ANY_DEPTH = new SpawnRule.Depth(0.0F, Float.MAX_VALUE);
     /** How far above and below somebody in a cave they look for a floor. */
@@ -295,7 +295,7 @@ public final class SpawnPlaces {
                 return false;
             }
         }
-        return settle(level, dinosaur, SpawnRule.Place.SEA, BlockPos.containing(goal.add(way.scale(away)))) && isHidden(level, dinosaur, HIDDEN_NEAREST);
+        return settle(level, dinosaur, SpawnRule.Place.SEA, BlockPos.containing(goal.add(way.scale(away)))) && isAllHidden(level, dinosaur, HIDDEN_NEAREST);
     }
 
     private static boolean hasWater(ServerLevel level, int x, int z) {
@@ -330,12 +330,36 @@ public final class SpawnPlaces {
         Vec3 top = dinosaur.position().add(0.0, Math.max(dinosaur.getBbHeight() * 1.2, dinosaur.getEyeHeight()), 0.0);
         for (ServerPlayer player : level.players()) {
             Vec3 eye = player.getEyePosition();
-            Vec3 way = middle.subtract(eye);
-            if (way.horizontalDistance() < sight(level, player, tracked) && way.normalize().dot(player.getLookAngle()) > EDGE_OF_VIEW && (sees(level, player, eye, middle) || sees(level, player, eye, top))) {
+            if (isInView(level, player, eye, middle, tracked) && (sees(level, player, eye, middle) || sees(level, player, eye, top))) {
                 return false;
             }
         }
         return true;
+    }
+
+    /** The same for a giant that comes or goes close to somebody: neither its middle nor its head or tail may be in sight, the way it looks now. */
+    public static boolean isAllHidden(ServerLevel level, DinosaurEntity dinosaur, double nearest) {
+        if (!isHidden(level, dinosaur, nearest)) {
+            return false;
+        }
+        int tracked = dinosaur.seenFrom();
+        Vec3 middle = dinosaur.position().add(0.0, dinosaur.getBbHeight() * 0.5, 0.0);
+        Vec3 ahead = Vec3.directionFromRotation(0.0F, dinosaur.getYRot()).scale(dinosaur.bodyRadius());
+        for (ServerPlayer player : level.players()) {
+            Vec3 eye = player.getEyePosition();
+            for (double share = -1.0; share <= 1.0; share += 0.5) {
+                Vec3 part = middle.add(ahead.scale(share));
+                if (isInView(level, player, eye, part, tracked) && sees(level, player, eye, part)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private static boolean isInView(ServerLevel level, ServerPlayer player, Vec3 eye, Vec3 point, int tracked) {
+        Vec3 way = point.subtract(eye);
+        return way.horizontalDistance() < sight(level, player, tracked) && way.normalize().dot(player.getLookAngle()) > EDGE_OF_VIEW;
     }
 
     private static boolean sees(ServerLevel level, ServerPlayer player, Vec3 eye, Vec3 point) {
