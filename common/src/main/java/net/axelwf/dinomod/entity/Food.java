@@ -43,6 +43,10 @@ public final class Food {
     private static final float HUNTS = 0.6F;
     /** Wild ones always find this much by themselves. */
     private static final float WILD_LEAST = 0.25F;
+    /** Below this share a hunter is so hungry that nothing is too small for it. */
+    private static final float RAVENOUS = 0.35F;
+    /** Prey with less health than this share of the hunter's is hardly a bite. That is up to 6 for a Megalodon and 7 for a Tyrannosaurus. */
+    private static final float CRUMB = 1.0F / 45.0F;
     /** Below this share it gets weaker, down to what the other two leave of its speed and damage. */
     private static final float WEAK = 0.25F;
     private static final float SPEED_LOSS = 0.3F;
@@ -110,6 +114,15 @@ public final class Food {
     /** Whether a wild one hunts for food. After that it is peaceful for about 40 minutes. */
     public boolean isHunting() {
         return hunting;
+    }
+
+    public boolean isRavenous() {
+        return share() < RAVENOUS;
+    }
+
+    /** Whether this prey is not worth the trouble: really small for its own size, while it is not starving. Not one who bleeds or started it. */
+    public boolean spurns(LivingEntity prey) {
+        return !isRavenous() && prey.getMaxHealth() < dinosaur.might().naturalHealth() * CRUMB && prey.getHealth() >= prey.getMaxHealth() && dinosaur.getLastHurtByMob() != prey;
     }
 
     /** Whether it eats grass. */

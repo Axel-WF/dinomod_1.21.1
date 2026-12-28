@@ -93,6 +93,7 @@ public final class StrikeFromBelowGoal extends Goal {
     @Override
     public void start() {
         done = false;
+        dinosaur.pack().setLyingInWait(true);
         enter(Phase.SINKING);
     }
 
@@ -103,6 +104,7 @@ public final class StrikeFromBelowGoal extends Goal {
 
     @Override
     public void stop() {
+        dinosaur.pack().setLyingInWait(false);
         nextTry = dinosaur.tickCount + COOLDOWN;
     }
 

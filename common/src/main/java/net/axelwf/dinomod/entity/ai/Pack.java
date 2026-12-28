@@ -23,6 +23,10 @@ public final class Pack {
     private LeapTogetherGoal.@Nullable Turn turn;
     private @Nullable Duel duel;
     private int peaceUntil;
+    /** The prey it could not get at, and until when it leaves him alone, in its own ticks. */
+    private @Nullable LivingEntity givenUp;
+    private int givenUpUntil;
+    private boolean lyingInWait;
     /** Where it walks with the others while they are calm, and until when. */
     private @Nullable Vec3 way;
     private int walkUntil;
@@ -74,6 +78,29 @@ public final class Pack {
 
     void rest() {
         way = null;
+    }
+
+    void giveUpOn(LivingEntity prey, int ticks) {
+        givenUp = prey;
+        givenUpUntil = dinosaur.tickCount + ticks;
+    }
+
+    boolean hasGivenUpOn(LivingEntity prey) {
+        return prey == givenUp && dinosaur.tickCount < givenUpUntil;
+    }
+
+    /** Whether it gets into place for a surprise, which {@link net.axelwf.dinomod.entity.Hiding} does not know about. */
+    boolean isLyingInWait() {
+        return lyingInWait;
+    }
+
+    void setLyingInWait(boolean lyingInWait) {
+        this.lyingInWait = lyingInWait;
+    }
+
+    /** Whether others of the pack attack this prey right now, and it has to stay back. */
+    boolean waitsForTurn(LivingEntity prey) {
+        return hunt != null && hunt.target() == prey && !hunt.mayAttack(dinosaur);
     }
 
     /** The friendly fight it takes part in, or null. */
