@@ -459,7 +459,7 @@ For pens like in Jurassic Park. The rest of the zoo is planned in [docs/ZOO.md](
 - **Hunters leave them alone** while the pen is closed, and they do not hunt what walks by outside. Nobody hurts anybody across the fence, not even a giant that reaches over it.
 - **Feeding Trough** (5 planks): put food in it by hand or with a hopper. Everybody in the pen eats from it when hungry. It may also be a part of the fence, so that you can fill it from outside. Without one, meat eaters starve in there.
 - **The board on the station** shows visitors who lives there, one species after the other: how many there are, males, females and young ones, and their favorite food. Everybody you gave a name gets a page as well, with species, sex and age.
-- A dinosaur is in your herd, at an antenna or in a pen, never in two of them. Animals that never leave the water live in a [tank](#tanks).
+- A dinosaur is in your herd, at an antenna or in a pen, never in two of them. Animals that never leave the water live in a [tank](#tanks), which the station looks after as well.
 
 ## Tanks
 
@@ -467,9 +467,12 @@ For pens like in Jurassic Park. The rest of the zoo is planned in [docs/ZOO.md](
 - **Who lives in the water and is in there stays:** tame or wild, also the small wild ones of the sea that are gone otherwise. They swim calmly, do not jump out, are saved, and a tame one does not follow you as long as it is in there.
 - **Nobody appears in a tank by himself,** and those in it take no room of the wild ones around it.
 - **It has to be closed and built.** At least 8 sides of blocks in its walls, and one in 10, must be of blocks that do not grow like that: glass, planks, bricks, stone bricks, concrete and so on. So a pond, a flooded cave or a lake under ice is no tank.
-- **At most 48 blocks long and wide,** and 16,000 blocks of water.
+- **At most 96 blocks long and wide,** and 130,000 blocks of water.
 - **When a wall breaks,** they may swim out, and wild ones are ordinary wild ones again. It takes up to 20 seconds until they notice.
 - **Small swimmers go home in a bucket.** Use a bucket of water on one, and use the full bucket to pour it out again, like vanilla's fish. It is who it was: colors, sex, age, health, level, name and owner. That works for the Leptolepis, Macropoma, Stethacanthus, Cephalaspis, Keichousaurus, Diplocaulus, Dactylioceras, Passaloteuthis, Eurypterus, Anomalocaris, Opabinia and Walliserops, but not for somebody else's. A wild one that you pour into the sea is one of the sea again, everywhere else it stays.
+- **A Paddock Station works for a tank as well:** put it outside, with its back to the wall. It tells you how big the tank is, whether it is one, how many wild ones are in it, and for whom it is too small. You choose your tame ones that are in it, and its board shows them like those of a pen.
+- **Giants need a lot of water,** about 45 x 45 blocks and 11 deep for a grown Megalodon, 55 x 55 and 12 deep for a Mosasaurus. They do not fit into a net: raise them in the tank from a pup, or let them swim there.
+- **Whoever breathes air,** like the Mosasaurus, the Elasmosaurus and the Ichthyosaurus, comes up now and then in a tank.
 - **Bigger ones fly home,** in the [net of a Quetzalcoatlus](#the-flying-truck).
 
 ## Skeleton stands

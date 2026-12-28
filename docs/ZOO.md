@@ -1,6 +1,6 @@
 # Zoo
 
-**Status:** the [fence](#fence), the [paddock station](#paddock-station), the [skeleton stand](#skeleton-stand), the [fossils](#fossils), the [aquarium glass](#aquarium-glass) and [living in a tank](#tanks) are built. Everything else is planned with the owner.
+**Status:** the [fence](#fence), the [paddock station](#paddock-station), the [skeleton stand](#skeleton-stand), the [fossils](#fossils), the [aquarium glass](#aquarium-glass) and [tanks](#tanks) are built. Everything else is planned with the owner.
 
 Pens, glass cases, aquariums and a museum: a place to show what a player has raised, alive or not.
 
@@ -68,11 +68,23 @@ Built is the glass, `zoo/AquariumGlassBlock`. How players use it is in the [READ
 Built, in the package `zoo`. How players use it is in the [README](../README.md#tanks).
 
 - **No block and no station.** `zoo/Tank` is a measured body of water, and `Residing` is the dinosaur's side, as for a pen. Only those who live in the water ask, every 5 to 7 seconds.
-- **It is a tank** when it has an end in every direction within 48 blocks, no more than 16,384 blocks of water, nothing that lets the water out below its highest layer, and enough walls that are not in the tag `dinomod:natural_ground`.
+- **It is a tank** when it has an end in every direction within 96 blocks, no more than 131,072 blocks of water, nothing that lets the water out below its highest layer, and enough walls that are not in the tag `dinomod:natural_ground`.
 - **What can fool it:** natural water with a few built blocks at its edge, like a pond with a dock of planks, or a flooded mineshaft. Then those in it stay, which harms nobody. A waterlogged stair or fence in a wall counts as water, so the water behind it is measured as well and the tank is none.
-- **Cost:** open water is told apart by looking along four straight lines, about 0.02 ms. A measurement counts for 10 seconds for everybody in the same water, and takes about 1 ms for 1,200 blocks.
+- **Cost:** open water is told apart by looking along four straight lines, about 0.02 ms: it runs far, or nothing around it was built. A measurement counts for 10 seconds for everybody in the same water. A big one is spread over ticks, 2,500 blocks in each, about 0.5 ms a tick: 33 ticks for 82,000 blocks.
+- **The paddock station** measures the water when there is some right behind it, behind a wall and no fence. Only tame ones that are in the tank can be chosen.
+- **They breathe:** the Mosasaurus, the Elasmosaurus and the Ichthyosaurus come up now and then in a tank (`BreatheGoal`). In the open sea they stay down as before.
 - **The way home:** small swimmers in a bucket (`Bucketing`, `AnimalBucketItem`, one item for each species that `SimpleAnimal.isSmallSwimmer()` names, its picture from `bucket_icons.py` in the tools folder), bigger ones in the net of a Quetzalcoatlus (`Slinging`), which only lets go of them in water. The giants are too heavy for it by the rule for the net.
-- **Still to do:** the paddock station for tanks, with how much water is enough for whom.
+
+### How big a tank has to be
+
+The station says "too tight" below this (`Tank.hasRoomFor`): sides of 4 times the radius of the body, and 6 blocks more water than it is high.
+
+| Animal | Smallest tank | Deep | Tried, for 5 minutes |
+|---|---|---|---|
+| Ichthyosaurus | 12 x 12 | 8 | calm in 24 x 24, 10 deep |
+| Megalodon | 45 x 45 | 11 | calm from 32 x 32, 12 deep |
+| Mosasaurus | 54 x 54 | 12 | in 32 x 32 and 48 x 48 its head or tail reaches through the glass 4 to 5% of the time, in 64 x 64 hardly ever |
+| Elasmosaurus | 59 x 59 | 9 | calm in 48 x 48, 16 deep |
 
 ## Paddock station
 

@@ -1,5 +1,6 @@
 package net.axelwf.dinomod.entity;
 
+import net.axelwf.dinomod.entity.ai.BreatheGoal;
 import static java.util.Map.entry;
 import static net.axelwf.dinomod.entity.ColorPalette.look;
 import static net.axelwf.dinomod.entity.ColorPalette.natural;
@@ -168,6 +169,8 @@ public class MosasaurusEntity extends DinosaurEntity {
         goalSelector.addGoal(5, new ScavengeGoal(this, 1.0, new HuntGoal.Reach(0.0F, 12.0F), false));
         goalSelector.addGoal(5, new SwimAfterOwnerGoal(this));
         goalSelector.addGoal(6, new LostGoal(this));
+        // They breathe air. In the open sea that is not shown.
+        goalSelector.addGoal(6, new BreatheGoal(this, true));
         goalSelector.addGoal(7, new CruiseGoal(this));
         targetSelector.addGoal(1, new OwnerHurtByTargetGoal(this));
         targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));

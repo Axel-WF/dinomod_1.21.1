@@ -2,8 +2,10 @@ package net.axelwf.dinomod.zoo;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
 import net.axelwf.dinomod.registry.ModBlocks;
 import net.axelwf.dinomod.roster.Member;
 import net.axelwf.dinomod.roster.Party;
@@ -11,6 +13,7 @@ import net.axelwf.dinomod.roster.RosterHost;
 import net.axelwf.dinomod.roster.RosterMenu;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -27,7 +30,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/** Knows who lives in the {@link Pen} behind it. Clients know that as well, for the sign. The dinosaurs do the rest themselves, see {@link net.axelwf.dinomod.entity.Residing}. */
+/** Knows who lives in the {@link Pen} or the {@link Tank} behind it. Clients know that as well, for the sign. The dinosaurs do the rest themselves, see {@link net.axelwf.dinomod.entity.Residing}. */
 public final class PaddockStationBlockEntity extends BlockEntity implements RosterHost {
     private static final int PLACES = 12;
     private static final int ROWS = 2;
@@ -44,6 +47,8 @@ public final class PaddockStationBlockEntity extends BlockEntity implements Rost
     private final List<Member> members = new ArrayList<>();
     private int distance = DISTANCES[1];
     private @Nullable Pen pen;
+    /** The water behind it, if that is what is there, tank or not. */
+    private @Nullable Tank tank;
     private long nextMeasure;
     /** Null until somebody looks at it, and again whenever clients hear about the residents. */
     private @Nullable List<List<Component>> board;
@@ -66,7 +71,20 @@ public final class PaddockStationBlockEntity extends BlockEntity implements Rost
     }
 
     private void measure() {
-        Pen measured = Pen.measure((ServerLevel) level, worldPosition, getBlockState().getValue(PaddockStationBlock.FACING).getOpposite(), distance, pen);
+        Direction behind = getBlockState().getValue(PaddockStationBlock.FACING).getOpposite();
+        BlockPos water = Pen.water((ServerLevel) level, worldPosition, behind);
+        if (water != null) {
+            Tank body = Tank.look((ServerLevel) level, water);
+            // A big one takes a moment. Until then the old one counts.
+            nextMeasure = level.getGameTime() + (body == Tank.UNKNOWN ? INTERVAL : MEASURE_INTERVAL);
+            if (body != Tank.UNKNOWN) {
+                tank = body;
+                pen = null;
+            }
+            return;
+        }
+        tank = null;
+        Pen measured = Pen.measure((ServerLevel) level, worldPosition, behind, distance, pen);
         // While a part of it is not loaded, the old one still counts.
         pen = measured == null ? pen : measured;
         nextMeasure = level.getGameTime() + MEASURE_INTERVAL;
@@ -78,7 +96,7 @@ public final class PaddockStationBlockEntity extends BlockEntity implements Rost
         if ((time + worldPosition.hashCode()) % INTERVAL != 0) {
             return;
         }
-        if (time >= nextMeasure && (pen == null || !members.isEmpty())) {
+        if (time >= nextMeasure && (pen == null && tank == null || !members.isEmpty())) {
             measure();
         }
         for (int i = members.size() - 1; i >= 0; i--) {
@@ -170,8 +188,28 @@ public final class PaddockStationBlockEntity extends BlockEntity implements Rost
         return ROWS;
     }
 
+    /** Two lines, more do not fit on the screen. */
+    private List<Component> tankInfo(Tank tank) {
+        Component measures = Component.translatable("zoo.dinomod.tank.size", tank.width(), tank.length(), tank.depth(), tank.size());
+        if (tank.state() != Tank.State.TANK) {
+            return List.of(Component.translatable("zoo.dinomod.tank." + tank.state().name().toLowerCase(Locale.ROOT)).withStyle(ChatFormatting.RED),
+                measures.copy().withStyle(ChatFormatting.DARK_GRAY));
+        }
+        List<DinosaurEntity> cramped = members.stream().map(member -> find(member.id())).filter(dinosaur -> dinosaur != null && !tank.hasRoomFor(dinosaur)).toList();
+        if (!cramped.isEmpty()) {
+            return List.of(measures.copy().withStyle(ChatFormatting.DARK_GREEN), Component.translatable("zoo.dinomod.tank.small_for" + (cramped.size() == 1 ? "" : ".many"),
+                cramped.getFirst().getName(), cramped.size() - 1).withStyle(ChatFormatting.RED));
+        }
+        long wild = ((DinosaurTracker) level).dinomod$dinosaurs().stream()
+            .filter(dinosaur -> !dinosaur.isTame() && dinosaur.isAlive() && dinosaur.diving().isAquatic() && tank.contains(dinosaur.diving().center())).count();
+        return List.of(measures.copy().withStyle(ChatFormatting.DARK_GREEN), Component.translatable("zoo.dinomod.tank.wild", wild).withStyle(ChatFormatting.DARK_GRAY));
+    }
+
     @Override
     public List<Component> info() {
+        if (tank != null) {
+            return tankInfo(tank);
+        }
         if (pen == null) {
             return List.of(Component.translatable("zoo.dinomod.pen.none").withStyle(ChatFormatting.RED));
         }
@@ -190,8 +228,9 @@ public final class PaddockStationBlockEntity extends BlockEntity implements Rost
 
     @Override
     public @Nullable Component status(DinosaurEntity dinosaur) {
-        String doing = dinosaur.isKnockedOut() ? "asleep" : dinosaur.isOrderedToSit() ? "staying" : pen == null || !pen.contains(dinosaur.position()) ? "outside"
-            : dinosaur.food().isWeak() ? "hungry" : !pen.hasRoomFor(dinosaur) ? "cramped" : "home";
+        String doing = dinosaur.isKnockedOut() ? "asleep" : dinosaur.isOrderedToSit() ? "staying"
+            : tank != null ? !tank.contains(dinosaur.diving().center()) ? "elsewhere" : dinosaur.food().isWeak() ? "hungry" : !tank.hasRoomFor(dinosaur) ? "cramped" : "home"
+            : pen == null || !pen.contains(dinosaur.position()) ? "outside" : dinosaur.food().isWeak() ? "hungry" : !pen.hasRoomFor(dinosaur) ? "cramped" : "home";
         return Component.translatable("zoo.dinomod.status." + doing);
     }
 
@@ -199,6 +238,10 @@ public final class PaddockStationBlockEntity extends BlockEntity implements Rost
     public @Nullable Component objection(DinosaurEntity dinosaur) {
         if (dinosaur.isKnockedOut()) {
             return Component.translatable("work.dinomod.objection.knocked_out");
+        }
+        if (tank != null) {
+            String why = !dinosaur.diving().isAquatic() ? "land" : tank.state() != Tank.State.TANK ? "no_tank" : tank.contains(dinosaur.diving().center()) ? null : "not_in_tank";
+            return why == null ? null : Component.translatable("zoo.dinomod.objection." + why);
         }
         if (dinosaur.species().isTiny()) {
             return Component.translatable("zoo.dinomod.objection.tiny");

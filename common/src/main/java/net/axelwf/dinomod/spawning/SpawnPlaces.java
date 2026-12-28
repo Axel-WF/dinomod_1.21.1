@@ -121,8 +121,8 @@ public final class SpawnPlaces {
 
     /** Nobody appears by himself in a tank. */
     private static boolean isInTank(ServerLevel level, DinosaurEntity dinosaur) {
-        Tank tank = Tank.at(level, dinosaur.blockPosition());
-        return tank != null && tank != Tank.UNKNOWN;
+        // One that is still being measured may be one.
+        return Tank.at(level, dinosaur.blockPosition(), false) != null;
     }
 
     /** Whether there is sea in this column, with nothing on top of it. */

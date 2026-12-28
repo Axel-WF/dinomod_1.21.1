@@ -235,7 +235,7 @@ public final class ShoalGoal extends Goal {
         pace = CALM;
         Tank tank = dinosaur.residing().tank();
         if (tank != null) {
-            return tank.randomPlace(dinosaur.getRandom());
+            return tank.randomPlace(dinosaur.getRandom(), Mth.ceil(dinosaur.bodyRadius()));
         }
         if (deep || dinosaur.isTame() || !SpawnPlaces.isSea((ServerLevel) dinosaur.level(), dinosaur.getBlockX(), dinosaur.getBlockZ())) {
             return route.next(dinosaur);
