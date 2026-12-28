@@ -103,12 +103,12 @@ public final class Viewfinder {
     }
 
     private static void tick(Minecraft minecraft) {
-        if (!isActive()) {
+        if (minecraft.player == null || !FieldCameraItem.isLookingThrough(minecraft.player)) {
             species = null;
             moments = List.of();
             sentOpening = 0.0F;
             zoom = 0;
-        } else if (minecraft.screen == null) {
+        } else if (minecraft.screen == null && isActive()) {
             while (minecraft.options.keyAttack.consumeClick()) {
                 press(minecraft);
             }

@@ -396,7 +396,7 @@ A book with a page for every animal. It fills up with what a player does himself
 
 ## Amber
 
-- **Where:** in stone and deepslate between the heights of -16 and 80, most of it around 32. Under forests, jungles, taigas and swamps there is about six times as much as elsewhere, but still less than diamonds. A stone pickaxe is enough.
+- **Where:** in stone and deepslate between the heights of -16 and 80, most of it around 32. Under forests, jungles, taigas and swamps there is three to six times as much as elsewhere, but still less than diamonds. A stone pickaxe is enough.
 - **Inside** 15 of 100 pieces is an insect, and inside 10 of 100 the **Amber Deinocroton**, a tick from the time of the dinosaurs. Amber with an insect counts as amber in every recipe.
 - **Give the tick to one of a pair** with a right-click. Their next young ones have a [mutation](#breeding) twice as often, in 1 of 10 instead of 1 of 20. A second one, or one for the other parent, does not add anything.
 - **For building:** a block out of 9 pieces, and 8 amber glass out of 8 glass and one piece.
