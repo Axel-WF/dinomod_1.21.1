@@ -1,20 +1,29 @@
 package net.axelwf.dinomod.entity;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
 import net.axelwf.dinomod.compendium.Compendiums;
 import net.axelwf.dinomod.config.DinoModConfig;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
@@ -34,6 +43,8 @@ public final class HandFeeding {
     /** Allows for rounding. */
     private static final float ENOUGH = 0.999F;
     private static final byte SMOKE_EVENT = 6;
+    /** So many kinds of food it names at most. */
+    private static final int NAMED_FOODS = 3;
     /** How close the hand still has to be when the jaws close, in blocks. */
     private static final double TAKING_DISTANCE = 4.0;
     /** Ticks between two times that it shies away. */
@@ -129,10 +140,16 @@ public final class HandFeeding {
         return total;
     }
 
-    /** Somebody holds out something. Returns whether that is food for a wild one that is awake, on both sides. Whether it takes it is another question. */
+    /**
+     * Somebody holds out something. Returns whether that is food for a wild one that is awake, or other food for one that can be won over, on both
+     * sides. Whether it takes it is another question.
+     */
     boolean offer(Player player, ItemStack stack) {
-        if (taming == null || dinosaur.isTame() || !dinosaur.isAlive() || dinosaur.isKnockedOut() || dinosaur.species().diet().value(stack) <= 0.0F) {
+        if (taming == null || dinosaur.isTame() || !dinosaur.isAlive() || dinosaur.isKnockedOut()) {
             return false;
+        }
+        if (dinosaur.species().diet().value(stack) <= 0.0F) {
+            return isPossible() && refuses(player, stack);
         }
         if (!dinosaur.level().isClientSide && dinosaur.action() != DinosaurAction.TAKE_FOOD) {
             Component refusal = refusal(stack);
@@ -147,6 +164,33 @@ public final class HandFeeding {
             }
         }
         return true;
+    }
+
+    /** Shows that it does not eat this, and says what it does eat. Only for what is food to somebody, anything else is not an offer. */
+    private boolean refuses(Player player, ItemStack stack) {
+        if (!stack.has(DataComponents.FOOD) && !stack.is(ItemTags.COW_FOOD) && !stack.is(ItemTags.CHICKEN_FOOD)) {
+            return false;
+        }
+        if (!dinosaur.level().isClientSide) {
+            player.displayClientMessage(eats(), true);
+            dinosaur.level().broadcastEntityEvent(dinosaur, SMOKE_EVENT);
+            shyAway();
+        }
+        return true;
+    }
+
+    /** What it takes out of a hand, in a few words. */
+    private Component eats() {
+        List<Holder<Item>> favorites = new ArrayList<>();
+        BuiltInRegistries.ITEM.getTagOrEmpty(dinosaur.species().diet().favorites()).forEach(favorites::add);
+        if (favorites.stream().allMatch(item -> item.is(ItemTags.FISHES))) {
+            return Component.translatable("feeding.dinomod.eats_fish");
+        }
+        if (favorites.stream().allMatch(item -> item.is(ItemTags.MEAT))) {
+            return Component.translatable("feeding.dinomod.eats_meat");
+        }
+        List<Component> names = favorites.stream().limit(NAMED_FOODS).<Component>map(item -> Component.translatable(item.value().getDescriptionId())).toList();
+        return Component.translatable("feeding.dinomod.eats", ComponentUtils.formatList(names, Component.literal(", "), Function.identity()));
     }
 
     /** Backs off if its species does that, but not all the time. */
