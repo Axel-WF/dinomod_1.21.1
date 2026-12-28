@@ -46,7 +46,7 @@ final class FamilyPage {
     private static final int DETAILS = LEFT + COLUMNS * STEP + 4;
     private static final int DETAILS_WIDTH = Glass.LEFT + Glass.WIDTH - 10 - DETAILS;
     private static final int DETAILS_HEIGHT = Glass.HEIGHT - 38;
-    private static final int BOTTOM = Glass.TOP + Glass.HEIGHT - 11;
+    private static final int BOTTOM = Glass.TOP + Glass.HEIGHT - 10;
     /** A wild one is worth breeding for a stat with so many points. */
     private static final int GOOD = 30;
     private static final int[] HIS = Glass.BLUE;
@@ -270,14 +270,16 @@ final class FamilyPage {
         int x = card.x;
         int y = card.y;
         if (card.unborn != null) {
-            canvas.portrait(Portraits.get(Shot.of(family.species(), 25.0F, 14.0F, 34 * canvas.scale, 46 * canvas.scale).as(Subject.EGG).colored(card.unborn.colors()).glowing()), x + 5, y + 7, Glass.WHITE);
+            Shot shot = Shot.of(family.species(), 25.0F, 14.0F, 34 * canvas.scale, 46 * canvas.scale).colored(card.unborn.colors()).glowing();
+            // Those that are born alive have no egg.
+            canvas.portrait(Portraits.get(card.unborn.place() == Unborn.Place.MOTHER ? shot.from(Portraits.YAW, Portraits.PITCH).newborn() : shot.as(Subject.EGG)), x + 5, y + 7, Glass.WHITE);
         }
         if (card.relative == null) {
             return;
         }
         Relative relative = card.relative;
         boolean here = family.here().contains(relative.id());
-        canvas.portrait(Portraits.get(Shot.of(family.species(), Portraits.YAW, 8.0F, 52 * canvas.scale, 34 * canvas.scale).of(relative.female()).colored(relative.colors())), x + 2, y + 3, here ? Glass.WHITE : 0xFF9C8C78);
+        Glass.portrait(canvas, Portraits.get(Shot.of(family.species(), Portraits.YAW, 8.0F, 52 * canvas.scale, 34 * canvas.scale).of(relative.female()).colored(relative.colors())), x + 2, y + 3, here ? Glass.BRIGHT : Glass.FADED);
         List<Stat> stats = stats(family);
         Glass.nature(canvas, Nature.of(relative.talents(), stats.size()), x + CARD_WIDTH - 12, y + 15, 255);
         for (int i = 0; i < stats.size(); i++) {

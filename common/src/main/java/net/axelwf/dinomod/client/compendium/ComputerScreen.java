@@ -2,8 +2,10 @@ package net.axelwf.dinomod.client.compendium;
 
 import com.mojang.blaze3d.platform.Window;
 import java.util.List;
+import java.util.UUID;
 import net.axelwf.dinomod.client.compendium.Canvas.Align;
 import net.axelwf.dinomod.client.renderer.Portraits;
+import net.axelwf.dinomod.roster.OwnedView;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -25,6 +27,7 @@ public final class ComputerScreen extends Screen {
 
     /** In the order of the book, and then what only the computer has. */
     enum Tab {
+        MINE("mine"),
         FAMILY("family");
 
         private final String key;
@@ -34,7 +37,7 @@ public final class ComputerScreen extends Screen {
         }
 
         private int[] tones() {
-            return this == FAMILY ? Glass.BLUE : Glass.AMBER;
+            return this == FAMILY || this == MINE ? Glass.BLUE : Glass.AMBER;
         }
     }
 
@@ -43,6 +46,7 @@ public final class ComputerScreen extends Screen {
 
     private final long opened = Util.getMillis();
     private final FamilyPage family = new FamilyPage(this);
+    private final MinePage mine = new MinePage(this);
     private int scale = 1;
     private double left;
     private double top;
@@ -60,7 +64,15 @@ public final class ComputerScreen extends Screen {
         left = Math.floor((window.getWidth() - WIDTH * scale) / 2.0);
         top = Math.floor((window.getHeight() - HEIGHT * scale) / 2.0);
         CompendiumClient.fitPictures(scale);
-        family.open();
+        begin();
+    }
+
+    /** The server knows best. */
+    private void begin() {
+        switch (tab) {
+            case MINE -> mine.open();
+            case FAMILY -> family.open();
+        }
     }
 
     @Override
@@ -104,7 +116,10 @@ public final class ComputerScreen extends Screen {
             canvas.text(title, 63, 12, 0xFF0E1214);
             canvas.text(title, 62, 11, 0xFFCDD6D8);
             drawTabs(canvas);
-            family.draw(canvas);
+            switch (tab) {
+                case MINE -> mine.draw(canvas);
+                case FAMILY -> family.draw(canvas);
+            }
             canvas.aboveModel(() -> Glass.scan(canvas));
         });
         graphics.pose().popPose();
@@ -139,7 +154,23 @@ public final class ComputerScreen extends Screen {
         if (next != tab) {
             tab = next;
             click();
+            begin();
         }
+    }
+
+    void showFamily(UUID animal) {
+        tab = Tab.FAMILY;
+        click();
+        family.show(animal);
+    }
+
+    void showAnimal(OwnedView animal) {
+        click();
+    }
+
+    /** Whether somebody with this name is looked for. */
+    boolean matches(Component name) {
+        return true;
     }
 
     // ---- the mouse
@@ -161,7 +192,11 @@ public final class ComputerScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        family.scroll(scrollY < 0.0 ? 1 : -1);
+        int step = scrollY < 0.0 ? 1 : -1;
+        switch (tab) {
+            case MINE -> mine.scroll(step);
+            case FAMILY -> family.scroll(step);
+        }
         return true;
     }
 

@@ -1,5 +1,6 @@
 package net.axelwf.dinomod.client.compendium;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -9,6 +10,7 @@ import net.axelwf.dinomod.client.compendium.Canvas.Align;
 import net.axelwf.dinomod.entity.Nature;
 import net.axelwf.dinomod.entity.Stat;
 import net.axelwf.dinomod.DinoMod;
+import net.axelwf.dinomod.client.renderer.Portraits;
 import net.axelwf.dinomod.client.screen.StatIcons;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -30,6 +32,9 @@ final class Glass {
     private static final ResourceLocation NATURES = DinoMod.id("textures/gui/natures.png");
     private static final int ICON = 9;
     static final int KEY = 13;
+    /** For {@link #portrait}. */
+    static final float BRIGHT = 1.35F;
+    static final float FADED = 0.65F;
 
     /** Pixels of circles, one after the other: x and y. */
     private static final Map<Ring, int[]> RINGS = new HashMap<>();
@@ -53,6 +58,17 @@ final class Glass {
 
     static int dim(int color, int alpha) {
         return color & 0xFFFFFF | alpha << 24;
+    }
+
+    /** An animal in its own colors. On the dark glass they need more light than on paper. */
+    static void portrait(Canvas canvas, Portraits.@Nullable Picture picture, int x, int y, float light) {
+        if (picture != null) {
+            canvas.graphics().flush();
+            RenderSystem.enableBlend();
+            canvas.graphics().setColor(light, light, light, 1.0F);
+            canvas.fine(x, y, () -> canvas.graphics().blit(picture.texture(), 0, 0, 0.0F, 0.0F, picture.width(), picture.height(), picture.width(), picture.height()));
+            canvas.graphics().setColor(1.0F, 1.0F, 1.0F, 1.0F);
+        }
     }
 
     /** The lines of the tube, over everything. */

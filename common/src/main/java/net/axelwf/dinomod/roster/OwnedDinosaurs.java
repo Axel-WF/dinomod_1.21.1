@@ -16,6 +16,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.saveddata.SavedData;
 import org.jetbrains.annotations.Nullable;
 
@@ -75,6 +76,16 @@ public final class OwnedDinosaurs extends SavedData {
 
     public Collection<Owned> of(UUID owner) {
         return byOwner.getOrDefault(owner, Map.of()).values();
+    }
+
+    /** Everybody he has, as they are right now. */
+    public static List<OwnedView> view(ServerPlayer player) {
+        OwnedDinosaurs all = of(player.server);
+        all.refresh(player.server, player.getUUID());
+        return all.of(player.getUUID()).stream().map(owned -> {
+            ServerLevel level = player.server.getLevel(owned.place().dimension());
+            return OwnedView.of(owned, level != null && level.getEntity(owned.id()) instanceof DinosaurEntity dinosaur && dinosaur.isAlive() ? dinosaur : null);
+        }).toList();
     }
 
     /** Null if it does not belong to this player. */

@@ -18,6 +18,7 @@ import net.axelwf.dinomod.network.CompendiumPagePayload;
 import net.axelwf.dinomod.network.CompendiumPayload;
 import net.axelwf.dinomod.network.FamilyPayload;
 import net.axelwf.dinomod.network.OpenCompendiumPayload;
+import net.axelwf.dinomod.network.OwnedPayload;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.packs.PackType;
@@ -45,6 +46,7 @@ public final class CompendiumClient {
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> {
             PAGES.clear();
             FamilyPage.forget();
+            MinePage.forget();
         });
         ReloadListenerRegistry.register(PackType.CLIENT_RESOURCES, (ResourceManagerReloadListener) resources -> forgetPictures(), DinoMod.id("compendium_pictures"));
         NetworkManager.registerReceiver(NetworkManager.s2c(), CompendiumPayload.TYPE, CompendiumPayload.CODEC, (payload, context) -> context.queue(() -> {
@@ -55,6 +57,7 @@ public final class CompendiumClient {
             Pictures.open(payload.album());
             Minecraft.getInstance().setScreen(new CompendiumScreen());
         }));
+        NetworkManager.registerReceiver(NetworkManager.s2c(), OwnedPayload.TYPE, OwnedPayload.CODEC, (payload, context) -> context.queue(() -> MinePage.receive(payload.dinosaurs())));
         NetworkManager.registerReceiver(NetworkManager.s2c(), FamilyPayload.TYPE, FamilyPayload.CODEC, (payload, context) -> context.queue(() -> FamilyPage.receive(payload.family())));
         NetworkManager.registerReceiver(NetworkManager.s2c(), CompendiumPagePayload.TYPE, CompendiumPagePayload.CODEC, (payload, context) -> context.queue(() -> {
             PAGES.put(payload.species(), payload.page());
