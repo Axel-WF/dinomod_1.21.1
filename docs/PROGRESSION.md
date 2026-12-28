@@ -209,7 +209,7 @@ A Hunt at sea is a suggestion, now that the Mosasaurus, the new Megalodon and th
 4. Remains and the herd. **Done**
 5. [Breeding](TAMING.md#breeding-and-mutations) with colors and mutations. **Done**
 6. [Levels and stats](STATS.md). **Done**
-7. The [compendium](COMPENDIUM.md) as a book, [amber](COMPENDIUM.md#amber) and the camera: **done**. Then the statues
+7. The [compendium](COMPENDIUM.md) as a book, [amber](COMPENDIUM.md#amber), the camera and the skulls of metal: **done**. Then the hologram
 8. Better [setups for eggs](EGGS.md#setups), the computer and the hologram
 9. Cloning machine
 10. Measure how many giants the game can take in one fight, then a first Hunt with predators. Then the others

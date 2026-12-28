@@ -37,7 +37,7 @@ public final class MetalSkullRenderer implements BlockEntityRenderer<MetalSkullB
     private static final float FRONT = 8.45F * PIXEL;
     private static final float SCALE = 12.8F / 124.0F * PIXEL;
     /** Room for a line, in pixels of its letters. */
-    private static final int ROOM = 108;
+    private static final int ROOM = 100;
     private static final int LINE = 9;
     private static final int TEXT = 0x4C2E14;
 

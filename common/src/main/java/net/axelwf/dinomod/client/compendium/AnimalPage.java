@@ -34,6 +34,7 @@ import net.axelwf.dinomod.entity.Gestation;
 import net.axelwf.dinomod.entity.HandFeeding;
 import net.axelwf.dinomod.entity.Stat;
 import net.axelwf.dinomod.network.TakeSkullPayload;
+import net.axelwf.dinomod.zoo.MetalSkull;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.resources.language.I18n;
@@ -195,7 +196,7 @@ final class AnimalPage {
     /** A skull he has earned is still in the book until he takes it out. */
     private void offer(Canvas canvas, EntityType<?> type, int metal, Page page, int x, int y) {
         boolean there = page.offers(metal);
-        canvas.hint(x, y, 20, 20, List.of(text("metal." + metal), text(there ? "skull.take" : "skull.taken").copy().withColor(YELLOW)));
+        canvas.hint(x, y, 20, 20, List.of(new MetalSkull(type, metal, "").title(), text(there ? "skull.take" : "skull.taken").copy().withColor(YELLOW)));
         if (!there) {
             return;
         }

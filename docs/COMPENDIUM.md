@@ -1,6 +1,6 @@
 # Compendium
 
-**Status:** planned with the owner on 27.12.2026. The [book](#the-book-as-it-is-built), [amber](#amber) and the [camera](#the-camera-as-it-is-built) are built, everything else is not. How it works for the player is in the [README](../README.md#compendium).
+**Status:** planned with the owner on 27.12.2026. The [book](#the-book-as-it-is-built), [amber](#amber), the [camera](#the-camera-as-it-is-built) and the [skulls](#statues) are built, everything else is not. How it works for the player is in the [README](../README.md#compendium).
 
 A book, later a computer, with a page for every animal. It fills up with what a player has seen and done himself, and shows him what he could do next. It takes the place of levels for the player.
 
@@ -95,6 +95,13 @@ Called statues here, because the teeth, horns and claws in [LOOT.md](LOOT.md#wha
 - The compendium hands out each one once. It is only there to show, nothing needs it. When it is broken it drops.
 - A shelf full of them must stay cheap: worked out once like the skeletons (`FigureMesh`), without the smallest cubes, and not drawn from far away.
 
+**Built,** without the special ones:
+
+- **`SkullFigure`** makes one out of the bone `head` of the skeleton of each species, once for all three metals. A new animal has its skulls by itself.
+- **What is special about one** is in `assets/dinomod/metal_skulls/<species>.json`: how far the jaw is open (`gape`, 18 otherwise), how far it is turned to the front (`side`, 26), how far it is lifted (`rise`), whether it is the `whole` skeleton, and which bones may reach over the edge (`over`). 22 of 59 have such a file.
+- **The base** is a normal block model, so it costs nothing. The page remembers in `taken` which skulls are out of the book.
+- **Cost:** sides that look away or are smaller than a pixel are left out. 60 of them take 0.4 ms in each frame. They are drawn up to 48 blocks away, and the sign up to 10.
+
 ## Amber
 
 - Found in the ground, seldom, best where there once were forests. It can have something inside: nothing, a small insect, or the [Amber Deinocroton](ANIMALS.md#items) for mutations.
@@ -163,6 +170,6 @@ What `needs`, `done` and the `reached` of a stage can ask is in `Requirement`: `
 1. Book with pages, goals, trophies and fossils. **Done**
 2. Amber. **Done**
 3. Camera and album. **Done**
-4. Statues, the special ones last
+4. Statues: the skulls are **done**, the special ones come last
 5. Hologram
 6. Computer
