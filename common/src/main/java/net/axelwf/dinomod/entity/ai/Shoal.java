@@ -36,7 +36,7 @@ public final class Shoal {
         return (ROOM + BODY_ROOM * dinosaur.bodyRadius()) * Math.cbrt(size);
     }
 
-    private static double lost(DinosaurEntity dinosaur) {
+    static double lost(DinosaurEntity dinosaur) {
         return Math.max(LOST, BIG_LOST * dinosaur.bodyRadius());
     }
 
