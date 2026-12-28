@@ -265,7 +265,7 @@ public final class SearchYoungGoal extends Goal {
     private void leave(Vec3 young, double away) {
         Vec3 way = (home == null || home.subtract(young).horizontalDistanceSqr() < 1.0 ? dinosaur.position() : home).subtract(young).multiply(1.0, 0.0, 1.0).normalize();
         goTo(dinosaur.diving().center().add(way.scale(AWAY)), dinosaur.diving().motion().speed());
-        if (away > GONE && dinosaur.tickCount % LOOK_INTERVAL == 0 && SpawnPlaces.isHidden((ServerLevel) dinosaur.level(), dinosaur, GONE)) {
+        if (away > GONE && dinosaur.tickCount % LOOK_INTERVAL == 0 && SpawnPlaces.isAllHidden((ServerLevel) dinosaur.level(), dinosaur, SpawnPlaces.HIDDEN_NEAREST)) {
             dinosaur.discard();
         }
     }
