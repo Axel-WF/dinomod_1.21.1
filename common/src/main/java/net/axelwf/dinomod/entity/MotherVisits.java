@@ -84,7 +84,8 @@ final class MotherVisits {
             return;
         }
         next.setFemale(true);
-        if (SpawnPlaces.settleOnTheWay(level, next, young.position(), NEAREST, FURTHEST, CLOSE)) {
+        // Where nothing moves she would never arrive, and her young one would listen for her all the time.
+        if (SpawnPlaces.settleOnTheWay(level, next, young.position(), NEAREST, FURTHEST, CLOSE) && level.isPositionEntityTicking(next.blockPosition())) {
             mother = next;
             appearsAt = young.tickCount + COMING;
             triesLeft = 0;

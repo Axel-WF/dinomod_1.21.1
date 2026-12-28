@@ -87,7 +87,8 @@ public final class SeaHuntGoal extends SwimHuntGoal {
             dinosaur.diving().swimTowards(dinosaur.diving().center().add(dinosaur.forward().scale(PASS_DISTANCE)), dinosaur.diving().motion().speed());
         } else {
             Vec3 place = target.getBoundingBox().getCenter();
-            if (dinosaur.striking().isAble() && place.distanceTo(dinosaur.diving().center()) < snap.min() * dinosaur.getScale()) {
+            // Whoever only hits what is behind it swims on, and comes back for a bite.
+            if (dinosaur.striking().aside() > 0.0F && place.distanceTo(dinosaur.diving().center()) < snap.min() * dinosaur.getScale()) {
                 aimAside(place);
             } else {
                 charge(place);
