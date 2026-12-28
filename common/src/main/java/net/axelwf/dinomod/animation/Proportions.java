@@ -15,6 +15,8 @@ public final class Proportions {
     private final NewbornShape newborn;
     private final Skeleton skeleton;
     private float grown = 1.0F;
+    /** How much its face looks like the one of an adult, from 0 to 1. */
+    private float changed = 1.0F;
     /** Only while it grows. */
     private Matrix4f @Nullable [] frames;
     /** Size of each bone compared to the model, apart from its age. Null if it looks like that. */
@@ -36,6 +38,7 @@ public final class Proportions {
         this.grown = grown;
         this.own = own;
         this.sunken = sunken;
+        changed = newborn.face == null ? grown : newborn.face.changed(grown);
         if (grown == 1.0F) {
             frames = null;
         } else if (frames == null) {
@@ -45,8 +48,15 @@ public final class Proportions {
 
     /** Size of a bone compared to the model, apart from the scale of the whole dinosaur. 0 for what it does not have. */
     public float size(int bone) {
-        float size = Mth.lerp(grown, newborn.sizes[bone], 1.0F);
-        return own == null ? size : size * own[bone];
+        return own == null ? sizeForAge(bone) : sizeForAge(bone) * own[bone];
+    }
+
+    private float sizeForAge(int bone) {
+        if (!newborn.inFace[bone]) {
+            return Mth.lerp(grown, newborn.sizes[bone], 1.0F);
+        }
+        int parent = skeleton.bones().get(bone).parent();
+        return sizeForAge(parent) * Mth.lerp(changed, newborn.sizes[bone] / newborn.sizes[parent], 1.0F);
     }
 
     /** The same for the legs, or 1 without any. */
@@ -93,7 +103,8 @@ public final class Proportions {
             int parent = skeleton.bones().get(i).parent();
             float whole = parent < 0 ? 1.0F : size(parent);
             pose.resize(i, whole == 0.0F ? 0.0F : size(i) / whole);
-            pose.move(i, 0.0F, -newborn.sunken[i] * (1.0F - grown) - (sunken == null ? 0.0F : sunken[i]), newborn.pulled[i] * (1.0F - grown));
+            float young = 1.0F - (newborn.inFace[i] ? changed : grown);
+            pose.move(i, 0.0F, -newborn.sunken[i] * young - (sunken == null ? 0.0F : sunken[i]), newborn.pulled[i] * young);
         }
     }
 

@@ -67,6 +67,10 @@ final class MotherVisits {
             return;
         }
         if (arrived) {
+            if (mother != null && !mother.isRemoved() && !level.isPositionEntityTicking(mother.blockPosition())) {
+                // She has reached the edge of the world that is running, and would stand still there for everybody to see.
+                mother.discard();
+            }
             if (mother == null || mother.isRemoved() || !mother.isAlive()) {
                 rest();
             }
@@ -84,7 +88,8 @@ final class MotherVisits {
             return;
         }
         next.setFemale(true);
-        if (SpawnPlaces.settleOnTheWay(level, next, young.position(), NEAREST, FURTHEST, CLOSE)) {
+        // Where nothing moves she would never arrive, and her young one would listen for her all the time.
+        if (SpawnPlaces.settleOnTheWay(level, next, young.position(), NEAREST, FURTHEST, CLOSE) && level.isPositionEntityTicking(next.blockPosition())) {
             mother = next;
             appearsAt = young.tickCount + COMING;
             triesLeft = 0;
@@ -101,13 +106,14 @@ final class MotherVisits {
             }
             return;
         }
-        if (!SpawnPlaces.isHidden(level, next, NEAREST / 2.0)) {
+        float yaw = FreeSteering.yawOf(young.position().subtract(next.position()));
+        next.setYRot(yaw);
+        if (!SpawnPlaces.isAllHidden(level, next, SpawnPlaces.HIDDEN_NEAREST)) {
             // Somebody looks there now, so she takes another way.
             mother = null;
             triesLeft = TRIES;
             return;
         }
-        float yaw = FreeSteering.yawOf(young.position().subtract(next.position()));
         Vec3 place = next.position();
         next.finalizeSpawn(level, level.getCurrentDifficultyAt(next.blockPosition()), MobSpawnType.EVENT, null);
         next.setFemale(true);

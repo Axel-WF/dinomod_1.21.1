@@ -24,6 +24,8 @@ public final class GuardNestGoal extends TargetGoal {
     private static final double SENSES = 24.0;
     /** How long after the roar somebody has to leave, and until it forgets that it has warned him. */
     private static final int WARNING_TICKS = 80;
+    /** How long it takes at most to turn towards him before it roars. */
+    private static final int TURNING_TICKS = 70;
     private static final int CALM_TICKS = 400;
     private static final int MEMORY_TICKS = 400;
 
@@ -32,6 +34,8 @@ public final class GuardNestGoal extends TargetGoal {
     private int nextLook;
     private int warnedAt = -CALM_TICKS;
     private int seenAt = -CALM_TICKS - 1;
+    /** Whether it has seen somebody and has not roared yet. */
+    private boolean silent;
 
     public GuardNestGoal(DinosaurEntity dinosaur) {
         super(dinosaur, false);
@@ -69,6 +73,15 @@ public final class GuardNestGoal extends TargetGoal {
         boolean forgotten = dinosaur.tickCount - seenAt > CALM_TICKS;
         seenAt = dinosaur.tickCount;
         if (forgotten) {
+            warnedAt = dinosaur.tickCount;
+            silent = true;
+        }
+        if (silent) {
+            // Whoever swims needs a moment to turn, and warns nobody with its side towards him.
+            if (dinosaur.isDiving() && (forgotten || dinosaur.nesting().isTurning() && dinosaur.tickCount - warnedAt < TURNING_TICKS)) {
+                return false;
+            }
+            silent = false;
             warnedAt = dinosaur.tickCount;
             // Whoever is busy with something else warns nobody, but he still has the same time to leave.
             dinosaur.perform(DinosaurAction.ROAR);

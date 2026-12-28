@@ -1,5 +1,6 @@
 package net.axelwf.dinomod.entity.ai;
 
+import java.util.Comparator;
 import java.util.EnumSet;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.FreeMotion;
@@ -9,6 +10,7 @@ import net.axelwf.dinomod.spawning.SpawnRule;
 import net.axelwf.dinomod.spawning.SpawnRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -49,6 +51,17 @@ public final class ShoalGoal extends Goal {
     private static final float PATIENT = 1.6F;
     /** A grown one slower than this stays where it is, in blocks per second. Then the young one waits beside it. */
     private static final float STANDING = 1.0F;
+    /** The first one goes back for a young one that is further away than this, until it is this close again, in blocks. */
+    private static final double STRAY = 16.0;
+    private static final double FETCHED = 12.0;
+    /** How long it goes back at most, and how long it swims on after that before it does so again, in ticks. */
+    private static final int FETCH_TICKS = 200;
+    private static final int FETCH_PAUSE = 200;
+    /** Share of its normal speed while it still turns towards it. Faster than that it would circle around it. */
+    private static final float TURNING_BACK = 0.3F;
+    private static final float ON_COURSE = 40.0F;
+    /** A big one that has to turn further than this to catch up does not hurry, because it turns slower the faster it is, in degrees. */
+    private static final float SHARP_TURN = 60.0F;
     /** Room between a grown one and a young one beside it, in blocks. */
     private static final double SIDE = 1.0;
     /** There a boat or a diver is the only thing to look at, so many ways lead past him. Without that hardly any shoal would ever get close enough to be seen well: how often, from how far, and how far beside him, in blocks. */
@@ -66,6 +79,10 @@ public final class ShoalGoal extends Goal {
     /** Its place in the shoal, seen from the first one, where 1 is the edge. */
     private final Vec3 offset;
     private @Nullable Vec3 place;
+    /** The young one it goes back for. */
+    private @Nullable DinosaurEntity stray;
+    private int fetchUntil;
+    private int nextFetch;
     private float pace = CALM;
     private int nextLook;
     private int until;
@@ -107,10 +124,19 @@ public final class ShoalGoal extends Goal {
         if (dinosaur.tickCount >= nextLook) {
             nextLook = dinosaur.tickCount + LOOK_INTERVAL + dinosaur.getRandom().nextInt(LOOK_INTERVAL);
             dinosaur.pack().setShoal(dinosaur.isTame() ? null : Shoal.of(dinosaur));
+            DinosaurEntity before = stray;
+            stray = dinosaur.tickCount < nextFetch ? null : findStray();
+            if (stray != null && before == null) {
+                fetchUntil = dinosaur.tickCount + FETCH_TICKS;
+            } else if (stray != null && dinosaur.tickCount >= fetchUntil) {
+                stray = null;
+                nextFetch = dinosaur.tickCount + FETCH_PAUSE;
+            }
         }
         if (skips && !dinosaur.isTame() && dinosaur.getRandom().nextInt(SKIP_PAUSE) == 0) {
             dinosaur.diving().skip();
         }
+        dinosaur.diving().stayInWater();
         Shoal shoal = dinosaur.pack().shoal();
         if (shoal != null && shoal.leader() != dinosaur && shoal.leader().isAlive()) {
             follow(shoal);
@@ -132,7 +158,9 @@ public final class ShoalGoal extends Goal {
             return;
         }
         double behind = wanted.subtract(dinosaur.diving().center()).dot(forward);
-        dinosaur.diving().swimThrough(wanted.add(forward.scale(Math.max(AHEAD, BIG_AHEAD * dinosaur.bodyRadius()))), dinosaur.diving().motion().speed() * (float) Math.clamp(leader.diving().speed() / dinosaur.diving().motion().speed() + behind * CATCH_UP, CALM * 0.5, MAX_PACE));
+        Vec3 ahead = wanted.add(forward.scale(Math.max(AHEAD, BIG_AHEAD * dinosaur.bodyRadius())));
+        boolean turning = !dinosaur.isSmallSwimmer() && Mth.degreesDifferenceAbs(dinosaur.getYRot(), FreeSteering.yawOf(ahead.subtract(dinosaur.diving().center()))) > SHARP_TURN;
+        dinosaur.diving().swimThrough(ahead, dinosaur.diving().motion().speed() * (float) Math.clamp(leader.diving().speed() / dinosaur.diving().motion().speed() + behind * CATCH_UP, CALM * 0.5, turning ? 1.0F : MAX_PACE));
     }
 
     /** Its place in the shoal. Where that is not in the water, like in a narrow stream, it swims right behind the first one. */
@@ -161,7 +189,27 @@ public final class ShoalGoal extends Goal {
         return dinosaur.level().isWaterAt(BlockPos.containing(there));
     }
 
+    private @Nullable DinosaurEntity findStray() {
+        Shoal shoal = dinosaur.pack().shoal();
+        if (shoal == null || shoal.leader() != dinosaur || dinosaur.isSmallSwimmer() || !dinosaur.growth().hasReached(GrowthStage.ADOLESCENT)) {
+            return null;
+        }
+        double far = stray == null ? STRAY : FETCHED;
+        return dinosaur.pack().mates(Shoal.lost(dinosaur)).stream()
+            .filter(mate -> mate.pack().shoal() == shoal && !mate.isTame() && mate.isDiving() && !mate.growth().hasReached(GrowthStage.ADOLESCENT) && !mate.closerThan(dinosaur, far))
+            .min(Comparator.comparingDouble(dinosaur::distanceToSqr)).orElse(null);
+    }
+
     private void lead() {
+        if (stray != null) {
+            // It stands still by now, because it thinks that it is lost.
+            restUntil = 0;
+            place = null;
+            Vec3 there = stray.diving().center();
+            float off = Mth.degreesDifferenceAbs(dinosaur.getYRot(), FreeSteering.yawOf(there.subtract(dinosaur.diving().center())));
+            dinosaur.diving().swimThrough(there, dinosaur.diving().motion().speed() * (off > ON_COURSE ? TURNING_BACK : 1.0F));
+            return;
+        }
         if (dinosaur.tickCount < restUntil) {
             return;
         }

@@ -14,6 +14,8 @@ public final class ReturnToWaterGoal extends Goal {
     /** It stops walking a bit closer than this. The water has room for its body all the way out to here. */
     private static final double ARRIVAL_DISTANCE = 0.5;
     private static final double WALK = 1.2;
+    /** Times its width, from where on it does not run any more, or a heavy one runs right through a narrow stream. */
+    private static final double SLOW_DOWN = 1.5;
 
     private final DinosaurEntity dinosaur;
     private final Haunt haunt;
@@ -103,7 +105,7 @@ public final class ReturnToWaterGoal extends Goal {
 
     @Override
     public void tick() {
-        double pace = isHurried() ? speed : WALK;
+        double pace = isHurried() && place.subtract(dinosaur.position()).horizontalDistance() > dinosaur.getBbWidth() * SLOW_DOWN ? speed : WALK;
         if (((DinosaurNavigation) dinosaur.getNavigation()).canWalkStraightTo(place)) {
             dinosaur.getNavigation().stop();
             dinosaur.getMoveControl().setWantedPosition(place.x, place.y, place.z, pace);
