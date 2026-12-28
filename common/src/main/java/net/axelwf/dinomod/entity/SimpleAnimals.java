@@ -485,7 +485,7 @@ public final class SimpleAnimals {
             .hits(HitRegion.HEAD, "eye", "tentacle_*")
             .hits(HitRegion.BODY, "shell_*")
             .dives(new Dive(new FreeMotion(0.5F, 1.8F, 0.3F, 5.0F, 4.0F, 1.5F, 120.0F, 90.0F), 0.9F, 0.02F, 0.6F, 0.8F, 1.02F, 0.0F, 1.0F, true))
-            .sounds(SoundEvents.COD_FLOP, new SimpleAnimal.Voice(SoundEvents.GENERIC_SWIM, SoundEvents.SQUID_HURT, SoundEvents.SQUID_DEATH, 1.6F))
+            .sounds(SoundEvents.COD_FLOP, new SimpleAnimal.Voice(SoundEvents.EMPTY, SoundEvents.SQUID_HURT, SoundEvents.SQUID_DEATH, 1.6F))
             .spawnEgg(0xCC9C60, 0xD8583E)
             .build();
     }
@@ -660,7 +660,7 @@ public final class SimpleAnimals {
             .hits(HitRegion.HEAD, "claw_*", "stalk", "eye")
             .dives(new Dive(new FreeMotion(0.7F, 2.2F, 0.3F, 4.0F, 3.0F, 1.2F, 130.0F, 90.0F), 1.7F, 0.17F, 0.32F, 1.5F, 0.42F, 0.0F, 1.0F, true))
             .fights(Attacks.NIPS, new SimpleAnimal.Fight(3.0, new HuntGoal.Reach(0.8F, 2.2F), 1.2F))
-            .sounds(SoundEvents.COD_FLOP, new SimpleAnimal.Voice(SoundEvents.GENERIC_SWIM, SoundEvents.TURTLE_HURT, SoundEvents.TURTLE_DEATH, 1.3F))
+            .sounds(SoundEvents.COD_FLOP, new SimpleAnimal.Voice(SoundEvents.EMPTY, SoundEvents.TURTLE_HURT, SoundEvents.TURTLE_DEATH, 1.3F))
             .spawnEgg(0x96482A, 0xF26C4E)
             .build();
     }

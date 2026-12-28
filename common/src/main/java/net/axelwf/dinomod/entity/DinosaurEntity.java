@@ -2401,7 +2401,10 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             if (animator.landed() && onGround()) {
                 playLocally(stepSound(), LANDING_LOUDNESS);
             } else if (animator.stroked()) {
-                playLocally(species.sounds().swim(), 1.0F);
+                // The sea is full of fish. If all of them were heard all the time, nobody would hear anything else.
+                if (!isSmallSwimmer() || isActing() || diving.isHurrying(moved)) {
+                    playLocally(species.sounds().swim(), 1.0F);
+                }
             } else if (animator.flapped() && species.flight() != null) {
                 playLocally(species.flight().flap(), 1.0F);
             } else if (animator.stepped() && onGround() && !animator.isSwimming()) {
