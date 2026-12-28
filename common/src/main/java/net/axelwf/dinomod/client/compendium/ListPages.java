@@ -10,6 +10,7 @@ import net.axelwf.dinomod.client.renderer.Portraits;
 import net.axelwf.dinomod.client.renderer.Portraits.Shot;
 import net.axelwf.dinomod.compendium.Page;
 import net.axelwf.dinomod.compendium.Step;
+import net.axelwf.dinomod.entity.DinosaurSpecies;
 import net.axelwf.dinomod.compendium.Trophies;
 import net.axelwf.dinomod.compendium.goal.GoalsView;
 import net.axelwf.dinomod.fossil.DigLand;
@@ -85,7 +86,8 @@ final class ListPages {
         Page page = CompendiumClient.page(type);
         boolean seen = page.has(Step.SEEN);
         boolean over = canvas.isOver(x, y, CARD_WIDTH, CARD_HEIGHT);
-        int color = page.skulls() == 0 ? Glass.AMBER[seen ? 3 : 4] : METAL[page.skulls() - 1];
+        int skulls = page.skulls(DinosaurSpecies.of(type));
+        int color = skulls == 0 ? Glass.AMBER[seen ? 3 : 4] : METAL[skulls - 1];
         canvas.fill(x, y, CARD_WIDTH, CARD_HEIGHT, Glass.dim(Glass.AMBER[4], over ? 150 : seen ? 80 : 35));
         canvas.frame(x, y, CARD_WIDTH, CARD_HEIGHT, over ? Glass.AMBER[1] : Glass.dim(color, 150));
         Glass.corners(canvas, x, y, CARD_WIDTH, CARD_HEIGHT, 5, over ? Glass.AMBER[0] : color);
@@ -95,8 +97,8 @@ final class ListPages {
         } else {
             canvas.portrait(Portraits.get(shot.flatten()), x + 3, y + 3, Glass.AMBER[4]);
         }
-        for (int i = 0; seen && i < Step.values().length; i++) {
-            canvas.fill(x + 7 + i * 7, y + CARD_HEIGHT - 6, 5, 2, i < page.steps().size() ? Glass.AMBER[1] : Glass.AMBER[4]);
+        for (int i = 0; seen && i < OverviewPages.MARKS; i++) {
+            canvas.fill(x + 7 + i * 7, y + CARD_HEIGHT - 6, 5, 2, OverviewPages.isMarked(DinosaurSpecies.of(type), page, i) ? Glass.AMBER[1] : Glass.AMBER[4]);
         }
         canvas.hint(x, y, CARD_WIDTH, CARD_HEIGHT, OverviewPages.tooltip(type, page));
         canvas.button(x, y, CARD_WIDTH, CARD_HEIGHT, () -> screen.show(type));
@@ -264,8 +266,9 @@ final class ListPages {
             int x = RIGHT + 10 + i % 12 * 22;
             int y = TOP + 34 + i / 12 * 27;
             boolean lit = isWanted(screen, species);
-            canvas.fill(x, y + 18, 18, 1, Glass.AMBER[page.skulls() > 0 && lit ? 2 : 4]);
-            canvas.art(page.skulls() > 0 ? IconArt.skull(species, page.skulls()) : IconArt.skullShape(species), x + 1, y + 1, page.skulls() > 0 ? lit ? Glass.WHITE : 0x50FFFFFF : 0xFF2A1C0C);
+            int skulls = page.skulls(DinosaurSpecies.of(species));
+            canvas.fill(x, y + 18, 18, 1, Glass.AMBER[skulls > 0 && lit ? 2 : 4]);
+            canvas.art(skulls > 0 ? IconArt.skull(species, skulls) : IconArt.skullShape(species), x + 1, y + 1, skulls > 0 ? lit ? Glass.WHITE : 0x50FFFFFF : 0xFF2A1C0C);
             canvas.hint(x, y, 18, 19, OverviewPages.tooltip(species, page));
             canvas.button(x, y, 18, 19, () -> screen.show(species));
         }
@@ -276,8 +279,8 @@ final class ListPages {
     private static void near(Canvas canvas, ComputerScreen screen) {
         int y = TOP + 187;
         Glass.panel(canvas, RIGHT, y, HALF, BOTTOM - y, text("near"), Glass.BLUE);
-        List<EntityType<?>> near = Animals.all().stream().filter(type -> CompendiumClient.page(type).isNearSkull())
-            .sorted(Comparator.comparingInt(type -> -CompendiumClient.page(type).steps().size())).limit(4).toList();
+        List<EntityType<?>> near = Animals.all().stream().filter(type -> CompendiumClient.page(type).isNearSkull(DinosaurSpecies.of(type)))
+            .sorted(Comparator.comparingDouble((EntityType<?> type) -> -OverviewPages.progress(type))).limit(4).toList();
         if (near.isEmpty()) {
             canvas.paragraph(text("near.none"), RIGHT + 10, y + 12, HALF - 20, Glass.BLUE[1], 3);
         }
@@ -285,9 +288,9 @@ final class ListPages {
             EntityType<?> species = near.get(i);
             Page page = CompendiumClient.page(species);
             int row = y + 8 + i * 18;
-            canvas.art(IconArt.skullShape(species), RIGHT + 8, row, Glass.dim(METAL[page.skulls()], 200));
+            canvas.art(IconArt.skullShape(species), RIGHT + 8, row, Glass.dim(METAL[page.skulls(DinosaurSpecies.of(species))], 200));
             int end = canvas.text(text("near.name", name(species)), RIGHT + 30, row + 5, Glass.BLUE[0], Align.LEFT, 120);
-            canvas.text(OverviewPages.todo(page), RIGHT + 35 + end, row + 5, Glass.BLUE[1], Align.LEFT, HALF - 45 - end);
+            canvas.text(OverviewPages.todo(species, page), RIGHT + 35 + end, row + 5, Glass.BLUE[1], Align.LEFT, HALF - 45 - end);
             canvas.button(RIGHT + 4, row, HALF - 8, 17, () -> screen.show(species));
         }
     }

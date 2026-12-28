@@ -1,6 +1,6 @@
 {
   "stage": 1,
-  "order": 2,
+  "order": 3,
   "animal": "dinomod:parasaurolophus",
   "done": {
     "type": "step",

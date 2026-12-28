@@ -4,6 +4,7 @@ import dev.architectury.networking.NetworkManager;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.WeakHashMap;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
@@ -55,7 +56,8 @@ public final class Photographer {
             VIEWS.remove(player);
         } else if ((player.server.getTickCount() + player.getId()) % INTERVAL == 0) {
             View view = VIEWS.computeIfAbsent(player, looking -> new View());
-            SubjectPayload now = payload(player, find(player, view.opening), false);
+            Subject subject = find(player, view.opening);
+            SubjectPayload now = payload(player, subject, choose(player, subject), false);
             if (!now.equals(view.told)) {
                 view.told = now;
                 NetworkManager.sendToPlayer(player, now);
@@ -75,20 +77,34 @@ public final class Photographer {
         }
         Subject subject = player.server.getTickCount() < view.nextPicture ? null : find(player, view.opening);
         view.nextPicture = player.server.getTickCount() + PAUSE;
+        // Chosen before the page has the picture.
+        List<Moment> chosen = choose(player, subject);
         if (subject != null) {
             Compendiums.of(player).change(subject.dinosaur.getType(), page -> {
                 Page after = Observer.met(page, player, subject.dinosaur, subject.distance);
                 for (Moment moment : subject.moments) {
                     after = after.with(moment);
                 }
+                for (Moment moment : chosen) {
+                    after = after.photographed(moment);
+                }
                 return after;
             });
         }
-        NetworkManager.sendToPlayer(player, payload(player, subject, true));
+        NetworkManager.sendToPlayer(player, payload(player, subject, chosen, true));
     }
 
-    private static SubjectPayload payload(ServerPlayer player, @Nullable Subject subject, boolean picture) {
-        return new SubjectPayload(Optional.ofNullable(subject).map(one -> one.dinosaur.getType()), subject == null ? 0 : subject.dinosaur.levels().level(), subject == null ? List.of() : subject.moments, picture, Compendiums.of(player.server).album(player.getUUID()));
+    /** A picture is of one thing: the first it does that he has no picture of, or else the first. Nothing if it only stands there. */
+    private static List<Moment> choose(ServerPlayer player, @Nullable Subject subject) {
+        if (subject == null || subject.moments.isEmpty()) {
+            return List.of();
+        }
+        Set<Moment> photos = Compendiums.of(player).page(subject.dinosaur.getType()).photos();
+        return List.of(subject.moments.stream().filter(moment -> !photos.contains(moment)).findFirst().orElse(subject.moments.getFirst()));
+    }
+
+    private static SubjectPayload payload(ServerPlayer player, @Nullable Subject subject, List<Moment> chosen, boolean picture) {
+        return new SubjectPayload(Optional.ofNullable(subject).map(one -> one.dinosaur.getType()), subject == null ? 0 : subject.dinosaur.levels().level(), chosen, picture, Compendiums.of(player.server).album(player.getUUID()));
     }
 
     /** The one that his picture would be of, or null if nobody is big enough in it. */

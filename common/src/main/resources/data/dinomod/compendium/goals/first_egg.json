@@ -1,6 +1,6 @@
 {
   "stage": 2,
-  "order": 6,
+  "order": 7,
   "animal": "dinomod:utahraptor",
   "done": {
     "type": "step",

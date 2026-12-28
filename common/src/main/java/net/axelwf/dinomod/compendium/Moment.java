@@ -17,8 +17,8 @@ import net.axelwf.dinomod.entity.GrowthStage;
 import net.minecraft.util.StringRepresentable;
 
 /**
- * Something worth watching. The page of a species has room for six of them, and its data says which: {@link #of}. For now it is enough to be
- * there when it happens, see {@link Observer}. Once there is a camera, that asks {@link #isHappening} instead.
+ * Something worth watching. The page of a species has room for a picture of six of them, and its data says which: {@link #of}. Being there when
+ * it happens is noted as a hint, see {@link Observer}. Skulls are only given for pictures, see {@link Photographer}.
  */
 public enum Moment implements StringRepresentable {
     ROAR(species -> has(species, "roar", "warn"), doing(DinosaurAction.ROAR, DinosaurAction.CALL, DinosaurAction.WARN, DinosaurAction.GROWL)),

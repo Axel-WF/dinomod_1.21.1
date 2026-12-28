@@ -144,39 +144,40 @@ final class ComputerAnimalPage {
         Glass.arrow(canvas, LEFT + WIDTH - 30, TOP - 2, false, Glass.AMBER, () -> screen.turn(-1));
         Glass.arrow(canvas, LEFT + WIDTH - 14, TOP - 2, true, Glass.AMBER, () -> screen.turn(1));
         canvas.text(seen ? text(Animals.name(type) + ".kind") : OverviewPages.lives(type), LEFT, TOP + 15, Glass.AMBER[2], Align.LEFT, WIDTH - 80);
-        // The six steps: the line counts how many are done, and the other signs light up for their own.
-        int y = TOP + 26;
-        int done = page.steps().size();
-        int count = Step.values().length;
-        canvas.fill(LEFT, y + 9, WIDTH, 1, Glass.AMBER[4]);
-        if (done > 0) {
-            Glass.glow(canvas, LEFT, y + 9, WIDTH * done / count - (done < count ? 0 : 1), 1, Glass.AMBER[1], Glass.AMBER[3]);
+        if (seen) {
+            canvas.text(OverviewPages.pictures(page.pictures(species), Page.places(species)), LEFT + WIDTH, TOP + 15, Glass.AMBER[1], Align.RIGHT, 80);
         }
-        Icon[] signs = {Icon.EYE, Icon.NEST, Icon.HEARTS};
-        Step[] steps = {Step.SEEN, Step.EGG, Step.BRED};
+        // Each third of the line belongs to the skull at its end. The signs light up for their own.
+        int y = TOP + 26;
+        int count = OverviewPages.MARKS;
+        canvas.fill(LEFT, y + 9, WIDTH, 1, Glass.AMBER[4]);
+        for (int metal = 1; metal <= 3; metal++) {
+            int from = WIDTH * (metal - 1) / 3;
+            int filled = Math.round(page.progress(species, metal) * (WIDTH * metal / 3 - from - 1));
+            if (filled > 0) {
+                Glass.glow(canvas, LEFT + from, y + 9, filled, 1, Glass.AMBER[1], Glass.AMBER[3]);
+            }
+        }
+        Icon[] signs = {Icon.CAMERA, Icon.NEST, Icon.HEARTS};
+        boolean[] got = {page.progress(species, 1) >= 1.0F, page.has(Step.EGG), page.has(Step.BRED)};
         for (int i = 0; i < count; i++) {
             int x = LEFT + (i + 1) * (WIDTH - 10) / count;
             if (i % 2 == 0) {
-                boolean got = page.has(steps[i / 2]);
                 canvas.fill(x - 6, y + 3, 13, 13, Glass.DARK);
-                canvas.frame(x - 6, y + 3, 13, 13, Glass.AMBER[got ? 1 : 4]);
-                canvas.icon(signs[i / 2], x - 4, y + 5, got ? Glass.WHITE : 0x50FFFFFF);
+                canvas.frame(x - 6, y + 3, 13, 13, Glass.AMBER[got[i / 2] ? 1 : 4]);
+                canvas.icon(signs[i / 2], x - 4, y + 5, got[i / 2] ? Glass.WHITE : 0x50FFFFFF);
             } else {
                 skull(canvas, page, i / 2 + 1, x - 9, y);
             }
         }
         if (canvas.isOver(LEFT, y, WIDTH, 20) && canvas.tooltip().isEmpty()) {
-            List<Component> lines = new ArrayList<>();
-            for (Step step : Step.values()) {
-                lines.add(text("step." + step.getSerializedName()).copy().withColor(page.has(step) ? 0x55FF55 : 0xAAAAAA));
-            }
-            canvas.hint(LEFT, y, WIDTH, 20, lines);
+            canvas.hint(LEFT, y, WIDTH, 20, OverviewPages.requirements(type, page));
         }
     }
 
     private void skull(Canvas canvas, Page page, int metal, int x, int y) {
-        boolean earned = page.skulls() >= metal;
-        boolean there = page.offers(metal);
+        boolean earned = page.skulls(DinosaurSpecies.of(type)) >= metal;
+        boolean there = page.offers(DinosaurSpecies.of(type), metal);
         // One that he can take out calls for it.
         boolean blinks = there && (int) (screen.seconds() * 2.0F) % 4 == 0;
         canvas.fill(x, y, 20, 20, Glass.DARK);
@@ -338,7 +339,7 @@ final class ComputerAnimalPage {
             // One after the other, because there is only room for one.
             canvas.paragraph(text(key + (1 + (int) (screen.seconds() / 10.0F) % 2)), LEFT, y, WIDTH, Glass.AMBER[1], 2);
         } else {
-            canvas.paragraph(page.has(Step.SEEN) ? text("next", OverviewPages.todo(page)) : text("never_seen"), LEFT, y, WIDTH, Glass.AMBER[2], 2);
+            canvas.paragraph(page.has(Step.SEEN) ? text("next", OverviewPages.todo(type, page)) : text("never_seen"), LEFT, y, WIDTH, Glass.AMBER[2], 2);
         }
         int row = y + 22;
         canvas.text(text("loves"), LEFT, row + 5, Glass.AMBER[2], Align.LEFT, 36);
@@ -531,6 +532,7 @@ final class ComputerAnimalPage {
             Pictures.Key key = new Pictures.Key(type, Optional.of(moment));
             boolean there = Pictures.has(key);
             Glass.frame(canvas, x, y, PHOTO_WIDTH, PHOTO_HEIGHT, there);
+            boolean photographed = page.photos().contains(moment);
             if (there) {
                 canvas.portrait(Pictures.get(key, PHOTO_WIDTH * canvas.scale, PHOTO_HEIGHT * canvas.scale), x, y, Glass.WHITE);
             } else {
@@ -539,12 +541,12 @@ final class ComputerAnimalPage {
                     canvas.portrait(shape, x + (PHOTO_WIDTH - Mth.ceil((float) shape.width() / canvas.scale)) / 2, y + (PHOTO_HEIGHT - Mth.ceil((float) shape.height() / canvas.scale)) / 2, Glass.AMBER[watched ? 3 : 4]);
                 }
                 if (watched) {
-                    canvas.icon(Icon.CHECK, x + PHOTO_WIDTH - 11, y + 2);
+                    canvas.icon(photographed ? Icon.CHECK : Icon.CAMERA, x + PHOTO_WIDTH - 11, y + 2);
                 }
             }
             canvas.text(seen ? caption : text("unknown"), x + 1, y + PHOTO_HEIGHT + 3, Glass.AMBER[there || watched ? 1 : 3], Align.LEFT, PHOTO_WIDTH);
             if (seen) {
-                canvas.hint(x, y, PHOTO_WIDTH, PHOTO_HEIGHT + 11, there ? List.of(caption) : List.of(caption, text(watched ? "moment.watched" : "moment.missing").copy().withColor(YELLOW)));
+                canvas.hint(x, y, PHOTO_WIDTH, PHOTO_HEIGHT + 11, there && photographed ? List.of(caption) : List.of(caption, text(there ? "moment.again" : photographed ? "moment.photographed" : watched ? "moment.watched" : "moment.missing").copy().withColor(YELLOW)));
             }
         }
     }

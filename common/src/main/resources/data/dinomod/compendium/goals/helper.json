@@ -1,6 +1,6 @@
 {
   "stage": 3,
-  "order": 14,
+  "order": 15,
   "animal": "dinomod:doedicurus",
   "done": {
     "type": "step",

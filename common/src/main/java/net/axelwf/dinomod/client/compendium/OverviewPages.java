@@ -15,6 +15,7 @@ import net.axelwf.dinomod.client.renderer.Portraits;
 import net.axelwf.dinomod.client.renderer.Portraits.Shot;
 import net.axelwf.dinomod.compendium.Page;
 import net.axelwf.dinomod.compendium.Step;
+import net.axelwf.dinomod.entity.DinosaurSpecies;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
@@ -33,6 +34,8 @@ final class OverviewPages {
     /** The frame of a card: without a skull, with copper, silver and gold. */
     private static final int[][] FRAMES = {{0xFFD8C494, 0xFFF6ECCA, 0xFFB59C6C, 0xFF8F7549}, {0xFFFFB796, 0xFFD67B5B, 0xFFA75A40, 0xFF5A271A}, {0xFFFFFFFF, 0xFFB4BEC5, 0xFF7D8A94, 0xFF424C55}, {0xFFFFF0A8, 0xFFF2C64A, 0xFFCF942A, 0xFF8D5A18}};
     private static final int HOVER = 0xFFC0392B;
+    /** Two for each metal. */
+    static final int MARKS = 6;
     private static final int YELLOW = 0xFCDC78;
 
     private OverviewPages() {
@@ -105,7 +108,7 @@ final class OverviewPages {
         boolean seen = page.has(Step.SEEN);
         canvas.fill(x + 1, y + 1, WIDTH, HEIGHT, Canvas.SHADOW);
         if (seen) {
-            int[] frame = FRAMES[page.skulls()];
+            int[] frame = FRAMES[page.skulls(DinosaurSpecies.of(type))];
             canvas.plate(x, y, WIDTH, HEIGHT, frame);
             canvas.fill(x + 2, y + 2, WIDTH - 4, HEIGHT - 4, frame[3]);
             canvas.fill(x + 3, y + 3, WIDTH - 6, HEIGHT - 6, Canvas.CARD);
@@ -116,8 +119,9 @@ final class OverviewPages {
             canvas.portrait(Portraits.get(Shot.of(type, Portraits.YAW + 2.0F, Portraits.PITCH, (WIDTH - 6) * canvas.scale, (HEIGHT - 15) * canvas.scale).flatten()), x + 3, y + 3, Canvas.BLACK);
         }
         if (seen) {
-            for (int i = 0; i < Step.values().length; i++) {
-                boolean done = i < page.steps().size();
+            DinosaurSpecies species = DinosaurSpecies.of(type);
+            for (int i = 0; i < MARKS; i++) {
+                boolean done = isMarked(species, page, i);
                 canvas.fill(x + 6 + i * 6, y + HEIGHT - 7, 4, 3, done ? Canvas.PALE_INK : Canvas.PAPER[3]);
                 if (done) {
                     canvas.fill(x + 6 + i * 6, y + HEIGHT - 7, 4, 2, 0xFFD9A032);
@@ -133,17 +137,74 @@ final class OverviewPages {
         canvas.button(x, y, WIDTH, HEIGHT, () -> screen.show(type));
     }
 
-    /** Its name if he knows it, and what is missing next. */
+    /** Its name if he knows it, how many of its pictures he has, and what is missing next. */
     static List<Component> tooltip(EntityType<?> type, Page page) {
+        DinosaurSpecies species = DinosaurSpecies.of(type);
         List<Component> lines = new ArrayList<>();
         lines.add(page.has(Step.SEEN) ? type.getDescription() : Component.translatable("compendium.dinomod.unknown"));
-        lines.add(page.isComplete() ? Component.translatable("compendium.dinomod.complete").withStyle(ChatFormatting.GOLD)
-            : page.has(Step.SEEN) ? Component.translatable("compendium.dinomod.next", todo(page)).withColor(YELLOW) : lives(type).copy().withColor(YELLOW));
+        if (page.has(Step.SEEN)) {
+            lines.add(pictures(page.pictures(species), Page.places(species)).copy().withStyle(ChatFormatting.GRAY));
+        }
+        lines.add(page.isComplete(species) ? Component.translatable("compendium.dinomod.complete").withStyle(ChatFormatting.GOLD)
+            : page.has(Step.SEEN) ? Component.translatable("compendium.dinomod.next", todo(type, page)).withColor(YELLOW) : lives(type).copy().withColor(YELLOW));
         return lines;
     }
 
-    static Component todo(Page page) {
-        return Component.translatable("compendium.dinomod.todo." + page.missing());
+    static Component todo(EntityType<?> type, Page page) {
+        DinosaurSpecies species = DinosaurSpecies.of(type);
+        return Component.translatable("compendium.dinomod.todo." + page.missing(species), page.missingPictures(species));
+    }
+
+    static Component pictures(int taken, int places) {
+        return Component.translatable("compendium.dinomod.pictures", taken, places);
+    }
+
+    /** Whether this one of the two marks for each metal is filled. */
+    static boolean isMarked(DinosaurSpecies species, Page page, int mark) {
+        return page.progress(species, mark / 2 + 1) * 2.0F >= mark % 2 + 1;
+    }
+
+    /** How far he is with a page, for those that are closest to their next skull. */
+    static float progress(EntityType<?> type) {
+        DinosaurSpecies species = DinosaurSpecies.of(type);
+        Page page = CompendiumClient.page(type);
+        return page.progress(species, 1) + page.progress(species, 2) + page.progress(species, 3);
+    }
+
+    /** What each skull of this page needs, and what of that is done. */
+    static List<Component> requirements(EntityType<?> type, Page page) {
+        DinosaurSpecies species = DinosaurSpecies.of(type);
+        int places = Page.places(species);
+        int half = (places + 1) / 2;
+        int taken = page.pictures(species);
+        boolean young = species.offspring() != null;
+        List<Component> lines = new ArrayList<>();
+        lines.add(metal(1));
+        lines.add(line(pictures(Math.min(taken, half), half), taken >= half));
+        lines.add(metal(2));
+        lines.add(line(step(Step.EGG), page.has(Step.EGG)));
+        if (young) {
+            lines.add(line(step(Step.RAISED), page.has(Step.RAISED)));
+        }
+        lines.add(metal(3));
+        lines.add(line(pictures(taken, places), taken >= places));
+        if (young) {
+            lines.add(line(step(Step.BRED), page.has(Step.BRED)));
+        }
+        lines.add(line(step(Step.FOUND), page.has(Step.FOUND)));
+        return lines;
+    }
+
+    private static Component metal(int metal) {
+        return Component.translatable("compendium.dinomod.metal." + metal).withColor(Canvas.METAL[metal - 1] & 0xFFFFFF);
+    }
+
+    private static Component step(Step step) {
+        return Component.translatable("compendium.dinomod.step." + step.getSerializedName());
+    }
+
+    private static Component line(Component text, boolean done) {
+        return Component.literal("  ").append(text).withStyle(done ? ChatFormatting.GREEN : ChatFormatting.GRAY);
     }
 
     static Component lives(EntityType<?> type) {

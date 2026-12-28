@@ -62,8 +62,8 @@ public final class CompendiumClient {
         NetworkManager.registerReceiver(NetworkManager.s2c(), CompendiumPagePayload.TYPE, CompendiumPagePayload.CODEC, (payload, context) -> context.queue(() -> {
             PAGES.put(payload.species(), payload.page());
             // Whoever does not care about the book is not told about it either, and whoever reads in it sees it there.
-            if (payload.reached().isPresent() && !(Minecraft.getInstance().screen instanceof CompendiumScreen || Minecraft.getInstance().screen instanceof ComputerScreen) && Compendiums.hasBook(context.getPlayer())) {
-                CompendiumToast.show(payload.species(), payload.page(), payload.reached().get());
+            if ((payload.reached().isPresent() || payload.skull()) && !(Minecraft.getInstance().screen instanceof CompendiumScreen || Minecraft.getInstance().screen instanceof ComputerScreen) && Compendiums.hasBook(context.getPlayer())) {
+                CompendiumToast.show(payload.species(), payload.page(), payload.reached().orElse(null), payload.skull());
             }
         }));
     }

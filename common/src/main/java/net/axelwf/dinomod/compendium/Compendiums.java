@@ -1,5 +1,6 @@
 package net.axelwf.dinomod.compendium;
 
+import dev.architectury.event.events.common.PlayerEvent;
 import dev.architectury.event.events.common.TickEvent;
 import dev.architectury.networking.NetworkManager;
 import java.nio.charset.StandardCharsets;
@@ -31,6 +32,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
@@ -53,7 +55,16 @@ public final class Compendiums extends SavedData {
 
     public static void register() {
         TickEvent.SERVER_POST.register(Observer::tick);
+        PlayerEvent.PLAYER_JOIN.register(Compendiums::welcome);
         Goals.register();
+    }
+
+    /** Whoever comes into the world for the first time gets a book. */
+    private static void welcome(ServerPlayer player) {
+        // Nobody has played any time before his first join, and after that everybody has.
+        if (player.getStats().getValue(Stats.CUSTOM.get(Stats.PLAY_TIME)) == 0 && !hasBook(player) && !player.getEnderChestInventory().hasAnyMatching(stack -> stack.is(ModItems.COMPENDIUM.get()))) {
+            player.getInventory().add(new ItemStack(ModItems.COMPENDIUM.get()));
+        }
     }
 
     public static Compendiums of(MinecraftServer server) {
@@ -184,7 +195,8 @@ public final class Compendiums extends SavedData {
     /** Gives him a skull he has earned. There is only one of each. */
     public static void takeSkull(ServerPlayer player, EntityType<?> species, int metal) {
         Compendium compendium = of(player);
-        if (DinosaurSpecies.of(species) != null && compendium.page(species).offers(metal)) {
+        DinosaurSpecies known = DinosaurSpecies.of(species);
+        if (known != null && compendium.page(species).offers(known, metal)) {
             compendium.change(species, page -> page.take(metal));
             player.getInventory().placeItemBackInInventory(new MetalSkull(species, metal, player.getGameProfile().getName()).toStack());
             player.level().playSound(null, player, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.5F, 0.8F);
@@ -219,8 +231,9 @@ public final class Compendiums extends SavedData {
         Compendium compendium = of(player);
         ModEntityTypes.dinosaurs().forEach(type -> {
             Page page = compendium.page(type.get());
-            if (page.isComplete() || player.isCreative()) {
-                golden.put(type.get(), Coat.fill(DinosaurSpecies.of(type.get()), page.coats()));
+            DinosaurSpecies species = DinosaurSpecies.of(type.get());
+            if (page.isComplete(species) || player.isCreative()) {
+                golden.put(type.get(), Coat.fill(species, page.coats()));
             }
         });
         return golden;

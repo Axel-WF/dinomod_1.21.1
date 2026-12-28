@@ -22,7 +22,7 @@ Everything else is a suggestion.
 
 ## A page
 
-It starts as a black shape with "???". Each step shows more:
+It starts as a black shape with "???". Each step shows more, but the skulls are earned with [pictures](#statues):
 
 | The player | The page shows |
 |---|---|
@@ -51,7 +51,7 @@ It starts as a black shape with "???". Each step shows more:
 | | Book | Computer |
 |---|---|---|
 | Stage | 1 | 4 |
-| Costs | A book and something small from the first day | Amber, redstone, glass, iron |
+| Costs | Nothing, everybody gets one. Another one is a book and a feather | Amber, redstone, glass, iron |
 | Shows | Pages, goals, album | The same, and the animals as large models that turn and move |
 | Only here | | Family tree, all of his animals with their levels, search |
 
@@ -98,7 +98,12 @@ Called statues here, because the teeth, horns and claws in [LOOT.md](LOOT.md#wha
 - **The problem:** a Megalodon is 25 blocks long. Shrunk to one block his fins are thinner than a pixel, and the whole thing flickers.
 - **So it is the skull,** the owner's idea: big eye holes, teeth and horns stay readable, and it has one color anyway. All 58 skeleton models have a bone `head`, so nobody has to make 58 new models. The Megalodon gets his jaws.
 - **In metal,** so that nobody takes it for a fossil. Those stay the color of bone.
-- **Three per species:** a [page](#a-page) has six steps, so copper comes after two of them, silver after four and gold after all six.
+- **Three per species,** by the owner's rules of 28.12.2026, after he got more than 19 skulls just by flying around:
+  - Copper: pictures for half of the places on the page, rounded up (`Moment.of`).
+  - Silver: copper, its egg held or one fed by hand, and one raised.
+  - Gold: silver, all pictures, bred, and its fossil with its trophy.
+  - A species without young (`offspring()` is null) needs no raising and no breeding.
+  - Being close or watching opens the page as before and counts for no skull.
 - No amber statue, decided by the owner.
 - **A few special ones made by hand** for the big moments: the first stolen egg, the first ride, the last Hunt, a full museum.
 - As an item it has a flat icon: the base with the trophy of that species on it.
@@ -164,12 +169,13 @@ What `needs`, `done` and the `reached` of a stage can ask is in `Requirement`: `
 - `Observer` looks around each player once a second, only close by and only for what would be new to him. Who knows everybody costs next to nothing.
 - Eggs, fossils and trophies come from vanilla's own signal that a slot has changed, so nobody searches inventories.
 - Feeding, growing up and breeding say so themselves.
-- Watching goes on as before. A picture counts as watching too, also from far away.
+- Watching goes on as before, as a hint of what can be photographed. A picture counts as watching too, also from far away.
 
 **Drawing:** `Portraits` draws each animal once into a texture and keeps it until resources reload or the scale changes. New ones get 6 ms in a frame, so the book opens at once. Only the one on the page is alive. It is normal screen drawing without shaders of its own. The book has a scale of its own, a whole number, so that it fits into every window.
 
 ## The camera as it is built
 
+- **One picture, one place:** of everything the animal does in it, the first that has none yet. The page keeps these in `photos`, apart from what was only watched, and only they count for skulls. Pictures from before that are still on the computer of the player do not count until he takes them again.
 - **`Photographer` on the server** decides who is in the picture: whose middle is in the frame, who fills at least an eighth of it, and whom nothing hides. The player only sends how far he has zoomed. Four times a second it tells him who that would be, and only when that changes. Players without a camera at their eye cost nothing.
 - **`Viewfinder`** takes the picture when the world is drawn and nothing else is yet (`GameRenderer.renderLevel`), so shaders are in it, and hands and bars are not.
 - **`Pictures`** keeps them as PNG with 384 x 216, a little more than planned, so that they are sharp at scale 4 as well. The folder has an id in its name that the server makes out of the world and the player. So a new world with an old name starts empty.

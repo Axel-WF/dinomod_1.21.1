@@ -3,6 +3,7 @@ package net.axelwf.dinomod.client.compendium;
 import java.util.List;
 import net.axelwf.dinomod.compendium.Page;
 import net.axelwf.dinomod.compendium.Step;
+import net.axelwf.dinomod.entity.DinosaurSpecies;
 import net.axelwf.dinomod.registry.ModItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -13,6 +14,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 /** Says in the corner that there is something new in the book. */
 final class CompendiumToast implements Toast {
@@ -32,10 +34,10 @@ final class CompendiumToast implements Toast {
         this.text = text;
     }
 
-    static void show(EntityType<?> species, Page page, Step reached) {
-        boolean skull = page.steps().size() % Step.PER_SKULL == 0;
+    /** @param reached the step it was, or null if a picture brought a skull */
+    static void show(EntityType<?> species, Page page, @Nullable Step reached, boolean skull) {
         Component name = species.getDescription();
-        Minecraft.getInstance().getToasts().addToast(new CompendiumToast(Component.translatable(skull ? "compendium.dinomod.toast.skull." + page.skulls() : "compendium.dinomod.toast.step"),
+        Minecraft.getInstance().getToasts().addToast(new CompendiumToast(Component.translatable(skull ? "compendium.dinomod.toast.skull." + page.skulls(DinosaurSpecies.of(species)) : "compendium.dinomod.toast.step"),
             skull ? name : Component.translatable("compendium.dinomod.toast.line", name, Component.translatable("compendium.dinomod.step." + reached.getSerializedName()))));
     }
 

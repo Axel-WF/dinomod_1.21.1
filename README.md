@@ -359,7 +359,7 @@ Every dinosaur has points in up to nine stats, and its level is the sum of them.
 
 A book with a page for every animal. It fills up with what a player does himself.
 
-- **Crafting:** a book and a feather. It opens with a right-click, or with a key from the controls while it is in the inventory. That key is on none until somebody chooses one.
+- **Everybody gets one** when he joins a world for the first time. Another one is a book and a feather. It opens with a right-click, or with a key from the controls while it is in the inventory. That key is on none until somebody chooses one.
 - **What a player knows belongs to him,** not to the book. It survives his death, a lost book costs nothing but a new one, and everybody has his own.
 - **It locks nothing.** Whoever does not want a book plays as before, and is not told about it either.
 - **Left and right arrow, the mouse wheel** or the arrows on the page turn it. A right-click or Backspace goes back to all animals. Dragging turns the animal.
@@ -371,24 +371,32 @@ A book with a page for every animal. It fills up with what a player does himself
 | Trophies | Every trophy, found or as a sketch, and the skulls |
 | Fossils | Whose bones lie in which land |
 
-**Six steps,** in any order. Each opens its own part of the page:
+**Looking opens the page, pictures earn the skulls.** Each of these opens its own part of the page, in any order:
 
 | Step | How | Shows |
 |---|---|---|
 | Seen | Get close and look at it | Name, land, size, and when that was |
-| Watched | Be there when it does something: roar, sleep, eat, hunt, leap, have a baby. Or take a [picture](#field-camera) of it, also from far away | Facts, what it loves, both sexes |
+| Watched | Be there when it does something: roar, sleep, eat, hunt, leap, have a baby. Or take a [picture](#field-camera) of it, also from far away | Facts, what it loves, both sexes, and what there is to photograph |
 | Egg | Hold one of its eggs, or feed one by hand | What the egg needs, or how to win a young one over |
 | Raised | One of yours grows up | Its strength and its saddle |
 | Bred | Two of yours have a young one | The colors it can have |
 | Found | Hold its fossil, and its trophy if it leaves one | Its skeleton beside it |
 
-- **Skulls:** copper after two steps, silver after four, gold after all six. A click on the skull at the top of the page takes it out of the book, each one once. It is a block for the museum, with the name of the animal and of its finder on the sign, and it is only there to show. No explosion breaks it, and it never disappears while it lies on the ground. The creative tab has those of the Tyrannosaurus, and `/dinomod skull <species> gold` gives any other.
+| Skull | Needs |
+|---|---|
+| Copper | Pictures for half of the places on its page, rounded up |
+| Silver | Copper, an egg held or one fed by hand, and one raised |
+| Gold | Silver, pictures for all places, a young one bred, and its fossil with its trophy |
+
+- **Seeing and watching earn no skull.** A watched moment only shows what is worth a picture. The page says how many it has, for example 2 of 6, and the line under its name what is still missing for each skull.
+- **A click on a skull** at the top of the page takes it out of the book, each one once. It is a block for the museum, with the name of the animal and of its finder on the sign, and it is only there to show. No explosion breaks it, and it never disappears while it lies on the ground. The creative tab has those of the Tyrannosaurus, and `/dinomod skull <species> gold` gives any other.
 - **Colors and sexes** can be clicked, and the animal on the page changes. A star is a color from a [mutation](#breeding).
 - **From before:** whoever has already played gets what the game still knows when he opens it for the first time: the animals in his [herd](#your-herd) and those that are loaded, and the fossils and trophies he carries or has in his ender chest. All others follow as soon as he meets them again.
 
 ### Field camera
 
-- **Crafting:** 6 copper ingots, redstone, [amber](#amber) and a glass pane.
+- **One of the first things an explorer needs,** because only pictures earn skulls.
+- **Crafting:** first a camera lens: a glass pane with a gold nugget on the left, right and top, and redstone below. Then the camera: 3 gold ingots on top, the lens between two pieces of leather, and 3 planks of any wood at the bottom.
 - **Hold use** to look through it, scroll to zoom up to 8 times, and attack to take a picture. It says who is in it, its level, what it does, and whether that is new.
 - **Pictures fill the pages:** each page has up to six places, for example for its roar, its sleep or its nest. An animal that only stands there gives a portrait for the album.
 - **Only one of each:** before a new picture takes the place of an old one, the game shows both and asks.

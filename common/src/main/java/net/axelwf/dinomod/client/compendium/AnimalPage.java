@@ -120,7 +120,7 @@ final class AnimalPage {
             since = screen.seconds();
             model = new Model(type, female, coat == null ? species.palette().defaultColors(female) : coat.on(species, female), Animals.stance(CompendiumClient.guide().home(type).scene()));
         }
-        if (page.isComplete()) {
+        if (page.isComplete(species)) {
             canvas.picture("gold_frame", 0, 0, 466, 264);
         }
         header(canvas, type, page);
@@ -139,43 +139,49 @@ final class AnimalPage {
         young(canvas, type, species, page);
         moments(canvas, type, species, page);
         int number = (OverviewPages.spreads(Animals.Filter.ALL) + Animals.all().indexOf(type)) * 2 + 1;
-        screen.footer(canvas, number, screen.canTurn(-1), screen.canTurn(1), page.isComplete() ? 9 : 0);
+        screen.footer(canvas, number, screen.canTurn(-1), screen.canTurn(1), page.isComplete(species) ? 9 : 0);
     }
 
     // ---- left
 
     private void header(Canvas canvas, EntityType<?> type, Page page) {
+        DinosaurSpecies species = DinosaurSpecies.of(type);
         boolean seen = page.has(Step.SEEN);
-        canvas.title(seen ? type.getDescription() : text("unknown"), LEFT, TOP - 3, page.isComplete() ? PAGE - 20 : PAGE + 2);
-        canvas.text(seen ? text(Animals.name(type) + ".kind") : OverviewPages.lives(type), LEFT, TOP + 14, Canvas.PALE_INK, Align.LEFT, PAGE);
-        if (page.isComplete()) {
+        boolean complete = page.isComplete(species);
+        canvas.title(seen ? type.getDescription() : text("unknown"), LEFT, TOP - 3, complete ? PAGE - 20 : PAGE + 2);
+        Component count = OverviewPages.pictures(page.pictures(species), Page.places(species));
+        int counted = seen ? canvas.font.width(count) + 4 : 0;
+        canvas.text(seen ? text(Animals.name(type) + ".kind") : OverviewPages.lives(type), LEFT, TOP + 14, Canvas.PALE_INK, Align.LEFT, PAGE - counted);
+        if (seen) {
+            canvas.text(count, LEFT + PAGE, TOP + 14, Canvas.INK, Align.RIGHT, counted);
+        }
+        if (complete) {
             canvas.picture("seal", LEFT + PAGE - 18, TOP - 4, 16, 16);
         }
-        // The bar and the skulls count how many steps are done. The other signs light up for their own.
+        // Each third of the bar belongs to the skull at its end. The signs light up for their own.
         int y = TOP + 25;
-        int width = (PAGE - 10) / Step.values().length;
-        int done = page.steps().size();
-        for (int i = 0; i < Step.values().length; i++) {
+        int width = (PAGE - 10) / OverviewPages.MARKS;
+        for (int i = 0; i < OverviewPages.MARKS; i++) {
             canvas.fill(LEFT + i * width, y + 7, width + 1, 6, Canvas.PALE_INK);
-            canvas.fill(LEFT + i * width + 1, y + 8, width - 1, 4, i < done ? 0xFFB8862C : Canvas.PAPER[3]);
-            if (i < done) {
-                canvas.fill(LEFT + i * width + 1, y + 8, width - 1, 1, 0xFFF2C64A);
+            canvas.fill(LEFT + i * width + 1, y + 8, width - 1, 4, Canvas.PAPER[3]);
+        }
+        for (int metal = 1; metal <= 3; metal++) {
+            int filled = Math.round(page.progress(species, metal) * (2 * width - 1));
+            if (filled > 0) {
+                canvas.fill(LEFT + (metal - 1) * 2 * width + 1, y + 8, filled, 4, 0xFFB8862C);
+                canvas.fill(LEFT + (metal - 1) * 2 * width + 1, y + 8, filled, 1, 0xFFF2C64A);
             }
         }
-        sign(canvas, Icon.EYE, page.has(Step.SEEN), LEFT + width, y);
+        sign(canvas, Icon.CAMERA, page.progress(species, 1) >= 1.0F, LEFT + width, y);
         skull(canvas, type, 1, page, LEFT + 2 * width, y);
         sign(canvas, Icon.NEST, page.has(Step.EGG), LEFT + 3 * width, y);
         skull(canvas, type, 2, page, LEFT + 4 * width, y);
         sign(canvas, Icon.HEARTS, page.has(Step.BRED), LEFT + 5 * width, y);
         skull(canvas, type, 3, page, LEFT + 6 * width, y);
         if (canvas.isOver(LEFT, y, PAGE, 20)) {
-            List<Component> lines = new ArrayList<>();
-            for (Step step : Step.values()) {
-                lines.add(text("step." + step.getSerializedName()).copy().withStyle(page.has(step) ? ChatFormatting.GREEN : ChatFormatting.GRAY));
-            }
-            canvas.hint(LEFT, y, PAGE, 20, lines);
+            canvas.hint(LEFT, y, PAGE, 20, OverviewPages.requirements(type, page));
         }
-        for (int metal = 1; metal <= page.skulls(); metal++) {
+        for (int metal = 1; metal <= page.skulls(species); metal++) {
             offer(canvas, type, metal, page, LEFT + 2 * metal * width - 9, y);
         }
     }
@@ -187,7 +193,7 @@ final class AnimalPage {
     }
 
     private static void skull(Canvas canvas, EntityType<?> type, int metal, Page page, int x, int y) {
-        boolean earned = page.skulls() >= metal;
+        boolean earned = page.skulls(DinosaurSpecies.of(type)) >= metal;
         canvas.fill(x - 9, y, 20, 20, earned ? Canvas.METAL[metal - 1] : Canvas.PAPER[5]);
         canvas.fill(x - 8, y + 1, 18, 18, earned ? Canvas.CARD : Canvas.PAPER[2]);
         canvas.art(earned ? IconArt.skull(type, metal) : IconArt.skullShape(type), x - 7, y + 2, earned ? 0xFFFFFFFF : Canvas.DARK);
@@ -195,7 +201,7 @@ final class AnimalPage {
 
     /** A skull he has earned is still in the book until he takes it out. */
     private void offer(Canvas canvas, EntityType<?> type, int metal, Page page, int x, int y) {
-        boolean there = page.offers(metal);
+        boolean there = page.offers(DinosaurSpecies.of(type), metal);
         canvas.hint(x, y, 20, 20, List.of(new MetalSkull(type, metal, "").title(), text(there ? "skull.take" : "skull.taken").copy().withColor(YELLOW)));
         if (!there) {
             return;
@@ -558,7 +564,7 @@ final class AnimalPage {
         canvas.portrait(Portraits.get(Shot.of(type, 25.0F, 14.0F, 26 * canvas.scale, 32 * canvas.scale).as(Subject.EGG)), x + 10, y + 7, 0xFFFFFFFF);
     }
 
-    /** His pictures. Where there is none yet it says what is worth watching, and what of it he has watched. */
+    /** His pictures. Where there is none yet it says what is worth a picture, and what of it he has watched. */
     private static void moments(Canvas canvas, EntityType<?> type, DinosaurSpecies species, Page page) {
         boolean seen = page.has(Step.SEEN);
         List<Moment> moments = Moment.of(species);
@@ -571,16 +577,17 @@ final class AnimalPage {
             Pictures.Key key = new Pictures.Key(type, Optional.of(moment));
             if (Pictures.has(key)) {
                 canvas.photo(x, y, 60, 34, caption, () -> canvas.portrait(Pictures.get(key, 60 * canvas.scale, 34 * canvas.scale), x + 3, y + 3, 0xFFFFFFFF), Hold.values()[i % Hold.values().length]);
-                canvas.hint(x, y, 66, 49, caption);
+                canvas.hint(x, y, 66, 49, page.photos().contains(moment) ? List.of(caption) : List.of(caption, text("moment.again").copy().withColor(YELLOW)));
                 continue;
             }
             Picture shape = Animals.shape(type, moment, 46 * canvas.scale, 28 * canvas.scale);
             canvas.place(x, y, 60, 34, seen ? caption : text("unknown"), shape, watched ? Canvas.PALE_INK : Canvas.BROWN, watched ? Canvas.INK : Canvas.PALE_INK);
+            boolean photographed = page.photos().contains(moment);
             if (watched) {
-                canvas.icon(Icon.CHECK, x + 55, y + 2);
+                canvas.icon(photographed ? Icon.CHECK : Icon.CAMERA, x + 55, y + 2);
             }
             if (seen) {
-                canvas.hint(x, y, 66, 49, List.of(caption, text(watched ? "moment.watched" : "moment.missing").copy().withColor(YELLOW)));
+                canvas.hint(x, y, 66, 49, List.of(caption, text(photographed ? "moment.photographed" : watched ? "moment.watched" : "moment.missing").copy().withColor(YELLOW)));
             }
         }
     }

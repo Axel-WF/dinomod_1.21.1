@@ -14,6 +14,7 @@ import net.axelwf.dinomod.client.renderer.Portraits;
 import net.axelwf.dinomod.client.renderer.Portraits.Shot;
 import net.axelwf.dinomod.compendium.Page;
 import net.axelwf.dinomod.compendium.Step;
+import net.axelwf.dinomod.entity.DinosaurSpecies;
 import net.axelwf.dinomod.compendium.Trophies;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
@@ -35,13 +36,17 @@ final class TrophyPages {
     }
 
     /** How many species have at least this skull. */
+    private static int skulls(EntityType<?> type) {
+        return CompendiumClient.page(type).skulls(DinosaurSpecies.of(type));
+    }
+
     static int count(int metal) {
-        return (int) Animals.all().stream().filter(type -> CompendiumClient.page(type).skulls() >= metal).count();
+        return (int) Animals.all().stream().filter(type -> skulls(type) >= metal).count();
     }
 
     /** Each species once with its best metal, gold first. */
     static List<EntityType<?>> earned() {
-        return Animals.all().stream().filter(type -> CompendiumClient.page(type).skulls() > 0).sorted(Comparator.comparingInt(type -> -CompendiumClient.page(type).skulls())).toList();
+        return Animals.all().stream().filter(type -> skulls(type) > 0).sorted(Comparator.comparingInt((EntityType<?> type) -> -skulls(type))).toList();
     }
 
     static int spreads() {
@@ -133,7 +138,7 @@ final class TrophyPages {
             for (int i = 0; i < PER_SHELF && first + shelf * PER_SHELF + i < earned.size(); i++) {
                 EntityType<?> species = earned.get(first + shelf * PER_SHELF + i);
                 int x = RIGHT + 4 + i * 22;
-                canvas.art(IconArt.skull(species, CompendiumClient.page(species).skulls()), x, y - 16, 0xFFFFFFFF);
+                canvas.art(IconArt.skull(species, skulls(species)), x, y - 16, 0xFFFFFFFF);
                 canvas.hint(x, y - 16, 16, 16, OverviewPages.tooltip(species, CompendiumClient.page(species)));
                 canvas.button(x, y - 16, 16, 16, () -> screen.show(species));
             }
@@ -148,8 +153,8 @@ final class TrophyPages {
     private static void near(Canvas canvas, CompendiumScreen screen) {
         int y = TOP + 162;
         canvas.heading(Component.translatable("compendium.dinomod.near"), RIGHT, y, PAGE, null);
-        List<EntityType<?>> near = Animals.all().stream().filter(type -> CompendiumClient.page(type).isNearSkull())
-            .sorted(Comparator.comparingInt(type -> -CompendiumClient.page(type).steps().size())).limit(3).toList();
+        List<EntityType<?>> near = Animals.all().stream().filter(type -> CompendiumClient.page(type).isNearSkull(DinosaurSpecies.of(type)))
+            .sorted(Comparator.comparingDouble((EntityType<?> type) -> -OverviewPages.progress(type))).limit(3).toList();
         if (near.isEmpty()) {
             canvas.paragraph(Component.translatable("compendium.dinomod.near.none"), RIGHT, y + 14, PAGE, Canvas.PALE_INK, 2);
         }
@@ -158,10 +163,10 @@ final class TrophyPages {
             Page page = CompendiumClient.page(species);
             int row = y + 11 + i * 17;
             canvas.art(IconArt.skullShape(species), RIGHT, row, Canvas.DARK);
-            canvas.fill(RIGHT + 15, row + 10, 4, 4, Canvas.METAL[page.skulls()]);
+            canvas.fill(RIGHT + 15, row + 10, 4, 4, Canvas.METAL[skulls(species)]);
             Component name = page.has(Step.SEEN) ? species.getDescription() : Component.translatable("compendium.dinomod.unknown");
             int end = canvas.text(Component.translatable("compendium.dinomod.near.name", name), RIGHT + 23, row + 5, Canvas.INK, Align.LEFT, 110);
-            canvas.text(OverviewPages.todo(page), RIGHT + 23 + end + 5, row + 5, Canvas.PALE_INK, Align.LEFT, PAGE - 28 - end);
+            canvas.text(OverviewPages.todo(species, page), RIGHT + 23 + end + 5, row + 5, Canvas.PALE_INK, Align.LEFT, PAGE - 28 - end);
             canvas.button(RIGHT, row, PAGE, 16, () -> screen.show(species));
         }
     }

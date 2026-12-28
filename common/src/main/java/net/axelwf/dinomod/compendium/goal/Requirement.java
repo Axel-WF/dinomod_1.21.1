@@ -5,12 +5,14 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import net.axelwf.dinomod.compendium.Compendium;
 import net.axelwf.dinomod.compendium.Moment;
 import net.axelwf.dinomod.compendium.Page;
 import net.axelwf.dinomod.compendium.Step;
+import net.axelwf.dinomod.entity.DinosaurSpecies;
 import net.axelwf.dinomod.herd.Herds;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.Holder;
@@ -102,7 +104,11 @@ public interface Requirement {
         ).apply(among, Among::new));
 
         private boolean has(Compendium compendium, Predicate<Page> wanted) {
-            return compendium.pages().entrySet().stream().filter(page -> (species.isEmpty() || species.contains(page.getKey())) && wanted.test(page.getValue())).limit(count).count() == count;
+            return has(compendium, (type, page) -> wanted.test(page));
+        }
+
+        private boolean has(Compendium compendium, BiPredicate<EntityType<?>, Page> wanted) {
+            return compendium.pages().entrySet().stream().filter(page -> (species.isEmpty() || species.contains(page.getKey())) && wanted.test(page.getKey(), page.getValue())).limit(count).count() == count;
         }
     }
 
@@ -154,7 +160,7 @@ public interface Requirement {
 
         @Override
         public boolean isMet(ServerPlayer player, Compendium compendium) {
-            return among.has(compendium, page -> page.skulls() >= metal);
+            return among.has(compendium, (type, page) -> page.skulls(DinosaurSpecies.of(type)) >= metal);
         }
 
         @Override

@@ -6,12 +6,11 @@ import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 /** Opens the {@link net.axelwf.dinomod.compendium.Compendium} of whoever holds it. There is nothing in the book itself. */
-public final class CompendiumItem extends Item {
+public final class CompendiumItem extends HintedItem {
     public CompendiumItem(Properties properties) {
         super(properties);
     }

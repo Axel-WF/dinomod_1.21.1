@@ -16,6 +16,7 @@ import java.util.TreeMap;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.compendium.Compendium;
 import net.axelwf.dinomod.compendium.Page;
+import net.axelwf.dinomod.entity.DinosaurSpecies;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -90,11 +91,15 @@ public final class Goals extends SimpleJsonResourceReloadListener {
         if (goal.done().isPresent()) {
             return new GoalsView.Entry(Component.translatable(key), Component.translatable(key + ".hint"), goal.animal(), goal.item());
         }
-        // The best page of those that are only one step away from a skull.
-        Map.Entry<EntityType<?>, Page> next = compendium.pages().entrySet().stream().filter(page -> page.getValue().isNearSkull())
-            .max(Comparator.comparingInt((Map.Entry<EntityType<?>, Page> page) -> page.getValue().steps().size()).thenComparing(page -> page.getKey().getDescriptionId())).orElse(null);
-        return next == null ? null : new GoalsView.Entry(Component.translatable(key + "." + (next.getValue().skulls() + 1)),
-            Component.translatable(key + ".hint", next.getKey().getDescription(), Component.translatable("compendium.dinomod.todo." + next.getValue().missing())), Optional.of(next.getKey()), Optional.empty());
+        // The best page of those that are only one thing away from a skull: the one for the highest metal.
+        Map.Entry<EntityType<?>, Page> next = compendium.pages().entrySet().stream().filter(page -> page.getValue().isNearSkull(DinosaurSpecies.of(page.getKey())))
+            .max(Comparator.comparingInt((Map.Entry<EntityType<?>, Page> page) -> page.getValue().skulls(DinosaurSpecies.of(page.getKey()))).thenComparing(page -> page.getKey().getDescriptionId())).orElse(null);
+        if (next == null) {
+            return null;
+        }
+        DinosaurSpecies species = DinosaurSpecies.of(next.getKey());
+        return new GoalsView.Entry(Component.translatable(key + "." + (next.getValue().skulls(species) + 1)),
+            Component.translatable(key + ".hint", next.getKey().getDescription(), Component.translatable("compendium.dinomod.todo." + next.getValue().missing(species), next.getValue().missingPictures(species))), Optional.of(next.getKey()), Optional.empty());
     }
 
     /** 0 for his own stage, then those after it, and last those he has left behind. */
