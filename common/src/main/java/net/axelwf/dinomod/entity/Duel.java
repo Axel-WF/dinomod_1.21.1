@@ -83,6 +83,7 @@ public final class Duel {
     /** Where it looks then, in degrees. */
     private float biteFacing;
     private boolean over;
+    private boolean fought;
 
     public Duel(DinosaurEntity one, DinosaurEntity other) {
         this.one = one;
@@ -105,6 +106,11 @@ public final class Duel {
     private boolean isAble(DinosaurEntity dinosaur) {
         LivingEntity target = dinosaur.getTarget();
         return dinosaur.isAlive() && !dinosaur.isRemoved() && !dinosaur.isKnockedOut() && dinosaur.isDiving() && dinosaur.threat() == null && dinosaur.riding().rider() == null && (target == null || target == rivalOf(dinosaur));
+    }
+
+    /** Whether it has come to the first blow. */
+    public boolean hasFought() {
+        return fought;
     }
 
     /** Whether this one does not want to go on. */
@@ -190,6 +196,7 @@ public final class Duel {
             }
             case RAM -> {
                 if (ticks == RAM_TICK) {
+                    fought = true;
                     hurt(one, other, RAM_DAMAGE);
                     hurt(other, one, RAM_DAMAGE);
                     one.playSound(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 3.0F, 0.4F);
@@ -205,6 +212,7 @@ public final class Duel {
             }
             case BITE -> {
                 if (ticks == BITE_TICK) {
+                    fought = true;
                     biter.playBiteSound();
                     hurt(biter, rivalOf(biter), BITE_DAMAGE);
                 } else if (SHAKES.contains(ticks)) {

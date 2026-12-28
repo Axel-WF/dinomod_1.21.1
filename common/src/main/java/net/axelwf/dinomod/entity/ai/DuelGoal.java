@@ -12,7 +12,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Grown wild rivals who meet in deep water fight a {@link Duel}, but not every time. Who is a rival is in the entity type tag
+ * Grown wild rivals who meet in deep water always fight a {@link Duel}, whatever they hunt just then. Who is a rival is in the entity type tag
  * {@code dinomod:<species>_rivals}. A tame one without a rider fights like that as well once it goes for one of them, or one of them for it. Both have
  * this goal, before the one for hunting. One of them starts it, and the other one joins in.
  */
@@ -21,9 +21,9 @@ public final class DuelGoal extends Goal {
     /** How close they have to be, in blocks, and how much water there has to be in between. */
     private static final double DISTANCE = 48.0;
     private static final int DEPTH = 12;
-    /** How often it comes to a duel when two of them meet, and how long they leave everybody of that kind alone after that, in ticks. */
-    private static final float CHANCE = 0.4F;
+    /** How long they leave everybody of that kind alone after a duel, and after one that did not get to the first blow, in ticks. */
     private static final int PEACE_TICKS = 24000;
+    private static final int RETRY_TICKS = 200;
     /** A wild one with less than this share of its health does not start any. */
     private static final float HEALTHY = 0.75F;
 
@@ -55,12 +55,6 @@ public final class DuelGoal extends Goal {
         if (rival == null || !isDeep(rival)) {
             return false;
         }
-        if (dinosaur.getRandom().nextFloat() >= CHANCE) {
-            // They let each other pass this time.
-            makePeace(dinosaur);
-            makePeace(rival);
-            return false;
-        }
         begin(rival);
         return true;
     }
@@ -87,12 +81,8 @@ public final class DuelGoal extends Goal {
     }
 
     private static boolean isWilling(DinosaurEntity dinosaur) {
-        return isAble(dinosaur) && dinosaur.isWildHunter() && dinosaur.getTarget() == null && !dinosaur.isActing() && dinosaur.tickCount >= dinosaur.pack().peaceUntil()
+        return isAble(dinosaur) && dinosaur.isWildHunter() && !dinosaur.isActing() && dinosaur.tickCount >= dinosaur.pack().peaceUntil()
             && dinosaur.getHealth() >= dinosaur.getMaxHealth() * HEALTHY;
-    }
-
-    private static void makePeace(DinosaurEntity dinosaur) {
-        dinosaur.pack().keepPeace(dinosaur.tickCount + PEACE_TICKS);
     }
 
     private boolean isDeep(DinosaurEntity rival) {
@@ -126,7 +116,7 @@ public final class DuelGoal extends Goal {
         DinosaurEntity rival = duel.rivalOf(dinosaur);
         dinosaur.pack().setDuel(null);
         rival.pack().setDuel(null);
-        makePeace(dinosaur);
+        dinosaur.pack().keepPeace(dinosaur.tickCount + (duel.hasFought() ? PEACE_TICKS : RETRY_TICKS));
         dinosaur.stopIdling();
         if (dinosaur.getTarget() == rival) {
             dinosaur.setTarget(null);
