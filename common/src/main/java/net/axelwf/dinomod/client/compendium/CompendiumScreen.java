@@ -41,7 +41,7 @@ public final class CompendiumScreen extends Screen {
     private static final int TAB_X = 453;
     private static final int TAB_Y = 22;
     private static final int TAB_STEP = 29;
-    private static final int FOOTER = HEIGHT - 21;
+    static final int FOOTER = HEIGHT - 21;
 
     /** In the order of its tabs. */
     enum Tab {

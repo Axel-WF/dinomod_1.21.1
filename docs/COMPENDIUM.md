@@ -146,7 +146,7 @@ It is added to every biome of the Overworld by code (`AmberOre`), so it is also 
 | Land behind it, "Lives in" | Biomes of its spawn rule, see `Habitat`. When the most common one is not the right picture, the rule says `"home": "bone_desert"` |
 | Dig sites | The loot tables `archaeology/fossil_<land>` |
 | Trophy | Item tags `dinomod:trophies/<teeth, claws, curious, horns>`, in the order of the book. The item is named `<species>_...` |
-| What is worth watching | `Moment`: six for each species, by its animations and abilities |
+| What is worth watching | `Moment`: up to six for each species, by its animations and abilities. Only what it can be seen doing without a rider, or gold could not be reached: a leap needs the entity tag `dinomod:leaps_by_itself`, and the tiny ones never sleep |
 | Skulls, sketches, shapes | Made out of the icon of its fossil or trophy, see `IconArt` |
 | Colors | Its `ColorPalette`: that of the body, and that of the region with the most different ones, see `Coat` |
 

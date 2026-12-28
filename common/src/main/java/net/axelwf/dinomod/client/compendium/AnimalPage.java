@@ -138,6 +138,10 @@ final class AnimalPage {
         strength(canvas, type, species, page);
         young(canvas, type, species, page);
         moments(canvas, type, species, page);
+        if (page.has(Step.SEEN)) {
+            // Below the places that it counts.
+            canvas.text(OverviewPages.pictures(page.pictures(species), Page.places(species)), RIGHT + PAGE / 2, CompendiumScreen.FOOTER + 1, Canvas.INK, Align.MIDDLE, PAGE / 2);
+        }
         int number = (OverviewPages.spreads(Animals.Filter.ALL) + Animals.all().indexOf(type)) * 2 + 1;
         screen.footer(canvas, number, screen.canTurn(-1), screen.canTurn(1), page.isComplete(species) ? 9 : 0);
     }
@@ -149,12 +153,7 @@ final class AnimalPage {
         boolean seen = page.has(Step.SEEN);
         boolean complete = page.isComplete(species);
         canvas.title(seen ? type.getDescription() : text("unknown"), LEFT, TOP - 3, complete ? PAGE - 20 : PAGE + 2);
-        Component count = OverviewPages.pictures(page.pictures(species), Page.places(species));
-        int counted = seen ? canvas.font.width(count) + 4 : 0;
-        canvas.text(seen ? text(Animals.name(type) + ".kind") : OverviewPages.lives(type), LEFT, TOP + 14, Canvas.PALE_INK, Align.LEFT, PAGE - counted);
-        if (seen) {
-            canvas.text(count, LEFT + PAGE, TOP + 14, Canvas.INK, Align.RIGHT, counted);
-        }
+        canvas.text(seen ? text(Animals.name(type) + ".kind") : OverviewPages.lives(type), LEFT, TOP + 14, Canvas.PALE_INK, Align.LEFT, PAGE);
         if (complete) {
             canvas.picture("seal", LEFT + PAGE - 18, TOP - 4, 16, 16);
         }

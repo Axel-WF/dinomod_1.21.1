@@ -14,6 +14,8 @@ import net.axelwf.dinomod.entity.DinosaurAction;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.DinosaurSpecies;
 import net.axelwf.dinomod.entity.GrowthStage;
+import net.axelwf.dinomod.registry.ModTags;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.StringRepresentable;
 
 /**
@@ -22,8 +24,8 @@ import net.minecraft.util.StringRepresentable;
  */
 public enum Moment implements StringRepresentable {
     ROAR(species -> has(species, "roar", "warn"), doing(DinosaurAction.ROAR, DinosaurAction.CALL, DinosaurAction.WARN, DinosaurAction.GROWL)),
-    /** Out of the water. */
-    LEAP(species -> has(species, "breach"), dinosaur -> dinosaur.action() == DinosaurAction.BREACH || dinosaur.diving().isLeaping()),
+    /** Out of the water. Only for those that do that without a rider, because nobody can take a picture of what he sits on. */
+    LEAP(species -> has(species, "breach") && leapsByItself(species), dinosaur -> dinosaur.action() == DinosaurAction.BREACH || dinosaur.action() == DinosaurAction.AMBUSH || dinosaur.diving().isLeaping()),
     FLIGHT(species -> species.flight() != null || has(species, "fly"), DinosaurEntity::isAirborne),
     /** For those that live on land as well. */
     SWIM(species -> species.dive() != null && !species.dive().aquatic(), DinosaurEntity::isDiving),
@@ -32,8 +34,8 @@ public enum Moment implements StringRepresentable {
     PLAY(species -> has(species, "somersault", "dance", "spar", "leap"), doing(DinosaurAction.SOMERSAULT, DinosaurAction.DANCE, DinosaurAction.SPAR, DinosaurAction.LEAP)),
     HERD(DinosaurSpecies::social, dinosaur -> dinosaur.pack().mates(Moment.TOGETHER).size() >= 2),
     BABY(species -> true, dinosaur -> !dinosaur.growth().hasReached(GrowthStage.ADOLESCENT)),
-    /** By itself or knocked out. */
-    SLEEP(species -> !species.isTiny() || has(species, "roost"), dinosaur -> dinosaur.action() == DinosaurAction.ROOST || dinosaur.isLyingDown()),
+    /** By itself or knocked out. The tiny ones cannot be knocked out. */
+    SLEEP(species -> !species.isTiny(), dinosaur -> dinosaur.action() == DinosaurAction.ROOST || dinosaur.isLyingDown()),
     MEAL(species -> has(species, "eat", "graze"), doing(DinosaurAction.EAT, DinosaurAction.GRAZE, DinosaurAction.GRAZE_LOW, DinosaurAction.BROWSE, DinosaurAction.PICK_UP, DinosaurAction.PECK_UP, DinosaurAction.SWALLOW, DinosaurAction.TAKE_FOOD));
 
     public static final Codec<Moment> CODEC = StringRepresentable.fromEnum(Moment::values);
@@ -86,6 +88,10 @@ public enum Moment implements StringRepresentable {
     private static Predicate<DinosaurEntity> doing(DinosaurAction first, DinosaurAction... others) {
         Set<DinosaurAction> actions = EnumSet.of(first, others);
         return dinosaur -> actions.contains(dinosaur.action());
+    }
+
+    private static boolean leapsByItself(DinosaurSpecies species) {
+        return BuiltInRegistries.ENTITY_TYPE.get(DinoMod.id(species.name())).is(ModTags.LEAPS_BY_ITSELF);
     }
 
     private static boolean hasWildNests(DinosaurSpecies species) {
