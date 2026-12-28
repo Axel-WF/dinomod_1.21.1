@@ -60,7 +60,7 @@ public final class Diving {
     /** Room it leaves between its body and the shore when it has to stay in the water, and how high above it that is looked for, in blocks. */
     private static final double SHORE_ROOM = 0.3;
     private static final int WATER_ABOVE = 4;
-    /** How far ahead a big one looks for shallows, in blocks, and how much water it wants to have below and above it then. */
+    /** How far ahead a big one looks for shallows, in blocks, and how much water it wants to have below it then. */
     private static final int SHALLOWS_AHEAD = 24;
     private static final int SOUNDING = 4;
     private static final double SPARE = 1.0;
@@ -248,6 +248,11 @@ public final class Diving {
         swim(wayFinder.courseThrough(wayTo(place), blocksPerSecond, CHOSEN_PITCH), 0.0);
     }
 
+    /** Whether nothing stands in the straight way to a place, or it has to swim around something. */
+    public boolean isWayOpen(Vec3 place) {
+        return wayFinder.isOpen(wayTo(place), CHOSEN_PITCH);
+    }
+
     /** The same at its own depth, or higher when the bottom rises on the way. */
     public void swimOver(Vec3 place, float blocksPerSecond) {
         double height = heightOver(place);
@@ -256,7 +261,7 @@ public final class Diving {
         swim(wayFinder.courseThrough(wayTo(new Vec3(place.x, Math.max(middle, height), place.z)), blocksPerSecond, CHOSEN_PITCH), Math.max(height - middle, 0.0));
     }
 
-    /** How high the middle of its body has to be to get over the bottom on its way to a place, up to the shore. */
+    /** How high the middle of its body has to be to get over the bottom on its way to a place, up to the shore. Never higher than it swims at the surface. */
     public double heightOver(Vec3 place) {
         Vec3 center = center();
         Vec3 way = new Vec3(place.x - center.x, 0.0, place.z - center.z);
@@ -273,7 +278,8 @@ public final class Diving {
             bottom = Math.max(bottom, dinosaur.level().getHeight(Heightmap.Types.OCEAN_FLOOR, x, z));
             surface = Math.min(surface, top);
         }
-        return Math.min(bottom + center.y - dinosaur.getY() - belly() + SPARE, surface - SPARE);
+        double middle = center.y - dinosaur.getY();
+        return Math.min(bottom + middle - belly() + SPARE, surface - dinosaur.swimDepth() + middle);
     }
 
     private Vec3 wayTo(Vec3 place) {

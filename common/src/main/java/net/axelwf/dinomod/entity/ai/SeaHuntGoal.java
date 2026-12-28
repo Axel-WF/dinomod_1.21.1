@@ -133,8 +133,10 @@ public final class SeaHuntGoal extends SwimHuntGoal {
         float missing = Mth.degreesDifferenceAbs(dinosaur.getYRot(), yaw);
         float slowest = Math.max(TURNING_SPEED, (float) targetVelocity().length() * TICKS_PER_SECOND + HEAD_START);
         float speed = Mth.clampedMap(missing, ON_COURSE, TURNING_FROM, sprint(), Math.min(slowest, sprint()));
-        if (distance > WAY_DISTANCE) {
-            dinosaur.diving().swimTowards(place, speed);
+        // Its body does not have to get any closer than its jaws reach.
+        Vec3 before = center.add(way.scale(Math.max(1.0 - lunge.min() / distance, 0.0)));
+        if (distance > WAY_DISTANCE || distance > lunge.min() && !dinosaur.diving().isWayOpen(before)) {
+            dinosaur.diving().swimThrough(before, speed);
             return;
         }
         if (distance < TOO_CLOSE && missing > TOO_FAR_OFF) {
