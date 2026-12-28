@@ -17,5 +17,6 @@
     "max": 1
   },
   "realm": "medium",
-  "place": "land"
+  "place": "land",
+  "home": "desert"
 }

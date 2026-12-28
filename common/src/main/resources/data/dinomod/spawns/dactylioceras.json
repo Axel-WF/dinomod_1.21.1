@@ -14,5 +14,6 @@
   "depth": {
     "min": 1.5,
     "max": 8
-  }
+  },
+  "home": "shallow_sea"
 }

@@ -11,5 +11,6 @@
     "even": true
   },
   "realm": "small",
-  "place": "land"
+  "place": "land",
+  "home": "swamp"
 }

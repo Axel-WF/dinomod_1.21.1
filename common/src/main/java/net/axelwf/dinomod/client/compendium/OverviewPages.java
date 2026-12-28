@@ -138,7 +138,7 @@ final class OverviewPages {
         List<Component> lines = new ArrayList<>();
         lines.add(page.has(Step.SEEN) ? type.getDescription() : Component.translatable("compendium.dinomod.unknown"));
         lines.add(page.isComplete() ? Component.translatable("compendium.dinomod.complete").withStyle(ChatFormatting.GOLD)
-            : page.has(Step.SEEN) ? Component.translatable("compendium.dinomod.missing", todo(page)).withColor(YELLOW) : lives(type).copy().withColor(YELLOW));
+            : page.has(Step.SEEN) ? Component.translatable("compendium.dinomod.next", todo(page)).withColor(YELLOW) : lives(type).copy().withColor(YELLOW));
         return lines;
     }
 

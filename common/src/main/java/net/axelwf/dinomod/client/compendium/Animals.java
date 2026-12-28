@@ -88,10 +88,13 @@ final class Animals {
         return stat == Stat.CARRYING ? dinosaur.openSlots(dinosaur.species().wearsSaddle()) : dinosaur.levels().value(stat);
     }
 
-    /** Compared to the best species, for the length of a bar. Those that start at the same value everywhere are in the middle. */
+    /** Compared to the best species, for the length of a bar. Those that start at the same value everywhere are in the middle, and slots are compared to the most there can ever be. */
     static float share(Stat stat, int value) {
         if (stat == Stat.RECOVERY || stat == Stat.WORK) {
             return 0.5F;
+        }
+        if (stat == Stat.CARRYING) {
+            return (float) value / DinosaurEntity.MOST_SLOTS;
         }
         if (most.isEmpty()) {
             Map<Stat, Integer> best = new EnumMap<>(Stat.class);
@@ -121,7 +124,7 @@ final class Animals {
     static Shot shape(EntityType<?> type, Moment moment, int width, int height) {
         DinosaurSpecies species = DinosaurSpecies.of(type);
         Shot shot = Shot.of(type, switch (moment) {
-            case BABY -> 155.0F;
+            case BABY -> 105.0F;
             case SLEEP -> 125.0F;
             case ROAR -> 110.0F;
             case SWIM, FLIGHT -> 100.0F;

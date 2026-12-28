@@ -15,5 +15,6 @@
     "even": true
   },
   "realm": "tiny",
-  "place": "land"
+  "place": "land",
+  "home": "plains"
 }

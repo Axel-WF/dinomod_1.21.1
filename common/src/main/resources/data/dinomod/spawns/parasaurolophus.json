@@ -18,5 +18,6 @@
     "max": 8
   },
   "realm": "medium",
-  "place": "land"
+  "place": "land",
+  "home": "plains"
 }

@@ -11,5 +11,6 @@
     "even": true
   },
   "realm": "small",
-  "place": "shallows"
+  "place": "shallows",
+  "home": "river"
 }

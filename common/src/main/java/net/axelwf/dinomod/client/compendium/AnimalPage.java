@@ -218,8 +218,8 @@ final class AnimalPage {
                 canvas.fill(x + 8, SCENE_Y + SWAMP_WATER, 15, 1, 0xFFC2CFA4);
             }
             // One leans to the other side.
-            canvas.part(Canvas.texture("tape_corner"), LEFT - 6, SCENE_Y - 4, 0, 0, 30, 18, 30, 18, 0xFFFFFFFF);
-            canvas.mirrored(Canvas.texture("tape_corner"), LEFT + PAGE - 23, SCENE_Y - 4, 30, 18);
+            canvas.mirrored(Canvas.texture("tape_corner"), LEFT - 6, SCENE_Y - 4, 30, 18);
+            canvas.picture("tape_corner", LEFT + PAGE - 21, SCENE_Y - 4, 30, 18);
             sexes(canvas, page);
             coats(canvas, species, page);
         });
@@ -424,7 +424,7 @@ final class AnimalPage {
             int x = RIGHT + i % 3 * 70;
             int y = TOP + 11 + i / 3 * 19;
             canvas.graphics().flush();
-            StatIcons.draw(canvas.graphics(), stat, x, y + 3);
+            StatIcons.drawOutlined(canvas.graphics(), stat, x, y + 3);
             canvas.text(Component.translatable("stat.dinomod." + stat.getSerializedName()), x + 12, y, known ? Canvas.INK : Canvas.PALE_INK, Align.LEFT, 55);
             int amount = known ? Animals.value(model.dinosaur(), stat) : 0;
             String value = known ? StatIcons.value(stat, amount) : "?";

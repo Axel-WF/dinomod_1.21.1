@@ -18,5 +18,6 @@
     "max": 3
   },
   "realm": "large",
-  "place": "land"
+  "place": "land",
+  "home": "bone_desert"
 }

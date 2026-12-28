@@ -13,8 +13,19 @@ public final class StatIcons {
     /** Vanilla has these two already. */
     private static final Map<Stat, ResourceLocation> SPRITES = Map.of(Stat.HEALTH, ResourceLocation.withDefaultNamespace("hud/heart/full"),
         Stat.FOOD, ResourceLocation.withDefaultNamespace("hud/food_full"));
+    private static final Map<Stat, ResourceLocation> OUTLINES = Map.of(Stat.HEALTH, ResourceLocation.withDefaultNamespace("hud/heart/container"),
+        Stat.FOOD, ResourceLocation.withDefaultNamespace("hud/food_empty"));
 
     private StatIcons() {
+    }
+
+    /** The same with vanilla's outline around its two, for paper. */
+    public static void drawOutlined(GuiGraphics graphics, Stat stat, int x, int y) {
+        ResourceLocation outline = OUTLINES.get(stat);
+        if (outline != null) {
+            graphics.blitSprite(outline, x, y, SIZE, SIZE);
+        }
+        draw(graphics, stat, x, y);
     }
 
     public static void draw(GuiGraphics graphics, Stat stat, int x, int y) {

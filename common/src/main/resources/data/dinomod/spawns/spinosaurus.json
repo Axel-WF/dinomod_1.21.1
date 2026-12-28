@@ -11,5 +11,6 @@
     "max": 1
   },
   "realm": "large",
-  "place": "shore"
+  "place": "shore",
+  "home": "swamp"
 }

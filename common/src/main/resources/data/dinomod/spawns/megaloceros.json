@@ -25,5 +25,6 @@
     "oldest": 0.4
   },
   "realm": "medium",
-  "place": "land"
+  "place": "land",
+  "home": "snow"
 }

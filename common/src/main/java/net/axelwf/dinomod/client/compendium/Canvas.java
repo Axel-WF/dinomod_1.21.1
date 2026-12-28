@@ -386,7 +386,7 @@ final class Canvas {
         int end = x + width;
         int taken = 0;
         if (right != null) {
-            taken = text(right, end, y, PALE_INK, Align.RIGHT, width / 2) + 4;
+            taken = text(right, end, y, PALE_INK, Align.RIGHT, width * 2 / 3) + 4;
         }
         int stop = end - taken;
         int start = x + text(text, x, y, INK, Align.LEFT, stop - x - 8) + 4;
