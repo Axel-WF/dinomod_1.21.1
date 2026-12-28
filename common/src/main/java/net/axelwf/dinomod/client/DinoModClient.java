@@ -22,6 +22,7 @@ import net.axelwf.dinomod.client.renderer.SteelGateRenderer;
 import net.axelwf.dinomod.client.renderer.TranquilizerArrowRenderer;
 import net.axelwf.dinomod.client.renderer.TurtleNestRenderer;
 import net.axelwf.dinomod.client.screen.DinosaurScreen;
+import net.axelwf.dinomod.client.screen.HologramScreen;
 import net.axelwf.dinomod.client.screen.RosterScreen;
 import net.axelwf.dinomod.client.screen.SkeletonStandScreen;
 import net.axelwf.dinomod.egg.DinosaurEgg;
@@ -56,12 +57,14 @@ import net.axelwf.dinomod.entity.StegosaurusEntity;
 import net.axelwf.dinomod.entity.TriceratopsEntity;
 import net.axelwf.dinomod.entity.TyrannosaurusEntity;
 import net.axelwf.dinomod.entity.UtahraptorEntity;
+import net.axelwf.dinomod.network.HologramPayload;
 import net.axelwf.dinomod.network.RosterViewPayload;
 import net.axelwf.dinomod.registry.ModBlocks;
 import net.axelwf.dinomod.registry.ModEntityTypes;
 import net.axelwf.dinomod.registry.ModItems;
 import net.axelwf.dinomod.registry.ModMenus;
 import net.axelwf.dinomod.roster.RosterMenu;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.util.FastColor;
@@ -153,6 +156,7 @@ public final class DinoModClient {
                 menu.show(payload.view());
             }
         }));
+        NetworkManager.registerReceiver(NetworkManager.s2c(), HologramPayload.TYPE, HologramPayload.CODEC, (payload, context) -> context.queue(() -> Minecraft.getInstance().setScreen(new HologramScreen(payload))));
         // NeoForge creates the menu type after this runs, but still in time for screens.
         ModMenus.DINOSAUR.listen(type -> MenuRegistry.registerScreenFactory(type, DinosaurScreen::new));
         ModMenus.ROSTER.listen(type -> MenuRegistry.registerScreenFactory(type, RosterScreen::new));

@@ -160,7 +160,7 @@ public final class HologramFigure {
     }
 
     /** @param now in ticks. While it stands still, no time goes by for it */
-    void advance(double now, boolean moves) {
+    public void advance(double now, boolean moves) {
         if (moves && now > last) {
             // After it has stood still or out of sight it goes on where it was.
             seconds += (float) Math.min(now - last, 2.0) / 20.0F;

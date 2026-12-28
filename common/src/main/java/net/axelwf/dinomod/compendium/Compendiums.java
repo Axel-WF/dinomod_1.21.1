@@ -4,6 +4,7 @@ import dev.architectury.event.events.common.TickEvent;
 import dev.architectury.networking.NetworkManager;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.axelwf.dinomod.compendium.goal.Goals;
@@ -16,6 +17,7 @@ import net.axelwf.dinomod.fossil.FossilItem;
 import net.axelwf.dinomod.herd.Herds;
 import net.axelwf.dinomod.network.CompendiumPagePayload;
 import net.axelwf.dinomod.network.CompendiumPayload;
+import net.axelwf.dinomod.registry.ModEntityTypes;
 import net.axelwf.dinomod.registry.ModItems;
 import net.axelwf.dinomod.zoo.MetalSkull;
 import net.minecraft.core.HolderLookup;
@@ -197,6 +199,19 @@ public final class Compendiums extends SavedData {
         if (owner != null && dinosaur.getServer() != null) {
             of(dinosaur.getServer()).compendium(owner).change(dinosaur.getType(), page -> page.with(step));
         }
+    }
+
+    /** Animals whose page is golden, with their looks. In creative mode those are all of them, for whoever builds a museum. */
+    public static Map<EntityType<?>, List<Coat>> golden(ServerPlayer player) {
+        Map<EntityType<?>, List<Coat>> golden = new HashMap<>();
+        Compendium compendium = of(player);
+        ModEntityTypes.dinosaurs().forEach(type -> {
+            Page page = compendium.page(type.get());
+            if (page.isComplete() || player.isCreative()) {
+                golden.put(type.get(), Coat.fill(DinosaurSpecies.of(type.get()), page.coats()));
+            }
+        });
+        return golden;
     }
 
     // ---- saving

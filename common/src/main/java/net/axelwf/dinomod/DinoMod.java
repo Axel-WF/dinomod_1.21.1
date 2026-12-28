@@ -35,6 +35,8 @@ import net.axelwf.dinomod.registry.ModRecipes;
 import net.axelwf.dinomod.registry.ModStructures;
 import net.axelwf.dinomod.remains.Remains;
 import net.axelwf.dinomod.nest.BeachNights;
+import net.axelwf.dinomod.network.ChooseHologramPayload;
+import net.axelwf.dinomod.network.HologramPayload;
 import net.axelwf.dinomod.spawning.DinosaurSpawner;
 import net.axelwf.dinomod.spawning.ReplacedAnimals;
 import net.axelwf.dinomod.world.AmberOre;
@@ -77,11 +79,13 @@ public final class DinoMod {
         OpenCompendiumPayload.register();
         CameraPayload.register();
         TakeSkullPayload.register();
+        ChooseHologramPayload.register();
         EnvExecutor.runInEnv(Env.SERVER, () -> () -> {
             NetworkManager.registerS2CPayloadType(RosterViewPayload.TYPE, RosterViewPayload.CODEC);
             NetworkManager.registerS2CPayloadType(HerdPayload.TYPE, HerdPayload.CODEC);
             NetworkManager.registerS2CPayloadType(CompendiumPayload.TYPE, CompendiumPayload.CODEC);
             NetworkManager.registerS2CPayloadType(CompendiumPagePayload.TYPE, CompendiumPagePayload.CODEC);
+            NetworkManager.registerS2CPayloadType(HologramPayload.TYPE, HologramPayload.CODEC);
             NetworkManager.registerS2CPayloadType(SubjectPayload.TYPE, SubjectPayload.CODEC);
         });
         DinosaurSpawner.register();
