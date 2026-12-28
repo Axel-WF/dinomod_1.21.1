@@ -63,7 +63,8 @@ public final class HologramScreen extends Screen {
     private static final int CHOSEN = 0xFFFFE070;
     private static final int COAT_EDGE = 0xFF373737;
     private static final int SCROLLER = 0xFFDDDDDD;
-    private static final float FILL = 0.92F;
+    /** How much of its frame its box fills, and that is a bit bigger than itself. */
+    private static final float FILL = 1.1F;
     /** So far in front of its frame that nothing of it ends up behind that. */
     private static final float DEPTH = 150.0F;
     private static final float PITCH = 10.0F;
