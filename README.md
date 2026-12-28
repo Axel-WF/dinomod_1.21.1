@@ -265,7 +265,7 @@ Mammals lay no eggs, and nobody ever tames a grown one. Once you have a pair, th
 
 What each species drops is in [docs/LOOT.md](docs/LOOT.md): meat, prime meat from the big ones, thick hide, bones, and a trophy like a tooth or a horn when a player or his dinosaur made the kill.
 
-- **Big ones leave a carcass** (`Carcass`): the Tyrannosaurus, the Spinosaurus, the Allosaurus, the Triceratops, the Ankylosaurus, the Stegosaurus, the Megalodon, the Mosasaurus, the Mammoth, the Deinosuchus, the Brachiosaurus and the Quetzalcoatlus. Hit the body to cut it up: 2 items per hit with a sword or an axe, 1 with anything else, at most two hits per second. After 10 minutes it is gone, with all that is left in it.
+- **Big ones leave a carcass** (`Carcass`): the Tyrannosaurus, the Spinosaurus, the Allosaurus, the Triceratops, the Ankylosaurus, the Stegosaurus, the Megalodon, the Mosasaurus, the Elasmosaurus, the Dunkleosteus, the Archelon, the Mammoth, the Deinosuchus, the Brachiosaurus, the Quetzalcoatlus, the Parasaurolophus, the Megaloceros, the Smilodon and the Argentavis. Hit the body to cut it up: 2 items per hit with a sword or an axe, 1 with anything else, at most two hits per second. After 10 minutes it is gone, with all that is left in it.
 - Its saddle and inventory drop right away.
 - Hungry meat eaters come for the meat. Wild ones smell a body from 40 blocks away, and tame ones notice it within 16. They leave hide, bones and trophies, and never eat their own kind. A hungry hunter eats what lies there before it hunts again, and a pack shares. A body it cannot reach within a minute it leaves alone for five.
 - Smaller ones drop everything at once, like any mob.
