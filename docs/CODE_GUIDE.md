@@ -42,6 +42,7 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 | Saddle and seats | `<species>_saddle` model and texture, the item in `ModItems` with its model, recipe **and** advancement (or the recipe book never shows it), seats and bite area in `Mount`, `pounce()` for the key G | Triceratops, Mammoth |
 | Stations | `saddleStations()` | Brachiosaurus |
 | Loot and trophy | `loot_table/entities/<species>.json` and the trophy, see [LOOT.md](LOOT.md#a-new-species). Carcass and remains come by themselves | Triceratops |
+| Compendium | its page is there by itself. Three texts in `lang/en_us.json`, and its trophy in one of the tags `dinomod:trophies/...`, see [COMPENDIUM.md](COMPENDIUM.md#the-book-as-it-is-built) | all |
 | Config | the factors work by themselves. Damage of a special move is multiplied with `might().damage()`, see [Traps](#traps) | `Pouncing`, `Charging` |
 | Commands | `/dinomod egg`, `nest`, `tame`, `growth`, `animate` and `wildlife` take it from `dinosaurs()`, its actions and its spawn rule. Try each | all |
 | Tests | `HitTest_<species>.java`. The rest runs [at the end](#testing) | Compsognathus |
@@ -193,6 +194,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 | `HitTest_elbowroom.java` | How much of twelve species is in walls: in pens, turned step by step right next to a wall, and with a rider in front of a wall and in a gate |
 | `HitTest_cover.java` | `Cover` with 13 kinds of attackers in the open and behind stone, glass, zoo glass and leaves, `Searching` alone and in a pack, the gate from its posts |
 | `HitTest_levels.java` | Levels of wild ones, inheriting, mutations, limits, saving, old saves, experience, giving it, rows that close, commands, a table of the strongest, and 18 fights. `DINO_CASE` picks cases. `ClientShow_levels.java` shows the screen and the spyglass |
+| `HitTest_book.java` | The compendium: every step by really doing it, two players, saving, dying, an old world, goals, whether every species has all that its page needs, and the cost. `DINO_CASE` picks cases. `ClientShow_book.java` shows all pages, at several scales and in German |
 | `HitTest_hold.java` | `Pouncing` and `Holding`: every digit of 22 leaps, nothing by chance. Compare with a run from before the change |
 | `HitTest_deinosuchus.java` | `Lunging`, `Drowning` and `Hiding` in the water, every way out of the jaws, `RivalGoal`, `GuardNestGoal`. `ONLY` picks cases |
 | `HitTest_scorpion.java` | `Stinging`, `Venom`, `Hiding`, `Victims`, and `Holding` with `SEIZE` |

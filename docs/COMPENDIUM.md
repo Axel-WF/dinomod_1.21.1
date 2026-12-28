@@ -1,6 +1,6 @@
 # Compendium
 
-**Status:** planned with the owner on 27.12.2026. Nothing is built yet.
+**Status:** planned with the owner on 27.12.2026. The [book](#the-book-as-it-is-built) is built, everything else is not. How it works for the player is in the [README](../README.md#compendium).
 
 A book, later a computer, with a page for every animal. It fills up with what a player has seen and done himself, and shows him what he could do next. It takes the place of levels for the player.
 
@@ -102,9 +102,48 @@ Called statues here, because the teeth, horns and claws in [LOOT.md](LOOT.md#wha
 - The basics never do: saddles, thermometer, fences, the first eggs.
 - Amber as a block and as glass would be nice for building.
 
+## The book as it is built
+
+**A new animal gets its page by itself.** What it shows comes from the species:
+
+| On the page | From |
+|---|---|
+| Loves | Item tag `<species>_favorites` |
+| Egg, young | `EggTraits`, `Mammal`, `HandTaming` |
+| Strength, size, saddle | The animal itself, grown and without points |
+| Land behind it, "Lives in" | Biomes of its spawn rule, see `Habitat`. When the most common one is not the right picture, the rule says `"home": "bone_desert"` |
+| Dig sites | The loot tables `archaeology/fossil_<land>` |
+| Trophy | Item tags `dinomod:trophies/<teeth, claws, curious, horns>`, in the order of the book. The item is named `<species>_...` |
+| What is worth watching | `Moment`: six for each species, by its animations and abilities |
+| Skulls, sketches, shapes | Made out of the icon of its fossil or trophy, see `IconArt` |
+| Colors | Its `ColorPalette`: that of the body, and that of the region with the most different ones, see `Coat` |
+
+Only this is text, in `en_us.json`: `compendium.dinomod.<species>.kind` (at most 38 letters), `.fact.1` and `.fact.2` (72 each), and `.fact.3`, which shows when one points at the others. Where each fact comes from is in `Blockbench-models/compendium previews/facts.md`.
+
+**Goals and stages** are files in `data/dinomod/compendium`. The title and the hint of a goal are `goal.dinomod.<file>` and `.hint`.
+
+| Field of a goal | |
+|---|---|
+| `stage` | 1 to 5, or 0 for the last place in every stage |
+| `order` | The lowest come first |
+| `animal` or `item` | Its picture |
+| `needs` | What it only makes sense after |
+| `done` | When it is over. Without it, it is about the next skull |
+
+What `needs`, `done` and the `reached` of a stage can ask is in `Requirement`: `advancement`, `item` (ever made, picked up or used), `step`, `moment`, `ridden`, `skull`, `herd`, and `all` or `any` of others. The game remembers all of it anyway, so it works in old worlds.
+
+**How it notices something:**
+
+- `Observer` looks around each player once a second, only close by and only for what would be new to him. Who knows everybody costs next to nothing.
+- Eggs, fossils and trophies come from vanilla's own signal that a slot has changed, so nobody searches inventories.
+- Feeding, growing up and breeding say so themselves.
+- **The camera** only has to ask `Moment.isHappening` when it takes a picture, and tell the `Compendium`. Then the `Observer` no longer needs to look for moments.
+
+**Drawing:** `Portraits` draws each animal once into a texture and keeps it until resources reload or the scale changes. New ones get 6 ms in a frame, so the book opens at once. Only the one on the page is alive. It is normal screen drawing without shaders of its own. The book has a scale of its own, a whole number, so that it fits into every window.
+
 ## Order
 
-1. Book with pages, goals, trophies and fossils
+1. Book with pages, goals, trophies and fossils. **Done**
 2. Amber
 3. Camera and album
 4. Statues, the special ones last

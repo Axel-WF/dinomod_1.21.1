@@ -355,6 +355,37 @@ Every dinosaur has points in up to nine stats, and its level is the sum of them.
 - `/dinomod level set <targets> <level>`, `/dinomod points set <targets> <stat> <born> [<mutated>] [<trained>]` and `/dinomod nature set <targets> <nature>` change all that.
 - `Talents` are the points from birth, and an egg and the remains have them as well. `Levels` belongs to one dinosaur. A species only has the stats it uses (`DinosaurSpecies.stats()`).
 
+## Compendium
+
+A book with a page for every animal. It fills up with what a player does himself.
+
+- **Crafting:** a book and a feather. It opens with a right-click, or with a key from the controls while it is in the inventory. That key is on none until somebody chooses one.
+- **What a player knows belongs to him,** not to the book. It survives his death, a lost book costs nothing but a new one, and everybody has his own.
+- **It locks nothing.** Whoever does not want a book plays as before, and is not told about it either.
+- **Left and right arrow, the mouse wheel** or the arrows on the page turn it. A right-click or Backspace goes back to all animals. Dragging turns the animal.
+
+| Tab | Shows |
+|---|---|
+| Goals | The [stage](docs/PROGRESSION.md#stages) one is in, and three things to do next. They are only hints. Beside them is the place for the album, which waits for a camera |
+| Animals | All of them, or only those of the land, sea, air, or the small ones. A black shape is one that nobody has seen yet |
+| Trophies | Every trophy, found or as a sketch, and the skulls |
+| Fossils | Whose bones lie in which land |
+
+**Six steps,** in any order. Each opens its own part of the page:
+
+| Step | How | Shows |
+|---|---|---|
+| Seen | Get close and look at it | Name, land, size, and when that was |
+| Watched | Be there when it does something: roar, sleep, eat, hunt, leap, have a baby | Facts, what it loves, both sexes |
+| Egg | Hold one of its eggs, or feed one by hand | What the egg needs, or how to win a young one over |
+| Raised | One of yours grows up | Its strength and its saddle |
+| Bred | Two of yours have a young one | The colors it can have |
+| Found | Hold its fossil, and its trophy if it leaves one | Its skeleton beside it |
+
+- **Skulls:** copper after two steps, silver after four, gold after all six. They are only signs in the book for now.
+- **Colors and sexes** can be clicked, and the animal on the page changes. A star is a color from a [mutation](#breeding).
+- **From before:** whoever has already played gets what the game still knows when he opens it for the first time: the animals in his [herd](#your-herd) and those that are loaded, and the fossils and trophies he carries or has in his ender chest. All others follow as soon as he meets them again.
+
 ## Remains
 
 When a tame dinosaur dies, it leaves a small pile of bones that remembers its species, colors, sex, age, name and the [points](#levels) it was born with. Keep it: a machine to bring it back as a baby is [planned](docs/PROGRESSION.md#remains-and-cloning).
