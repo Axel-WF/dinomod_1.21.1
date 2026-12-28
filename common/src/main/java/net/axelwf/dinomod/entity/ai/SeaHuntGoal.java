@@ -4,7 +4,10 @@ import net.axelwf.dinomod.entity.DinosaurAction;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Hunts like a shark: comes in at full speed, bites, swims past and comes around for the next one.
@@ -40,11 +43,17 @@ public final class SeaHuntGoal extends SwimHuntGoal {
     private static final float CIRCLE_PACE = 0.8F;
     /** How long it turns towards its target after it was stuck, in ticks. */
     private static final int AIM_TICKS = 100;
+    /** For a place to bite from: how far inside its reach the target has to be there, in blocks at scale 1, how many blocks one is worth, and how far apart two are. */
+    private static final float BITE_ROOM = 1.0F;
+    private static final double BAD_PLACE = 12.0;
+    private static final double SAME_PLACE = 5.0;
 
     private final Reach lunge;
     private final Reach snap;
     private int passUntil;
     private int aimUntil;
+    /** Where it stood when it last aimed on the spot. */
+    private @Nullable Vec3 aimedFrom;
     private final SeaPilot pilot;
 
     /**
@@ -69,6 +78,7 @@ public final class SeaHuntGoal extends SwimHuntGoal {
         super.start();
         passUntil = 0;
         aimUntil = 0;
+        aimedFrom = null;
     }
 
     @Override
@@ -120,17 +130,29 @@ public final class SeaHuntGoal extends SwimHuntGoal {
             aim(place);
             return;
         }
-        double wanted = lunge.middle() * dinosaur.getScale();
-        if (pilot.steer(there -> Math.abs(there.subtract(place).horizontalDistance() - wanted), dinosaur.diving().motion().speed())) {
+        if (pilot.steer(there -> costOfBitingFrom(there, place), dinosaur.diving().motion().speed())) {
             return;
         }
         if (pilot.hasArrived()) {
             aimUntil = dinosaur.tickCount + AIM_TICKS;
+            aimedFrom = dinosaur.diving().center();
             aim(place);
             return;
         }
         double ticks = place.distanceTo(dinosaur.diving().center()) / sprint() * TICKS_PER_SECOND;
         chargeAt(place.add(targetVelocity().scale(Math.min(ticks, MAX_LEAD))));
+    }
+
+    /** How many blocks a place is away from one where a bite gets to the target. The ground in between is as bad as being far away, and so is where it was just now. */
+    private double costOfBitingFrom(Vec3 there, Vec3 target) {
+        double distance = there.subtract(target).horizontalDistance() / dinosaur.getScale();
+        double missing = Math.max(Math.max(lunge.min() + BITE_ROOM - distance, distance - lunge.max() + BITE_ROOM), 0.0) * dinosaur.getScale();
+        if (missing > 0.0) {
+            return missing + BAD_PLACE;
+        }
+        double cost = aimedFrom != null && aimedFrom.subtract(there).horizontalDistance() < SAME_PLACE ? BAD_PLACE / 2.0 : 0.0;
+        Vec3 from = new Vec3(there.x, Math.max(target.y, dinosaur.diving().heightAt(there)), there.z);
+        return dinosaur.level().clip(new ClipContext(from, target, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, dinosaur)).getType() == HitResult.Type.MISS ? cost : cost + BAD_PLACE;
     }
 
     /** Turns towards the target on the spot, at its height if the bottom lets it. For places with no room to come in at full speed. */
@@ -143,8 +165,9 @@ public final class SeaHuntGoal extends SwimHuntGoal {
     private void bite(LivingEntity target, Vec3 point) {
         boolean slow = targetVelocity().length() < SLOW_TARGET;
         if (slow && biteWouldLand(point, lunge) && (dinosaur.mauling().isReadyFor(target) && dinosaur.mauling().start() || dinosaur.perform(DinosaurAction.BITE)) || biteWouldLand(point, snap) && dinosaur.perform(DinosaurAction.BITE_SWIM)) {
-            passUntil = dinosaur.tickCount + PASS_TICKS;
-            aimUntil = 0;
+            if (dinosaur.tickCount >= aimUntil) {
+                passUntil = dinosaur.tickCount + PASS_TICKS;
+            }
         } else {
             dinosaur.striking().start(target, dinosaur.moved().subtract(targetVelocity()).scale(SNAP_TICKS));
         }

@@ -288,6 +288,11 @@ public final class Diving {
         return Math.min(bottom + middle - belly() + SPARE, surface - dinosaur.swimDepth() + middle);
     }
 
+    /** How low the middle of its body can be at a place, above the bottom there. */
+    public double heightAt(Vec3 place) {
+        return dinosaur.level().getHeight(Heightmap.Types.OCEAN_FLOOR, Mth.floor(place.x), Mth.floor(place.z)) + center().y - dinosaur.getY() - belly() + SPARE;
+    }
+
     private Vec3 wayTo(Vec3 place) {
         if (dive.aquatic()) {
             // The rest of its body has to fit over the bottom there as well.

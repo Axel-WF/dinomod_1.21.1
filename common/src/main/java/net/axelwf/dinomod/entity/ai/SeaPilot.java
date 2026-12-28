@@ -17,9 +17,9 @@ import org.jetbrains.annotations.Nullable;
  * bottom around it for a way that is wide and deep enough for its whole body, but only while it does not get on.
  */
 public final class SeaPilot {
-    /** Slower than this for so many ticks it is stuck, in blocks per second. */
-    private static final float STILL = 1.0F;
-    private static final int STUCK_TICKS = 20;
+    /** It is stuck when it gets no further than this in so many ticks, whatever it does there, in blocks. */
+    private static final double PROGRESS = 2.0;
+    private static final int STUCK_TICKS = 50;
     /** How long it follows the map at most, and how often it looks at it. */
     private static final int HELP_TICKS = 160;
     private static final int LOOK_INTERVAL = 10;
@@ -37,7 +37,9 @@ public final class SeaPilot {
     private static final int[][] STEPS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
 
     private final DinosaurEntity dinosaur;
-    private int still;
+    private Vec3 last = Vec3.ZERO;
+    private int movedAt;
+    private int askedAt = -STUCK_TICKS;
     private int until;
     private int nextLook;
     private Vec3 next = Vec3.ZERO;
@@ -62,12 +64,16 @@ public final class SeaPilot {
      */
     public boolean steer(ToDoubleFunction<Vec3> cost, float blocksPerSecond) {
         arrived = false;
+        if (dinosaur.tickCount - askedAt >= STUCK_TICKS || dinosaur.position().subtract(last).horizontalDistance() > PROGRESS) {
+            last = dinosaur.position();
+            movedAt = dinosaur.tickCount;
+        }
+        askedAt = dinosaur.tickCount;
         if (dinosaur.tickCount >= until) {
-            still = !dinosaur.isActing() && dinosaur.diving().speed() < STILL ? still + 1 : 0;
-            if (still < STUCK_TICKS) {
+            if (dinosaur.tickCount - movedAt < STUCK_TICKS) {
                 return false;
             }
-            still = 0;
+            movedAt = dinosaur.tickCount;
             until = dinosaur.tickCount + HELP_TICKS;
             nextLook = 0;
         }
