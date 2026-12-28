@@ -1557,7 +1557,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     public void toggleStaying(Player player) {
         setOrderedToSit(!super.isOrderedToSit() && !residing.hasSpot());
         getNavigation().stop();
-        player.displayClientMessage(Component.translatable("taming.dinomod." + (isOrderedToSit() ? "stay" : residing.isResident() ? "roam" : "follow"), getName()), true);
+        player.displayClientMessage(Component.translatable("taming.dinomod." + (isOrderedToSit() ? "stay" : residing.isResident() || residing.isInTank() ? "roam" : "follow"), getName()), true);
     }
 
     public Riding riding() {
@@ -2412,6 +2412,10 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         rolling.turnOver();
         elbowroom.tick();
         updateParts();
+        if (!level().isClientSide && diving.isAquatic()) {
+            // Before its visit, which ends nothing in a tank.
+            residing.lookForTank();
+        }
         if (!isRemoved()) {
             ((DinosaurTracker) level()).dinomod$dinosaurs().add(this);
             ((DinosaurTracker) level()).dinomod$grid().put(this, partBounds());

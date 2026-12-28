@@ -8,6 +8,7 @@ import net.axelwf.dinomod.entity.GrowthStage;
 import net.axelwf.dinomod.spawning.SpawnPlaces;
 import net.axelwf.dinomod.spawning.SpawnRule;
 import net.axelwf.dinomod.spawning.SpawnRules;
+import net.axelwf.dinomod.zoo.Tank;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -138,7 +139,8 @@ public final class ShoalGoal extends Goal {
         }
         dinosaur.diving().stayInWater();
         Shoal shoal = dinosaur.pack().shoal();
-        if (shoal != null && shoal.leader() != dinosaur && shoal.leader().isAlive()) {
+        // One on the other side of the glass of a tank is not followed.
+        if (shoal != null && shoal.leader() != dinosaur && shoal.leader().isAlive() && dinosaur.residing().mayGoTo(shoal.leader().diving().center())) {
             follow(shoal);
         } else {
             lead();
@@ -186,7 +188,7 @@ public final class ShoalGoal extends Goal {
     }
 
     private boolean isWater(Vec3 there) {
-        return dinosaur.level().isWaterAt(BlockPos.containing(there));
+        return dinosaur.level().isWaterAt(BlockPos.containing(there)) && dinosaur.residing().mayGoTo(there);
     }
 
     private @Nullable DinosaurEntity findStray() {
@@ -196,7 +198,7 @@ public final class ShoalGoal extends Goal {
         }
         double far = stray == null ? STRAY : FETCHED;
         return dinosaur.pack().mates(Shoal.lost(dinosaur)).stream()
-            .filter(mate -> mate.pack().shoal() == shoal && !mate.isTame() && mate.isDiving() && !mate.growth().hasReached(GrowthStage.ADOLESCENT) && !mate.closerThan(dinosaur, far))
+            .filter(mate -> mate.pack().shoal() == shoal && !mate.isTame() && mate.isDiving() && !mate.growth().hasReached(GrowthStage.ADOLESCENT) && !mate.closerThan(dinosaur, far) && dinosaur.residing().mayGoTo(mate.diving().center()))
             .min(Comparator.comparingDouble(dinosaur::distanceToSqr)).orElse(null);
     }
 
@@ -231,6 +233,10 @@ public final class ShoalGoal extends Goal {
 
     private @Nullable Vec3 next() {
         pace = CALM;
+        Tank tank = dinosaur.residing().tank();
+        if (tank != null) {
+            return tank.randomPlace(dinosaur.getRandom());
+        }
         if (deep || dinosaur.isTame() || !SpawnPlaces.isSea((ServerLevel) dinosaur.level(), dinosaur.getBlockX(), dinosaur.getBlockZ())) {
             return route.next(dinosaur);
         }

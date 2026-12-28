@@ -21,6 +21,7 @@ public final class Visit {
     private static final double LOST = 40.0;
     private static final String TAG = "Visit";
     private static final String INTERRUPTED_TAG = "VisitInterrupted";
+    private static final String FLEETING_TAG = "Fleeting";
     private static final String LEFT_TAG = "Left";
     private static final String ALONE_TAG = "Alone";
 
@@ -42,14 +43,14 @@ public final class Visit {
         start(false);
     }
 
-    /** @param fleeting whether nothing of it is saved. There are so many small ones in the sea that others take their place when the land is loaded again */
+    /** @param fleeting whether nothing of it is saved, unless it is in a tank. There are so many small ones in the sea that others take their place when the land is loaded again */
     public void start(boolean fleeting) {
         active = true;
         this.fleeting = fleeting;
     }
 
     boolean isFleeting() {
-        return active && fleeting;
+        return active && fleeting && !dinosaur.residing().isInTank();
     }
 
     /** It stays for good. */
@@ -87,6 +88,12 @@ public final class Visit {
             end();
             return;
         }
+        if (dinosaur.residing().isInTank()) {
+            alone = 0;
+            lastLook = 0L;
+            over = false;
+            return;
+        }
         // Its own time is slower while nobody sees it.
         long now = dinosaur.level().getGameTime();
         double near = !fleeting ? FAR : SpawnPlaces.isUnderRock(dinosaur.level(), dinosaur.blockPosition()) ? LOST : OUT_OF_SIGHT;
@@ -107,6 +114,7 @@ public final class Visit {
             CompoundTag visit = new CompoundTag();
             visit.putLong(LEFT_TAG, dinosaur.level().getGameTime());
             visit.putInt(ALONE_TAG, alone);
+            visit.putBoolean(FLEETING_TAG, fleeting);
             tag.put(TAG, visit);
         }
     }
@@ -118,6 +126,7 @@ public final class Visit {
             CompoundTag visit = tag.getCompound(TAG);
             over = dinosaur.level().getGameTime() - visit.getLong(LEFT_TAG) > DAY;
             alone = visit.getInt(ALONE_TAG);
+            fleeting = visit.getBoolean(FLEETING_TAG);
         }
     }
 }

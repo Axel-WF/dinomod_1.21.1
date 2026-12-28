@@ -4,6 +4,7 @@ import java.util.EnumSet;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.FreeMotion;
 import net.axelwf.dinomod.spawning.SpawnRules;
+import net.axelwf.dinomod.zoo.Tank;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -69,6 +70,11 @@ public final class CruiseGoal extends Goal {
         Vec3 center = dinosaur.diving().center();
         place = null;
         until = dinosaur.tickCount + PATIENCE;
+        Tank tank = dinosaur.residing().tank();
+        if (tank != null) {
+            place = tank.randomPlace(dinosaur.getRandom());
+            return;
+        }
         if (!dinosaur.isTame() && dinosaur.getRandom().nextFloat() < LEAP_CHANCE && SwimRoute.surface(dinosaur, center) - center.y >= RUN_UP) {
             leapUntil = dinosaur.tickCount + LEAP_TICKS;
             return;

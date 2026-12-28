@@ -2,10 +2,12 @@ package net.axelwf.dinomod.entity.ai;
 
 import java.util.EnumSet;
 import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.zoo.Tank;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /** Swims off into the deep until a threat is far away. For those that never leave the water. */
 public final class SwimAwayGoal extends Goal {
@@ -28,6 +30,8 @@ public final class SwimAwayGoal extends Goal {
     /** Degrees it goes past the straight way because of a shore. */
     private int turn;
     private int nextLook;
+    /** Where it gets away to in a tank. */
+    private @Nullable Vec3 refuge;
 
     public SwimAwayGoal(DinosaurEntity dinosaur) {
         this.dinosaur = dinosaur;
@@ -50,6 +54,7 @@ public final class SwimAwayGoal extends Goal {
         endAt = dinosaur.tickCount + MAX_TICKS;
         turn = 0;
         nextLook = 0;
+        refuge = null;
         accompanied = !dinosaur.isTame() && dinosaur.pack().mates(FleeGoal.TOGETHER).stream().anyMatch(mate -> mate.threat() == dinosaur.threat());
         dinosaur.stopIdling();
     }
@@ -67,7 +72,14 @@ public final class SwimAwayGoal extends Goal {
     @Override
     public void tick() {
         LivingEntity threat = dinosaur.threat();
-        if (threat != null) {
+        Tank tank = dinosaur.residing().tank();
+        if (threat != null && tank != null) {
+            if (refuge == null || dinosaur.tickCount >= nextLook) {
+                nextLook = dinosaur.tickCount + LOOK_INTERVAL;
+                refuge = tank.placeAwayFrom(threat.position(), dinosaur.getRandom());
+            }
+            dinosaur.diving().swimTowards(refuge, dinosaur.diving().motion().sprintSpeed());
+        } else if (threat != null) {
             Vec3 center = dinosaur.diving().center();
             // Whoever is with others goes the way all of them go, or nobody would find the others again.
             Vec3 away = (accompanied ? FleeGoal.middle(dinosaur) : center).subtract(threat.position()).multiply(1.0, 0.0, 1.0);

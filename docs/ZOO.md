@@ -1,6 +1,6 @@
 # Zoo
 
-**Status:** the [fence](#fence), the [paddock station](#paddock-station), the [skeleton stand](#skeleton-stand) and the [fossils](#fossils) are built. Everything else is planned with the owner.
+**Status:** the [fence](#fence), the [paddock station](#paddock-station), the [skeleton stand](#skeleton-stand), the [fossils](#fossils), the [aquarium glass](#aquarium-glass) and [living in a tank](#tanks) are built. Everything else is planned with the owner.
 
 Pens, glass cases, aquariums and a museum: a place to show what a player has raised, alive or not.
 
@@ -55,13 +55,23 @@ Built, in the package `zoo`. How players use it is in the [README](../README.md#
 
 ## Aquarium glass
 
-Built is the glass, `zoo/AquariumGlassBlock`. How players use it is in the [README](../README.md#fences-and-gates). Its tanks are still planned.
+Built is the glass, `zoo/AquariumGlassBlock`. How players use it is in the [README](../README.md#fences-and-gates).
 
 - Thick, and does not show the surface of the water behind it, so one looks right in.
 - **No shader and no mixin.** The renderer of water, also the one of Embeddium, leaves out the side against a block that covers it, and asks for that shape in the world. Blocks and light ask for the shape that was noted without a world, where this glass covers nothing. So the glass must not be `noOcclusion`.
 - It looks like vanilla's glass, with a soft grid: the lines are pale, and only one thin one lies between two blocks, so that they do not hide the fish. It has a light blue tint, so that a tank does not look empty.
 - A Megalodon is 25 blocks long. How big his tank has to be needs a test: `SeaHuntGoal`, `CruiseGoal` and `Diving` were made for the open sea. For the Spinosaurus and the Deinosuchus a pool with one glass side is enough.
 - A Megalodon is won over as a [pup](../README.md#pups-at-the-coast), so he may grow up in his tank.
+
+## Tanks
+
+Built, in the package `zoo`. How players use it is in the [README](../README.md#tanks).
+
+- **No block and no station.** `zoo/Tank` is a measured body of water, and `Residing` is the dinosaur's side, as for a pen. Only those who live in the water ask, every 5 to 7 seconds.
+- **It is a tank** when it has an end in every direction within 48 blocks, no more than 16,384 blocks of water, nothing that lets the water out below its highest layer, and enough walls that are not in the tag `dinomod:natural_ground`.
+- **What can fool it:** natural water with a few built blocks at its edge, like a pond with a dock of planks, or a flooded mineshaft. Then those in it stay, which harms nobody. A waterlogged stair or fence in a wall counts as water, so the water behind it is measured as well and the tank is none.
+- **Cost:** open water is told apart by looking along four straight lines, about 0.02 ms. A measurement counts for 10 seconds for everybody in the same water, and takes about 1 ms for 1,200 blocks.
+- **Still to do:** the paddock station for tanks, with how much water is enough for whom, and the way home.
 
 ## Paddock station
 
@@ -204,5 +214,5 @@ Built, in the package `fossil`. How players find them is in the [README](../READ
 3. Skeleton stand with the embalmed look, for all species at once. **Done**
 4. Skeletons. **Done**
 5. Fossils and dig sites. **Done**
-6. Aquarium glass and a tank for the Megalodon
+6. Aquarium glass and a tank for the Megalodon. **Glass and living in a tank done**
 7. Aviary and visitors

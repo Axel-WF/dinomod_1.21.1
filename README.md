@@ -459,7 +459,16 @@ For pens like in Jurassic Park. The rest of the zoo is planned in [docs/ZOO.md](
 - **Hunters leave them alone** while the pen is closed, and they do not hunt what walks by outside. Nobody hurts anybody across the fence, not even a giant that reaches over it.
 - **Feeding Trough** (5 planks): put food in it by hand or with a hopper. Everybody in the pen eats from it when hungry. It may also be a part of the fence, so that you can fill it from outside. Without one, meat eaters starve in there.
 - **The board on the station** shows visitors who lives there, one species after the other: how many there are, males, females and young ones, and their favorite food. Everybody you gave a name gets a page as well, with species, sex and age.
-- A dinosaur is in your herd, at an antenna or in a pen, never in two of them. Animals that never leave the water need a tank, which does not exist yet.
+- A dinosaur is in your herd, at an antenna or in a pen, never in two of them. Animals that never leave the water live in a [tank](#tanks).
+
+## Tanks
+
+- **A tank is water that you closed in,** anywhere, also in the middle of the sea. Nothing marks it. Its walls can be of any block, and a lid is up to you.
+- **Who lives in the water and is in there stays:** tame or wild, also the small wild ones of the sea that are gone otherwise. They swim calmly, do not jump out, are saved, and a tame one does not follow you as long as it is in there.
+- **Nobody appears in a tank by himself,** and those in it take no room of the wild ones around it.
+- **It has to be closed and built.** At least 8 sides of blocks in its walls, and one in 10, must be of blocks that do not grow like that: glass, planks, bricks, stone bricks, concrete and so on. So a pond, a flooded cave or a lake under ice is no tank.
+- **At most 48 blocks long and wide,** and 16,000 blocks of water.
+- **When a wall breaks,** they may swim out, and wild ones are ordinary wild ones again. It takes up to 20 seconds until they notice.
 
 ## Skeleton stands
 
