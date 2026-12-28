@@ -86,6 +86,14 @@ public final class Portraits {
         }
     }
 
+    public enum Finish {
+        NATURAL,
+        /** Only its shape, in white, so that it can be drawn in any color. */
+        SHAPE,
+        /** In the blue tones of a {@link HologramFigure}. */
+        LIGHT
+    }
+
     public enum Subject {
         ANIMAL,
         BONES,
@@ -95,41 +103,54 @@ public final class Portraits {
     /**
      * @param grown from 0 to 1
      * @param width of the picture, in pixels of the screen
-     * @param flat whether it is only its shape, in white, so that it can be drawn in any color
      * @param largest pixels for a block at most, so that two of them fit together
+     * @param colors by region, or nothing for the usual ones of its species
      */
-    public record Shot(EntityType<?> type, boolean female, float grown, Subject subject, Stance stance, float yaw, float pitch, int width, int height, boolean flat, float largest) {
+    public record Shot(EntityType<?> type, boolean female, float grown, Subject subject, Stance stance, float yaw, float pitch, int width, int height, Finish finish, float largest, Map<Integer, DinosaurColor> colors) {
         /** What everybody looks like as long as nobody says anything else. */
         public static Shot of(EntityType<?> type, float yaw, float pitch, int width, int height) {
-            return new Shot(type, false, 1.0F, Subject.ANIMAL, Stance.STANDING, yaw, pitch, width, height, false, Float.MAX_VALUE);
+            return new Shot(type, false, 1.0F, Subject.ANIMAL, Stance.STANDING, yaw, pitch, width, height, Finish.NATURAL, Float.MAX_VALUE, Map.of());
         }
 
         public Shot as(Subject subject) {
-            return new Shot(type, female, grown, subject, stance, yaw, pitch, width, height, flat, largest);
+            return new Shot(type, female, grown, subject, stance, yaw, pitch, width, height, finish, largest, colors);
         }
 
         public Shot doing(Stance stance) {
-            return new Shot(type, female, grown, subject, stance, yaw, pitch, width, height, flat, largest);
+            return new Shot(type, female, grown, subject, stance, yaw, pitch, width, height, finish, largest, colors);
         }
 
         public Shot newborn() {
-            return new Shot(type, female, 0.0F, subject, stance, yaw, pitch, width, height, flat, largest);
+            return new Shot(type, female, 0.0F, subject, stance, yaw, pitch, width, height, finish, largest, colors);
         }
 
         public Shot flatten() {
-            return new Shot(type, female, grown, subject, stance, yaw, pitch, width, height, true, largest);
+            return new Shot(type, female, grown, subject, stance, yaw, pitch, width, height, Finish.SHAPE, largest, colors);
         }
 
         public Shot of(boolean female) {
-            return new Shot(type, female, grown, subject, stance, yaw, pitch, width, height, flat, largest);
+            return new Shot(type, female, grown, subject, stance, yaw, pitch, width, height, finish, largest, colors);
         }
 
         public Shot from(float yaw, float pitch) {
-            return new Shot(type, female, grown, subject, stance, yaw, pitch, width, height, flat, largest);
+            return new Shot(type, female, grown, subject, stance, yaw, pitch, width, height, finish, largest, colors);
+        }
+
+        public Shot colored(Map<Integer, DinosaurColor> colors) {
+            return new Shot(type, female, grown, subject, stance, yaw, pitch, width, height, finish, largest, Map.copyOf(colors));
+        }
+
+        public Shot grown(float grown) {
+            return new Shot(type, female, grown, subject, stance, yaw, pitch, width, height, finish, largest, colors);
+        }
+
+        /** As a hologram. */
+        public Shot glowing() {
+            return new Shot(type, female, grown, subject, stance, yaw, pitch, width, height, Finish.LIGHT, largest, colors);
         }
 
         public Shot atMost(float largest) {
-            return new Shot(type, female, grown, subject, stance, yaw, pitch, width, height, flat, largest);
+            return new Shot(type, female, grown, subject, stance, yaw, pitch, width, height, finish, largest, colors);
         }
     }
 
@@ -198,7 +219,8 @@ public final class Portraits {
         float width = shot.width * FILL;
         float height = shot.height * FILL;
         if (shot.subject == Subject.EGG) {
-            DinosaurEgg egg = DinosaurEgg.plain(shot.type);
+            DinosaurEgg plain = DinosaurEgg.plain(shot.type);
+            DinosaurEgg egg = shot.colors.isEmpty() ? plain : new DinosaurEgg(shot.type, shot.colors, 1.0F);
             EggTraits.Size size = egg.traits().size();
             float high = size.height() * PIXEL * egg.drawnSize();
             // Room for the corners when it is turned.
@@ -215,7 +237,7 @@ public final class Portraits {
                 shells.render(egg, pose, buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
             });
         }
-        DinosaurEntity dinosaur = likeness(shot.type, shot.female, species.palette().defaultColors(shot.female), shot.grown);
+        DinosaurEntity dinosaur = likeness(shot.type, shot.female, shot.colors.isEmpty() ? species.palette().defaultColors(shot.female) : shot.colors, shot.grown);
         String animation = shot.stance.find(species);
         Pose stance = shot.stance.of(species, animation == null ? 0.0F : shot.stance.moment * species.animations().get(animation).length());
         dinosaur.shape(stance, shot.stance.grounded);
@@ -293,7 +315,10 @@ public final class Portraits {
             minecraft.getMainRenderTarget().bindWrite(true);
         }
         int filled = 0;
-        if (shot.flat) {
+        if (shot.finish == Finish.LIGHT) {
+            HologramFigure.lighten(image);
+        }
+        if (shot.finish == Finish.SHAPE) {
             for (int y = 0; y < shot.height; y++) {
                 for (int x = 0; x < shot.width; x++) {
                     boolean solid = FastColor.ABGR32.alpha(image.getPixelRGBA(x, y)) >= SOLID;

@@ -19,7 +19,7 @@ import org.jetbrains.annotations.Nullable;
  * @param father with his parents. Nothing if nobody knows him
  * @param children without their parents
  * @param here those that still belong to the player. All others are dead or somebody else's
- * @param parents those with young ones that the player has
+ * @param parents those that have young ones in another family as well
  * @param number which of his families it is, from 1, or 0 if this is somebody without one
  */
 public record Family(EntityType<?> species, UUID chosen, Optional<Relative> father, Optional<Relative> mother, List<Relative> children, List<Unborn> unborn, Set<UUID> here, Set<UUID> parents, int number, int families) {

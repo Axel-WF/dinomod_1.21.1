@@ -96,7 +96,7 @@ public final class HologramProjectorRenderer implements BlockEntityRenderer<Holo
         if (projector.figure() instanceof HologramFigure figure && !figure.isOutdated()) {
             return figure;
         }
-        HologramFigure figure = new HologramFigure(hologram, projector.getLevel());
+        HologramFigure figure = new HologramFigure(hologram.exhibit(), hologram.pose(), hologram.real(), projector.getLevel());
         projector.setFigure(figure);
         return figure;
     }

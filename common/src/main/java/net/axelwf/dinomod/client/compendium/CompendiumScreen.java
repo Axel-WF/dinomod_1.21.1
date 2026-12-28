@@ -74,9 +74,6 @@ public final class CompendiumScreen extends Screen {
     /** The animal whose page is open, or null for all of them. */
     private static @Nullable EntityType<?> open;
 
-    /** The scale of the pictures that are there. */
-    private static int pictureScale;
-
     private final long opened = Util.getMillis();
     private int scale = 1;
     private double left;
@@ -96,10 +93,7 @@ public final class CompendiumScreen extends Screen {
         left = Math.floor((window.getWidth() - WHOLE_WIDTH * scale) / 2.0);
         double spare = (window.getHeight() - HEIGHT * scale) / 2.0;
         top = Math.floor(spare - Mth.clamp(spare, 0.0, RIBBON * scale));
-        if (pictureScale != scale) {
-            CompendiumClient.forgetPictures();
-            pictureScale = scale;
-        }
+        CompendiumClient.fitPictures(scale);
     }
 
     @Override

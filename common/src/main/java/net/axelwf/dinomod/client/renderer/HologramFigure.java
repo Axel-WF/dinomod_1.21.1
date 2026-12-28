@@ -1,5 +1,6 @@
 package net.axelwf.dinomod.client.renderer;
 
+import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -15,8 +16,9 @@ import net.axelwf.dinomod.animation.Skeleton;
 import net.axelwf.dinomod.client.model.DinosaurModel;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.zoo.Exhibit;
-import net.axelwf.dinomod.zoo.Hologram;
+import net.axelwf.dinomod.zoo.StandPose;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -31,7 +33,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
- * An animal made of light, for {@link Hologram}. It is see-through, but only up to its front: one never sees its insides. Dark and light lines lie
+ * An animal made of light, above a projector or on a screen. It is see-through, but only up to its front: one never sees its insides. Dark and light lines lie
  * across it at the same heights, no matter how it moves. Its places are blocks from the middle of the bottom of the projector.
  */
 public final class HologramFigure {
@@ -59,14 +61,18 @@ public final class HologramFigure {
     private static final float EXTREMES = 0.02F;
     /** Corners of a side that has been cut by two lines, with room to spare. */
     private static final int MOST_CORNERS = 10;
+    /** On a screen it is so far in front of its frame that nothing of it ends up behind that. */
+    private static final float SCREEN_DEPTH = 150.0F;
+    private static final float SCREEN_EYE = 10000.0F;
+    private static final float SCREEN_PITCH = 10.0F;
     /** Pictures that are kept. The one that nobody has looked at for the longest time makes room. */
     private static final int MOST_SKINS = 32;
 
     private static final Map<String, Skin> SKINS = new LinkedHashMap<>(16, 0.75F, true);
     private static int skinsMade;
 
-    private final Hologram hologram;
     private final Exhibit exhibit;
+    private final StandPose stance;
     private final DinosaurEntity dinosaur;
     private final DinosaurRenderer<DinosaurEntity> renderer;
     private final String look;
@@ -93,9 +99,10 @@ public final class HologramFigure {
     private record Skin(ResourceLocation texture, RenderType type) {
     }
 
-    public HologramFigure(Hologram hologram, Level level) {
-        this.hologram = hologram;
-        exhibit = hologram.exhibit();
+    /** @param real whether it is as big as the living animal, and not only as big as a room has space for */
+    public HologramFigure(Exhibit exhibit, StandPose stance, boolean real, Level level) {
+        this.exhibit = exhibit;
+        this.stance = stance;
         dinosaur = exhibit.likeness(level);
         renderer = renderer(dinosaur);
         look = exhibit.species().name() + new TreeMap<>(exhibit.colors());
@@ -115,8 +122,8 @@ public final class HologramFigure {
         float high = now.max().y - now.min().y;
         float wide = Math.max(widest(rest), widest(now));
         // Somebody who sleeps does not get bigger than the others.
-        size = hologram.real() ? 1.0F : Math.min(HIGH / Math.max(high, rest.max().y - rest.min().y), LONG / wide);
-        lift = hologram.real() ? Mth.clamp(LIFT + (high - HIGH) * 0.15F, LIFT, GIANT_LIFT) : LIFT;
+        size = real ? 1.0F : Math.min(HIGH / Math.max(high, rest.max().y - rest.min().y), LONG / wide);
+        lift = real ? Mth.clamp(LIFT + (high - HIGH) * 0.15F, LIFT, GIANT_LIFT) : LIFT;
         line = Mth.clamp(high * size / LINES, THINNEST, THICKEST);
         float around = 0.0F;
         for (Bounds one : new Bounds[] {rest, now}) {
@@ -144,12 +151,14 @@ public final class HologramFigure {
         return renderer != renderer(dinosaur);
     }
 
-    public Hologram hologram() {
-        return hologram;
-    }
-
     public Bounds box() {
         return box;
+    }
+
+    /** Units for a block with which it fits into this much room, no matter how far it has turned. */
+    public float scaleFor(float width, float height) {
+        // Its box has a bit of room around it.
+        return Math.min(width * 1.1F / (2.0F * box.max().x), height * 1.15F / (box.max().y - lift));
     }
 
     /** How far its feet are above the ground. */
@@ -207,7 +216,7 @@ public final class HologramFigure {
     }
 
     /** Only how light a pixel is stays, in a few blue tones. */
-    private static void lighten(NativeImage image) {
+    static void lighten(NativeImage image) {
         int width = image.getWidth();
         int pixels = width * image.getHeight();
         int[] counts = new int[256];
@@ -240,8 +249,8 @@ public final class HologramFigure {
     // ---- drawing it
 
     private Pose pose(float seconds) {
-        Pose pose = hologram.pose().moving(exhibit, seconds);
-        dinosaur.shape(pose, hologram.pose().isGrounded());
+        Pose pose = stance.moving(exhibit, seconds);
+        dinosaur.shape(pose, stance.isGrounded());
         return pose;
     }
 
@@ -293,6 +302,33 @@ public final class HologramFigure {
         for (int i = 0; i < count; i++) {
             drawSide(sides, (int) order[i] * FigureMesh.SIDE, bright, pose.pose(), buffer);
         }
+    }
+
+    /**
+     * Draws it right away on a screen, from the front and a little from above.
+     *
+     * @param x of its middle
+     * @param y of the ground under its feet
+     * @param scale units of the pose for a block
+     * @param yaw how far it has turned, in degrees
+     */
+    public void draw(GuiGraphics graphics, float x, float y, float scale, float yaw) {
+        PoseStack pose = graphics.pose();
+        graphics.flush();
+        pose.pushPose();
+        pose.translate(x, y, SCREEN_DEPTH);
+        Vector3f eye = pose.last().pose().transformPosition(new Vector3f());
+        eye.z = SCREEN_EYE;
+        // Screens count downwards.
+        pose.scale(scale, -scale, scale);
+        pose.mulPose(Axis.XP.rotationDegrees(SCREEN_PITCH));
+        pose.mulPose(Axis.YP.rotationDegrees(yaw));
+        pose.translate(0.0F, -lift, 0.0F);
+        Lighting.setupForEntityInInventory();
+        draw(pose.last(), graphics.bufferSource(), new Matrix4f(pose.last().pose()).invert().transformPosition(eye));
+        graphics.flush();
+        Lighting.setupFor3DItems();
+        pose.popPose();
     }
 
     /** Cuts it wherever a line begins. */

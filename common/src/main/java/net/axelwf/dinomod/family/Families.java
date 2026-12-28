@@ -41,7 +41,9 @@ public final class Families {
         /** To the one where it is a parent, and then to the next one of those. */
         DOWN,
         NEXT,
-        PREVIOUS
+        PREVIOUS,
+        /** The same again, because time goes by. */
+        STAY
     }
 
     /** Somebody who is not known is nothing. */
@@ -163,6 +165,9 @@ public final class Families {
     }
 
     private Family find(Optional<UUID> animal, Way way, int number) {
+        if (way == Way.STAY && number > 0 && number <= order.size()) {
+            return family(number - 1, animal);
+        }
         if (way == Way.NEXT || way == Way.PREVIOUS) {
             if (!order.isEmpty()) {
                 return family(Math.floorMod(number - 1 + (way == Way.NEXT ? 1 : -1), order.size()), Optional.empty());
@@ -210,7 +215,7 @@ public final class Families {
         Set<UUID> here = new HashSet<>(all);
         here.retainAll(owned.keySet());
         Set<UUID> parents = new HashSet<>(all);
-        parents.removeIf(id -> order.stream().noneMatch(other -> other.contains(id)));
+        parents.removeIf(id -> order.stream().noneMatch(other -> !other.equals(pair) && other.contains(id)));
         return new Family(litter.species, who, father, mother, children, List.copyOf(litter.unborn), here, parents, index + 1, order.size());
     }
 

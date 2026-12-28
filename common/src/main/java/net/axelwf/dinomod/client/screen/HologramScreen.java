@@ -1,9 +1,6 @@
 package net.axelwf.dinomod.client.screen;
 
-import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import dev.architectury.networking.NetworkManager;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -33,8 +30,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix4f;
-import org.joml.Vector3f;
 
 /** Chooses what a projector shows: the animals on the left, and the chosen one on the right as it looks above the block. */
 public final class HologramScreen extends Screen {
@@ -65,9 +60,6 @@ public final class HologramScreen extends Screen {
     private static final int SCROLLER = 0xFFDDDDDD;
     /** How much of its frame its box fills, and that is a bit bigger than itself. */
     private static final float FILL = 1.1F;
-    /** So far in front of its frame that nothing of it ends up behind that. */
-    private static final float DEPTH = 150.0F;
-    private static final float PITCH = 10.0F;
     /** Seconds until it has turned around once. */
     private static final float TURN = 24.0F;
 
@@ -77,6 +69,7 @@ public final class HologramScreen extends Screen {
     private final List<IconButton> buttons = new ArrayList<>();
     private @Nullable Hologram shown;
     private @Nullable HologramFigure figure;
+    private @Nullable Hologram drawn;
     private int left;
     private int top;
     private int scroll;
@@ -205,8 +198,9 @@ public final class HologramScreen extends Screen {
 
     /** As big as it fits, in its real light. */
     private void renderFigure(GuiGraphics graphics) {
-        if (figure == null || !figure.hologram().equals(shown) || figure.isOutdated()) {
-            figure = new HologramFigure(shown, minecraft.level);
+        if (figure == null || !shown.equals(drawn) || figure.isOutdated()) {
+            figure = new HologramFigure(shown.exhibit(), shown.pose(), shown.real(), minecraft.level);
+            drawn = shown;
         }
         figure.advance(Util.getMillis() / 50.0, true);
         int x = left + RIGHT + 1;
@@ -215,23 +209,9 @@ public final class HologramScreen extends Screen {
         int high = PICTURE_HEIGHT - 2;
         float tall = figure.box().max().y - figure.lift();
         float scale = FILL * Math.min(wide / (2.0F * figure.box().max().x), high / tall);
-        PoseStack pose = graphics.pose();
-        graphics.flush();
         graphics.enableScissor(x, y, x + wide, y + high);
-        pose.pushPose();
-        pose.translate(x + wide / 2.0F, y + high / 2.0F, DEPTH);
-        // Screens count downwards.
-        pose.scale(scale, -scale, scale);
-        pose.mulPose(Axis.XP.rotationDegrees(PITCH));
-        pose.mulPose(Axis.YP.rotationDegrees(figure.seconds() * 360.0F / TURN % 360.0F));
         // There is some room above it in its box.
-        pose.translate(0.0F, -figure.lift() - tall * 0.42F, 0.0F);
-        Lighting.setupForEntityInInventory();
-        Vector3f eye = new Matrix4f(pose.last().pose()).invert().transformPosition(new Vector3f(x + wide / 2.0F, y + high / 2.0F, 10000.0F));
-        figure.draw(pose.last(), graphics.bufferSource(), eye);
-        graphics.flush();
-        Lighting.setupFor3DItems();
-        pose.popPose();
+        figure.draw(graphics, x + wide / 2.0F, y + high / 2.0F + tall * 0.42F * scale, scale, figure.seconds() * 360.0F / TURN % 360.0F);
         graphics.disableScissor();
     }
 

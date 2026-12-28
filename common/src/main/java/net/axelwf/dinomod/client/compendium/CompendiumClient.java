@@ -16,6 +16,7 @@ import net.axelwf.dinomod.compendium.Page;
 import net.axelwf.dinomod.compendium.goal.GoalsView;
 import net.axelwf.dinomod.network.CompendiumPagePayload;
 import net.axelwf.dinomod.network.CompendiumPayload;
+import net.axelwf.dinomod.network.FamilyPayload;
 import net.axelwf.dinomod.network.OpenCompendiumPayload;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -31,6 +32,8 @@ public final class CompendiumClient {
     private static final Map<EntityType<?>, Page> PAGES = new HashMap<>();
     private static Guide guide = Guide.EMPTY;
     private static GoalsView goals = GoalsView.EMPTY;
+    /** The scale of the pictures that are there. */
+    private static int pictureScale;
 
     private CompendiumClient() {
     }
@@ -39,7 +42,10 @@ public final class CompendiumClient {
         KeyMappingRegistry.register(OPEN);
         Viewfinder.register();
         ClientTickEvent.CLIENT_POST.register(CompendiumClient::tick);
-        ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> PAGES.clear());
+        ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> {
+            PAGES.clear();
+            FamilyPage.forget();
+        });
         ReloadListenerRegistry.register(PackType.CLIENT_RESOURCES, (ResourceManagerReloadListener) resources -> forgetPictures(), DinoMod.id("compendium_pictures"));
         NetworkManager.registerReceiver(NetworkManager.s2c(), CompendiumPayload.TYPE, CompendiumPayload.CODEC, (payload, context) -> context.queue(() -> {
             PAGES.clear();
@@ -49,6 +55,7 @@ public final class CompendiumClient {
             Pictures.open(payload.album());
             Minecraft.getInstance().setScreen(new CompendiumScreen());
         }));
+        NetworkManager.registerReceiver(NetworkManager.s2c(), FamilyPayload.TYPE, FamilyPayload.CODEC, (payload, context) -> context.queue(() -> FamilyPage.receive(payload.family())));
         NetworkManager.registerReceiver(NetworkManager.s2c(), CompendiumPagePayload.TYPE, CompendiumPagePayload.CODEC, (payload, context) -> context.queue(() -> {
             PAGES.put(payload.species(), payload.page());
             // Whoever does not care about the book is not told about it either, and whoever reads in it sees it there.
@@ -63,6 +70,14 @@ public final class CompendiumClient {
             if (minecraft.player != null && Compendiums.hasBook(minecraft.player)) {
                 NetworkManager.sendToServer(new OpenCompendiumPayload());
             }
+        }
+    }
+
+    /** Pictures are as big as they are on the screen, so another scale needs new ones. */
+    static void fitPictures(int scale) {
+        if (pictureScale != scale) {
+            forgetPictures();
+            pictureScale = scale;
         }
     }
 
