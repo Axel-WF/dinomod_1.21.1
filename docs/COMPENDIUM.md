@@ -1,6 +1,6 @@
 # Compendium
 
-**Status:** planned with the owner on 27.12.2026. The [book](#the-book-as-it-is-built) is built, everything else is not. How it works for the player is in the [README](../README.md#compendium).
+**Status:** planned with the owner on 27.12.2026. The [book](#the-book-as-it-is-built), [amber](#amber) and the [camera](#the-camera-as-it-is-built) are built, everything else is not. How it works for the player is in the [README](../README.md#compendium).
 
 A book, later a computer, with a page for every animal. It fills up with what a player has seen and done himself, and shows him what he could do next. It takes the place of levels for the player.
 
@@ -100,7 +100,17 @@ Called statues here, because the teeth, horns and claws in [LOOT.md](LOOT.md#wha
 - Found in the ground, seldom, best where there once were forests. It can have something inside: nothing, a small insect, or the [Amber Deinocroton](ANIMALS.md#items) for mutations.
 - **What needs it:** camera, computer, projector, redstone and smart incubator, cloning machine.
 - The basics never do: saddles, thermometer, fences, the first eggs.
-- Amber as a block and as glass would be nice for building.
+
+**Built,** all numbers are first values:
+
+| | |
+|---|---|
+| Ore | Veins of up to 4, from -16 to 80, most at 32. One vein in every second chunk, and 4 more in each one with the biome tag `dinomod:has_much_amber` |
+| Inside | Nothing 75, insect 15, Amber Deinocroton 10, in the loot table `dinomod:amber` |
+| Amber Deinocroton | One parent gets it, and the chance of a mutation is doubled until their next young ones. `breeding.mutations` in the config counts on top |
+| Tag for recipes | `dinomod:amber`: a plain piece or one with an insect, never the tick |
+
+It is added to every biome of the Overworld by code (`AmberOre`), so it is also in those of other mods.
 
 ## The book as it is built
 
@@ -137,15 +147,22 @@ What `needs`, `done` and the `reached` of a stage can ask is in `Requirement`: `
 - `Observer` looks around each player once a second, only close by and only for what would be new to him. Who knows everybody costs next to nothing.
 - Eggs, fossils and trophies come from vanilla's own signal that a slot has changed, so nobody searches inventories.
 - Feeding, growing up and breeding say so themselves.
-- **The camera** only has to ask `Moment.isHappening` when it takes a picture, and tell the `Compendium`. Then the `Observer` no longer needs to look for moments.
+- Watching goes on as before. A picture counts as watching too, also from far away.
 
 **Drawing:** `Portraits` draws each animal once into a texture and keeps it until resources reload or the scale changes. New ones get 6 ms in a frame, so the book opens at once. Only the one on the page is alive. It is normal screen drawing without shaders of its own. The book has a scale of its own, a whole number, so that it fits into every window.
+
+## The camera as it is built
+
+- **`Photographer` on the server** decides who is in the picture: whose middle is in the frame, who fills at least an eighth of it, and whom nothing hides. The player only sends how far he has zoomed. Four times a second it tells him who that would be, and only when that changes. Players without a camera at their eye cost nothing.
+- **`Viewfinder`** takes the picture when the world is drawn and nothing else is yet (`GameRenderer.renderLevel`), so shaders are in it, and hands and bars are not.
+- **`Pictures`** keeps them as PNG with 384 x 216, a little more than planned, so that they are sharp at scale 4 as well. The folder has an id in its name that the server makes out of the world and the player. So a new world with an old name starts empty.
+- **Not built:** moments of their own for some species, male and female together, and throwing a picture away.
 
 ## Order
 
 1. Book with pages, goals, trophies and fossils. **Done**
-2. Amber
-3. Camera and album
+2. Amber. **Done**
+3. Camera and album. **Done**
 4. Statues, the special ones last
 5. Hologram
 6. Computer

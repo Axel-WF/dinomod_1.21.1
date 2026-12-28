@@ -88,7 +88,7 @@ public final class Photographer {
     }
 
     private static SubjectPayload payload(ServerPlayer player, @Nullable Subject subject, boolean picture) {
-        return new SubjectPayload(Optional.ofNullable(subject).map(one -> one.dinosaur.getType()), subject == null ? List.of() : subject.moments, picture, Compendiums.of(player.server).album(player.getUUID()));
+        return new SubjectPayload(Optional.ofNullable(subject).map(one -> one.dinosaur.getType()), subject == null ? 0 : subject.dinosaur.levels().level(), subject == null ? List.of() : subject.moments, picture, Compendiums.of(player.server).album(player.getUUID()));
     }
 
     /** The one that his picture would be of, or null if nobody is big enough in it. */
@@ -100,7 +100,7 @@ public final class Photographer {
         Subject[] best = new Subject[1];
         double[] most = new double[1];
         ((DinosaurTracker) player.level()).dinomod$grid().forEach(AABB.ofSize(eye, 2.0 * FAR, 2.0 * FAR, 2.0 * FAR), dinosaur -> {
-            if (dinosaur.isRemoved() || !dinosaur.isAlive() || dinosaur.isInvisible() || dinosaur.hiding().isBuried() || dinosaur == player.getVehicle()) {
+            if (dinosaur.isRemoved() || !dinosaur.isAlive() || dinosaur.isCarcass() || dinosaur.isInvisible() || dinosaur.hiding().isBuried() || dinosaur == player.getVehicle()) {
                 return;
             }
             AABB body = dinosaur.partBounds();

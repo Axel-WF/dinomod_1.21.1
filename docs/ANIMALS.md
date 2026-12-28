@@ -126,4 +126,4 @@ Planned, not in the mod yet. What the animals in the mod drop is in [LOOT.md](LO
 
 | Item | What it is | How to get it | Use |
 |---|---|---|---|
-| Amber Deinocroton | A Cretaceous tick preserved in amber, still full of dinosaur blood | Rare find while mining | Used when breeding, it gives the baby a chance at a mutated color, including ones that never appear in the wild |
+| Amber Deinocroton | A Cretaceous tick preserved in amber, still full of dinosaur blood | Inside one of ten pieces of [amber](COMPENDIUM.md#amber). **Built** | Used when breeding, it doubles the chance of a mutation: a color that never appears in the wild, and one more level |

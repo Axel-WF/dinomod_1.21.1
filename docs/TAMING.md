@@ -82,13 +82,13 @@ Built, see [levels in the README](../README.md#levels). The plan is in [STATS.md
 
 ## Breeding and mutations
 
-Breed mode, eggs, colors and mutations are built, see [breeding in the README](../README.md#breeding). Still missing is the Amber Deinocroton.
+Breed mode, eggs, colors and mutations are built, see [breeding in the README](../README.md#breeding).
 
 - **Breed mode**, like in ARK, decided by the owner: a button turns it on and off for each dinosaur. A pair needs no special food, it only must not be hungry.
 - Mammals, the Ichthyosaurus, the Elasmosaurus, the Megalodon and the Mosasaurus get pregnant while it is on, instead of laying eggs.
 - **Break:** as long as her egg takes to hatch, 30 to 60 minutes. It is the only brake against egg farms. He needs none.
 - **Colors:** each region comes from one of the two parents at random.
-- **Mutations:** a chance of 5% that one region gets a color its species never has there in the wild. Colors that look nearly like a wild one are left out (`ColorPalette.strangeColors`). The Amber Deinocroton (see [ANIMALS.md](ANIMALS.md#items)) will raise it to about 10%. Only one region per baby, so a completely black Tyrannosaurus takes generations.
+- **Mutations:** a chance of 5% that one region gets a color its species never has there in the wild. Colors that look nearly like a wild one are left out (`ColorPalette.strangeColors`). The [Amber Deinocroton](COMPENDIUM.md#amber) raises it to 10%. Only one region per baby, so a completely black Tyrannosaurus takes generations.
 - **A mutation also gives a level,** decided by the owner, see [STATS.md](STATS.md#breeding). Only a limited number per bloodline, or it ends in mass breeding like in ARK.
 - Mutations only come from breeding. Wild eggs stay useful for fresh stats.
 - Violet and pink appear in no species in the wild so far. Keep it that way in new palettes, so at least those two always mean a mutation.

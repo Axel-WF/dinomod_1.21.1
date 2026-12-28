@@ -1089,5 +1089,6 @@
   "compendium.dinomod.walliserops.kind": "Trident-headed trilobite, Devonian",
   "compendium.dinomod.walliserops.fact.1": "It carried a long fork with three points at the front of its head.",
   "compendium.dinomod.walliserops.fact.2": "Males may have used the fork to flip rivals over, like some beetles.",
-  "compendium.dinomod.walliserops.fact.3": "One fossil has four points instead of three, and it still grew up."
+  "compendium.dinomod.walliserops.fact.3": "One fossil has four points instead of three, and it still grew up.",
+  "camera.dinomod.subject": "%s, level %s"
 }

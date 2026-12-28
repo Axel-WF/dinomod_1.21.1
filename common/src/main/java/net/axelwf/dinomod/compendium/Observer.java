@@ -62,7 +62,7 @@ public final class Observer {
         UUID id = player.getUUID();
         List<Sight> sights = new ArrayList<>();
         ((DinosaurTracker) player.level()).dinomod$grid().forEach(AABB.ofSize(eye, 2.0 * FAR, 2.0 * FAR, 2.0 * FAR), dinosaur -> {
-            if (dinosaur.isRemoved() || !dinosaur.isAlive()) {
+            if (dinosaur.isRemoved() || !dinosaur.isAlive() || dinosaur.isCarcass()) {
                 return;
             }
             if (id.equals(dinosaur.getOwnerUUID())) {

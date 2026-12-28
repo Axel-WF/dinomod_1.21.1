@@ -51,6 +51,7 @@ public final class Viewfinder {
     private static int zoom;
     private static float sentOpening;
     private static @Nullable EntityType<?> species;
+    private static int level;
     private static List<Moment> moments = List.of();
 
     // The picture he has just taken: first it comes from the screen, then the server says what is in it, or the other way round.
@@ -79,6 +80,7 @@ public final class Viewfinder {
                 finish();
             } else {
                 species = payload.species().orElse(null);
+                level = payload.level();
                 moments = payload.moments();
             }
         }));
@@ -190,11 +192,12 @@ public final class Viewfinder {
         graphics.drawString(font, zoomed, right - 9 - font.width(zoomed), text, LINES);
         if (species != null) {
             Key key = choose(species, moments);
-            graphics.drawString(font, species.getDescription(), left + 9, text, LINES);
+            Component name = level == 0 ? species.getDescription() : Component.translatable("camera.dinomod.subject", species.getDescription(), level);
+            graphics.drawString(font, name, left + 9, text, LINES);
             Component moment = name(key);
             Component news = Pictures.has(key) ? Component.empty() : Component.translatable("camera.dinomod.new");
             int taken = 12 + font.width(moment) + (Pictures.has(key) ? 0 : 4 + font.width(news));
-            int x = Math.max((width - taken) / 2, left + 15 + font.width(species.getDescription()));
+            int x = Math.max((width - taken) / 2, left + 15 + font.width(name));
             new Canvas(graphics, font, 1, 0.0, 0.0).icon(Icon.CAMERA, x, text - 1);
             graphics.drawString(font, moment, x + 12, text, LINES);
             graphics.drawString(font, news, x + 16 + font.width(moment), text, NEW);

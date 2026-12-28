@@ -366,7 +366,7 @@ A book with a page for every animal. It fills up with what a player does himself
 
 | Tab | Shows |
 |---|---|
-| Goals | The [stage](docs/PROGRESSION.md#stages) one is in, and three things to do next. They are only hints. Beside them is the place for the album, which waits for a camera |
+| Goals | The [stage](docs/PROGRESSION.md#stages) one is in, and three things to do next. They are only hints. Beside them the album begins, with all pictures of the [camera](#field-camera), the newest first |
 | Animals | All of them, or only those of the land, sea, air, or the small ones. A black shape is one that nobody has seen yet |
 | Trophies | Every trophy, found or as a sketch, and the skulls |
 | Fossils | Whose bones lie in which land |
@@ -376,7 +376,7 @@ A book with a page for every animal. It fills up with what a player does himself
 | Step | How | Shows |
 |---|---|---|
 | Seen | Get close and look at it | Name, land, size, and when that was |
-| Watched | Be there when it does something: roar, sleep, eat, hunt, leap, have a baby | Facts, what it loves, both sexes |
+| Watched | Be there when it does something: roar, sleep, eat, hunt, leap, have a baby. Or take a [picture](#field-camera) of it, also from far away | Facts, what it loves, both sexes |
 | Egg | Hold one of its eggs, or feed one by hand | What the egg needs, or how to win a young one over |
 | Raised | One of yours grows up | Its strength and its saddle |
 | Bred | Two of yours have a young one | The colors it can have |
@@ -385,6 +385,21 @@ A book with a page for every animal. It fills up with what a player does himself
 - **Skulls:** copper after two steps, silver after four, gold after all six. They are only signs in the book for now.
 - **Colors and sexes** can be clicked, and the animal on the page changes. A star is a color from a [mutation](#breeding).
 - **From before:** whoever has already played gets what the game still knows when he opens it for the first time: the animals in his [herd](#your-herd) and those that are loaded, and the fossils and trophies he carries or has in his ender chest. All others follow as soon as he meets them again.
+
+### Field camera
+
+- **Crafting:** 6 copper ingots, redstone, [amber](#amber) and a glass pane.
+- **Hold use** to look through it, scroll to zoom up to 8 times, and attack to take a picture. It says who is in it, its level, what it does, and whether that is new.
+- **Pictures fill the pages:** each page has up to six places, for example for its roar, its sleep or its nest. An animal that only stands there gives a portrait for the album.
+- **Only one of each:** before a new picture takes the place of an old one, the game shows both and asks.
+- **They are files on the player's own computer,** in `dinomod_pictures` in his game folder, one folder for each world or server. Nobody else gets them. On another computer they are missing, but not what he has learned with them.
+
+## Amber
+
+- **Where:** in stone and deepslate between the heights of -16 and 80, most of it around 32. Under forests, jungles, taigas and swamps there is about six times as much as elsewhere, but still less than diamonds. A stone pickaxe is enough.
+- **Inside** 15 of 100 pieces is an insect, and inside 10 of 100 the **Amber Deinocroton**, a tick from the time of the dinosaurs. Amber with an insect counts as amber in every recipe.
+- **Give the tick to one of a pair** with a right-click. Their next young ones have a [mutation](#breeding) twice as often, in 1 of 10 instead of 1 of 20. A second one, or one for the other parent, does not add anything.
+- **For building:** a block out of 9 pieces, and 8 amber glass out of 8 glass and one piece.
 
 ## Remains
 
