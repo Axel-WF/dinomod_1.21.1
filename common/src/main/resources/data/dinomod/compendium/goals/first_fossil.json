@@ -1,0 +1,20 @@
+{
+  "stage": 2,
+  "order": 9,
+  "item": "minecraft:brush",
+  "done": {
+    "type": "any",
+    "of": [
+      {
+        "type": "step",
+        "step": "found"
+      },
+      {
+        "type": "item",
+        "items": [
+          "#dinomod:fossils"
+        ]
+      }
+    ]
+  }
+}

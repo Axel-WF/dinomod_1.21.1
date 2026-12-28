@@ -1,0 +1,10 @@
+{
+  "stage": 3,
+  "order": 11,
+  "animal": "dinomod:allosaurus",
+  "done": {
+    "type": "step",
+    "step": "egg",
+    "count": 3
+  }
+}

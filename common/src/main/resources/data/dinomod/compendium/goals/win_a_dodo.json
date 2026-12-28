@@ -1,0 +1,24 @@
+{
+  "stage": 1,
+  "order": 1,
+  "animal": "dinomod:dodo",
+  "done": {
+    "type": "any",
+    "of": [
+      {
+        "type": "step",
+        "step": "egg",
+        "species": [
+          "dinomod:dodo"
+        ]
+      },
+      {
+        "type": "step",
+        "step": "raised",
+        "species": [
+          "dinomod:dodo"
+        ]
+      }
+    ]
+  }
+}

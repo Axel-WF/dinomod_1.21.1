@@ -1,0 +1,16 @@
+{
+  "number": 4,
+  "icon": "minecraft:diamond",
+  "reached": {
+    "type": "all",
+    "of": [
+      {
+        "type": "advancement",
+        "id": "minecraft:story/mine_diamond"
+      },
+      {
+        "type": "ridden"
+      }
+    ]
+  }
+}

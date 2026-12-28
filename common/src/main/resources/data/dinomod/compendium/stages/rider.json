@@ -1,0 +1,46 @@
+{
+  "number": 3,
+  "icon": "minecraft:saddle",
+  "reached": {
+    "type": "any",
+    "of": [
+      {
+        "type": "step",
+        "step": "raised"
+      },
+      {
+        "type": "item",
+        "items": [
+          "dinomod:allosaurus_saddle",
+          "dinomod:ankylosaurus_saddle",
+          "dinomod:archelon_saddle",
+          "dinomod:argentavis_saddle",
+          "dinomod:aurochs_saddle",
+          "dinomod:brachiosaurus_saddle",
+          "dinomod:chimerarachne_saddle",
+          "dinomod:compsognathus_saddle",
+          "dinomod:deinosuchus_saddle",
+          "dinomod:doedicurus_saddle",
+          "dinomod:dunkleosteus_saddle",
+          "dinomod:elasmosaurus_saddle",
+          "dinomod:ichthyosaurus_saddle",
+          "dinomod:mammoth_saddle",
+          "dinomod:megaloceros_saddle",
+          "dinomod:megalodon_saddle",
+          "dinomod:mosasaurus_saddle",
+          "dinomod:pachycephalosaurus_saddle",
+          "dinomod:parasaurolophus_saddle",
+          "dinomod:pteranodon_saddle",
+          "dinomod:pulmonoscorpius_saddle",
+          "dinomod:quetzalcoatlus_saddle",
+          "dinomod:smilodon_saddle",
+          "dinomod:spinosaurus_saddle",
+          "dinomod:stegosaurus_saddle",
+          "dinomod:triceratops_saddle",
+          "dinomod:tyrannosaurus_saddle",
+          "dinomod:utahraptor_saddle"
+        ]
+      }
+    ]
+  }
+}

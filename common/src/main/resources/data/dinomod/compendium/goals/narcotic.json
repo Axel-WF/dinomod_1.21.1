@@ -1,0 +1,11 @@
+{
+  "stage": 1,
+  "order": 4,
+  "item": "dinomod:narcotic",
+  "done": {
+    "type": "item",
+    "items": [
+      "dinomod:narcotic"
+    ]
+  }
+}

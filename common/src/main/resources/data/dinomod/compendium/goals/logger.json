@@ -1,0 +1,12 @@
+{
+  "stage": 4,
+  "order": 18,
+  "animal": "dinomod:mammoth",
+  "done": {
+    "type": "step",
+    "step": "raised",
+    "species": [
+      "dinomod:mammoth"
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "stage": 2,
+  "order": 8,
+  "animal": "dinomod:parasaurolophus",
+  "needs": {
+    "type": "step",
+    "step": "egg"
+  },
+  "done": {
+    "type": "step",
+    "step": "raised"
+  }
+}

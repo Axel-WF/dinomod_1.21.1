@@ -1,0 +1,8 @@
+{
+  "stage": 3,
+  "order": 10,
+  "animal": "dinomod:triceratops",
+  "done": {
+    "type": "ridden"
+  }
+}

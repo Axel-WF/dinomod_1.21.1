@@ -21,7 +21,6 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -68,10 +67,6 @@ final class LevelPanel {
     private static final int TEXT_GAP = 4;
     /** A full bar is as many points as its best stat has, but at least this many. */
     private static final int LEAST_FULL = 40;
-    private static final ResourceLocation STATS = DinoMod.id("textures/gui/stats.png");
-    /** Vanilla has these two already. */
-    private static final Map<Stat, ResourceLocation> SPRITES = Map.of(Stat.HEALTH, ResourceLocation.withDefaultNamespace("hud/heart/full"),
-        Stat.FOOD, ResourceLocation.withDefaultNamespace("hud/food_full"));
 
     /** The same as behind the bars for health and food. */
     private static final int TROUGH = 0xFF2B2621;
@@ -231,13 +226,8 @@ final class LevelPanel {
     }
 
     private void renderStat(GuiGraphics graphics, Stat stat, int left, int top, int full) {
-        ResourceLocation sprite = SPRITES.get(stat);
-        if (sprite != null) {
-            graphics.blitSprite(sprite, left + 3, top + 5, ICON, ICON);
-        } else {
-            graphics.blit(STATS, left + 3, top + 5, stat.ordinal() * ICON, 0, ICON, ICON, Stat.values().length * ICON, ICON);
-        }
-        String value = value(stat);
+        StatIcons.draw(graphics, stat, left + 3, top + 5);
+        String value = StatIcons.value(stat, menu.value(stat));
         fit(graphics, name(stat), left + TEXT_X, top + NAME_Y, TEXT_END - TEXT_X - font.width(value) - TEXT_GAP, NAME, true);
         graphics.drawString(font, value, left + TEXT_END - font.width(value), top + NAME_Y, RosterScreen.LIGHT_TEXT);
 
@@ -289,15 +279,6 @@ final class LevelPanel {
         if (points > 0) {
             parts.add(new Part((parts.isEmpty() ? "" : "+") + points, color));
         }
-    }
-
-    private String value(Stat stat) {
-        int value = menu.value(stat);
-        return switch (stat) {
-            case ATTACK, SPEED, FOOD -> value % 10 == 0 || value >= 1000 ? Integer.toString(value / 10) : value / 10 + "." + value % 10;
-            case RECOVERY, WORK -> value + "%";
-            default -> Integer.toString(value);
-        };
     }
 
     private static Component name(Stat stat) {

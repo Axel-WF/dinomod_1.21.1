@@ -1,0 +1,11 @@
+{
+  "stage": 5,
+  "order": 22,
+  "animal": "dinomod:brachiosaurus",
+  "done": {
+    "type": "ridden",
+    "species": [
+      "dinomod:brachiosaurus"
+    ]
+  }
+}

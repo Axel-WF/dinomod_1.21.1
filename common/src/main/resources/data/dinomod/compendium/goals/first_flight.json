@@ -1,0 +1,13 @@
+{
+  "stage": 3,
+  "order": 12,
+  "animal": "dinomod:pteranodon",
+  "done": {
+    "type": "ridden",
+    "species": [
+      "dinomod:pteranodon",
+      "dinomod:argentavis",
+      "dinomod:quetzalcoatlus"
+    ]
+  }
+}

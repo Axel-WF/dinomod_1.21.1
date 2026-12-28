@@ -1,0 +1,10 @@
+{
+  "stage": 1,
+  "order": 0,
+  "animal": "dinomod:triceratops",
+  "done": {
+    "type": "step",
+    "step": "seen",
+    "count": 3
+  }
+}

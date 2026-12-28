@@ -1,0 +1,23 @@
+{
+  "stage": 4,
+  "order": 17,
+  "animal": "dinomod:tyrannosaurus",
+  "done": {
+    "type": "step",
+    "step": "raised",
+    "species": [
+      "dinomod:tyrannosaurus",
+      "dinomod:brachiosaurus",
+      "dinomod:spinosaurus",
+      "dinomod:triceratops",
+      "dinomod:stegosaurus",
+      "dinomod:ankylosaurus",
+      "dinomod:mammoth",
+      "dinomod:megalodon",
+      "dinomod:mosasaurus",
+      "dinomod:elasmosaurus",
+      "dinomod:quetzalcoatlus",
+      "dinomod:deinosuchus"
+    ]
+  }
+}

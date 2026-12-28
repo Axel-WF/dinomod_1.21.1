@@ -1,0 +1,11 @@
+{
+  "stage": 5,
+  "order": 23,
+  "animal": "dinomod:quetzalcoatlus",
+  "done": {
+    "type": "ridden",
+    "species": [
+      "dinomod:quetzalcoatlus"
+    ]
+  }
+}

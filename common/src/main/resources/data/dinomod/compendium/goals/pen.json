@@ -1,0 +1,11 @@
+{
+  "stage": 4,
+  "order": 19,
+  "item": "dinomod:paddock_station",
+  "done": {
+    "type": "item",
+    "items": [
+      "dinomod:paddock_station"
+    ]
+  }
+}

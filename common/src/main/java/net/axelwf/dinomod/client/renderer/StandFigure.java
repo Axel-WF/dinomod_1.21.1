@@ -121,7 +121,12 @@ public final class StandFigure {
     }
 
     /** @param parts in the order of the skeleton */
-    private record Bones(ModelPart root, List<ModelPart> parts, Skeleton skeleton, RenderType texture) {
+    record Bones(ModelPart root, List<ModelPart> parts, Skeleton skeleton, RenderType texture) {
+        /** Kept until resources reload. */
+        static Bones of(String species) {
+            return known.computeIfAbsent(species, Bones::load);
+        }
+
         private static Bones load(String species) {
             ResourceManager resources = Minecraft.getInstance().getResourceManager();
             JsonObject geometry = DinosaurRenderer.read(resources, DinosaurSpecies.skeletonGeometryPath(species));
@@ -133,7 +138,7 @@ public final class StandFigure {
         }
 
         /** In blocks, facing south, with the middle of its feet at 0, 0, 0. */
-        private void render(Pose pose, float size, PoseStack stack, FigureMesh mesh) {
+        void render(Pose pose, float size, PoseStack stack, FigureMesh mesh) {
             for (int i = 0; i < parts.size(); i++) {
                 DinosaurModel.pose(parts.get(i), pose, i);
             }
@@ -152,7 +157,7 @@ public final class StandFigure {
      * @param behind whether it stands on the ground behind the stand
      */
     public static StandFigure of(Exhibit exhibit, boolean embalmed, StandPose pose, int turn, boolean behind, boolean hanging, Level level) {
-        return new StandFigure(exhibit, exhibit.likeness(level), embalmed ? null : known.computeIfAbsent(exhibit.species().name(), Bones::load), pose, turn, behind, hanging);
+        return new StandFigure(exhibit, exhibit.likeness(level), embalmed ? null : Bones.of(exhibit.species().name()), pose, turn, behind, hanging);
     }
 
     private StandFigure(Exhibit exhibit, DinosaurEntity dinosaur, @Nullable Bones bones, StandPose standPose, int turn, boolean behind, boolean hanging) {

@@ -1,0 +1,11 @@
+{
+  "stage": 1,
+  "order": 3,
+  "item": "dinomod:work_antenna",
+  "done": {
+    "type": "item",
+    "items": [
+      "dinomod:work_antenna"
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "number": 2,
+  "icon": "minecraft:campfire",
+  "reached": {
+    "type": "advancement",
+    "id": "minecraft:story/smelt_iron"
+  }
+}

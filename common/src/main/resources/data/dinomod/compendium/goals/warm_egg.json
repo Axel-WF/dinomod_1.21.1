@@ -1,0 +1,15 @@
+{
+  "stage": 2,
+  "order": 7,
+  "item": "dinomod:thermometer",
+  "needs": {
+    "type": "step",
+    "step": "egg"
+  },
+  "done": {
+    "type": "item",
+    "items": [
+      "dinomod:thermometer"
+    ]
+  }
+}

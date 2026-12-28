@@ -86,6 +86,14 @@ public record Coat(DinosaurColor body, DinosaurColor accent, boolean strange) {
         return new Coat(body, colors.getOrDefault(natural(species).accent(), body), strange);
     }
 
+    /** The usual colors of a species, with these two instead. */
+    public Map<Integer, DinosaurColor> on(DinosaurSpecies species, boolean female) {
+        Map<Integer, DinosaurColor> colors = new HashMap<>(species.palette().defaultColors(female));
+        colors.put(natural(species).accent(), accent);
+        colors.put(BODY, body);
+        return colors;
+    }
+
     /** These and then the most common ones in the wild, as many as there is room for. */
     public static List<Coat> fill(DinosaurSpecies species, List<Coat> seen) {
         List<Coat> all = new ArrayList<>(seen);

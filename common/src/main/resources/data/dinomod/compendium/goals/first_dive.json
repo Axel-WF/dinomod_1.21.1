@@ -1,0 +1,16 @@
+{
+  "stage": 3,
+  "order": 13,
+  "animal": "dinomod:ichthyosaurus",
+  "done": {
+    "type": "ridden",
+    "species": [
+      "dinomod:ichthyosaurus",
+      "dinomod:archelon",
+      "dinomod:elasmosaurus",
+      "dinomod:dunkleosteus",
+      "dinomod:megalodon",
+      "dinomod:mosasaurus"
+    ]
+  }
+}

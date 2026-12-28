@@ -8,6 +8,7 @@ import dev.architectury.registry.client.rendering.RenderTypeRegistry;
 import dev.architectury.registry.item.ItemPropertiesRegistry;
 import dev.architectury.registry.menu.MenuRegistry;
 import net.axelwf.dinomod.DinoMod;
+import net.axelwf.dinomod.client.compendium.CompendiumClient;
 import net.axelwf.dinomod.client.renderer.DinosaurRenderer;
 import net.axelwf.dinomod.client.renderer.EggRenderer;
 import net.axelwf.dinomod.client.renderer.FallingTreeRenderer;
@@ -134,6 +135,7 @@ public final class DinoModClient {
         }));
         RiderKeys.register();
         HerdKeys.register();
+        CompendiumClient.register();
         MountBars.register();
         SpyglassLabel.register();
         StationAim.register();

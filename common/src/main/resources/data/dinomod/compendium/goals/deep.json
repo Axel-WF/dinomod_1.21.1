@@ -1,0 +1,13 @@
+{
+  "stage": 5,
+  "order": 24,
+  "animal": "dinomod:mosasaurus",
+  "done": {
+    "type": "step",
+    "step": "raised",
+    "species": [
+      "dinomod:mosasaurus",
+      "dinomod:megalodon"
+    ]
+  }
+}

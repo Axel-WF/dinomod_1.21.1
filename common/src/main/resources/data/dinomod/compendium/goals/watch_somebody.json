@@ -1,0 +1,10 @@
+{
+  "stage": 1,
+  "order": 2,
+  "animal": "dinomod:parasaurolophus",
+  "done": {
+    "type": "step",
+    "step": "watched",
+    "count": 3
+  }
+}

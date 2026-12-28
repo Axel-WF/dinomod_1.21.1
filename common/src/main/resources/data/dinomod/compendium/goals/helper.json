@@ -1,0 +1,15 @@
+{
+  "stage": 3,
+  "order": 14,
+  "animal": "dinomod:doedicurus",
+  "done": {
+    "type": "step",
+    "step": "raised",
+    "species": [
+      "dinomod:doedicurus",
+      "dinomod:parasaurolophus",
+      "dinomod:mammoth",
+      "dinomod:compsognathus"
+    ]
+  }
+}

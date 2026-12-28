@@ -1,0 +1,10 @@
+{
+  "stage": 5,
+  "order": 25,
+  "animal": "dinomod:utahraptor",
+  "done": {
+    "type": "step",
+    "step": "bred",
+    "count": 5
+  }
+}

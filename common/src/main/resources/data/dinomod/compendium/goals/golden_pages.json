@@ -1,0 +1,10 @@
+{
+  "stage": 5,
+  "order": 26,
+  "item": "dinomod:compendium",
+  "done": {
+    "type": "skull",
+    "metal": 3,
+    "count": 5
+  }
+}
