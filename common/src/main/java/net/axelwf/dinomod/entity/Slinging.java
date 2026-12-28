@@ -15,6 +15,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
@@ -219,6 +220,9 @@ public final class Slinging {
     }
 
     private String problem(DinosaurEntity other) {
+        if (other.diving().isAquatic()) {
+            return "needs_water";
+        }
         BlockHitResult ground = clip(other.position().add(0.0, 1.0, 0.0), other.position().subtract(0.0, MOST_DROP, 0.0), ClipContext.Fluid.ANY);
         return ground.getType() == HitResult.Type.MISS ? "too_high" : isTooDeep(other, ground.getLocation()) ? "water" : "no_room";
     }
@@ -250,6 +254,7 @@ public final class Slinging {
             spot = above;
         }
         other.appearAt(spot);
+        other.residing().forgetTank();
         BlockHitResult ground = clip(spot.add(0.0, 0.1, 0.0), spot.subtract(0.0, FLOAT_HEIGHT, 0.0), ClipContext.Fluid.ANY);
         double height = ground.getType() == HitResult.Type.MISS ? FLOAT_HEIGHT : spot.y - ground.getLocation().y;
         if (height > LEAST_HEIGHT) {
@@ -259,7 +264,7 @@ public final class Slinging {
     }
 
     /**
-     * The closest place under the net where this one can stand, or null.
+     * The closest place under the net where this one can stand, or swim if it lives in the water, or null.
      *
      * @param dry whether it has to be one where it can stay
      */
@@ -268,6 +273,14 @@ public final class Slinging {
         for (double distance : SPOTS) {
             for (int i = 0; i < (distance == 0.0 ? 1 : DIRECTIONS); i++) {
                 Vec3 place = net.add(Vec3.directionFromRotation(0.0F, dinosaur.yBodyRot - 90.0F + i * 360.0F / DIRECTIONS).scale(distance));
+                // Nobody lets go of one that lives in the water anywhere but in water.
+                if (dry && other.diving().isAquatic()) {
+                    Vec3 spot = findWater(other, place);
+                    if (spot != null && hasRoom(other, spot)) {
+                        return spot;
+                    }
+                    continue;
+                }
                 BlockHitResult ground = clip(place.add(0.0, 2.0, 0.0), place.subtract(0.0, MOST_DROP, 0.0), ClipContext.Fluid.NONE);
                 if (ground.getType() == HitResult.Type.MISS || ground.isInside()) {
                     // Whoever swims does not need any ground.
@@ -286,6 +299,30 @@ public final class Slinging {
         return null;
     }
 
+    /** A place in the water below this one that is deep and wide enough for all of it, or null. */
+    private @Nullable Vec3 findWater(DinosaurEntity other, Vec3 place) {
+        BlockPos.MutableBlockPos pos = BlockPos.containing(place.x, place.y + 2.0, place.z).mutable();
+        while (!dinosaur.level().getFluidState(pos).is(FluidTags.WATER)) {
+            if (pos.getY() < place.y - MOST_DROP || !dinosaur.level().getBlockState(pos).getCollisionShape(dinosaur.level(), pos).isEmpty()) {
+                return null;
+            }
+            pos.move(Direction.DOWN);
+        }
+        while (dinosaur.level().getFluidState(pos.above()).is(FluidTags.WATER)) {
+            pos.move(Direction.UP);
+        }
+        EntityDimensions size = other.standingSize();
+        Vec3 spot = new Vec3(place.x, pos.getY() + 1 - Mth.ceil(size.height()), place.z);
+        double half = size.width() / 2.0;
+        // Also in every corner, so that nothing of it is over a wall or beyond it.
+        for (Vec3 corner : new Vec3[] {spot, spot.add(half, 0.0, half), spot.add(half, 0.0, -half), spot.add(-half, 0.0, half), spot.add(-half, 0.0, -half)}) {
+            if (!isWater(corner, 0.0)) {
+                return null;
+            }
+        }
+        return spot;
+    }
+
     private boolean isTooDeep(DinosaurEntity other, Vec3 place) {
         if (other.diving().canDive()) {
             return false;
@@ -301,7 +338,7 @@ public final class Slinging {
     private boolean hasRoom(DinosaurEntity other, Vec3 place) {
         AABB box = other.standingSize().makeBoundingBox(place).deflate(1.0E-3);
         return dinosaur.level().noBlockCollision(other, box) && (dinosaur.isAirborne() || !box.intersects(dinosaur.getBoundingBox()))
-            && ((DinosaurTracker) dinosaur.level()).dinomod$dinosaurs().stream().noneMatch(near -> near != other && near != dinosaur && !near.isPassenger() && near.getBoundingBox().intersects(box));
+            && ((DinosaurTracker) dinosaur.level()).dinomod$dinosaurs().stream().noneMatch(near -> near != other && near != dinosaur && !near.isPassenger() && !near.isSmallSwimmer() && near.getBoundingBox().intersects(box));
     }
 
     /** Somewhere above, for when it cannot be anywhere near the ground. */

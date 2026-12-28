@@ -159,6 +159,13 @@ public final class Residing {
         return tank;
     }
 
+    /** Somebody has put it somewhere else, so it looks again right away. */
+    void forgetTank() {
+        tank = null;
+        inTank = false;
+        nextTankLook = 0L;
+    }
+
     /** Runs on the server, for whoever lives in the water. Looks now and then whether there is a tank around it. */
     void lookForTank() {
         long now = dinosaur.level().getGameTime();

@@ -51,7 +51,8 @@ final class Stranding {
 
     /** Runs on the server. */
     void tick() {
-        if (!dinosaur.diving().isAquatic() || !dinosaur.isAlive()) {
+        // In a net it hangs wet, and keeps its breath however long the flight is.
+        if (!dinosaur.diving().isAquatic() || !dinosaur.isAlive() || dinosaur.isBundled()) {
             return;
         }
         int air = dinosaur.getAirSupply();

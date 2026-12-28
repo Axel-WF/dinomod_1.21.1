@@ -147,6 +147,7 @@
   "sling.dinomod.taken": "%s of %s are in the net",
   "sling.dinomod.too_heavy": "%s is too heavy for the net",
   "sling.dinomod.too_high": "Too high up to set it down. Fly lower",
+  "sling.dinomod.needs_water": "No water here that is deep and wide enough",
   "sling.dinomod.water": "The water here is too deep for it",
   "sling.dinomod.no_room": "There is no room to set it down",
   "flying.dinomod.no_room": "%s needs more room to take off",
