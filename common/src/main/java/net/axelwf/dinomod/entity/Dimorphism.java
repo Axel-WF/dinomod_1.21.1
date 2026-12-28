@@ -128,6 +128,8 @@ public final class Dimorphism {
         float most = dinosaur.getMaxHealth();
         // Those from before this was saved had the health of the stronger sex.
         float before = tag.contains(MOST_HEALTH_TAG) ? tag.getFloat(MOST_HEALTH_TAG) : health == most ? most : most / strength();
+        dinosaur.might().renew();
+        most = dinosaur.getMaxHealth();
         if (before != most) {
             dinosaur.setHealth(health * most / before);
         }

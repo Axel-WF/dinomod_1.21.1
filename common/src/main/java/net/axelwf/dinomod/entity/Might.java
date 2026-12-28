@@ -1,13 +1,18 @@
 package net.axelwf.dinomod.entity;
 
+import java.util.List;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.config.DinoModConfig;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 
 /** What the config makes of its health and damage. That can change at any time: when it is tamed, and when the config is loaded again. */
 final class Might {
@@ -40,6 +45,15 @@ final class Might {
     /** The most health it would have without the config and its points. That says how big it is. */
     float naturalHealth() {
         return (float) dinosaur.getAttributeBaseValue(Attributes.MAX_HEALTH) * dinosaur.strength();
+    }
+
+    /** A save brings back the health and damage its species had back then. This gives it those of today. */
+    @SuppressWarnings("unchecked")
+    void renew() {
+        AttributeSupplier species = DefaultAttributes.getSupplier((EntityType<? extends LivingEntity>) dinosaur.getType());
+        for (Holder<Attribute> attribute : List.of(Attributes.MAX_HEALTH, Attributes.ATTACK_DAMAGE)) {
+            dinosaur.getAttribute(attribute).setBaseValue(species.getBaseValue(attribute));
+        }
     }
 
     /** Returns whether that changed anything. */
