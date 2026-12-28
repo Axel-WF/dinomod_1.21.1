@@ -30,7 +30,8 @@ public enum Moment implements StringRepresentable {
     /** For those that live on land as well. */
     SWIM(species -> species.dive() != null && !species.dive().aquatic(), DinosaurEntity::isDiving),
     NEST(species -> species.eggs() != null && (species.eggs().isBuried() || hasWildNests(species)), Moment::isAtNest),
-    HUNT(species -> !species.attacks(false).isNone() || !species.attacks(true).isNone(), dinosaur -> dinosaur.action().isAttack() && dinosaur.getTarget() != null),
+    /** The whole chase, not only the bite at its end, which is over before anybody presses a button. */
+    HUNT(species -> !species.attacks(false).isNone() || !species.attacks(true).isNone(), dinosaur -> dinosaur.getTarget() != null && !dinosaur.isLyingDown()),
     PLAY(species -> has(species, "somersault", "dance", "spar", "leap"), doing(DinosaurAction.SOMERSAULT, DinosaurAction.DANCE, DinosaurAction.SPAR, DinosaurAction.LEAP)),
     HERD(DinosaurSpecies::social, dinosaur -> dinosaur.pack().mates(Moment.TOGETHER).size() >= 2),
     BABY(species -> true, dinosaur -> !dinosaur.growth().hasReached(GrowthStage.ADOLESCENT)),
