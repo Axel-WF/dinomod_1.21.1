@@ -15,6 +15,8 @@ import net.axelwf.dinomod.client.screen.StatIcons;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /** What the screen of the computer is drawn with: lines of light in two colors on dark glass. All of it is for a {@link Canvas}. */
@@ -68,6 +70,35 @@ final class Glass {
             canvas.graphics().setColor(light, light, light, 1.0F);
             canvas.fine(x, y, () -> canvas.graphics().blit(picture.texture(), 0, 0, 0.0F, 0.0F, picture.width(), picture.height(), picture.width(), picture.height()));
             canvas.graphics().setColor(1.0F, 1.0F, 1.0F, 1.0F);
+        }
+    }
+
+    /** A place for an item. Without one it is empty, and a missing one is only a shape. */
+    static void pocket(Canvas canvas, int x, int y, @Nullable Item item, boolean found) {
+        canvas.frame(x, y, 18, 18, AMBER[3]);
+        canvas.fill(x + 1, y + 1, 16, 16, dim(AMBER[4], 90));
+        for (int side = 0; side < 4; side++) {
+            canvas.fill(x + side % 2 * 16, y + side / 2 * 17, 2, 1, AMBER[1]);
+        }
+        if (item != null && found) {
+            canvas.item(new ItemStack(item), x + 1, y + 1);
+            return;
+        }
+        if (item != null) {
+            canvas.art(IconArt.shape(item), x + 1, y + 1, AMBER[4]);
+        }
+        canvas.above(() -> canvas.text("?", x + 10, y + 5, AMBER[1], Align.MIDDLE));
+    }
+
+    /** The frame of a picture, or of the place for one. */
+    static void frame(Canvas canvas, int x, int y, int width, int height, boolean there) {
+        if (!there) {
+            canvas.dashed(x - 1, y - 1, width + 2, height + 2, AMBER[3], 3, 2);
+            return;
+        }
+        canvas.frame(x - 1, y - 1, width + 2, height + 2, AMBER[3]);
+        for (int side = 0; side < 4; side++) {
+            canvas.fill(side % 2 == 0 ? x - 1 : x + width - 3, side / 2 == 0 ? y - 1 : y + height, 4, 1, AMBER[1]);
         }
     }
 

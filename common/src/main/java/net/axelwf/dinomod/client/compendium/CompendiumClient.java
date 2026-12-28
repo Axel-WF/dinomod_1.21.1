@@ -55,14 +55,14 @@ public final class CompendiumClient {
             guide = payload.guide();
             goals = payload.goals();
             Pictures.open(payload.album());
-            Minecraft.getInstance().setScreen(new CompendiumScreen());
+            Minecraft.getInstance().setScreen(payload.computer() ? new ComputerScreen() : new CompendiumScreen());
         }));
         NetworkManager.registerReceiver(NetworkManager.s2c(), OwnedPayload.TYPE, OwnedPayload.CODEC, (payload, context) -> context.queue(() -> MinePage.receive(payload.dinosaurs())));
         NetworkManager.registerReceiver(NetworkManager.s2c(), FamilyPayload.TYPE, FamilyPayload.CODEC, (payload, context) -> context.queue(() -> FamilyPage.receive(payload.family())));
         NetworkManager.registerReceiver(NetworkManager.s2c(), CompendiumPagePayload.TYPE, CompendiumPagePayload.CODEC, (payload, context) -> context.queue(() -> {
             PAGES.put(payload.species(), payload.page());
             // Whoever does not care about the book is not told about it either, and whoever reads in it sees it there.
-            if (payload.reached().isPresent() && !(Minecraft.getInstance().screen instanceof CompendiumScreen) && Compendiums.hasBook(context.getPlayer())) {
+            if (payload.reached().isPresent() && !(Minecraft.getInstance().screen instanceof CompendiumScreen || Minecraft.getInstance().screen instanceof ComputerScreen) && Compendiums.hasBook(context.getPlayer())) {
                 CompendiumToast.show(payload.species(), payload.page(), payload.reached().get());
             }
         }));

@@ -316,7 +316,10 @@ final class FamilyPage {
         sign(canvas, relative.female(), x + CARD_WIDTH - 9, y + 5);
         canvas.text(text("level", relative.level()), x + 56, y + 16, isNew ? Glass.WHITE : Glass.AMBER[1], Align.LEFT, 37);
         if (origin == null) {
-            canvas.text(text("wild", relative.talents().total()), x + 56, y + 27, Glass.AMBER[2], Align.LEFT, 48);
+            // Those from before there were levels have no points from birth.
+            if (relative.talents().total() > 0) {
+                canvas.text(text("wild", relative.talents().total()), x + 56, y + 27, Glass.AMBER[2], Align.LEFT, 48);
+            }
         } else {
             int i = 0;
             for (int region : relative.colors().keySet().stream().sorted().toList()) {
@@ -397,7 +400,9 @@ final class FamilyPage {
     private static void news(Canvas canvas, Relative star, @Nullable Origin origin, int x, int y, int width) {
         int mutations = star.talents().mutations();
         if (origin == null) {
-            canvas.text(text("wild.long", star.talents().total()), x + 7, y + 3, Glass.AMBER[2], Align.LEFT, width - 14);
+            if (star.talents().total() > 0) {
+                canvas.text(text("wild.long", star.talents().total()), x + 7, y + 3, Glass.AMBER[2], Align.LEFT, width - 14);
+            }
             canvas.text(text("unknown.short"), x + 7, y + 13, Glass.AMBER[3], Align.LEFT, width - 14);
             return;
         }

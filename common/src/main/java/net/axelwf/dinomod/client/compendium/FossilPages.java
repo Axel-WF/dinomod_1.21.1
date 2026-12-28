@@ -20,7 +20,7 @@ import net.minecraft.world.item.ItemStack;
 /** Whose bones lie in which land. Whoever is common in two of them is in both, and counts once. */
 final class FossilPages {
     /** Page by page. The pictures in {@code dig_sites.png} are in the same order. */
-    private static final List<DigLand> LANDS = List.of(DigLand.FOREST, DigLand.PLAINS, DigLand.DESERT, DigLand.MOUNTAIN, DigLand.WET, DigLand.SNOW, DigLand.SEA, DigLand.CAVE);
+    static final List<DigLand> LANDS = List.of(DigLand.FOREST, DigLand.PLAINS, DigLand.DESERT, DigLand.MOUNTAIN, DigLand.WET, DigLand.SNOW, DigLand.SEA, DigLand.CAVE);
     private static final int PER_PAGE = 4;
     private static final int PER_ROW = 12;
     private static final int STEP = 17;

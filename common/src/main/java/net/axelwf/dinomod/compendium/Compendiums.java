@@ -91,13 +91,18 @@ public final class Compendiums extends SavedData {
         return player.getInventory().hasAnyMatching(stack -> stack.is(ModItems.COMPENDIUM.get()));
     }
 
-    /** Shows a player his own. */
+    /** Shows a player his own, in the book. */
     public static void open(ServerPlayer player) {
+        open(player, false);
+    }
+
+    /** @param computer whether he uses a computer, which can do more */
+    static void open(ServerPlayer player, boolean computer) {
         Compendium compendium = of(player);
         if (!compendium.isCaughtUp()) {
             of(player.server).catchUp(player, compendium);
         }
-        NetworkManager.sendToPlayer(player, new CompendiumPayload(compendium.pages(), Guide.of(player.server), Goals.view(player, compendium), of(player.server).album(player.getUUID())));
+        NetworkManager.sendToPlayer(player, new CompendiumPayload(compendium.pages(), Guide.of(player.server), Goals.view(player, compendium), of(player.server).album(player.getUUID()), computer));
     }
 
     /** Whoever has played before there was a compendium gets what the game can still know: what he carries, and his dinosaurs in his herd or close enough to be loaded. */

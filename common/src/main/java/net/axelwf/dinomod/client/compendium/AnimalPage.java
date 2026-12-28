@@ -28,6 +28,7 @@ import net.axelwf.dinomod.compendium.Sighting;
 import net.axelwf.dinomod.compendium.Step;
 import net.axelwf.dinomod.compendium.Trophies;
 import net.axelwf.dinomod.egg.EggTraits;
+import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.DinosaurSpecies;
 import net.axelwf.dinomod.entity.Gestation;
 import net.axelwf.dinomod.entity.HandFeeding;
@@ -491,7 +492,7 @@ final class AnimalPage {
             return;
         }
         canvas.photo(RIGHT, y + 2, 60, 40, null, () -> youngPicture(canvas, type, egg, scene, RIGHT + 3, y + 5), Hold.CLIP);
-        List<Line> lines = egg != null ? eggLines(egg, species) : youngLines(species);
+        List<Line> lines = care(model.dinosaur());
         for (int i = 0; i < lines.size(); i++) {
             canvas.icon(lines.get(i).icon(), RIGHT + 72, y + 11 + i * 12);
             canvas.text(lines.get(i).text(), RIGHT + 84, y + 12 + i * 12, Canvas.INK, Align.LEFT, PAGE - 84);
@@ -501,10 +502,17 @@ final class AnimalPage {
         }
     }
 
-    private record Line(Icon icon, Component text) {
+    /** What an egg or a young one needs. */
+    record Line(Icon icon, Component text) {
     }
 
-    private List<Line> eggLines(EggTraits egg, DinosaurSpecies species) {
+    static List<Line> care(DinosaurEntity dinosaur) {
+        EggTraits egg = dinosaur.species().eggs();
+        return egg != null ? eggLines(egg, dinosaur) : youngLines(dinosaur);
+    }
+
+    private static List<Line> eggLines(EggTraits egg, DinosaurEntity dinosaur) {
+        DinosaurSpecies species = dinosaur.species();
         int cold = Math.round(EggTraits.COLDEST);
         int hot = Math.round(EggTraits.HOTTEST);
         List<Line> lines = new ArrayList<>();
@@ -516,16 +524,16 @@ final class AnimalPage {
         }
         lines.add(new Line(Icon.WARMTH, text("egg.warmth", cold, hot)));
         lines.add(new Line(Icon.SEA, text("egg.moisture", Math.round(egg.driest()), Math.round(egg.wettest()))));
-        HandFeeding feeding = model.dinosaur().handFeeding();
+        HandFeeding feeding = dinosaur.handFeeding();
         lines.add(feeding.meals() > 0 ? new Line(Icon.HEARTS, meals("egg.or_by_hand", feeding.meals()))
             : species.diet().mealsToTame() > 0 ? new Line(Icon.HEARTS, text("egg.or_knocked_out", species.diet().mealsToTame())) : new Line(Icon.CLOCK, text("egg.hatches", egg.hatchMinutes())));
         return lines;
     }
 
-    private List<Line> youngLines(DinosaurSpecies species) {
-        HandFeeding feeding = model.dinosaur().handFeeding();
+    private static List<Line> youngLines(DinosaurEntity dinosaur) {
+        HandFeeding feeding = dinosaur.handFeeding();
         List<Line> lines = new ArrayList<>(List.of(new Line(Icon.HEARTS, meals("young.meals", feeding.meals())), new Line(Icon.EYE, text(feeding.trustsAtAnyAge() ? "young.any_age" : "young.wild"))));
-        if (species.offspring() instanceof Gestation gestation) {
+        if (dinosaur.species().offspring() instanceof Gestation gestation) {
             lines.add(new Line(Icon.CLOCK, text("young.born", gestation.minutes())));
         }
         return lines;

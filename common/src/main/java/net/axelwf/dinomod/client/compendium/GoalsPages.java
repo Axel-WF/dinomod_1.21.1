@@ -89,7 +89,7 @@ final class GoalsPages {
         canvas.text(name(view.stage()), LEFT, TOP + 40, Canvas.INK, Align.LEFT, PAGE);
     }
 
-    private static Component name(int stage) {
+    static Component name(int stage) {
         return Component.translatable("compendium.dinomod.goals.stage", stage, Component.translatable("compendium.dinomod.stage." + stage));
     }
 

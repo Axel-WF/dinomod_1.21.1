@@ -40,7 +40,7 @@ final class TrophyPages {
     }
 
     /** Each species once with its best metal, gold first. */
-    private static List<EntityType<?>> earned() {
+    static List<EntityType<?>> earned() {
         return Animals.all().stream().filter(type -> CompendiumClient.page(type).skulls() > 0).sorted(Comparator.comparingInt(type -> -CompendiumClient.page(type).skulls())).toList();
     }
 
@@ -54,7 +54,7 @@ final class TrophyPages {
         screen.footer(canvas, screen.spread() * 2 + 1, screen.canTurn(-1), screen.canTurn(1), 0);
     }
 
-    private static boolean has(Item trophy) {
+    static boolean has(Item trophy) {
         EntityType<?> species = Trophies.species(trophy);
         return species != null && CompendiumClient.page(species).trophy();
     }

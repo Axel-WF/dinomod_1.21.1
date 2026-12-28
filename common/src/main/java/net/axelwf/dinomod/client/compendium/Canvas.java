@@ -348,16 +348,20 @@ final class Canvas {
 
     /** Twice as big if there is room for that, or a little less, in steps of a whole pixel of the screen. */
     void title(Component text, int x, int y, int room) {
+        title(text, x, y, room, INK);
+    }
+
+    void title(Component text, int x, int y, int room, int color) {
         float size = (float) Math.min(room * scale / (font.width(text) - 1), 2 * scale) / scale;
         if (size <= 1.0F) {
-            text(text, x, y + 5, INK, Align.LEFT, room);
+            text(text, x, y + 5, color, Align.LEFT, room);
             return;
         }
         graphics.pose().pushPose();
         // All of them stand on the same line.
         graphics.pose().translate(x, y + Math.round((2.0F - size) * font.lineHeight / 2.0F), 0.0F);
         graphics.pose().scale(size, size, 1.0F);
-        graphics.drawString(font, text, 0, 0, INK, false);
+        graphics.drawString(font, text, 0, 0, color, false);
         graphics.pose().popPose();
     }
 

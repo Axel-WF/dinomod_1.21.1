@@ -1119,7 +1119,7 @@
   "compendium.dinomod.family.unknown": "Nobody knows who this was",
   "compendium.dinomod.family.unknown.short": "Nobody knows its parents",
   "compendium.dinomod.family.up": "Its own parents",
-  "compendium.dinomod.family.down": "Its young ones with somebody else",
+  "compendium.dinomod.family.down": "More of its young ones",
   "compendium.dinomod.family.gone": "Not with you any more. Its young ones still remember it",
   "compendium.dinomod.family.level": "Lvl %s",
   "compendium.dinomod.family.level.long": "Level %s",
@@ -1156,5 +1156,7 @@
   "compendium.dinomod.mine.young": "still small: %s%%",
   "compendium.dinomod.mine.stays": "told to stay",
   "compendium.dinomod.mine.wanders": "wanders around",
-  "compendium.dinomod.mine.follows": "follows you"
+  "compendium.dinomod.mine.follows": "follows you",
+  "block.dinomod.computer": "Computer",
+  "block.dinomod.computer.hint": "Your compendium on a big screen, with all your animals and their family trees"
 }

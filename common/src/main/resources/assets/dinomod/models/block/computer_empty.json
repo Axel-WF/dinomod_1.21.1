@@ -1,0 +1,7 @@
+{
+  "textures": {
+    "all": "dinomod:block/computer",
+    "particle": "minecraft:block/polished_deepslate"
+  },
+  "elements": []
+}

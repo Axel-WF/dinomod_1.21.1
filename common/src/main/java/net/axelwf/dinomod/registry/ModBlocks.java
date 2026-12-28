@@ -10,6 +10,7 @@ import java.util.stream.Stream;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.block.GeyserBlock;
 import net.axelwf.dinomod.block.TarBlock;
+import net.axelwf.dinomod.compendium.ComputerBlock;
 import net.axelwf.dinomod.egg.EggBlock;
 import net.axelwf.dinomod.egg.EggBlockEntity;
 import net.axelwf.dinomod.egg.EggTraits;
@@ -183,6 +184,10 @@ public final class ModBlocks {
 
     public static final RegistrySupplier<BlockEntityType<HologramProjectorBlockEntity>> HOLOGRAM_PROJECTOR_ENTITY = ENTITIES.register("hologram_projector",
         () -> BlockEntityType.Builder.of(HologramProjectorBlockEntity::new, HOLOGRAM_PROJECTOR.get()).build(null));
+
+    public static final RegistrySupplier<ComputerBlock> COMPUTER = BLOCKS.register("computer", () -> new ComputerBlock(BlockBehaviour.Properties.of()
+        .mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL).noOcclusion().pushReaction(PushReaction.BLOCK)
+        .lightLevel(ComputerBlock::light).emissiveRendering((state, level, pos) -> ComputerBlock.isScreen(state))));
 
     private static final UniformInt AMBER_EXPERIENCE = UniformInt.of(2, 5);
 

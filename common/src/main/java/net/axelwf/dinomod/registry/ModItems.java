@@ -448,6 +448,9 @@ public final class ModItems {
     public static final RegistrySupplier<Item> HOLOGRAM_PROJECTOR = ITEMS.register(
         "hologram_projector", () -> new HintItem(ModBlocks.HOLOGRAM_PROJECTOR.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
+    public static final RegistrySupplier<Item> COMPUTER = ITEMS.register(
+        "computer", () -> new HintItem(ModBlocks.COMPUTER.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
     /** Only out of a compendium. The creative tab has those of one species, as a sample. */
     public static final RegistrySupplier<Item> METAL_SKULL = ITEMS.register(
         "metal_skull", () -> new MetalSkullItem(ModBlocks.METAL_SKULL.get(), new Item.Properties().stacksTo(1).fireResistant()));

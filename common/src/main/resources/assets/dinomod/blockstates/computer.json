@@ -1,0 +1,58 @@
+{
+  "variants": {
+    "facing=south,half=lower,right=true": {
+      "model": "dinomod:block/computer_empty"
+    },
+    "facing=south,half=lower,right=false": {
+      "model": "dinomod:block/computer"
+    },
+    "facing=south,half=upper,right=true": {
+      "model": "dinomod:block/computer_empty"
+    },
+    "facing=south,half=upper,right=false": {
+      "model": "dinomod:block/computer_light"
+    },
+    "facing=west,half=lower,right=true": {
+      "model": "dinomod:block/computer_empty"
+    },
+    "facing=west,half=lower,right=false": {
+      "model": "dinomod:block/computer",
+      "y": 90
+    },
+    "facing=west,half=upper,right=true": {
+      "model": "dinomod:block/computer_empty"
+    },
+    "facing=west,half=upper,right=false": {
+      "model": "dinomod:block/computer_light",
+      "y": 90
+    },
+    "facing=north,half=lower,right=true": {
+      "model": "dinomod:block/computer_empty"
+    },
+    "facing=north,half=lower,right=false": {
+      "model": "dinomod:block/computer",
+      "y": 180
+    },
+    "facing=north,half=upper,right=true": {
+      "model": "dinomod:block/computer_empty"
+    },
+    "facing=north,half=upper,right=false": {
+      "model": "dinomod:block/computer_light",
+      "y": 180
+    },
+    "facing=east,half=lower,right=true": {
+      "model": "dinomod:block/computer_empty"
+    },
+    "facing=east,half=lower,right=false": {
+      "model": "dinomod:block/computer",
+      "y": 270
+    },
+    "facing=east,half=upper,right=true": {
+      "model": "dinomod:block/computer_empty"
+    },
+    "facing=east,half=upper,right=false": {
+      "model": "dinomod:block/computer_light",
+      "y": 270
+    }
+  }
+}
