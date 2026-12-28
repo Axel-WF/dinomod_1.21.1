@@ -1158,5 +1158,14 @@
   "compendium.dinomod.mine.wanders": "wanders around",
   "compendium.dinomod.mine.follows": "follows you",
   "block.dinomod.computer": "Computer",
-  "block.dinomod.computer.hint": "Your compendium on a big screen, with all your animals and their family trees"
+  "block.dinomod.computer.hint": "Your compendium on a big screen, with all your animals and their family trees",
+  "compendium.dinomod.computer.search": "Search",
+  "compendium.dinomod.computer.turn": "Turn",
+  "compendium.dinomod.computer.skin": "Skin",
+  "compendium.dinomod.computer.born": "born",
+  "compendium.dinomod.computer.mutated": "%s mutated",
+  "compendium.dinomod.computer.learned": "%s trained",
+  "compendium.dinomod.computer.trained": "%s of %s points trained",
+  "compendium.dinomod.computer.species": "A grown one without points",
+  "compendium.dinomod.computer.more": "You have %s of them"
 }

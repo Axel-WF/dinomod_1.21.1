@@ -184,7 +184,7 @@ public final class Compendiums extends SavedData {
     /** Gives him a skull he has earned. There is only one of each. */
     public static void takeSkull(ServerPlayer player, EntityType<?> species, int metal) {
         Compendium compendium = of(player);
-        if (DinosaurSpecies.of(species) != null && hasBook(player) && compendium.page(species).offers(metal)) {
+        if (DinosaurSpecies.of(species) != null && compendium.page(species).offers(metal)) {
             compendium.change(species, page -> page.take(metal));
             player.getInventory().placeItemBackInInventory(new MetalSkull(species, metal, player.getGameProfile().getName()).toStack());
             player.level().playSound(null, player, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.5F, 0.8F);

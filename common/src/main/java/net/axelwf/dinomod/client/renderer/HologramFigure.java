@@ -88,6 +88,7 @@ public final class HologramFigure {
     private float seconds;
     private double last = Double.NaN;
     private int drawnIn = -1;
+    private boolean natural;
 
     private long[] order = new long[0];
     private float[] rest = new float[MOST_CORNERS * FigureMesh.CORNER];
@@ -161,6 +162,16 @@ public final class HologramFigure {
         return Math.min(width * 1.1F / (2.0F * box.max().x), height * 1.15F / (box.max().y - lift));
     }
 
+    /** On a screen it can also be shown as it is, with its real colors. */
+    public void setNatural(boolean natural) {
+        this.natural = natural;
+    }
+
+    /** How big it is compared to the living animal. */
+    public float size() {
+        return size;
+    }
+
     /** How far its feet are above the ground. */
     public float lift() {
         return lift;
@@ -199,6 +210,7 @@ public final class HologramFigure {
     }
 
     private RenderType skin() {
+        String look = (natural ? "natural " : "") + this.look;
         Skin skin = SKINS.get(look);
         if (skin == null) {
             if (SKINS.size() >= MOST_SKINS) {
@@ -206,10 +218,12 @@ public final class HologramFigure {
                 Minecraft.getInstance().getTextureManager().release(oldest.texture());
             }
             NativeImage image = renderer.painting(dinosaur);
-            lighten(image);
+            if (!natural) {
+                lighten(image);
+            }
             ResourceLocation id = DinoMod.id("dynamic/hologram/" + skinsMade++);
             Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(image));
-            skin = new Skin(id, HologramRenderType.of(id));
+            skin = new Skin(id, natural ? RenderType.entityCutoutNoCull(id) : HologramRenderType.of(id));
             SKINS.put(look, skin);
         }
         return skin.type();
@@ -325,7 +339,12 @@ public final class HologramFigure {
         pose.mulPose(Axis.YP.rotationDegrees(yaw));
         pose.translate(0.0F, -lift, 0.0F);
         Lighting.setupForEntityInInventory();
-        draw(pose.last(), graphics.bufferSource(), new Matrix4f(pose.last().pose()).invert().transformPosition(eye));
+        if (natural) {
+            updateMesh();
+            mesh.draw(pose.last(), graphics.bufferSource().getBuffer(skin()), LightTexture.FULL_BRIGHT, -1);
+        } else {
+            draw(pose.last(), graphics.bufferSource(), new Matrix4f(pose.last().pose()).invert().transformPosition(eye));
+        }
         graphics.flush();
         Lighting.setupFor3DItems();
         pose.popPose();
