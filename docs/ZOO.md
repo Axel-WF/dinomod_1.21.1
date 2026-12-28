@@ -59,7 +59,7 @@ Built is the glass, `zoo/AquariumGlassBlock`. How players use it is in the [READ
 
 - Thick, and does not show the surface of the water behind it, so one looks right in.
 - **No shader and no mixin.** The renderer of water, also the one of Embeddium, leaves out the side against a block that covers it, and asks for that shape in the world. Blocks and light ask for the shape that was noted without a world, where this glass covers nothing. So the glass must not be `noOcclusion`.
-- It looks like vanilla's glass with one frame around the whole pane, however big it is, and no lines between the blocks: the block knows its neighbors, and the models put it together from quarters. It has a light blue tint, so that a tank does not look empty.
+- It looks like vanilla's glass, with a soft grid: the lines are pale, and only one thin one lies between two blocks, so that they do not hide the fish. It has a light blue tint, so that a tank does not look empty.
 - A Megalodon is 25 blocks long. How big his tank has to be needs a test: `SeaHuntGoal`, `CruiseGoal` and `Diving` were made for the open sea. For the Spinosaurus and the Deinosuchus a pool with one glass side is enough.
 - A Megalodon is won over as a [pup](../README.md#pups-at-the-coast), so he may grow up in his tank.
 
