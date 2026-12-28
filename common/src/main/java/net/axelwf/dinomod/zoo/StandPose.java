@@ -21,6 +21,8 @@ public enum StandPose implements StringRepresentable {
 
     /** How much of a roar is over when it is loudest. */
     private static final float LOUDEST = 0.4F;
+    /** Seconds after a roar or an attack. */
+    private static final float REST = 3.0F;
     private static final float TICKS_PER_SECOND = 20.0F;
     private static final StandPose[] ALL = values();
 
@@ -39,12 +41,12 @@ public enum StandPose implements StringRepresentable {
     }
 
     /** The one it has before anybody chooses. */
-    static StandPose usual(Exhibit exhibit, boolean hanging) {
+    public static StandPose usual(Exhibit exhibit, boolean hanging) {
         return hanging ? FLYING : STANDING.suits(exhibit) ? STANDING : STANDING.next(exhibit, 1);
     }
 
     /** @param step 1 for the next one it has, or -1 for the one before */
-    StandPose next(Exhibit exhibit, int step) {
+    public StandPose next(Exhibit exhibit, int step) {
         StandPose next = this;
         do {
             next = ALL[Math.floorMod(next.ordinal() + step, ALL.length)];
@@ -93,8 +95,24 @@ public enum StandPose implements StringRepresentable {
             case ATTACKING -> species.attacks(exhibit.female()).high().firstBiteTick() / TICKS_PER_SECOND;
             default -> 0.0F;
         };
+        return at(exhibit, animation, time);
+    }
+
+    /** The same, but for one that moves. It starts again and again, and rests for a while after a roar or an attack. */
+    public Pose moving(Exhibit exhibit, float seconds) {
+        String animation = animation(exhibit);
+        float length = exhibit.species().animations().get(animation).length();
+        if (this != ROARING && this != ATTACKING) {
+            return at(exhibit, animation, length == 0.0F ? 0.0F : seconds % length);
+        }
+        float time = seconds % (length + REST);
+        return time > length && STANDING.suits(exhibit) ? STANDING.moving(exhibit, time - length) : at(exhibit, animation, Math.min(time, length));
+    }
+
+    private Pose at(Exhibit exhibit, String animation, float time) {
+        DinosaurSpecies species = exhibit.species();
         // What it does right now only moves a part of its body.
         String rest = this == WALKING || this == RUNNING ? null : this == SWIMMING ? "dive_idle" : find(species, "idle", "dive_idle");
-        return animations.still(rest == null ? List.of(animation) : List.of(rest, animation), time, species.skeleton());
+        return species.animations().still(rest == null ? List.of(animation) : List.of(rest, animation), time, species.skeleton());
     }
 }

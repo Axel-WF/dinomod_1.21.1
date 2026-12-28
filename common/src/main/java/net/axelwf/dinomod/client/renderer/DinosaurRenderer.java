@@ -2,6 +2,7 @@ package net.axelwf.dinomod.client.renderer;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.io.IOException;
 import java.io.Reader;
@@ -87,6 +88,14 @@ public class DinosaurRenderer<T extends DinosaurEntity> extends MobRenderer<T, D
         } catch (IOException | JsonParseException e) {
             throw new IllegalStateException("Could not load " + id, e);
         }
+    }
+
+    /** Its whole look in one new picture. */
+    NativeImage painting(DinosaurEntity dinosaur) {
+        NativeImage plain = RegionTextures.pixels(textures.base());
+        NativeImage image = new NativeImage(plain.getWidth(), plain.getHeight(), false);
+        textures.paint(dinosaur, image, 0, 0);
+        return image;
     }
 
     @Override

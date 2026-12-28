@@ -445,7 +445,10 @@ public final class ModItems {
     public static final RegistrySupplier<Item> FIELD_CAMERA = ITEMS.register(
         "field_camera", () -> new FieldCameraItem(new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
 
-    /** Only out of a compendium. */
+    public static final RegistrySupplier<Item> HOLOGRAM_PROJECTOR = ITEMS.register(
+        "hologram_projector", () -> new HintItem(ModBlocks.HOLOGRAM_PROJECTOR.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    /** Only out of a compendium. The creative tab has those of one species, as a sample. */
     public static final RegistrySupplier<Item> METAL_SKULL = ITEMS.register(
         "metal_skull", () -> new MetalSkullItem(ModBlocks.METAL_SKULL.get(), new Item.Properties().stacksTo(1).fireResistant()));
 

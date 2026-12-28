@@ -13,6 +13,7 @@ import java.util.Set;
 import java.util.function.IntPredicate;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.entity.ColorPalette;
+import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -72,6 +73,36 @@ record RegionTextures(ResourceLocation base, List<Region> regions) {
         return id;
     }
 
+    static NativeImage pixels(ResourceLocation texture) {
+        return ((DynamicTexture) Minecraft.getInstance().getTextureManager().getTexture(texture)).getPixels();
+    }
+
+    /** Paints the whole look of this one into a picture, with its colors already in it. */
+    void paint(DinosaurEntity dinosaur, NativeImage image, int left, int top) {
+        NativeImage plain = pixels(base);
+        int width = plain.getWidth();
+        int height = plain.getHeight();
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                image.setPixelRGBA(left + x, top + y, plain.getPixelRGBA(x, y));
+            }
+        }
+        for (Region region : regions) {
+            NativeImage shading = pixels(region.texture());
+            int color = dinosaur.color(region.number()).rgb();
+            for (int y = 0; y < height; y++) {
+                for (int x = 0; x < width; x++) {
+                    int pixel = shading.getPixelRGBA(x, y);
+                    int alpha = FastColor.ABGR32.alpha(pixel);
+                    if (alpha != 0) {
+                        int light = FastColor.ABGR32.red(pixel);
+                        image.setPixelRGBA(left + x, top + y, FastColor.ABGR32.color(alpha, FastColor.ARGB32.blue(color) * light / 255, FastColor.ARGB32.green(color) * light / 255, FastColor.ARGB32.red(color) * light / 255));
+                    }
+                }
+            }
+        }
+    }
+
     /** The region of every pixel, or 0. */
     private static byte[] numbers(NativeImage map, IntPredicate uses) {
         byte[] numbers = new byte[map.getWidth() * map.getHeight()];
@@ -129,7 +160,7 @@ record RegionTextures(ResourceLocation base, List<Region> regions) {
         return image;
     }
 
-    private static int lightness(int pixel) {
+    static int lightness(int pixel) {
         return (FastColor.ABGR32.red(pixel) * 299 + FastColor.ABGR32.green(pixel) * 587 + FastColor.ABGR32.blue(pixel) * 114) / 1000;
     }
 

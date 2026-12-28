@@ -12,10 +12,11 @@ import net.axelwf.dinomod.client.compendium.CompendiumClient;
 import net.axelwf.dinomod.client.renderer.DinosaurRenderer;
 import net.axelwf.dinomod.client.renderer.EggRenderer;
 import net.axelwf.dinomod.client.renderer.FallingTreeRenderer;
+import net.axelwf.dinomod.client.renderer.HologramProjectorRenderer;
+import net.axelwf.dinomod.client.renderer.MetalSkullRenderer;
 import net.axelwf.dinomod.client.renderer.NestRenderer;
 import net.axelwf.dinomod.client.renderer.Overlay;
 import net.axelwf.dinomod.client.renderer.PaddockStationRenderer;
-import net.axelwf.dinomod.client.renderer.MetalSkullRenderer;
 import net.axelwf.dinomod.client.renderer.SkeletonStandRenderer;
 import net.axelwf.dinomod.client.renderer.SteelGateRenderer;
 import net.axelwf.dinomod.client.renderer.TranquilizerArrowRenderer;
@@ -128,6 +129,7 @@ public final class DinoModClient {
         ModBlocks.PADDOCK_STATION_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PaddockStationRenderer::new));
         ModBlocks.SKELETON_STAND_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, SkeletonStandRenderer::new));
         ModBlocks.METAL_SKULL_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, MetalSkullRenderer::new));
+        ModBlocks.HOLOGRAM_PROJECTOR_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, HologramProjectorRenderer::new));
         ColorHandlerRegistry.registerItemColors((stack, layer) -> {
             DinosaurEgg egg = DinosaurEgg.from(stack);
             return FastColor.ARGB32.opaque(egg == null ? DinosaurColor.CREAM.rgb() : egg.shellColor(layer + 1).rgb());

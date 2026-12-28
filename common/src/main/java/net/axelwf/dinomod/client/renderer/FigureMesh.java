@@ -9,17 +9,30 @@ import org.joml.Vector3f;
 
 /** A model that never moves again. Its corners are worked out once, instead of in every frame. */
 final class FigureMesh implements VertexConsumer {
-    private static final int CORNERS = 4;
+    static final int CORNERS = 4;
     /** x, y, z, u, v. */
-    private static final int CORNER = 5;
+    static final int CORNER = 5;
     /** The corners of one side, and then which way it looks. */
-    private static final int SIDE = CORNERS * CORNER + 3;
+    static final int SIDE = CORNERS * CORNER + 3;
     /** Pixels of a bone that has no size are smaller than this, in blocks squared. */
     private static final float NOTHING = 1.0E-10F;
 
     private final FloatArrayList floats = new FloatArrayList();
     private final Vector3f normal = new Vector3f();
     private final Vector3f corner = new Vector3f();
+
+    /** All sides one after the other. */
+    float[] floats() {
+        return floats.elements();
+    }
+
+    int sides() {
+        return floats.size() / SIDE;
+    }
+
+    void clear() {
+        floats.clear();
+    }
 
     /** Takes four of these for each side. */
     @Override

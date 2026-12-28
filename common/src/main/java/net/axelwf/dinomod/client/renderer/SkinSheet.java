@@ -7,7 +7,6 @@ import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FastColor;
 
 /**
  * All looks of a species side by side in one texture, with their colors already in them. Normally every color region is a picture of its own, and the
@@ -29,15 +28,11 @@ final class SkinSheet {
     /** @param name unique among everything with regions */
     SkinSheet(String name, RegionTextures textures) {
         this.textures = textures;
-        this.base = pixels(textures.base());
+        this.base = RegionTextures.pixels(textures.base());
         NativeImage image = new NativeImage(base.getWidth() * SIDE, base.getHeight() * SIDE, true);
         this.id = RegionTextures.register(name + "/sheet", image);
         this.sheet = (DynamicTexture) Minecraft.getInstance().getTextureManager().getTexture(id);
         cells.defaultReturnValue(-1);
-    }
-
-    private static NativeImage pixels(ResourceLocation texture) {
-        return ((DynamicTexture) Minecraft.getInstance().getTextureManager().getTexture(texture)).getPixels();
     }
 
     ResourceLocation texture() {
@@ -63,30 +58,9 @@ final class SkinSheet {
     }
 
     private void paint(DinosaurEntity dinosaur, int left, int top) {
-        int width = base.getWidth();
-        int height = base.getHeight();
-        NativeImage image = sheet.getPixels();
-        for (int y = 0; y < height; y++) {
-            for (int x = 0; x < width; x++) {
-                image.setPixelRGBA(left + x, top + y, base.getPixelRGBA(x, y));
-            }
-        }
-        for (RegionTextures.Region region : textures.regions()) {
-            NativeImage shading = pixels(region.texture());
-            int color = dinosaur.color(region.number()).rgb();
-            for (int y = 0; y < height; y++) {
-                for (int x = 0; x < width; x++) {
-                    int pixel = shading.getPixelRGBA(x, y);
-                    int alpha = FastColor.ABGR32.alpha(pixel);
-                    if (alpha != 0) {
-                        int light = FastColor.ABGR32.red(pixel);
-                        image.setPixelRGBA(left + x, top + y, FastColor.ABGR32.color(alpha, FastColor.ARGB32.blue(color) * light / 255, FastColor.ARGB32.green(color) * light / 255, FastColor.ARGB32.red(color) * light / 255));
-                    }
-                }
-            }
-        }
+        textures.paint(dinosaur, sheet.getPixels(), left, top);
         sheet.bind();
-        image.upload(0, left, top, left, top, width, height, false, false);
+        sheet.getPixels().upload(0, left, top, left, top, base.getWidth(), base.getHeight(), false, false);
     }
 
     /** Moves the places in the picture into one cell of the sheet. */

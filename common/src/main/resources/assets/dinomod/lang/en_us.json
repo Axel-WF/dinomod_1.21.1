@@ -256,7 +256,6 @@
   "egg.dinomod.died.wet": "%s died: it was too wet",
   "commands.dinomod.pregnancy.none": "No female there that bears her young alive",
   "commands.dinomod.pregnancy.success": "Set pregnancy to %s%% on %s dinosaur(s)",
-  "commands.dinomod.egg.success": "Gave you a %s",
   "commands.dinomod.nest.success": "Built a nest of a %s",
   "commands.dinomod.nest.night": "Somebody comes out of the sea to the beach at %s",
   "commands.dinomod.nest.no_beach": "There is no beach here where a turtle could come ashore, or she would appear right in front of a player",
@@ -1097,5 +1096,18 @@
   "compendium.dinomod.walliserops.kind": "Trident-headed trilobite, Devonian",
   "compendium.dinomod.walliserops.fact.1": "It carried a long fork with three points at the front of its head.",
   "compendium.dinomod.walliserops.fact.2": "Males may have used the fork to flip rivals over, like some beetles.",
-  "compendium.dinomod.walliserops.fact.3": "One fossil has four points instead of three, and it still grew up."
+  "compendium.dinomod.walliserops.fact.3": "One fossil has four points instead of three, and it still grew up.",
+  "block.dinomod.hologram_projector": "Hologram Projector",
+  "block.dinomod.hologram_projector.hint": "Shows the animals whose page in your compendium is golden",
+  "hologram.dinomod.none": "Nobody to show yet. Complete the page of an animal in your compendium, then you can choose it here",
+  "hologram.dinomod.choose": "Choose an animal",
+  "hologram.dinomod.usual": "Its usual colors",
+  "hologram.dinomod.strange": "From a mutation",
+  "hologram.dinomod.off": "Turn it off",
+  "hologram.dinomod.small": "Small",
+  "hologram.dinomod.real": "Real size",
+  "hologram.dinomod.female": "Female",
+  "hologram.dinomod.male": "Male",
+  "hologram.dinomod.colors": "Colors",
+  "commands.dinomod.give.success": "Gave you a %s"
 }

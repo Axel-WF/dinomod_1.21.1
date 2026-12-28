@@ -16,11 +16,11 @@ import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.herd.HerdStationBlock;
 import net.axelwf.dinomod.nest.NestBlock;
 import net.axelwf.dinomod.nest.NestBlockEntity;
+import net.axelwf.dinomod.nest.NestLook;
+import net.axelwf.dinomod.nest.NestScenery;
 import net.axelwf.dinomod.nest.TurtleNestBlock;
 import net.axelwf.dinomod.nest.TurtleNestBlockEntity;
 import net.axelwf.dinomod.nest.TurtleTrackBlock;
-import net.axelwf.dinomod.nest.NestLook;
-import net.axelwf.dinomod.nest.NestScenery;
 import net.axelwf.dinomod.remains.RemainsBlock;
 import net.axelwf.dinomod.remains.RemainsBlockEntity;
 import net.axelwf.dinomod.work.WorkAntennaBlock;
@@ -28,6 +28,8 @@ import net.axelwf.dinomod.work.WorkAntennaBlockEntity;
 import net.axelwf.dinomod.zoo.ConcreteBaseBlock;
 import net.axelwf.dinomod.zoo.FeedingTroughBlock;
 import net.axelwf.dinomod.zoo.FeedingTroughBlockEntity;
+import net.axelwf.dinomod.zoo.HologramProjectorBlock;
+import net.axelwf.dinomod.zoo.HologramProjectorBlockEntity;
 import net.axelwf.dinomod.zoo.MetalSkullBlock;
 import net.axelwf.dinomod.zoo.MetalSkullBlockEntity;
 import net.axelwf.dinomod.zoo.PaddockStationBlock;
@@ -175,6 +177,12 @@ public final class ModBlocks {
 
     public static final RegistrySupplier<BlockEntityType<MetalSkullBlockEntity>> METAL_SKULL_ENTITY = ENTITIES.register("metal_skull",
         () -> BlockEntityType.Builder.of(MetalSkullBlockEntity::new, METAL_SKULL.get()).build(null));
+
+    public static final RegistrySupplier<HologramProjectorBlock> HOLOGRAM_PROJECTOR = BLOCKS.register("hologram_projector", () -> new HologramProjectorBlock(BlockBehaviour.Properties.of()
+        .mapColor(MapColor.METAL).strength(2.0F, 6.0F).sound(SoundType.COPPER).noOcclusion().lightLevel(state -> state.getValue(HologramProjectorBlock.LIT) ? 9 : 0)));
+
+    public static final RegistrySupplier<BlockEntityType<HologramProjectorBlockEntity>> HOLOGRAM_PROJECTOR_ENTITY = ENTITIES.register("hologram_projector",
+        () -> BlockEntityType.Builder.of(HologramProjectorBlockEntity::new, HOLOGRAM_PROJECTOR.get()).build(null));
 
     private static final UniformInt AMBER_EXPERIENCE = UniformInt.of(2, 5);
 

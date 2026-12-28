@@ -40,6 +40,7 @@ import net.axelwf.dinomod.nest.TurtleNestBlockEntity;
 import net.axelwf.dinomod.registry.ModBlocks;
 import net.axelwf.dinomod.registry.ModEntityTypes;
 import net.axelwf.dinomod.spawning.Census;
+import net.axelwf.dinomod.zoo.MetalSkull;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -81,6 +82,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
  * <li>{@code /dinomod sex <targets> male|female} makes dinosaurs male or female.
  * <li>{@code /dinomod color <targets> random} gives dinosaurs a new coat like one from the wild.
  * <li>{@code /dinomod color <targets> <region> <color>} changes one color region.
+ * <li>{@code /dinomod skull <species> copper|silver|gold} gives you a skull of metal, which otherwise only comes out of a compendium.
  * <li>{@code /dinomod nest <place> <species> <eggs>} builds a nest.
  * <li>{@code /dinomod nest night} lets a turtle come out of the sea to the beach around here, at any time of the day.
  * <li>{@code /dinomod nest find <species>} says where the next wild nest is. Vanilla's {@code /locate} only knows the chunk it starts from.
@@ -98,6 +100,7 @@ public final class DinoModCommand {
     private static final String BORN = "born";
     private static final String MUTATED = "mutated";
     private static final String TRAINED = "trained";
+    private static final List<String> SKULLS = List.of("copper", "silver", "gold");
     /** How far it looks for nests, in cells of their grid. */
     private static final int FIND_REACH = 24;
     private static final int BESIDE_NEST = 6;
@@ -138,9 +141,16 @@ public final class DinoModCommand {
         }
         LiteralArgumentBuilder<CommandSourceStack> egg = Commands.literal("egg");
         RequiredArgumentBuilder<CommandSourceStack, Coordinates> nest = Commands.argument(PLACE, BlockPosArgument.blockPos());
+        LiteralArgumentBuilder<CommandSourceStack> skull = Commands.literal("skull");
         LiteralArgumentBuilder<CommandSourceStack> find = Commands.literal("find");
         for (Supplier<? extends EntityType<? extends DinosaurEntity>> type : ModEntityTypes.dinosaurs()) {
             DinosaurSpecies species = DinosaurSpecies.of(type.get());
+            LiteralArgumentBuilder<CommandSourceStack> metals = Commands.literal(species.name());
+            for (int i = 0; i < SKULLS.size(); i++) {
+                int metal = i + 1;
+                metals.then(Commands.literal(SKULLS.get(i)).executes(context -> giveSkull(context, type.get(), metal)));
+            }
+            skull.then(metals);
             if (species.eggs() != null) {
                 egg.then(Commands.literal(species.name()).executes(context -> giveEgg(context, type.get())));
                 find.then(Commands.literal(species.name()).executes(context -> findNest(context, type.get())));
@@ -154,6 +164,7 @@ public final class DinoModCommand {
             .then(Commands.literal("wildlife").executes(DinoModCommand::countWildlife))
             .then(Commands.literal("animate").then(targets))
             .then(egg)
+            .then(skull)
             .then(Commands.literal("nest").then(Commands.literal("night").executes(DinoModCommand::startBeachNight)).then(find).then(nest))
             .then(Commands.literal("tame").then(Commands.argument(TARGETS, EntityArgument.entities()).executes(DinoModCommand::tame)))
             .then(Commands.literal("growth").then(Commands.literal("set").then(Commands.argument(TARGETS, EntityArgument.entities())
@@ -189,9 +200,16 @@ public final class DinoModCommand {
     }
 
     private static int giveEgg(CommandContext<CommandSourceStack> context, EntityType<?> type) throws CommandSyntaxException {
+        return give(context, DinosaurEgg.natural(type, context.getSource().getPlayerOrException().getRandom()).toStack());
+    }
+
+    private static int giveSkull(CommandContext<CommandSourceStack> context, EntityType<?> type, int metal) throws CommandSyntaxException {
+        return give(context, new MetalSkull(type, metal, context.getSource().getPlayerOrException().getGameProfile().getName()).toStack());
+    }
+
+    private static int give(CommandContext<CommandSourceStack> context, ItemStack stack) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
-        ItemStack stack = DinosaurEgg.natural(type, player.getRandom()).toStack();
-        context.getSource().sendSuccess(() -> Component.translatable("commands.dinomod.egg.success", stack.getHoverName()), true);
+        context.getSource().sendSuccess(() -> Component.translatable("commands.dinomod.give.success", stack.getHoverName()), true);
         if (!player.addItem(stack)) {
             player.drop(stack, false);
         }

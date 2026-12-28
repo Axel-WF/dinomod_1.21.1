@@ -2,6 +2,7 @@ package net.axelwf.dinomod.compendium;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -13,6 +14,9 @@ import java.util.stream.Stream;
 import net.axelwf.dinomod.entity.ColorPalette;
 import net.axelwf.dinomod.entity.DinosaurColor;
 import net.axelwf.dinomod.entity.DinosaurSpecies;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.ByIdMap;
 import net.minecraft.util.random.WeightedEntry;
 
 /**
@@ -26,6 +30,9 @@ public record Coat(DinosaurColor body, DinosaurColor accent, boolean strange) {
         DinosaurColor.CODEC.fieldOf("accent").forGetter(Coat::accent),
         Codec.BOOL.optionalFieldOf("strange", false).forGetter(Coat::strange)
     ).apply(coat, Coat::new));
+    private static final StreamCodec<ByteBuf, DinosaurColor> COLOR = ByteBufCodecs.idMapper(ByIdMap.continuous(DinosaurColor::ordinal, DinosaurColor.values(), ByIdMap.OutOfBoundsStrategy.ZERO), DinosaurColor::ordinal);
+    public static final StreamCodec<ByteBuf, Coat> STREAM_CODEC = StreamCodec.composite(
+        COLOR, Coat::body, COLOR, Coat::accent, ByteBufCodecs.BOOL, Coat::strange, Coat::new);
     /** What a page has room for. */
     public static final int MOST = 6;
     private static final int BODY = 1;
