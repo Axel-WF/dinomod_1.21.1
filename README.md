@@ -434,7 +434,7 @@ When a tame dinosaur dies, it leaves a small pile of bones that remembers its sp
 
 ## Fences and gates
 
-For pens like in Jurassic Park. The rest of the zoo is planned in [docs/ZOO.md](docs/ZOO.md).
+For pens like in Jurassic Park. The rest of the zoo is planned in [docs/ZOO.md](docs/ZOO.md), and what comes after it in the [roadmap](docs/ROADMAP.md).
 
 - **Steel posts** string cables to each other by themselves, when they stand in a straight line with at most 5 blocks between them. 3 iron ingots make 16 posts.
 - Use a post on another one to make it higher. Sneak to place it next to it instead.

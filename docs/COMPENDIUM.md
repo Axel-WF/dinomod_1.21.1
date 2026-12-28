@@ -120,7 +120,7 @@ Called statues here, because the teeth, horns and claws in [LOOT.md](LOOT.md#wha
 ## Amber
 
 - Found in the ground, seldom, best where there once were forests. It can have something inside: nothing, a small insect, or the [Amber Deinocroton](ANIMALS.md#items) for mutations.
-- **What needs it:** camera, computer, projector, redstone and smart incubator, cloning machine.
+- **What needs it:** computer, projector, [pods and their terminal](PODS.md), redstone and smart incubator, cloning machine.
 - The basics never do: saddles, thermometer, fences, the first eggs.
 
 **Built,** all numbers are first values:

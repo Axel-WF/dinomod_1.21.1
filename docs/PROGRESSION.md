@@ -159,6 +159,8 @@ Decided by the owner, except where it says suggestion.
 
 - What dies stays dead, and leaves its [remains](#remains-and-cloning).
 - Wild ones leave no loot and no carcass, or this would be the best farm in the game.
+- **Nobody comes in by another way.** [Pods](PODS.md), buckets, nets and eggs do nothing in the arena, or the points would mean nothing.
+- **The nether star comes from the Hunts,** and the terminal for pods needs one. For that the Wither can no longer be built. Suggestion: only from the day the Hunts are there, because of the beacon, and with a setting for modpacks that need him.
 
 ### The arena
 
@@ -202,6 +204,8 @@ There is no end, but there are three big goals, for three kinds of players:
 A Hunt at sea is a suggestion, now that the Mosasaurus, the new Megalodon and the others live there. It needs an arena full of water.
 
 ## Order
+
+What comes next is in the [roadmap](ROADMAP.md).
 
 1. Work antenna with the Parasaurolophus. **Done**
 2. Nests in the world, parents and the theft, in a session of their own, see [SPAWNING.md](SPAWNING.md)
