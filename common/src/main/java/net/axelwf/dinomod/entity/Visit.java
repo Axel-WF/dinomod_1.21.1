@@ -47,6 +47,9 @@ public final class Visit {
     public void start(boolean fleeting) {
         active = true;
         this.fleeting = fleeting;
+        alone = 0;
+        lastLook = 0L;
+        over = false;
     }
 
     boolean isFleeting() {

@@ -469,6 +469,8 @@ For pens like in Jurassic Park. The rest of the zoo is planned in [docs/ZOO.md](
 - **It has to be closed and built.** At least 8 sides of blocks in its walls, and one in 10, must be of blocks that do not grow like that: glass, planks, bricks, stone bricks, concrete and so on. So a pond, a flooded cave or a lake under ice is no tank.
 - **At most 48 blocks long and wide,** and 16,000 blocks of water.
 - **When a wall breaks,** they may swim out, and wild ones are ordinary wild ones again. It takes up to 20 seconds until they notice.
+- **Small swimmers go home in a bucket.** Use a bucket of water on one, and use the full bucket to pour it out again, like vanilla's fish. It is who it was: colors, sex, age, health, level, name and owner. That works for the Leptolepis, Macropoma, Stethacanthus, Cephalaspis, Keichousaurus, Diplocaulus, Dactylioceras, Passaloteuthis, Eurypterus, Anomalocaris, Opabinia and Walliserops, but not for somebody else's. A wild one that you pour into the sea is one of the sea again, everywhere else it stays.
+- **Bigger ones fly home,** in the [net of a Quetzalcoatlus](#the-flying-truck).
 
 ## Skeleton stands
 

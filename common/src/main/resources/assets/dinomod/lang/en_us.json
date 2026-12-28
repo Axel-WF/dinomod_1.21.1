@@ -626,6 +626,7 @@
   "item.dinomod.opabinia_spawn_egg": "Opabinia Spawn Egg",
   "entity.dinomod.deinogalerix": "Deinogalerix",
   "item.dinomod.deinogalerix_spawn_egg": "Deinogalerix Spawn Egg",
+  "item.dinomod.animal_bucket": "Bucket of %s",
   "item.dinomod.compendium": "Compendium",
   "item.dinomod.compendium.hint": "A camera is one of the first things an explorer needs.",
   "key.dinomod.compendium": "Open Compendium",

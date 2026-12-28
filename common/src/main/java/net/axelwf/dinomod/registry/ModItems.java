@@ -3,9 +3,13 @@ package net.axelwf.dinomod.registry;
 import dev.architectury.core.item.ArchitecturySpawnEggItem;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.egg.EggItem;
+import net.axelwf.dinomod.entity.SimpleAnimal;
 import net.axelwf.dinomod.entity.SimpleAnimals;
+import net.axelwf.dinomod.item.AnimalBucketItem;
 import net.axelwf.dinomod.item.CompendiumItem;
 import net.axelwf.dinomod.item.DinosaurSaddleItem;
 import net.axelwf.dinomod.item.FieldCameraItem;
@@ -18,7 +22,9 @@ import net.axelwf.dinomod.zoo.HintItem;
 import net.axelwf.dinomod.zoo.MetalSkullItem;
 import net.axelwf.dinomod.zoo.StackingItem;
 import net.axelwf.dinomod.zoo.SteelGateBlock;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -411,6 +417,19 @@ public final class ModItems {
 
     public static final RegistrySupplier<Item> COOKED_DODO = ITEMS.register(
         "cooked_dodo", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.6F).build()).arch$tab(ModCreativeTabs.MAIN)));
+
+    /** By the name of the species, see {@link AnimalBucketItem}. */
+    private static final Map<String, RegistrySupplier<Item>> BUCKETS = new LinkedHashMap<>();
+
+    static {
+        SimpleAnimals.ALL.stream().filter(SimpleAnimal::isSmallSwimmer).forEach(animal -> BUCKETS.put(animal.name(), ITEMS.register(animal.name() + "_bucket",
+            () -> new AnimalBucketItem(() -> ModEntityTypes.of(animal).get(), new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)))));
+    }
+
+    /** Only for species that have one. */
+    public static Item bucketOf(EntityType<?> species) {
+        return BUCKETS.get(BuiltInRegistries.ENTITY_TYPE.getKey(species).getPath()).get();
+    }
 
     static {
         SimpleAnimals.ALL.forEach(animal -> ITEMS.register(animal.name() + "_spawn_egg", () -> new ArchitecturySpawnEggItem(ModEntityTypes.of(animal), animal.spawnEgg().shell(), animal.spawnEgg().spots(),

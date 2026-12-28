@@ -36,6 +36,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -46,6 +48,7 @@ import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -93,6 +96,18 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
             kind = SimpleAnimals.of(getType());
         }
         return kind;
+    }
+
+    /** A small swimmer goes into a bucket of water, unless it is somebody else's. */
+    @Override
+    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (!kind().isSmallSwimmer() || !player.getItemInHand(hand).is(Items.WATER_BUCKET) || !isAlive() || isTame() && !isOwnedBy(player)) {
+            return super.mobInteract(player, hand);
+        }
+        if (!level().isClientSide) {
+            Bucketing.fill(this, player, hand);
+        }
+        return InteractionResult.sidedSuccess(level().isClientSide);
     }
 
     @Override

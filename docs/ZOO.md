@@ -71,7 +71,8 @@ Built, in the package `zoo`. How players use it is in the [README](../README.md#
 - **It is a tank** when it has an end in every direction within 48 blocks, no more than 16,384 blocks of water, nothing that lets the water out below its highest layer, and enough walls that are not in the tag `dinomod:natural_ground`.
 - **What can fool it:** natural water with a few built blocks at its edge, like a pond with a dock of planks, or a flooded mineshaft. Then those in it stay, which harms nobody. A waterlogged stair or fence in a wall counts as water, so the water behind it is measured as well and the tank is none.
 - **Cost:** open water is told apart by looking along four straight lines, about 0.02 ms. A measurement counts for 10 seconds for everybody in the same water, and takes about 1 ms for 1,200 blocks.
-- **Still to do:** the paddock station for tanks, with how much water is enough for whom, and the way home.
+- **The way home:** small swimmers in a bucket (`Bucketing`, `AnimalBucketItem`, one item for each species that `SimpleAnimal.isSmallSwimmer()` names, its picture from `bucket_icons.py` in the tools folder), bigger ones in the net of a Quetzalcoatlus (`Slinging`), which only lets go of them in water. The giants are too heavy for it by the rule for the net.
+- **Still to do:** the paddock station for tanks, with how much water is enough for whom.
 
 ## Paddock station
 
