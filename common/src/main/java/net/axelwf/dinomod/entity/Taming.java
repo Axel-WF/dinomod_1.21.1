@@ -1,6 +1,7 @@
 package net.axelwf.dinomod.entity;
 
 import java.util.UUID;
+import net.axelwf.dinomod.compendium.Compendiums;
 import net.axelwf.dinomod.config.DinoModConfig;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.nbt.CompoundTag;
@@ -76,6 +77,9 @@ public final class Taming {
         dinosaur.setTame(true, true);
         dinosaur.setOwnerUUID(owner);
         dinosaur.levels().tamed();
+        if (dinosaur.getServer() != null) {
+            Compendiums.wonOver(dinosaur.getServer(), owner, dinosaur);
+        }
         dinosaur.torpor().set(0.0F);
         dinosaur.territory().settle();
         dinosaur.level().broadcastEntityEvent(dinosaur, (byte) 7);

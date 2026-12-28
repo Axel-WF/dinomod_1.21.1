@@ -3,6 +3,7 @@ package net.axelwf.dinomod.entity;
 import java.util.Comparator;
 import java.util.UUID;
 import java.util.stream.Stream;
+import net.axelwf.dinomod.compendium.Compendiums;
 import net.axelwf.dinomod.config.DinoModConfig;
 import net.axelwf.dinomod.egg.DinosaurEgg;
 import net.axelwf.dinomod.egg.EggTraits;
@@ -135,6 +136,7 @@ public final class Breeding {
         ServerLevel level = (ServerLevel) dinosaur.level();
         if (delivery.isUnderway()) {
             if (delivery.advance(level, INTERVAL)) {
+                Compendiums.bred(dinosaur);
                 rest();
             }
             return;
@@ -154,6 +156,7 @@ public final class Breeding {
             courting = 0;
             cramped = !delivery.begin(level, Stream.generate(() -> conceive(father)).limit(delivery.litter(dinosaur.getRandom())).toList());
             if (!cramped && !delivery.isUnderway()) {
+                Compendiums.bred(dinosaur);
                 rest();
             }
         }

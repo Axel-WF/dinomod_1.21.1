@@ -1,6 +1,7 @@
 package net.axelwf.dinomod.entity;
 
 import net.axelwf.dinomod.DinoMod;
+import net.axelwf.dinomod.compendium.Compendiums;
 import net.axelwf.dinomod.registry.ModGameRules;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
@@ -103,6 +104,9 @@ public final class Growth {
         GrowthStage before = GrowthStage.of(share());
         set(next);
         GrowthStage now = GrowthStage.of(next);
+        if (now == GrowthStage.ADULT) {
+            Compendiums.grownUp(dinosaur);
+        }
         if (now != before && dinosaur.isTame() && dinosaur.getOwner() instanceof ServerPlayer owner) {
             owner.sendSystemMessage(Component.translatable("growth.dinomod." + now.getSerializedName(), dinosaur.getName()));
         }

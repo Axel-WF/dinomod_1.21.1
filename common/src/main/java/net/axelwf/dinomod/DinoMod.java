@@ -5,11 +5,15 @@ import dev.architectury.networking.NetworkManager;
 import dev.architectury.utils.Env;
 import dev.architectury.utils.EnvExecutor;
 import net.axelwf.dinomod.command.DinoModCommand;
+import net.axelwf.dinomod.compendium.Compendiums;
 import net.axelwf.dinomod.config.DinoModConfig;
 import net.axelwf.dinomod.entity.Riding;
 import net.axelwf.dinomod.herd.Herds;
+import net.axelwf.dinomod.network.CompendiumPagePayload;
+import net.axelwf.dinomod.network.CompendiumPayload;
 import net.axelwf.dinomod.network.HerdOrderPayload;
 import net.axelwf.dinomod.network.HerdPayload;
+import net.axelwf.dinomod.network.OpenCompendiumPayload;
 import net.axelwf.dinomod.network.PerchPayload;
 import net.axelwf.dinomod.network.RiderActionPayload;
 import net.axelwf.dinomod.network.RosterMovePayload;
@@ -66,14 +70,18 @@ public final class DinoMod {
         HerdOrderPayload.register();
         PerchPayload.register();
         StationPayload.register();
+        OpenCompendiumPayload.register();
         EnvExecutor.runInEnv(Env.SERVER, () -> () -> {
             NetworkManager.registerS2CPayloadType(RosterViewPayload.TYPE, RosterViewPayload.CODEC);
             NetworkManager.registerS2CPayloadType(HerdPayload.TYPE, HerdPayload.CODEC);
+            NetworkManager.registerS2CPayloadType(CompendiumPayload.TYPE, CompendiumPayload.CODEC);
+            NetworkManager.registerS2CPayloadType(CompendiumPagePayload.TYPE, CompendiumPagePayload.CODEC);
         });
         DinosaurSpawner.register();
         ReplacedAnimals.register();
         FallingTrees.register();
         BeachNights.register();
+        Compendiums.register();
         CommandRegistrationEvent.EVENT.register((dispatcher, registry, selection) -> DinoModCommand.register(dispatcher));
     }
 

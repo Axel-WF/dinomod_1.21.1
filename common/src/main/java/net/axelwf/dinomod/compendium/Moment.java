@@ -1,0 +1,103 @@
+package net.axelwf.dinomod.compendium;
+
+import com.mojang.serialization.Codec;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
+import net.axelwf.dinomod.DinoMod;
+import net.axelwf.dinomod.entity.DinosaurAction;
+import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.DinosaurSpecies;
+import net.axelwf.dinomod.entity.GrowthStage;
+import net.minecraft.util.StringRepresentable;
+
+/**
+ * Something worth watching. The page of a species has room for six of them, and its data says which: {@link #of}. For now it is enough to be
+ * there when it happens, see {@link Observer}. Once there is a camera, that asks {@link #isHappening} instead.
+ */
+public enum Moment implements StringRepresentable {
+    ROAR(species -> has(species, "roar", "warn"), doing(DinosaurAction.ROAR, DinosaurAction.CALL, DinosaurAction.WARN, DinosaurAction.GROWL)),
+    /** Out of the water. */
+    LEAP(species -> has(species, "breach"), dinosaur -> dinosaur.action() == DinosaurAction.BREACH || dinosaur.diving().isLeaping()),
+    FLIGHT(species -> species.flight() != null || has(species, "fly"), DinosaurEntity::isAirborne),
+    /** For those that live on land as well. */
+    SWIM(species -> species.dive() != null && !species.dive().aquatic(), DinosaurEntity::isDiving),
+    NEST(species -> species.eggs() != null && (species.eggs().isBuried() || hasWildNests(species)), Moment::isAtNest),
+    HUNT(species -> !species.attacks(false).isNone() || !species.attacks(true).isNone(), dinosaur -> dinosaur.action().isAttack() && dinosaur.getTarget() != null),
+    PLAY(species -> has(species, "somersault", "dance", "spar", "leap"), doing(DinosaurAction.SOMERSAULT, DinosaurAction.DANCE, DinosaurAction.SPAR, DinosaurAction.LEAP)),
+    HERD(DinosaurSpecies::social, dinosaur -> dinosaur.pack().mates(Moment.TOGETHER).size() >= 2),
+    BABY(species -> true, dinosaur -> !dinosaur.growth().hasReached(GrowthStage.ADOLESCENT)),
+    /** By itself or knocked out. */
+    SLEEP(species -> !species.isTiny() || has(species, "roost"), dinosaur -> dinosaur.action() == DinosaurAction.ROOST || dinosaur.isLyingDown()),
+    MEAL(species -> has(species, "eat", "graze"), doing(DinosaurAction.EAT, DinosaurAction.GRAZE, DinosaurAction.GRAZE_LOW, DinosaurAction.BROWSE, DinosaurAction.PICK_UP, DinosaurAction.PECK_UP, DinosaurAction.SWALLOW, DinosaurAction.TAKE_FOOD));
+
+    public static final Codec<Moment> CODEC = StringRepresentable.fromEnum(Moment::values);
+    /** On a page. */
+    public static final int MOST = 6;
+    /** What every page has if it can. The rest of its places is for what only some species do, in the order above. */
+    private static final Set<Moment> EVERYDAY = EnumSet.of(BABY, SLEEP, MEAL);
+    private static final double TOGETHER = 16.0;
+    private static final double AT_NEST = 12.0;
+    private static final Map<String, List<Moment>> BY_SPECIES = new ConcurrentHashMap<>();
+
+    private final Predicate<DinosaurSpecies> suits;
+    private final Predicate<DinosaurEntity> happens;
+
+    Moment(Predicate<DinosaurSpecies> suits, Predicate<DinosaurEntity> happens) {
+        this.suits = suits;
+        this.happens = happens;
+    }
+
+    /** Those on the page of a species, up to {@link #MOST}. */
+    public static List<Moment> of(DinosaurSpecies species) {
+        return BY_SPECIES.computeIfAbsent(species.name(), name -> choose(species));
+    }
+
+    private static List<Moment> choose(DinosaurSpecies species) {
+        List<Moment> chosen = new ArrayList<>();
+        int special = MOST - (int) EVERYDAY.stream().filter(moment -> moment.suits.test(species)).count();
+        for (Moment moment : values()) {
+            if (moment.suits.test(species) && (EVERYDAY.contains(moment) || special-- > 0)) {
+                chosen.add(moment);
+            }
+        }
+        return List.copyOf(chosen);
+    }
+
+    /** Whether it does this right now. Only for the server, and for one that is alive. */
+    public boolean isHappening(DinosaurEntity dinosaur) {
+        return happens.test(dinosaur);
+    }
+
+    private static boolean has(DinosaurSpecies species, String... animations) {
+        for (String animation : animations) {
+            if (species.animations().has(animation)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static Predicate<DinosaurEntity> doing(DinosaurAction first, DinosaurAction... others) {
+        Set<DinosaurAction> actions = EnumSet.of(first, others);
+        return dinosaur -> actions.contains(dinosaur.action());
+    }
+
+    private static boolean hasWildNests(DinosaurSpecies species) {
+        return Moment.class.getResource("/data/" + DinoMod.MOD_ID + "/worldgen/structure/nest_" + species.name() + ".json") != null;
+    }
+
+    private static boolean isAtNest(DinosaurEntity dinosaur) {
+        return dinosaur.action() == DinosaurAction.LAY || dinosaur.nesting().hasHome() && dinosaur.nesting().distance() < AT_NEST + dinosaur.bodyRadius();
+    }
+
+    @Override
+    public String getSerializedName() {
+        return name().toLowerCase(Locale.ROOT);
+    }
+}

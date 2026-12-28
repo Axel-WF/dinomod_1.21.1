@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import net.axelwf.dinomod.compendium.Habitat;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.DinosaurSpecies;
 import net.minecraft.core.Holder;
@@ -34,8 +35,9 @@ import org.jetbrains.annotations.Nullable;
  * @param place what it needs around it
  * @param depth only in the sea: between which depths it appears and swims around, or nothing if it likes all of them
  * @param grown how far all of them are grown, or nothing for everybody else. For young ones that live alone. Their species has another rule for the grown ones
+ * @param home the land behind it in the {@link net.axelwf.dinomod.compendium.Compendium}, or nothing for the most common one of its biomes
  */
-public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLocation> biomes, int weight, Group group, Optional<Males> males, Optional<Young> young, Realm realm, Place place, Optional<Depth> depth, Optional<Grown> grown) {
+public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLocation> biomes, int weight, Group group, Optional<Males> males, Optional<Young> young, Realm realm, Place place, Optional<Depth> depth, Optional<Grown> grown, Optional<Habitat> home) {
     private static final double TINY_NEAREST = 24.0;
     private static final double SEA_NEAREST = 16.0;
     public static final Codec<SpawnRule> CODEC = RecordCodecBuilder.create(rule -> rule.group(
@@ -49,7 +51,8 @@ public record SpawnRule(EntityType<?> species, List<ExtraCodecs.TagOrElementLoca
         StringRepresentable.fromEnum(Realm::values).fieldOf("realm").forGetter(SpawnRule::realm),
         StringRepresentable.fromEnum(Place::values).fieldOf("place").forGetter(SpawnRule::place),
         Depth.CODEC.optionalFieldOf("depth").forGetter(SpawnRule::depth),
-        Grown.CODEC.optionalFieldOf("grown").forGetter(SpawnRule::grown)
+        Grown.CODEC.optionalFieldOf("grown").forGetter(SpawnRule::grown),
+        Habitat.CODEC.optionalFieldOf("home").forGetter(SpawnRule::home)
     ).apply(rule, SpawnRule::new));
 
     /** Who it shares its room with. */

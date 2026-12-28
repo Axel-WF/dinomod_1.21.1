@@ -3,6 +3,7 @@ package net.axelwf.dinomod.entity;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import net.axelwf.dinomod.compendium.Compendiums;
 import net.axelwf.dinomod.config.DinoModConfig;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -72,6 +73,16 @@ public final class HandFeeding {
     /** Whether it can still be won over: its species trusts at any age, it is less than half grown, or it already trusts somebody a little. Such a wild one runs instead of fighting. */
     public boolean isPossible() {
         return taming != null && !dinosaur.isTame() && (taming.atAnyAge() || !trust.isEmpty() || !dinosaur.growth().hasReached(GrowthStage.ADOLESCENT));
+    }
+
+    /** Whether grown ones can be won over as well. */
+    public boolean trustsAtAnyAge() {
+        return taming != null && taming.atAnyAge();
+    }
+
+    /** Whole meals until it trusts whoever fed it, or 0 if nobody wins it over like this. */
+    public int meals() {
+        return taming == null ? 0 : taming.meals();
     }
 
     /** The same, and neither grown ones nearby nor the call of its mother keep it from eating. */
@@ -192,6 +203,7 @@ public final class HandFeeding {
         long now = dinosaur.level().getGameTime();
         dinosaur.visit().interrupt();
         dinosaur.food().eat(meal);
+        Compendiums.wonOver(dinosaur.getServer(), player.getUUID(), dinosaur);
         trust.merge(player.getUUID(), DinoModConfig.get().taming().speed(), Float::sum);
         readyAt = now + taming.pause();
         forgetsAt = now + MEMORY;

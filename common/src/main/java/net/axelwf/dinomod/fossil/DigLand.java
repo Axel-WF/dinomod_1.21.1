@@ -492,7 +492,7 @@ public enum DigLand implements StringRepresentable {
     }
 
     /** The biomes that look like this. */
-    TagKey<Biome> biomes() {
+    public TagKey<Biome> biomes() {
         return tag("dig_site_" + getSerializedName());
     }
 

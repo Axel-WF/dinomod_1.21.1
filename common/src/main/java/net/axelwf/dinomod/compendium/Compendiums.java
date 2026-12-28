@@ -1,0 +1,188 @@
+package net.axelwf.dinomod.compendium;
+
+import dev.architectury.event.events.common.TickEvent;
+import dev.architectury.networking.NetworkManager;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import net.axelwf.dinomod.compendium.goal.Goals;
+import net.axelwf.dinomod.egg.DinosaurEgg;
+import net.axelwf.dinomod.entity.DinosaurColor;
+import net.axelwf.dinomod.entity.DinosaurEntity;
+import net.axelwf.dinomod.entity.DinosaurSpecies;
+import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
+import net.axelwf.dinomod.fossil.FossilItem;
+import net.axelwf.dinomod.herd.Herds;
+import net.axelwf.dinomod.network.CompendiumPagePayload;
+import net.axelwf.dinomod.network.CompendiumPayload;
+import net.axelwf.dinomod.registry.ModItems;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.saveddata.SavedData;
+
+/** The {@link Compendium} of every player, and everything that writes something into one. Saved with the overworld, like the herds. */
+public final class Compendiums extends SavedData {
+    private static final String FILE = "dinomod_compendiums";
+    private static final String TAG = "Compendiums";
+
+    private final Map<UUID, Compendium> compendiums = new HashMap<>();
+    private MinecraftServer server;
+    /** While he gets everything at once, nobody has to be told about each of it. */
+    private boolean quiet;
+
+    public static void register() {
+        TickEvent.SERVER_POST.register(Observer::tick);
+        Goals.register();
+    }
+
+    public static Compendiums of(MinecraftServer server) {
+        Compendiums compendiums = server.overworld().getDataStorage().computeIfAbsent(new Factory<>(Compendiums::new, Compendiums::load, null), FILE);
+        compendiums.server = server;
+        return compendiums;
+    }
+
+    public static Compendium of(ServerPlayer player) {
+        return of(player.server).compendium(player.getUUID());
+    }
+
+    /** Everyone has one, but it may be empty. */
+    public Compendium compendium(UUID owner) {
+        return compendiums.computeIfAbsent(owner, id -> new Compendium(this, id));
+    }
+
+    void changed(Compendium compendium, EntityType<?> species, Page before, Page after) {
+        setDirty();
+        ServerPlayer player = quiet ? null : server.getPlayerList().getPlayer(compendium.owner());
+        if (player != null) {
+            NetworkManager.sendToPlayer(player, CompendiumPagePayload.of(species, before, after));
+        }
+    }
+
+    // ---- opening it
+
+    /** Whether he carries a book. */
+    public static boolean hasBook(Player player) {
+        return player.getInventory().hasAnyMatching(stack -> stack.is(ModItems.COMPENDIUM.get()));
+    }
+
+    /** Shows a player his own. */
+    public static void open(ServerPlayer player) {
+        Compendium compendium = of(player);
+        if (!compendium.isCaughtUp()) {
+            of(player.server).catchUp(player, compendium);
+        }
+        NetworkManager.sendToPlayer(player, new CompendiumPayload(compendium.pages(), Guide.of(player.server), Goals.view(player, compendium)));
+    }
+
+    /** Whoever has played before there was a compendium gets what the game can still know: what he carries, and his dinosaurs in his herd or close enough to be loaded. */
+    private void catchUp(ServerPlayer player, Compendium compendium) {
+        quiet = true;
+        try {
+            look(compendium, player.getInventory());
+            look(compendium, player.getEnderChestInventory());
+            Herds.of(server).herd(player.getUUID()).members().forEach(member -> keeps(compendium, member.species(), member.female(), member.colors(), member.grown() >= 1.0F));
+            for (ServerLevel level : server.getAllLevels()) {
+                for (DinosaurEntity dinosaur : ((DinosaurTracker) level).dinomod$dinosaurs()) {
+                    if (!dinosaur.isRemoved() && dinosaur.isOwnedBy(player)) {
+                        keeps(compendium, dinosaur.getType(), dinosaur.isFemale(), dinosaur.colors(), dinosaur.growth().isAdult());
+                        // Nothing else ever gives it one of those.
+                        if (dinosaur.levels().talents().mutations() > 0) {
+                            compendium.change(dinosaur.getType(), page -> page.with(Step.BRED));
+                        }
+                    }
+                }
+            }
+            compendium.setCaughtUp();
+        } finally {
+            quiet = false;
+        }
+    }
+
+    private static void look(Compendium compendium, Container container) {
+        for (int slot = 0; slot < container.getContainerSize(); slot++) {
+            holds(compendium, container.getItem(slot));
+        }
+    }
+
+    private static void keeps(Compendium compendium, EntityType<?> species, boolean female, Map<Integer, DinosaurColor> colors, boolean grown) {
+        DinosaurSpecies known = DinosaurSpecies.of(species);
+        if (known != null) {
+            compendium.change(species, page -> {
+                Page mine = page.with(Step.SEEN).with(Step.EGG).met(female).with(Coat.of(known, colors, false));
+                return grown ? mine.with(Step.RAISED) : mine;
+            });
+        }
+    }
+
+    // ---- what a player does
+
+    /** Something else is in a slot of his inventory now. */
+    public static void received(ServerPlayer player, ItemStack stack) {
+        if (stack.is(ModItems.EGG.get()) || stack.getItem() instanceof FossilItem || stack.is(Trophies.ALL)) {
+            holds(of(player), stack);
+        }
+    }
+
+    private static void holds(Compendium compendium, ItemStack stack) {
+        DinosaurEgg egg = DinosaurEgg.from(stack);
+        if (egg != null) {
+            if (DinosaurSpecies.of(egg.species()) != null) {
+                compendium.change(egg.species(), page -> page.with(Step.EGG));
+            }
+            return;
+        }
+        boolean fossil = stack.getItem() instanceof FossilItem;
+        EntityType<?> species = stack.getItem() instanceof FossilItem bones ? bones.species() : Trophies.species(stack);
+        if (species != null) {
+            compendium.change(species, page -> page.found(fossil, !fossil, Trophies.of(species) != null));
+        }
+    }
+
+    /** It took food out of his hand, or has just begun to belong to him. */
+    public static void wonOver(MinecraftServer server, UUID player, DinosaurEntity dinosaur) {
+        of(server).compendium(player).change(dinosaur.getType(), page -> page.with(Step.EGG));
+    }
+
+    /** It is an adult from now on. */
+    public static void grownUp(DinosaurEntity dinosaur) {
+        reach(dinosaur, Step.RAISED);
+    }
+
+    /** She has laid an egg or had a young one, with a mate. */
+    public static void bred(DinosaurEntity mother) {
+        reach(mother, Step.BRED);
+    }
+
+    private static void reach(DinosaurEntity dinosaur, Step step) {
+        UUID owner = dinosaur.getOwnerUUID();
+        if (owner != null && dinosaur.getServer() != null) {
+            of(dinosaur.getServer()).compendium(owner).change(dinosaur.getType(), page -> page.with(step));
+        }
+    }
+
+    // ---- saving
+
+    @Override
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.put(TAG, Compendium.Saved.CODEC.listOf().encodeStart(NbtOps.INSTANCE, compendiums.values().stream().map(Compendium::save).toList()).getOrThrow());
+        return tag;
+    }
+
+    private static Compendiums load(CompoundTag tag, HolderLookup.Provider registries) {
+        Compendiums all = new Compendiums();
+        // One by one, so that a mistake in one of them does not cost everybody theirs.
+        for (Tag saved : tag.getList(TAG, Tag.TAG_COMPOUND)) {
+            Compendium.Saved.CODEC.parse(NbtOps.INSTANCE, saved).result().ifPresent(one -> all.compendiums.put(one.owner(), Compendium.load(all, one)));
+        }
+        return all;
+    }
+}

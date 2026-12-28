@@ -39,12 +39,13 @@ public final class SpawnRules extends SimpleJsonResourceReloadListener {
         ReloadListenerRegistry.register(PackType.SERVER_DATA, new SpawnRules(), DinoMod.id(FOLDER));
     }
 
-    static List<SpawnRule> all() {
+    /** A new list whenever data packs reload. */
+    public static List<SpawnRule> all() {
         return all;
     }
 
     /** Most species have just one. */
-    static List<SpawnRule> of(EntityType<?> species) {
+    public static List<SpawnRule> of(EntityType<?> species) {
         return bySpecies.getOrDefault(species, List.of());
     }
 
