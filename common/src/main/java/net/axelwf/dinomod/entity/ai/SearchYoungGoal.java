@@ -37,7 +37,7 @@ public final class SearchYoungGoal extends Goal {
     /** She lets go of somebody who is this far away from it, or out of the water for so many ticks. */
     private static final double SAFE = 40.0;
     /** So long after she found him, in ticks, she lets go of him anyway. Where it is too shallow for her she would wait forever. */
-    private static final int FIGHT_TICKS = 900;
+    private static final int FIGHT_TICKS = 1400;
     private static final int OUT_OF_REACH_TICKS = 60;
     private static final int CALL_INTERVAL = 130;
     /** Plants between her and somebody that hide him. */
