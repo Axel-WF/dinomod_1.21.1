@@ -67,6 +67,10 @@ final class MotherVisits {
             return;
         }
         if (arrived) {
+            if (mother != null && !mother.isRemoved() && !level.isPositionEntityTicking(mother.blockPosition())) {
+                // She has reached the edge of the world that is running, and would stand still there for everybody to see.
+                mother.discard();
+            }
             if (mother == null || mother.isRemoved() || !mother.isAlive()) {
                 rest();
             }
