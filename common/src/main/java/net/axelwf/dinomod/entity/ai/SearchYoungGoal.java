@@ -12,14 +12,15 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * For a mother that has come to look after her young one, see {@link net.axelwf.dinomod.entity.HandFeeding#young}: swims there, circles around it and
- * looks for whoever is with it, and goes for him if she finds him. Behind plants or rocks, on land and further away nobody is found, but right beside
- * her young one everybody is. Then she swims off, and is gone once nobody can see her. This has to come before the goal for attacking.
+ * looks for whoever is with it, and goes for him if she finds him. Between plants, behind rocks, on land and further away nobody is found, but right
+ * beside her young one everybody is. Then she swims off, and is gone once nobody can see her. This has to come before the goal for attacking.
  */
 public final class SearchYoungGoal extends Goal {
     private static final int LOOK_INTERVAL = 10;
@@ -35,10 +36,18 @@ public final class SearchYoungGoal extends Goal {
     private static final double BESIDE = 2.0;
     /** She lets go of somebody who is this far away from it, or out of the water for so many ticks. */
     private static final double SAFE = 40.0;
+    /** So long after she found him, in ticks, she lets go of him anyway. Where it is too shallow for her she would wait forever. */
+    private static final int FIGHT_TICKS = 900;
     private static final int OUT_OF_REACH_TICKS = 60;
     private static final int CALL_INTERVAL = 130;
     /** Plants between her and somebody that hide him. */
     private static final int PLANTS = 2;
+    /** With so many of them right around him nobody finds him from above either. */
+    private static final int COVER = 4;
+    /** How far ahead she looks for shallows, in blocks, and how much water she wants to have below and above her then. */
+    private static final int AHEAD = 24;
+    private static final int SOUNDING = 4;
+    private static final double SPARE = 1.0;
     private static final double STEP = 0.5;
     private static final float CIRCLE_STEP = 50.0F * Mth.DEG_TO_RAD;
     private static final float CALM = 0.7F;
@@ -95,7 +104,7 @@ public final class SearchYoungGoal extends Goal {
         if (found.getRootVehicle().isInWater()) {
             dryUntil = dinosaur.tickCount + OUT_OF_REACH_TICKS;
         }
-        return dinosaur.tickCount > dryUntil;
+        return dinosaur.tickCount > dryUntil || dinosaur.tickCount - since > FIGHT_TICKS;
     }
 
     private void enter(Phase next) {
@@ -123,8 +132,10 @@ public final class SearchYoungGoal extends Goal {
         switch (phase) {
             case COMING -> {
                 goTo(young.diving().center(), dinosaur.diving().motion().speed());
-                if (away < THERE || ticks > WAY_TICKS) {
+                if (away < THERE) {
                     enter(Phase.SEARCHING);
+                } else if (ticks > WAY_TICKS) {
+                    enter(away < SIGHT ? Phase.SEARCHING : Phase.LEAVING);
                 }
             }
             case SEARCHING -> {
@@ -139,9 +150,26 @@ public final class SearchYoungGoal extends Goal {
         }
     }
 
-    /** At a depth in which all of her fits. */
+    /** At her own depth, or higher when the bottom rises on the way. */
     private void goTo(Vec3 place, float speed) {
-        dinosaur.diving().swimThrough(new Vec3(place.x, dinosaur.diving().center().y, place.z), speed);
+        Vec3 center = dinosaur.diving().center();
+        Vec3 way = new Vec3(place.x - center.x, 0.0, place.z - center.z);
+        double length = way.length();
+        double bottom = Double.NEGATIVE_INFINITY;
+        double surface = Double.POSITIVE_INFINITY;
+        for (double step = SOUNDING; step <= Math.min(length, AHEAD); step += SOUNDING) {
+            Vec3 there = center.add(way.scale(step / length));
+            int x = Mth.floor(there.x);
+            int z = Mth.floor(there.z);
+            if (!isWater(new Vec3(there.x, dinosaur.level().getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 0.5, there.z))) {
+                // Land. She turns around there and does not climb it.
+                break;
+            }
+            bottom = Math.max(bottom, dinosaur.level().getHeight(Heightmap.Types.OCEAN_FLOOR, x, z));
+            surface = Math.min(surface, dinosaur.level().getHeight(Heightmap.Types.WORLD_SURFACE, x, z));
+        }
+        double above = Math.min(bottom + center.y - dinosaur.getY() - dinosaur.diving().belly() + SPARE, surface - SPARE);
+        dinosaur.diving().swimThrough(new Vec3(place.x, Math.max(center.y, above), place.z), speed);
     }
 
     private void circle(Vec3 middle) {
@@ -196,7 +224,19 @@ public final class SearchYoungGoal extends Goal {
     }
 
     private boolean isThere(Player player, DinosaurEntity young) {
-        return player.canBeSeenAsEnemy() && dinosaur.canAttack(player) && player.getRootVehicle().isInWater() && (young.closestPoint(player.position()).closerThan(player.position(), BESIDE) || sees(player.getEyePosition()) || sees(player.position().add(0.0, 0.3, 0.0)));
+        return player.canBeSeenAsEnemy() && dinosaur.canAttack(player) && player.getRootVehicle().isInWater() && dinosaur.closestPoint(player.position()).closerThan(player.position(), SIGHT)
+            && (young.closestPoint(player.position()).closerThan(player.position(), BESIDE) || !isBetweenPlants(player) && (sees(player.getEyePosition()) || sees(player.position().add(0.0, 0.3, 0.0))));
+    }
+
+    private boolean isBetweenPlants(Player player) {
+        BlockPos feet = player.blockPosition();
+        int plants = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(feet.offset(-1, 0, -1), feet.offset(1, 1, 1))) {
+            if (dinosaur.level().getBlockState(pos).is(ModTags.HIDES_DIVERS) && ++plants >= COVER) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Whether there is neither a wall nor enough plants in between. */
