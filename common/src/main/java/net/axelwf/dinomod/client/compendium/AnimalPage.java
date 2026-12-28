@@ -64,6 +64,8 @@ final class AnimalPage {
     /** Seconds until the next ones are shown, if it loves more than there is room for. */
     private static final float FAVORITES_TIME = 2.0F;
     private static final float PLAYER_HEIGHT = 1.8F;
+    /** Pixels for a block next to a player, so that he is never taller than there is room. */
+    private static final int LARGEST = 13;
     private static final int YELLOW = 0xFCDC78;
     /** Light and normal, in the order of {@link Stat}. */
     private static final int[][] BARS = {{0xFFF0584C, 0xFFC42C24}, {0xFFC4CCD4, 0xFF8A949E}, {0xFF78B0F0, 0xFF3F7CC4}, {0xFFD8A064, 0xFFA06C38}, {0xFFE8A050, 0xFFB46A28}, {0xFFB48CF0, 0xFF8058C4}, {0xFFA8E070, 0xFF5CA034}, {0xFFE2B554, 0xFFA87C30}, {0xFF8AD0C0, 0xFF3F9484}};
@@ -106,8 +108,8 @@ final class AnimalPage {
         DinosaurSpecies species = DinosaurSpecies.of(type);
         Page page = CompendiumClient.page(type);
         if (shown != type || model == null) {
-            // Whoever has only met males sees one of those.
-            female = shown == type ? female : page.female() || !page.male();
+            // Of some species only the males have antlers or a crest.
+            female = shown == type ? female : !page.male();
             shown = type;
             since = screen.seconds();
             model = new Model(type, female, coat == null ? species.palette().defaultColors(female) : coat.on(species, female), Animals.stance(CompendiumClient.guide().home(type).scene()));
@@ -330,7 +332,7 @@ final class AnimalPage {
             return;
         }
         canvas.fill(LEFT, line, 98, 1, Canvas.PALE_INK);
-        Picture shape = Portraits.get(Shot.of(type, Portraits.SIDE, 0.0F, 84 * canvas.scale, 22 * canvas.scale).of(female).flatten());
+        Picture shape = Portraits.get(Shot.of(type, Portraits.SIDE, 0.0F, 84 * canvas.scale, 22 * canvas.scale).of(female).atMost(LARGEST * canvas.scale).flatten());
         if (shape != null) {
             int scale = canvas.scale;
             int long_ = Mth.ceil(shape.wide() / scale);
@@ -373,13 +375,13 @@ final class AnimalPage {
             favorites.add(item.value());
         }
         int first = favorites.size() <= FAVORITES ? 0 : (int) (screen.seconds() / FAVORITES_TIME);
-        for (int i = 0; i < FAVORITES; i++) {
+        for (int i = 0; i < (known ? Math.min(favorites.size(), FAVORITES) : FAVORITES); i++) {
             int x = LEFT + 107 + 19 * i;
             int y = TOP + 198;
             canvas.slot(x, y);
             if (!known) {
                 canvas.text("?", x + 10, y + 5, Canvas.PALE_INK, Align.MIDDLE);
-            } else if (i < favorites.size()) {
+            } else {
                 Item item = favorites.get((first + i) % favorites.size());
                 canvas.item(new ItemStack(item), x + 1, y + 1);
                 canvas.hint(x, y, 18, 18, item.getDescription());
@@ -493,18 +495,22 @@ final class AnimalPage {
         lines.add(new Line(Icon.WARMTH, text("egg.warmth", cold, hot)));
         lines.add(new Line(Icon.SEA, text("egg.moisture", Math.round(egg.driest()), Math.round(egg.wettest()))));
         HandFeeding feeding = model.dinosaur().handFeeding();
-        lines.add(feeding.meals() > 0 ? new Line(Icon.HEARTS, text("egg.or_by_hand", feeding.meals()))
+        lines.add(feeding.meals() > 0 ? new Line(Icon.HEARTS, meals("egg.or_by_hand", feeding.meals()))
             : species.diet().mealsToTame() > 0 ? new Line(Icon.HEARTS, text("egg.or_knocked_out", species.diet().mealsToTame())) : new Line(Icon.CLOCK, text("egg.hatches", egg.hatchMinutes())));
         return lines;
     }
 
     private List<Line> youngLines(DinosaurSpecies species) {
         HandFeeding feeding = model.dinosaur().handFeeding();
-        List<Line> lines = new ArrayList<>(List.of(new Line(Icon.HEARTS, text("young.meals", feeding.meals())), new Line(Icon.EYE, text(feeding.trustsAtAnyAge() ? "young.any_age" : "young.wild"))));
+        List<Line> lines = new ArrayList<>(List.of(new Line(Icon.HEARTS, meals("young.meals", feeding.meals())), new Line(Icon.EYE, text(feeding.trustsAtAnyAge() ? "young.any_age" : "young.wild"))));
         if (species.offspring() instanceof Gestation gestation) {
             lines.add(new Line(Icon.CLOCK, text("young.born", gestation.minutes())));
         }
         return lines;
+    }
+
+    private static Component meals(String key, int meals) {
+        return meals == 1 ? text(key + ".one") : text(key, meals);
     }
 
     private static void youngPicture(Canvas canvas, EntityType<?> type, @Nullable EggTraits egg, Habitat scene, int x, int y) {

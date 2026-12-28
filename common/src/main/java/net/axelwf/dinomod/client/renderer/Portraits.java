@@ -260,9 +260,12 @@ public final class Portraits {
         dispatcher.setRenderShadow(true);
     }
 
-    /** Draws it into a texture of its own size, with nothing behind it. Whatever the screen has drawn so far has to be on it already. */
+    /** Draws it into a texture of its own size, with nothing behind it. */
     private static Picture develop(Shot shot, float scale, float wide, float high, BiConsumer<PoseStack, MultiBufferSource> draw) {
         Minecraft minecraft = Minecraft.getInstance();
+        MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
+        // Whatever the screen has not drawn yet would end up in the picture.
+        buffers.endBatch();
         TextureTarget target = new TextureTarget(shot.width, shot.height, true, Minecraft.ON_OSX);
         NativeImage image = new NativeImage(shot.width, shot.height, false);
         try {
@@ -273,7 +276,6 @@ public final class Portraits {
             // The same as for screens, but one pixel for one of the texture.
             RenderSystem.setProjectionMatrix(new Matrix4f().setOrtho(0.0F, shot.width, shot.height, 0.0F, 1000.0F, 21000.0F), VertexSorting.ORTHOGRAPHIC_Z);
             Lighting.setupForEntityInInventory();
-            MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
             draw.accept(new PoseStack(), buffers);
             buffers.endBatch();
             Lighting.setupFor3DItems();

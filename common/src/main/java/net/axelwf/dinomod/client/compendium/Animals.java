@@ -123,13 +123,15 @@ final class Animals {
     /** Its shape while it does this. */
     static Shot shape(EntityType<?> type, Moment moment, int width, int height) {
         DinosaurSpecies species = DinosaurSpecies.of(type);
+        // The young one is smaller than the others.
+        int part = moment == Moment.BABY ? 3 : 4;
         Shot shot = Shot.of(type, switch (moment) {
             case BABY -> 105.0F;
             case SLEEP -> 125.0F;
             case ROAR -> 110.0F;
             case SWIM, FLIGHT -> 100.0F;
             default -> 115.0F;
-        }, 8.0F, width, height).flatten().doing(species.animations().has("idle") ? Stance.STANDING : Stance.SWIMMING);
+        }, 8.0F, width * part / 4, height * part / 4).flatten().doing(species.animations().has("idle") ? Stance.STANDING : Stance.SWIMMING);
         return switch (moment) {
             case ROAR -> shot.doing(ROARING);
             case LEAP -> shot.doing(LEAPING);
