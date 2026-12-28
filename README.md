@@ -445,7 +445,7 @@ For pens like in Jurassic Park. The rest of the zoo is planned in [docs/ZOO.md](
 - **Post lamps** go on top of a post, and shine at night or with redstone.
 - **Warning signs** go on top of a post or on its side. Right-click with an empty hand for another picture.
 - **Clear glass** shows no edges between two blocks, and no dinosaur breaks it. Melt normal glass once more in a furnace. Six blocks make 16 panes.
-- **Aquarium glass** is thick glass for tanks. Water behind it shows no surface towards the glass, so you look right in, from outside and from inside. It shows no edges between two blocks either, and no dinosaur breaks it. Craft 8 from 8 clear glass around an iron ingot.
+- **Aquarium glass** is thick glass for tanks. Water behind it shows no surface towards the glass, so you look right in, from outside and from inside. A pane of it has one frame around all of it, however big it is, and no dinosaur breaks it. Craft 8 from 8 clear glass around an iron ingot.
 
 
 ## Paddocks

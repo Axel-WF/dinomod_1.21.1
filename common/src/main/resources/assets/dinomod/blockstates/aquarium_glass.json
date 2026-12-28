@@ -1,7 +1,948 @@
 {
-  "variants": {
-    "": {
-      "model": "dinomod:block/aquarium_glass"
+  "multipart": [
+    {
+      "when": {
+        "up": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_left_frame"
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "east": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_left_side"
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "east": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_left_end"
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_left_inner"
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_right_frame"
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_right_side"
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_right_end"
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_right_inner"
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_left_frame"
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "east": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_left_side"
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "east": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_left_end"
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_left_inner"
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_right_frame"
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_right_side"
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_right_end"
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_right_inner"
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "south": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_left_frame",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "south": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_left_side",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "south": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_left_end",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "south": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_left_inner",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "north": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_right_frame",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "north": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_right_side",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "north": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_right_end",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "north": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_right_inner",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "south": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_left_frame",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "south": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_left_side",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "south": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_left_end",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "south": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_left_inner",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "north": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_right_frame",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "north": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_right_side",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "north": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_right_end",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "north": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_right_inner",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_left_frame",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_left_side",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_left_end",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_left_inner",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_right_frame",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "east": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_right_side",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "east": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_right_end",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_right_inner",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_left_frame",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_left_side",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_left_end",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_left_inner",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_right_frame",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "east": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_right_side",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "east": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_right_end",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_right_inner",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "north": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_left_frame",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "north": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_left_side",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "north": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_left_end",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "north": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_left_inner",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "south": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_right_frame",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "south": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_right_side",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "south": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_right_end",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "south": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_right_inner",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "north": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_left_frame",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "north": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_left_side",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "north": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_left_end",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "north": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_left_inner",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "south": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_right_frame",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "south": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_right_side",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "south": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_right_end",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "south": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_right_inner",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_left_frame",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "east": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_left_side",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_left_end",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_left_inner",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_right_frame",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_right_side",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_right_end",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_right_inner",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_left_frame",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "east": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_left_side",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "east": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_left_end",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_left_inner",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_right_frame",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_right_side",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_right_end",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_right_inner",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_left_frame",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "east": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_left_side",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "east": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_left_end",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_left_inner",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_right_frame",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_right_side",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_right_end",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_top_right_inner",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_left_frame",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "east": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_left_side",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_left_end",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_left_inner",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_right_frame",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_right_side",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_right_end",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "dinomod:block/aquarium_glass_bottom_right_inner",
+        "x": 270
+      }
     }
-  }
+  ]
 }
