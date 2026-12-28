@@ -107,7 +107,7 @@ public final class HandFeeding {
 
     /** Whether it can still be won over, and there is no grown one of its kind around. A mother who only looks after it now and then does not change what it does. */
     public boolean isAlone() {
-        return isPossible() && dinosaur.pack().mates(GUARDED).stream().noneMatch(mate -> keepsAway(mate) && mate.handFeeding().young == null);
+        return isPossible() && dinosaur.pack().mates(GUARDED).stream().noneMatch(mate -> mate.growth().hasReached(GrowthStage.ADOLESCENT) && mate.handFeeding().young == null);
     }
 
     private boolean isGuarded() {
