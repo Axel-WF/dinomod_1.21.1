@@ -4,6 +4,7 @@ import net.axelwf.dinomod.zoo.Grounds;
 import net.axelwf.dinomod.zoo.PaddockStationBlockEntity;
 import net.axelwf.dinomod.zoo.Pen;
 import net.axelwf.dinomod.zoo.Range;
+import net.axelwf.dinomod.zoo.Tank;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.nbt.CompoundTag;
@@ -16,13 +17,17 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Where a tame dinosaur lives while it does what it likes instead of following its owner: in a pen of a zoo, or around the spot where it was told to
- * wander. Also remembers where one that was told to stay goes back to after a fight. Only known on the server.
+ * wander. Also remembers where one that was told to stay goes back to after a fight, and whether one that lives in the water is in a
+ * {@link Tank}: wild or tame, it stays in there, and is saved. Only known on the server.
  */
 public final class Residing {
     private static final int CHECK_INTERVAL = 20;
     private static final String PLACE_TAG = "Paddock";
     private static final String SPOT_TAG = "Spot";
     private static final String WANDERING_TAG = "Wandering";
+    private static final String TANK_TAG = "Tank";
+    /** How often it looks what water it is in, in ticks, and up to half as long again. */
+    private static final int TANK_LOOK = 100;
 
     private final DinosaurEntity dinosaur;
     private @Nullable GlobalPos place;
@@ -32,6 +37,10 @@ public final class Residing {
     private boolean wandering;
     /** The land around its spot, made when somebody asks for it. */
     private @Nullable Range range;
+    /** Also true while the tank is not measured again after loading. */
+    private boolean inTank;
+    private @Nullable Tank tank;
+    private long nextTankLook;
 
     Residing(DinosaurEntity dinosaur) {
         this.dinosaur = dinosaur;
@@ -139,7 +148,40 @@ public final class Residing {
         return dinosaur.riding().rider() != null || dinosaur.isPassenger() || dinosaur.isLeashed() || spot.dimension() != dinosaur.level().dimension();
     }
 
-    // ---- both
+    // ---- a tank
+
+    public boolean isInTank() {
+        return inTank;
+    }
+
+    /** The tank around it, or null without one. */
+    public @Nullable Tank tank() {
+        return tank;
+    }
+
+    /** Somebody has put it somewhere else, so it looks again right away. */
+    void forgetTank() {
+        tank = null;
+        inTank = false;
+        nextTankLook = 0L;
+    }
+
+    /** Runs on the server, for whoever lives in the water. Looks now and then whether there is a tank around it. */
+    void lookForTank() {
+        long now = dinosaur.level().getGameTime();
+        if (now < nextTankLook) {
+            return;
+        }
+        nextTankLook = now + TANK_LOOK + dinosaur.getRandom().nextInt(TANK_LOOK / 2);
+        boolean taken = dinosaur.riding().rider() != null || dinosaur.isPassenger() || dinosaur.isLeashed();
+        Tank found = taken ? null : Tank.at((ServerLevel) dinosaur.level(), BlockPos.containing(dinosaur.diving().center()), inTank);
+        if (found != Tank.UNKNOWN) {
+            tank = found;
+            inTank = found != null;
+        }
+    }
+
+    // ---- all of them
 
     /** Follows its owner again. */
     public void leave() {
@@ -176,22 +218,22 @@ public final class Residing {
 
     /** Whether it has a place of its own, so that it neither follows its owner nor fights for them. */
     public boolean isSettled() {
-        return isResident() || hasSpot();
+        return isResident() || hasSpot() || inTank;
     }
 
-    /** Whether it goes where it likes: wild ones, those that live in a pen, and those that wander. */
+    /** Whether it goes where it likes: wild ones, those that live in a pen or a tank, and those that wander. */
     public boolean roams() {
-        return !dinosaur.isTame() || isResident() || wandering;
+        return !dinosaur.isTame() || isResident() || wandering || inTank;
     }
 
     /** The same without those in a pen, for whoever swims. One that wanders has to get back first when it is too far away. */
     public boolean roamsFreely() {
-        return !dinosaur.isTame() || wandering && (surroundings() == null || surroundings().distance(dinosaur.position()) <= Range.DISTANCE);
+        return !dinosaur.isTame() || inTank || wandering && (surroundings() == null || surroundings().distance(dinosaur.position()) <= Range.DISTANCE);
     }
 
     /** Where it strolls around, or null if it goes anywhere. */
     public @Nullable Grounds grounds() {
-        return wandering ? surroundings() : pen();
+        return tank != null ? tank : wandering ? surroundings() : pen();
     }
 
     /** Whether it may go there by itself. */
@@ -200,13 +242,13 @@ public final class Residing {
         return grounds == null || grounds.contains(goal);
     }
 
-    /** Whether no closed fence is between it and this enemy. They would smell each other otherwise. */
+    /** Whether no closed fence or wall of a tank is between it and this enemy. They would smell each other otherwise. */
     boolean allows(LivingEntity enemy) {
         return isTogetherWith(enemy) && !(enemy instanceof DinosaurEntity other && !other.residing().isTogetherWith(dinosaur));
     }
 
     private boolean isTogetherWith(LivingEntity other) {
-        return !penned || mayGoTo(other.position());
+        return !penned && tank == null || mayGoTo(other.position());
     }
 
     void save(CompoundTag tag) {
@@ -217,6 +259,9 @@ public final class Residing {
             GlobalPos.CODEC.encodeStart(NbtOps.INSTANCE, spot).result().ifPresent(pos -> tag.put(SPOT_TAG, pos));
             tag.putBoolean(WANDERING_TAG, wandering);
         }
+        if (inTank) {
+            tag.putBoolean(TANK_TAG, true);
+        }
     }
 
     void load(CompoundTag tag) {
@@ -224,5 +269,7 @@ public final class Residing {
         spot = tag.contains(SPOT_TAG) ? GlobalPos.CODEC.parse(NbtOps.INSTANCE, tag.get(SPOT_TAG)).result().orElse(null) : null;
         wandering = spot != null && tag.getBoolean(WANDERING_TAG);
         range = null;
+        inTank = tag.getBoolean(TANK_TAG);
+        tank = null;
     }
 }

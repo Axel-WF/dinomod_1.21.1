@@ -411,7 +411,8 @@ public final class Diving {
     /** Jumps out of the water and back in, if there is nothing but air above it. For small ones, who are never fast enough for a real leap. */
     public void skip() {
         double water = roomAbove(center(), DEEPEST_SKIP + 1.0);
-        if (dinosaur.isDiving() && water <= DEEPEST_SKIP && dinosaur.level().getBlockState(BlockPos.containing(center().add(0.0, water + 0.5, 0.0))).isAir()) {
+        // In a tank it would jump over the wall.
+        if (dinosaur.isDiving() && !dinosaur.residing().isInTank() && water <= DEEPEST_SKIP && dinosaur.level().getBlockState(BlockPos.containing(center().add(0.0, water + 0.5, 0.0))).isAir()) {
             leaping = true;
             velocity = dinosaur.forward().scale(SKIP_SPEED).add(0.0, Math.sqrt(2.0 * LEAP_GRAVITY * (water + SKIP_HEIGHT)), 0.0);
         }
@@ -446,7 +447,7 @@ public final class Diving {
     private boolean leap() {
         double depth = depth();
         if (!leaping) {
-            leaping = isHurrying(velocity) && velocity.y > LEAP_FROM && depth < leapDepth() && !isDeep() && dinosaur.isInWater() && dinosaur.isAlive();
+            leaping = isHurrying(velocity) && velocity.y > LEAP_FROM && depth < leapDepth() && !isDeep() && dinosaur.isInWater() && dinosaur.isAlive() && !dinosaur.residing().isInTank();
             if (!leaping) {
                 return false;
             }

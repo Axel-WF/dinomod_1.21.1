@@ -53,7 +53,8 @@ public final class Census {
         Census census = new Census(seaAround(level, place, SeaCrowd.SMALL.area()), seaAround(level, place, SeaCrowd.SMALL.surroundings()));
         for (DinosaurEntity dinosaur : ((DinosaurTracker) level).dinomod$dinosaurs()) {
             double distance = dinosaur.position().subtract(place).horizontalDistanceSqr();
-            if (dinosaur.isAlive() && !dinosaur.isTame() && distance < AREA * AREA) {
+            // Those in tanks take no room of the wild ones around them.
+            if (dinosaur.isAlive() && !dinosaur.isTame() && !dinosaur.residing().isInTank() && distance < AREA * AREA) {
                 census.counts.mergeInt(dinosaur.getType(), 1, Integer::sum);
                 SpawnRule home = home(level, dinosaur);
                 if (home == null || distance >= Mth.square(home.crowd().area())) {
@@ -153,7 +154,7 @@ public final class Census {
     /** Makes room for this one: others of its size that came by themselves and are the furthest from every player go away. */
     static void sendAway(ServerLevel level, SpawnRule rule, int number) {
         ((DinosaurTracker) level).dinomod$dinosaurs().stream()
-            .filter(dinosaur -> dinosaur.visit().isActive() && !dinosaur.isTame() && dinosaur.isAlive() && home(level, dinosaur) instanceof SpawnRule home && home.crowd() == rule.crowd()
+            .filter(dinosaur -> dinosaur.visit().isActive() && !dinosaur.isTame() && !dinosaur.residing().isInTank() && dinosaur.isAlive() && home(level, dinosaur) instanceof SpawnRule home && home.crowd() == rule.crowd()
                 && home.place().isWater() == rule.place().isWater() && distance(level, dinosaur) > rule.crowd().surroundings() + UNNOTICED)
             .sorted(Comparator.comparingDouble((DinosaurEntity dinosaur) -> distance(level, dinosaur)).reversed()).limit(Math.max(number, 0)).toList().forEach(DinosaurEntity::discard);
     }

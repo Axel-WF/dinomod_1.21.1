@@ -16,6 +16,7 @@ import net.axelwf.dinomod.entity.DinosaurSpecies;
 import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
 import net.axelwf.dinomod.fossil.FossilItem;
 import net.axelwf.dinomod.herd.Herds;
+import net.axelwf.dinomod.item.AnimalBucketItem;
 import net.axelwf.dinomod.network.CompendiumPagePayload;
 import net.axelwf.dinomod.network.CompendiumPayload;
 import net.axelwf.dinomod.registry.ModEntityTypes;
@@ -24,6 +25,7 @@ import net.axelwf.dinomod.remains.Remains;
 import net.axelwf.dinomod.roster.OwnedDinosaurs;
 import net.axelwf.dinomod.zoo.MetalSkull;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
@@ -37,6 +39,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.saveddata.SavedData;
 
 /** The {@link Compendium} of every player, and everything that writes something into one. Saved with the overworld, like the herds. */
@@ -167,7 +170,7 @@ public final class Compendiums extends SavedData {
 
     /** Something else is in a slot of his inventory now. */
     public static void received(ServerPlayer player, ItemStack stack) {
-        if (stack.is(ModItems.EGG.get()) || stack.getItem() instanceof FossilItem || stack.is(Trophies.ALL)) {
+        if (stack.is(ModItems.EGG.get()) || stack.getItem() instanceof FossilItem || stack.getItem() instanceof AnimalBucketItem || stack.is(Trophies.ALL)) {
             holds(of(player), stack);
         }
         Remains remains = Remains.from(stack);
@@ -183,6 +186,11 @@ public final class Compendiums extends SavedData {
             if (DinosaurSpecies.of(egg.species()) != null) {
                 compendium.change(egg.species(), page -> page.with(Step.EGG));
             }
+            return;
+        }
+        if (stack.getItem() instanceof AnimalBucketItem bucket) {
+            CustomData data = stack.getOrDefault(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY);
+            compendium.change(bucket.species(), page -> data.isEmpty() ? page.with(Step.SEEN) : page.with(Step.SEEN).met(data.copyTag().getBoolean("Female")));
             return;
         }
         boolean fossil = stack.getItem() instanceof FossilItem;

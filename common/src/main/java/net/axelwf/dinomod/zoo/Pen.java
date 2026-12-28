@@ -133,6 +133,23 @@ public final class Pen implements Grounds {
         return nearest;
     }
 
+    /** Water right behind the station, behind glass or a wall: then it stands at a tank and not at a fence. Null without any. */
+    static @Nullable BlockPos water(ServerLevel level, BlockPos station, Direction behind) {
+        for (int i = 1; i <= BEHIND + 1; i++) {
+            BlockPos pos = station.relative(behind, i);
+            if (!level.isLoaded(pos) || hasFence(level, pos)) {
+                return null;
+            }
+            // A step down as well, for a pool in the ground.
+            for (int up = 1; up >= -1; up--) {
+                if (level.getFluidState(pos.above(up)).is(FluidTags.WATER)) {
+                    return pos.above(up);
+                }
+            }
+        }
+        return null;
+    }
+
     private static boolean hasFence(ServerLevel level, BlockPos pos) {
         for (int up = -1; up <= JUMP; up++) {
             if (isFence(level.getBlockState(pos.above(up)))) {

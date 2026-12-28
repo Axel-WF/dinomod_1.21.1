@@ -4,6 +4,7 @@ import java.util.Objects;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
 import net.axelwf.dinomod.registry.ModTags;
+import net.axelwf.dinomod.zoo.Tank;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.QuartPos;
 import net.minecraft.server.level.ServerLevel;
@@ -82,7 +83,7 @@ public final class SpawnPlaces {
         dinosaur.yBodyRot = yaw;
         dinosaur.setYHeadRot(yaw);
         // The trees in the way of a giant are no obstacle.
-        return (place == SpawnRule.Place.OPEN || level.noCollision(dinosaur)) && switch (place) {
+        return (place == SpawnRule.Place.OPEN || level.noCollision(dinosaur)) && !(place.isWater() && isInTank(level, dinosaur)) && switch (place) {
             case SEA, SEA_FLOOR -> true;
             case COAST -> waterDepth(level, x, z) <= COAST_DEPTH && hasLand(level, x, z);
             case CAVE -> hasRoomToMove(level, dinosaur);
@@ -115,7 +116,13 @@ public final class SpawnPlaces {
         dinosaur.moveTo(x + level.random.nextDouble(), Mth.clamp(first.getY() + (level.random.nextDouble() - 0.5) * 2.0 * spread, lowest, highest), z + level.random.nextDouble(), yaw, 0.0F);
         dinosaur.yBodyRot = yaw;
         dinosaur.setYHeadRot(yaw);
-        return level.noCollision(dinosaur);
+        return level.noCollision(dinosaur) && !isInTank(level, dinosaur);
+    }
+
+    /** Nobody appears by himself in a tank. */
+    private static boolean isInTank(ServerLevel level, DinosaurEntity dinosaur) {
+        // One that is still being measured may be one.
+        return Tank.at(level, dinosaur.blockPosition(), false) != null;
     }
 
     /** Whether there is sea in this column, with nothing on top of it. */

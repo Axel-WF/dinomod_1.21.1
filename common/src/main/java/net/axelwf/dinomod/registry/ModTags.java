@@ -49,6 +49,8 @@ public final class ModTags {
     /** Glass that a dinosaur from the size of a raptor on breaks to get at somebody. That of the zoo is not among it. */
     public static final TagKey<Block> SMASHED_BY_DINOSAURS = TagKey.create(Registries.BLOCK, DinoMod.id("smashed_by_dinosaurs"));
     /** What dinosaurs see through although it is solid. */
+    /** Blocks that grow like that. Water with mostly these around it is no {@link net.axelwf.dinomod.zoo.Tank}. */
+    public static final TagKey<Block> NATURAL_GROUND = TagKey.create(Registries.BLOCK, DinoMod.id("natural_ground"));
     public static final TagKey<Block> SEEN_THROUGH = TagKey.create(Registries.BLOCK, DinoMod.id("seen_through"));
 
     /** Fences that no dinosaur steps or jumps onto by itself, however big it is. */

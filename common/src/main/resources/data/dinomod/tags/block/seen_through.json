@@ -36,6 +36,7 @@
     "minecraft:black_stained_glass",
     "minecraft:black_stained_glass_pane",
     "dinomod:clear_glass",
+    "dinomod:aquarium_glass",
     "dinomod:clear_glass_pane",
     {
       "id": "#c:glass_blocks/colorless",

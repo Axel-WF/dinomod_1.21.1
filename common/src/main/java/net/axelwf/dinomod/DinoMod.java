@@ -45,6 +45,7 @@ import net.axelwf.dinomod.spawning.DinosaurSpawner;
 import net.axelwf.dinomod.spawning.ReplacedAnimals;
 import net.axelwf.dinomod.world.AmberOre;
 import net.axelwf.dinomod.world.FallingTrees;
+import net.axelwf.dinomod.zoo.Tank;
 import net.minecraft.resources.ResourceLocation;
 
 public final class DinoMod {
@@ -97,6 +98,7 @@ public final class DinoMod {
             NetworkManager.registerS2CPayloadType(SubjectPayload.TYPE, SubjectPayload.CODEC);
         });
         DinosaurSpawner.register();
+        Tank.register();
         ReplacedAnimals.register();
         FallingTrees.register();
         AmberOre.register();
