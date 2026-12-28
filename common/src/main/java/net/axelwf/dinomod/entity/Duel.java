@@ -26,7 +26,7 @@ public final class Duel {
     /** Degrees around the circle in a tick. */
     private static final float CIRCLING = 2.25F;
     /** How long they take at most to come together, and how long they circle: before the first round, and between two. */
-    private static final int COMING_TICKS = 500;
+    private static final int COMING_TICKS = 1200;
     private static final int FIRST_CIRCLE = 180;
     private static final int CIRCLE = 70;
     private static final int MORE_CIRCLE = 60;
@@ -56,6 +56,8 @@ public final class Duel {
     private static final float FACING = 12.0F;
     private static final float TURNED = 30.0F;
     private static final double TOO_FAR = 70.0;
+    /** The same while they come together: they have noticed each other from far away. */
+    private static final double TOO_FAR_COMING = 160.0;
 
     private enum Phase {
         COMING,
@@ -100,7 +102,7 @@ public final class Duel {
     }
 
     public boolean isOver() {
-        return over || !isAble(one) || !isAble(other) || !one.closerThan(other, TOO_FAR);
+        return over || !isAble(one) || !isAble(other) || !one.closerThan(other, phase == Phase.COMING ? TOO_FAR_COMING : TOO_FAR);
     }
 
     private boolean isAble(DinosaurEntity dinosaur) {

@@ -7,6 +7,7 @@ import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.Duel;
 import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.jetbrains.annotations.Nullable;
@@ -18,8 +19,8 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class DuelGoal extends Goal {
     private static final int LOOK_INTERVAL = 40;
-    /** How close they have to be, in blocks, and how much water there has to be in between. */
-    private static final double DISTANCE = 48.0;
+    /** From how far away they notice each other, in blocks, and how deep the water has to be in between. */
+    private static final double DISTANCE = 128.0;
     private static final int DEPTH = 12;
     /** How long they leave everybody of that kind alone after a duel, and after one that did not get to the first blow, in ticks. */
     private static final int PEACE_TICKS = 24000;
@@ -50,7 +51,9 @@ public final class DuelGoal extends Goal {
             return false;
         }
         nextLook = dinosaur.tickCount + LOOK_INTERVAL;
-        DinosaurEntity rival = ((DinosaurTracker) dinosaur.level()).dinomod$dinosaurs().stream().filter(other -> dinosaur.isRival(other) && other.closerThan(dinosaur, DISTANCE) && isWilling(other))
+        // One at the edge of where entities move would not swim towards it.
+        DinosaurEntity rival = ((DinosaurTracker) dinosaur.level()).dinomod$dinosaurs().stream().filter(other -> dinosaur.isRival(other) && other.closerThan(dinosaur, DISTANCE) && isWilling(other)
+                && ((ServerLevel) dinosaur.level()).isPositionEntityTicking(other.blockPosition()))
             .min(Comparator.comparingDouble(dinosaur::distanceToSqr)).orElse(null);
         if (rival == null || !isDeep(rival)) {
             return false;
