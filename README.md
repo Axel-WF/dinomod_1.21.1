@@ -388,7 +388,7 @@ A book with a page for every animal. It fills up with what a player does himself
 | Silver | Copper, an egg held or one fed by hand, and one raised |
 | Gold | Silver, pictures for all places, a young one bred, and its fossil with its trophy |
 
-- **Seeing and watching earn no skull.** A watched moment only shows what is worth a picture. The page says how many it has, for example 2 of 6, and the line under its name what is still missing for each skull.
+- **Seeing and watching earn no skull.** A watched moment only shows what is worth a picture. Below the pictures the page says how many there are, for example 2 of 6, and pointing at the line under the name shows what each skull still needs.
 - **A click on a skull** at the top of the page takes it out of the book, each one once. It is a block for the museum, with the name of the animal and of its finder on the sign, and it is only there to show. No explosion breaks it, and it never disappears while it lies on the ground. The creative tab has those of the Tyrannosaurus, and `/dinomod skull <species> gold` gives any other.
 - **Colors and sexes** can be clicked, and the animal on the page changes. A star is a color from a [mutation](#breeding).
 - **From before:** whoever has already played gets what the game still knows when he opens it for the first time: the animals in his [herd](#your-herd) and those that are loaded, and the fossils and trophies he carries or has in his ender chest. All others follow as soon as he meets them again.
