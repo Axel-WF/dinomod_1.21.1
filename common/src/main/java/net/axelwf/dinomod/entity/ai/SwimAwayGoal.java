@@ -76,7 +76,7 @@ public final class SwimAwayGoal extends Goal {
         if (threat != null && tank != null) {
             if (refuge == null || dinosaur.tickCount >= nextLook) {
                 nextLook = dinosaur.tickCount + LOOK_INTERVAL;
-                refuge = tank.placeAwayFrom(threat.position(), dinosaur.getRandom());
+                refuge = tank.placeAwayFrom(threat.position(), dinosaur.getRandom(), Mth.ceil(dinosaur.bodyRadius()));
             }
             dinosaur.diving().swimTowards(refuge, dinosaur.diving().motion().sprintSpeed());
         } else if (threat != null) {

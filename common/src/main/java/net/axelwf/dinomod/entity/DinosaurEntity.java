@@ -2412,6 +2412,9 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         rolling.turnOver();
         elbowroom.tick();
         updateParts();
+        if (!level().isClientSide) {
+            diving.keepOffWalls();
+        }
         if (!level().isClientSide && diving.isAquatic()) {
             // Before its visit, which ends nothing in a tank.
             residing.lookForTank();
