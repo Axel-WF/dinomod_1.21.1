@@ -116,9 +116,9 @@ public class TyrannosaurusEntity extends DinosaurEntity {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
-            .add(Attributes.MAX_HEALTH, 200.0)
+            .add(Attributes.MAX_HEALTH, 220.0)
             .add(Attributes.MOVEMENT_SPEED, 0.25)
-            .add(Attributes.ATTACK_DAMAGE, 20.0)
+            .add(Attributes.ATTACK_DAMAGE, 52.0)
             .add(Attributes.ATTACK_KNOCKBACK, 1.5)
             .add(Attributes.KNOCKBACK_RESISTANCE, 1.0)
             .add(Attributes.STEP_HEIGHT, 3.0)
