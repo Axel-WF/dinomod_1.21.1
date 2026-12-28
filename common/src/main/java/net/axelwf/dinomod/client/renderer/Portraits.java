@@ -353,7 +353,9 @@ public final class Portraits {
         public void draw(PoseStack pose, float x, float y, float scale, float yaw, float seconds) {
             dinosaur.holdStill(pose(seconds));
             pose.pushPose();
-            pose.translate(x, y - scale * (stance.grounded ? front.max().y : (front.min().y + front.max().y) / 2.0F), 0.0F);
+            // It turns around its middle, not around the place where it stands, or a long tail would leave the picture.
+            float middle = (side.min().x + side.max().x) / 2.0F * Mth.cos((yaw - SIDE) * Mth.DEG_TO_RAD);
+            pose.translate(x - scale * middle, y - scale * (stance.grounded ? front.max().y : (front.min().y + front.max().y) / 2.0F), 0.0F);
             pose.scale(scale, scale, -scale);
             pose.mulPose(view(PITCH));
             Lighting.setupForEntityInInventory();
