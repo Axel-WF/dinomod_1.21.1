@@ -123,8 +123,11 @@ public final class SeaHuntGoal extends SwimHuntGoal {
         }
     }
 
-    private void chargeAt(Vec3 place) {
-        Vec3 way = place.subtract(dinosaur.diving().center());
+    private void chargeAt(Vec3 target) {
+        Vec3 center = dinosaur.diving().center();
+        double height = dinosaur.diving().heightOver(target);
+        Vec3 place = new Vec3(target.x, Math.max(target.y, height), target.z);
+        Vec3 way = place.subtract(center);
         double distance = way.length() / dinosaur.getScale();
         float yaw = FreeSteering.yawOf(way);
         float missing = Mth.degreesDifferenceAbs(dinosaur.getYRot(), yaw);
@@ -137,7 +140,7 @@ public final class SeaHuntGoal extends SwimHuntGoal {
         if (distance < TOO_CLOSE && missing > TOO_FAR_OFF) {
             passUntil = dinosaur.tickCount + PASS_TICKS;
         }
-        dinosaur.diving().swim(new Course(yaw, Mth.clamp(FreeSteering.pitchOf(way), -MAX_PITCH, MAX_PITCH), speed, missing > TOO_FAR_OFF), 0.0);
+        dinosaur.diving().swim(new Course(yaw, Mth.clamp(FreeSteering.pitchOf(way), -MAX_PITCH, MAX_PITCH), speed, missing > TOO_FAR_OFF), Math.max(height - center.y, 0.0));
     }
 
     /** Around the target, with its back out of the water. */

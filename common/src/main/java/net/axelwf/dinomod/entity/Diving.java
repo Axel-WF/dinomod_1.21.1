@@ -19,6 +19,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -59,6 +60,10 @@ public final class Diving {
     /** Room it leaves between its body and the shore when it has to stay in the water, and how high above it that is looked for, in blocks. */
     private static final double SHORE_ROOM = 0.3;
     private static final int WATER_ABOVE = 4;
+    /** How far ahead a big one looks for shallows, in blocks, and how much water it wants to have below and above it then. */
+    private static final int SHALLOWS_AHEAD = 24;
+    private static final int SOUNDING = 4;
+    private static final double SPARE = 1.0;
     /** How many times its depth the ground may reach above its feet. Above 1, so it either lies low or stands, and nothing in between. */
     private static final double TUCK = 1.5;
     /** Share of its speed it keeps per tick while it stands up. */
@@ -241,6 +246,34 @@ public final class Diving {
     /** The same without slowing down. */
     public void swimThrough(Vec3 place, float blocksPerSecond) {
         swim(wayFinder.courseThrough(wayTo(place), blocksPerSecond, CHOSEN_PITCH), 0.0);
+    }
+
+    /** The same at its own depth, or higher when the bottom rises on the way. */
+    public void swimOver(Vec3 place, float blocksPerSecond) {
+        double height = heightOver(place);
+        double middle = center().y;
+        // Pushed against a slope it has no speed to climb with.
+        swim(wayFinder.courseThrough(wayTo(new Vec3(place.x, Math.max(middle, height), place.z)), blocksPerSecond, CHOSEN_PITCH), Math.max(height - middle, 0.0));
+    }
+
+    /** How high the middle of its body has to be to get over the bottom on its way to a place, up to the shore. */
+    public double heightOver(Vec3 place) {
+        Vec3 center = center();
+        Vec3 way = new Vec3(place.x - center.x, 0.0, place.z - center.z);
+        double length = way.length();
+        double bottom = Double.NEGATIVE_INFINITY;
+        double surface = Double.POSITIVE_INFINITY;
+        for (double step = SOUNDING; step <= Math.min(length, SHALLOWS_AHEAD); step += SOUNDING) {
+            int x = Mth.floor(center.x + way.x * step / length);
+            int z = Mth.floor(center.z + way.z * step / length);
+            int top = dinosaur.level().getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+            if (!isWater(x, top - 0.5, z)) {
+                break;
+            }
+            bottom = Math.max(bottom, dinosaur.level().getHeight(Heightmap.Types.OCEAN_FLOOR, x, z));
+            surface = Math.min(surface, top);
+        }
+        return Math.min(bottom + center.y - dinosaur.getY() - belly() + SPARE, surface - SPARE);
     }
 
     private Vec3 wayTo(Vec3 place) {

@@ -44,8 +44,7 @@ public final class SearchYoungGoal extends Goal {
     private static final int PLANTS = 2;
     /** With so many of them right around him nobody finds him from above either. */
     private static final int COVER = 4;
-    /** How far ahead she looks for shallows, in blocks, and how much water she wants to have below and above her then. */
-    private static final int AHEAD = 24;
+    /** How close together she looks for shallows on her way out, and how much water she wants to have around her there, in blocks. */
     private static final int SOUNDING = 4;
     private static final double SPARE = 1.0;
     private static final double STEP = 0.5;
@@ -55,6 +54,9 @@ public final class SearchYoungGoal extends Goal {
     private static final double AWAY = 40.0;
     /** How often she picks the way out, and among how many directions. */
     private static final int WAY_OUT_INTERVAL = 40;
+    /** First she goes back to where she came from, because that way is open. This close is close enough, and so long she tries, in blocks and ticks. */
+    private static final double HOME = 12.0;
+    private static final int HOME_TICKS = 300;
     private static final int DIRECTIONS = 16;
     private static final double GONE = 36.0;
 
@@ -71,6 +73,7 @@ public final class SearchYoungGoal extends Goal {
     private @Nullable Vec3 home;
     private @Nullable Vec3 wayOut;
     private int nextWayOut;
+    private boolean wasHome;
     private int since = -1;
     private int nextLook;
     private int nextCall;
@@ -136,7 +139,7 @@ public final class SearchYoungGoal extends Goal {
         double away = dinosaur.position().subtract(young.position()).horizontalDistance();
         switch (phase) {
             case COMING -> {
-                goTo(young.diving().center(), dinosaur.diving().motion().speed());
+                dinosaur.diving().swimOver(young.diving().center(), dinosaur.diving().motion().speed());
                 if (away < THERE) {
                     enter(Phase.SEARCHING);
                 } else if (ticks > WAY_TICKS) {
@@ -151,30 +154,8 @@ public final class SearchYoungGoal extends Goal {
                     enter(Phase.LEAVING);
                 }
             }
-            default -> leave(young.position(), away);
+            default -> leave(young.position(), away, ticks);
         }
-    }
-
-    /** At her own depth, or higher when the bottom rises on the way. */
-    private void goTo(Vec3 place, float speed) {
-        Vec3 center = dinosaur.diving().center();
-        Vec3 way = new Vec3(place.x - center.x, 0.0, place.z - center.z);
-        double length = way.length();
-        double bottom = Double.NEGATIVE_INFINITY;
-        double surface = Double.POSITIVE_INFINITY;
-        for (double step = SOUNDING; step <= Math.min(length, AHEAD); step += SOUNDING) {
-            Vec3 there = center.add(way.scale(step / length));
-            int x = Mth.floor(there.x);
-            int z = Mth.floor(there.z);
-            if (!isWater(new Vec3(there.x, dinosaur.level().getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 0.5, there.z))) {
-                // Land. She turns around there and does not climb it.
-                break;
-            }
-            bottom = Math.max(bottom, dinosaur.level().getHeight(Heightmap.Types.OCEAN_FLOOR, x, z));
-            surface = Math.min(surface, dinosaur.level().getHeight(Heightmap.Types.WORLD_SURFACE, x, z));
-        }
-        double above = Math.min(bottom + center.y - dinosaur.getY() - dinosaur.diving().belly() + SPARE, surface - SPARE);
-        dinosaur.diving().swimThrough(new Vec3(place.x, Math.max(center.y, above), place.z), speed);
     }
 
     private void circle(Vec3 middle) {
@@ -190,7 +171,7 @@ public final class SearchYoungGoal extends Goal {
                 next = middle.add(out.scale(CIRCLE * 2.0));
             }
         }
-        goTo(next, dinosaur.diving().motion().speed() * CALM);
+        dinosaur.diving().swimOver(next, dinosaur.diving().motion().speed() * CALM);
     }
 
     private boolean isDeep(Vec3 place) {
@@ -267,12 +248,18 @@ public final class SearchYoungGoal extends Goal {
     }
 
     /** Back to where she came from, and on from there wherever the sea is open and leads away from her young one. */
-    private void leave(Vec3 young, double away) {
-        if (wayOut == null || dinosaur.tickCount >= nextWayOut) {
-            nextWayOut = dinosaur.tickCount + WAY_OUT_INTERVAL;
-            wayOut = findWayOut(young);
+    private void leave(Vec3 young, double away, int ticks) {
+        Vec3 center = dinosaur.diving().center();
+        wasHome |= home == null || ticks > HOME_TICKS || home.subtract(center).horizontalDistance() < HOME;
+        if (!wasHome) {
+            dinosaur.diving().swimOver(home, dinosaur.diving().motion().speed());
+        } else {
+            if (wayOut == null || dinosaur.tickCount >= nextWayOut && openWater(center, wayOut) < AWAY / 2.0) {
+                nextWayOut = dinosaur.tickCount + WAY_OUT_INTERVAL;
+                wayOut = findWayOut(young);
+            }
+            dinosaur.diving().swimOver(center.add(wayOut.scale(AWAY)), dinosaur.diving().motion().speed());
         }
-        goTo(dinosaur.diving().center().add(wayOut.scale(AWAY)), dinosaur.diving().motion().speed());
         if (away > GONE && dinosaur.tickCount % LOOK_INTERVAL == 0 && SpawnPlaces.isAllHidden((ServerLevel) dinosaur.level(), dinosaur, SpawnPlaces.HIDDEN_NEAREST)) {
             dinosaur.discard();
         }
@@ -286,10 +273,7 @@ public final class SearchYoungGoal extends Goal {
         double most = Double.NEGATIVE_INFINITY;
         for (int i = 0; i < DIRECTIONS; i++) {
             Vec3 way = back.yRot(Mth.TWO_PI * i / DIRECTIONS);
-            double open = 0.0;
-            while (open < AWAY && isOpen(center.add(way.scale(open + SOUNDING)))) {
-                open += SOUNDING;
-            }
+            double open = openWater(center, way);
             double score = open + center.add(way.scale(open)).subtract(young).horizontalDistance();
             if (score > most) {
                 most = score;
@@ -297,6 +281,15 @@ public final class SearchYoungGoal extends Goal {
             }
         }
         return best;
+    }
+
+    /** Blocks in a direction, at most {@link #AWAY}, with enough water for her. */
+    private double openWater(Vec3 center, Vec3 way) {
+        double open = 0.0;
+        while (open < AWAY && isOpen(center.add(way.scale(open + SOUNDING)))) {
+            open += SOUNDING;
+        }
+        return open;
     }
 
     /** Whether there is enough water for all of her in this column. Where no world is loaded she is gone as soon as she gets there. */
