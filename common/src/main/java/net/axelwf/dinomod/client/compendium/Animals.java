@@ -18,6 +18,7 @@ import net.axelwf.dinomod.client.renderer.Portraits.Stance;
 import net.axelwf.dinomod.client.renderer.Portraits.Subject;
 import net.axelwf.dinomod.registry.ModEntityTypes;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -131,6 +132,13 @@ final class Animals {
     private static final Stance PLAYING = new Stance(List.of("somersault", "dance", "spar", "leap"), 0.4F, true);
     private static final Stance SLEEPING = new Stance(List.of("roost", "sleep"), 0.0F, true);
     private static final Stance EATING = new Stance(List.of("graze", "graze_low", "pick_up", "eat"), 0.4F, true);
+
+    /** Which text says how to get this picture. A species has its own if it does that for another reason than the others. */
+    static String how(DinosaurSpecies species, Moment moment) {
+        String usual = "moment." + moment.getSerializedName() + ".how";
+        String own = usual + "." + species.name();
+        return I18n.exists("compendium.dinomod." + own) ? own : usual;
+    }
 
     /** Its shape while it does this, or null while it is not its turn yet. */
     static @Nullable Picture shape(EntityType<?> type, Moment moment, int width, int height) {

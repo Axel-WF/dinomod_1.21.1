@@ -586,7 +586,7 @@ final class AnimalPage {
                 canvas.icon(photographed ? Icon.CHECK : Icon.CAMERA, x + 55, y + 2);
             }
             if (seen) {
-                canvas.hint(x, y, 66, 49, List.of(caption, text(photographed ? "moment.photographed" : "moment." + moment.getSerializedName() + ".how").copy().withColor(YELLOW)));
+                canvas.hint(x, y, 66, 49, List.of(caption, text(photographed ? "moment.photographed" : Animals.how(species, moment)).copy().withColor(YELLOW)));
             }
         }
     }
