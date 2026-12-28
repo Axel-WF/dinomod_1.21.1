@@ -18,6 +18,7 @@ import net.axelwf.dinomod.entity.Talents;
 import net.axelwf.dinomod.registry.ModBlocks;
 import net.axelwf.dinomod.registry.ModComponents;
 import net.axelwf.dinomod.registry.ModItems;
+import net.axelwf.dinomod.zoo.MetalSkull;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -66,10 +67,10 @@ public record Remains(EntityType<?> species, Map<Integer, DinosaurColor> colors,
         colors = Map.copyOf(colors);
     }
 
-    /** Nothing destroys them while they lie around as an item, and they never disappear. */
+    /** Nothing destroys them while they lie around as an item, and they never disappear. The same goes for skulls of metal, because there is only one of each. */
     public static void register() {
         EntityEvent.ADD.register((entity, level) -> {
-            if (entity instanceof ItemEntity item && from(item.getItem()) != null) {
+            if (entity instanceof ItemEntity item && (from(item.getItem()) != null || MetalSkull.from(item.getItem()) != null)) {
                 item.setUnlimitedLifetime();
                 item.setInvulnerable(true);
             }

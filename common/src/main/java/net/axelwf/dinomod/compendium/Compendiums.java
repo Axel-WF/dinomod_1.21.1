@@ -17,6 +17,7 @@ import net.axelwf.dinomod.herd.Herds;
 import net.axelwf.dinomod.network.CompendiumPagePayload;
 import net.axelwf.dinomod.network.CompendiumPayload;
 import net.axelwf.dinomod.registry.ModItems;
+import net.axelwf.dinomod.zoo.MetalSkull;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -24,6 +25,8 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
@@ -161,6 +164,16 @@ public final class Compendiums extends SavedData {
         EntityType<?> species = stack.getItem() instanceof FossilItem bones ? bones.species() : Trophies.species(stack);
         if (species != null) {
             compendium.change(species, page -> page.found(fossil, !fossil, Trophies.of(species) != null));
+        }
+    }
+
+    /** Gives him a skull he has earned. There is only one of each. */
+    public static void takeSkull(ServerPlayer player, EntityType<?> species, int metal) {
+        Compendium compendium = of(player);
+        if (DinosaurSpecies.of(species) != null && hasBook(player) && compendium.page(species).offers(metal)) {
+            compendium.change(species, page -> page.take(metal));
+            player.getInventory().placeItemBackInInventory(new MetalSkull(species, metal, player.getGameProfile().getName()).toStack());
+            player.level().playSound(null, player, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.5F, 0.8F);
         }
     }
 

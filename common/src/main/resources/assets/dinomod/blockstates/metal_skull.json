@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=south,metal=1": {
+      "model": "dinomod:block/metal_skull_copper"
+    },
+    "facing=south,metal=2": {
+      "model": "dinomod:block/metal_skull_silver"
+    },
+    "facing=south,metal=3": {
+      "model": "dinomod:block/metal_skull_gold"
+    },
+    "facing=west,metal=1": {
+      "model": "dinomod:block/metal_skull_copper",
+      "y": 90
+    },
+    "facing=west,metal=2": {
+      "model": "dinomod:block/metal_skull_silver",
+      "y": 90
+    },
+    "facing=west,metal=3": {
+      "model": "dinomod:block/metal_skull_gold",
+      "y": 90
+    },
+    "facing=north,metal=1": {
+      "model": "dinomod:block/metal_skull_copper",
+      "y": 180
+    },
+    "facing=north,metal=2": {
+      "model": "dinomod:block/metal_skull_silver",
+      "y": 180
+    },
+    "facing=north,metal=3": {
+      "model": "dinomod:block/metal_skull_gold",
+      "y": 180
+    },
+    "facing=east,metal=1": {
+      "model": "dinomod:block/metal_skull_copper",
+      "y": 270
+    },
+    "facing=east,metal=2": {
+      "model": "dinomod:block/metal_skull_silver",
+      "y": 270
+    },
+    "facing=east,metal=3": {
+      "model": "dinomod:block/metal_skull_gold",
+      "y": 270
+    }
+  }
+}

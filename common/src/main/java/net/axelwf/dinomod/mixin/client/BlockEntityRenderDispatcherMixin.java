@@ -1,5 +1,6 @@
 package net.axelwf.dinomod.mixin.client;
 
+import net.axelwf.dinomod.client.renderer.MetalSkullRenderer;
 import net.axelwf.dinomod.client.renderer.SkeletonStandRenderer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
@@ -16,5 +17,6 @@ abstract class BlockEntityRenderDispatcherMixin {
     @Inject(method = "prepare", at = @At("HEAD"))
     private void dinomod$startFrame(Level level, Camera camera, HitResult target, CallbackInfo info) {
         SkeletonStandRenderer.startFrame();
+        MetalSkullRenderer.startFrame();
     }
 }

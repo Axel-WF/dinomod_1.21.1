@@ -21,6 +21,7 @@ import net.axelwf.dinomod.network.RosterMovePayload;
 import net.axelwf.dinomod.network.RosterViewPayload;
 import net.axelwf.dinomod.network.StationPayload;
 import net.axelwf.dinomod.network.SubjectPayload;
+import net.axelwf.dinomod.network.TakeSkullPayload;
 import net.axelwf.dinomod.registry.ModBlocks;
 import net.axelwf.dinomod.registry.ModComponents;
 import net.axelwf.dinomod.registry.ModCreativeTabs;
@@ -75,6 +76,7 @@ public final class DinoMod {
         StationPayload.register();
         OpenCompendiumPayload.register();
         CameraPayload.register();
+        TakeSkullPayload.register();
         EnvExecutor.runInEnv(Env.SERVER, () -> () -> {
             NetworkManager.registerS2CPayloadType(RosterViewPayload.TYPE, RosterViewPayload.CODEC);
             NetworkManager.registerS2CPayloadType(HerdPayload.TYPE, HerdPayload.CODEC);

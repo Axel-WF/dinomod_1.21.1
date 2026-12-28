@@ -6,6 +6,7 @@ import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.egg.DinosaurEgg;
 import net.axelwf.dinomod.egg.EggCare;
 import net.axelwf.dinomod.remains.Remains;
+import net.axelwf.dinomod.zoo.MetalSkull;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 
@@ -22,6 +23,9 @@ public final class ModComponents {
 
     public static final RegistrySupplier<DataComponentType<Remains>> REMAINS = COMPONENTS.register("remains",
         () -> DataComponentType.<Remains>builder().persistent(Remains.CODEC).networkSynchronized(Remains.STREAM_CODEC).build());
+
+    public static final RegistrySupplier<DataComponentType<MetalSkull>> METAL_SKULL = COMPONENTS.register("metal_skull",
+        () -> DataComponentType.<MetalSkull>builder().persistent(MetalSkull.CODEC).networkSynchronized(MetalSkull.STREAM_CODEC).build());
 
     private ModComponents() {
     }

@@ -3,6 +3,7 @@ package net.axelwf.dinomod.client.renderer;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -138,7 +139,7 @@ public final class StandFigure {
         }
 
         /** In blocks, facing south, with the middle of its feet at 0, 0, 0. */
-        void render(Pose pose, float size, PoseStack stack, FigureMesh mesh) {
+        void render(Pose pose, float size, PoseStack stack, VertexConsumer mesh) {
             for (int i = 0; i < parts.size(); i++) {
                 DinosaurModel.pose(parts.get(i), pose, i);
             }

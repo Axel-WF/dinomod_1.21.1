@@ -5,6 +5,7 @@ import static net.axelwf.dinomod.client.compendium.CompendiumScreen.PAGE;
 import static net.axelwf.dinomod.client.compendium.CompendiumScreen.RIGHT;
 import static net.axelwf.dinomod.client.compendium.CompendiumScreen.TOP;
 
+import dev.architectury.networking.NetworkManager;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -32,6 +33,7 @@ import net.axelwf.dinomod.entity.DinosaurSpecies;
 import net.axelwf.dinomod.entity.Gestation;
 import net.axelwf.dinomod.entity.HandFeeding;
 import net.axelwf.dinomod.entity.Stat;
+import net.axelwf.dinomod.network.TakeSkullPayload;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.resources.language.I18n;
@@ -68,6 +70,8 @@ final class AnimalPage {
     /** Pixels for a block next to a player, so that he is never taller than there is room. */
     private static final int LARGEST = 13;
     private static final int YELLOW = 0xFCDC78;
+    /** Pixels until the gleam on a skull that he can take starts again. */
+    private static final int GLEAM = 48;
     /** Light and normal, in the order of {@link Stat}. */
     private static final int[][] BARS = {{0xFFF0584C, 0xFFC42C24}, {0xFFC4CCD4, 0xFF8A949E}, {0xFF78B0F0, 0xFF3F7CC4}, {0xFFD8A064, 0xFFA06C38}, {0xFFE8A050, 0xFFB46A28}, {0xFFB48CF0, 0xFF8058C4}, {0xFFA8E070, 0xFF5CA034}, {0xFFE2B554, 0xFFA87C30}, {0xFF8AD0C0, 0xFF3F9484}};
     private static final int FEMALE = 0xFFA02C68;
@@ -139,7 +143,7 @@ final class AnimalPage {
 
     // ---- left
 
-    private static void header(Canvas canvas, EntityType<?> type, Page page) {
+    private void header(Canvas canvas, EntityType<?> type, Page page) {
         boolean seen = page.has(Step.SEEN);
         canvas.title(seen ? type.getDescription() : text("unknown"), LEFT, TOP - 3, page.isComplete() ? PAGE - 20 : PAGE + 2);
         canvas.text(seen ? text(Animals.name(type) + ".kind") : OverviewPages.lives(type), LEFT, TOP + 14, Canvas.PALE_INK, Align.LEFT, PAGE);
@@ -170,6 +174,9 @@ final class AnimalPage {
             }
             canvas.hint(LEFT, y, PAGE, 20, lines);
         }
+        for (int metal = 1; metal <= page.skulls(); metal++) {
+            offer(canvas, type, metal, page, LEFT + 2 * metal * width - 9, y);
+        }
     }
 
     private static void sign(Canvas canvas, Icon icon, boolean done, int x, int y) {
@@ -183,6 +190,25 @@ final class AnimalPage {
         canvas.fill(x - 9, y, 20, 20, earned ? Canvas.METAL[metal - 1] : Canvas.PAPER[5]);
         canvas.fill(x - 8, y + 1, 18, 18, earned ? Canvas.CARD : Canvas.PAPER[2]);
         canvas.art(earned ? IconArt.skull(type, metal) : IconArt.skullShape(type), x - 7, y + 2, earned ? 0xFFFFFFFF : Canvas.DARK);
+    }
+
+    /** A skull he has earned is still in the book until he takes it out. */
+    private void offer(Canvas canvas, EntityType<?> type, int metal, Page page, int x, int y) {
+        boolean there = page.offers(metal);
+        canvas.hint(x, y, 20, 20, List.of(text("metal." + metal), text(there ? "skull.take" : "skull.taken").copy().withColor(YELLOW)));
+        if (!there) {
+            return;
+        }
+        // Now and then a gleam runs along its frame.
+        int gleam = (int) (screen.seconds() * 24.0F) % GLEAM;
+        for (int i = Math.max(gleam - 5, 0); i < Math.min(gleam, 20); i++) {
+            canvas.fill(x + i, y, 1, 1, 0xFFFFFFFF);
+            canvas.fill(x + 19 - i, y + 19, 1, 1, 0xFFFFFFFF);
+        }
+        if (canvas.isOver(x, y, 20, 20)) {
+            canvas.frame(x, y, 20, 20, Canvas.RED);
+        }
+        canvas.button(x, y, 20, 20, () -> NetworkManager.sendToServer(new TakeSkullPayload(type, metal)));
     }
 
     /** The living animal in its land. With its fossil its bones stand next to it, as big as they are compared to it. */

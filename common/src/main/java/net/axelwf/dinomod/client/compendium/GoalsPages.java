@@ -5,6 +5,7 @@ import static net.axelwf.dinomod.client.compendium.CompendiumScreen.PAGE;
 import static net.axelwf.dinomod.client.compendium.CompendiumScreen.RIGHT;
 import static net.axelwf.dinomod.client.compendium.CompendiumScreen.TOP;
 
+import java.util.ArrayList;
 import java.util.List;
 import net.axelwf.dinomod.client.compendium.Canvas.Align;
 import net.axelwf.dinomod.client.compendium.Canvas.Hold;
@@ -126,20 +127,24 @@ final class GoalsPages {
 
     /** One page of it, with places for more. */
     private static void album(Canvas canvas, CompendiumScreen screen, List<Key> pictures, int first, int left) {
+        List<Runnable> captions = new ArrayList<>();
         for (int i = 0; i < PER_PAGE; i++) {
             int x = left + i % 2 * 108;
             int y = TOP + 20 + i / 2 * 66 + i % 2 * 2;
             if (first + i < pictures.size()) {
                 Key key = pictures.get(first + i);
                 Component name = key.species().getDescription();
-                canvas.photo(x, y, 92, 50, key.moment().isPresent() ? Viewfinder.name(key) : name, () -> canvas.portrait(Pictures.get(key, 92 * canvas.scale, 50 * canvas.scale), x + 3, y + 3, 0xFFFFFFFF), Hold.values()[(first + i) * 2 % 5 % Hold.values().length]);
+                canvas.photo(x, y, 92, 50, Component.empty(), () -> canvas.portrait(Pictures.get(key, 92 * canvas.scale, 50 * canvas.scale), x + 3, y + 3, 0xFFFFFFFF), Hold.values()[(first + i) * 2 % 5 % Hold.values().length]);
                 canvas.hint(x, y, 98, 65, List.of(name, Viewfinder.name(key).copy().withStyle(ChatFormatting.GRAY)));
                 canvas.button(x, y, 98, 65, () -> screen.show(key.species()));
+                captions.add(() -> canvas.text(key.moment().isPresent() ? Viewfinder.name(key) : name, x + 49, y + 56, Canvas.INK, Align.MIDDLE, 96));
             } else {
                 canvas.place(x, y, 92, 50, Component.empty(), null, 0, 0);
                 canvas.icon(Icon.CAMERA, x + 45, y + 27, 0x60FFFFFF);
                 canvas.hint(x, y, 98, 65, Component.translatable("compendium.dinomod.album.hint"));
             }
         }
+        // The tape of the row below reaches up to them.
+        canvas.above(() -> captions.forEach(Runnable::run));
     }
 }

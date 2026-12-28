@@ -41,6 +41,7 @@
   "client": [
     "client.AbstractClientPlayerMixin",
     "client.BlockEntityRenderDispatcherMixin",
+    "client.BlockEntityWithoutLevelRendererMixin",
     "client.CameraMixin",
     "client.EntityRenderDispatcherMixin",
     "client.EntityRendererMixin",

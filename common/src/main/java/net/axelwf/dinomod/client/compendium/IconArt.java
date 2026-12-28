@@ -17,7 +17,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 
 /** Makes other icons out of those that every species has already, so a new one needs none of its own: skulls out of its fossil, and shapes and sketches out of any item. */
-final class IconArt {
+public final class IconArt {
     static final int SIZE = 16;
     /** How lit bone is in the icons of fossils, and what that becomes in each metal: light, middle, shade, dark, teeth, holes. The first set is for bones, the others for what is left of insects. */
     private static final int[][] BONES = {
@@ -126,7 +126,7 @@ final class IconArt {
     }
 
     /** @param metal 1 for copper, 2 for silver, 3 for gold */
-    static ResourceLocation skull(EntityType<?> species, int metal) {
+    public static ResourceLocation skull(EntityType<?> species, int metal) {
         return make("skull_" + metal, fossil(species), icon -> skull(icon, METALS[metal - 1]));
     }
 

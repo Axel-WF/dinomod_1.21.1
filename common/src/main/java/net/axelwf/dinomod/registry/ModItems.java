@@ -15,6 +15,7 @@ import net.axelwf.dinomod.item.TranquilizerArrowItem;
 import net.axelwf.dinomod.remains.RemainsItem;
 import net.axelwf.dinomod.fossil.FossilItem;
 import net.axelwf.dinomod.zoo.HintItem;
+import net.axelwf.dinomod.zoo.MetalSkullItem;
 import net.axelwf.dinomod.zoo.StackingItem;
 import net.axelwf.dinomod.zoo.SteelGateBlock;
 import net.minecraft.core.registries.Registries;
@@ -443,6 +444,10 @@ public final class ModItems {
 
     public static final RegistrySupplier<Item> FIELD_CAMERA = ITEMS.register(
         "field_camera", () -> new FieldCameraItem(new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
+
+    /** Only out of a compendium. */
+    public static final RegistrySupplier<Item> METAL_SKULL = ITEMS.register(
+        "metal_skull", () -> new MetalSkullItem(ModBlocks.METAL_SKULL.get(), new Item.Properties().stacksTo(1).fireResistant()));
 
     private ModItems() {
     }

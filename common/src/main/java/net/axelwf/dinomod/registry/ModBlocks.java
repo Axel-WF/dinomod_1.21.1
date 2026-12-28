@@ -28,6 +28,8 @@ import net.axelwf.dinomod.work.WorkAntennaBlockEntity;
 import net.axelwf.dinomod.zoo.ConcreteBaseBlock;
 import net.axelwf.dinomod.zoo.FeedingTroughBlock;
 import net.axelwf.dinomod.zoo.FeedingTroughBlockEntity;
+import net.axelwf.dinomod.zoo.MetalSkullBlock;
+import net.axelwf.dinomod.zoo.MetalSkullBlockEntity;
 import net.axelwf.dinomod.zoo.PaddockStationBlock;
 import net.axelwf.dinomod.zoo.PaddockStationBlockEntity;
 import net.axelwf.dinomod.zoo.PostLampBlock;
@@ -166,6 +168,13 @@ public final class ModBlocks {
                 .mapColor(MapColor.STONE).strength(6.0F).sound(SoundType.GRAVEL).noOcclusion().forceSolidOn().pushReaction(PushReaction.BLOCK))));
         }
     }
+
+    /** There is only one of each, so nothing takes it from its owner either. */
+    public static final RegistrySupplier<MetalSkullBlock> METAL_SKULL = BLOCKS.register("metal_skull", () -> new MetalSkullBlock(BlockBehaviour.Properties.of()
+        .mapColor(MapColor.DEEPSLATE).strength(1.0F, 1200.0F).sound(SoundType.POLISHED_DEEPSLATE).noOcclusion().forceSolidOn().pushReaction(PushReaction.BLOCK)));
+
+    public static final RegistrySupplier<BlockEntityType<MetalSkullBlockEntity>> METAL_SKULL_ENTITY = ENTITIES.register("metal_skull",
+        () -> BlockEntityType.Builder.of(MetalSkullBlockEntity::new, METAL_SKULL.get()).build(null));
 
     private static final UniformInt AMBER_EXPERIENCE = UniformInt.of(2, 5);
 

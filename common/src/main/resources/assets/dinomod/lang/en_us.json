@@ -646,6 +646,12 @@
   "camera.dinomod.choose.hint": "Click on one",
   "camera.dinomod.old": "Old picture",
   "camera.dinomod.fresh": "New picture",
+  "camera.dinomod.subject": "%s, level %s",
+  "block.dinomod.metal_skull": "Metal Skull",
+  "block.dinomod.metal_skull.1": "Copper Skull: %s",
+  "block.dinomod.metal_skull.2": "Silver Skull: %s",
+  "block.dinomod.metal_skull.3": "Golden Skull: %s",
+  "block.dinomod.metal_skull.finder": "Discovered by %s",
   "compendium.dinomod.unknown": "???",
   "compendium.dinomod.animals": "Animals",
   "compendium.dinomod.animals.seen": "%s of %s seen",
@@ -716,6 +722,8 @@
   "compendium.dinomod.trophies.curious": "Curious finds",
   "compendium.dinomod.trophies.horns": "Horns and crests",
   "compendium.dinomod.skulls.hint": "for the shelf",
+  "compendium.dinomod.skull.take": "Click to take it out of the book",
+  "compendium.dinomod.skull.taken": "You have taken this one",
   "compendium.dinomod.shelf": "On the shelf",
   "compendium.dinomod.shelf.empty": "Two steps on a page bring the first one.",
   "compendium.dinomod.near": "Nearly there",
@@ -1089,6 +1097,5 @@
   "compendium.dinomod.walliserops.kind": "Trident-headed trilobite, Devonian",
   "compendium.dinomod.walliserops.fact.1": "It carried a long fork with three points at the front of its head.",
   "compendium.dinomod.walliserops.fact.2": "Males may have used the fork to flip rivals over, like some beetles.",
-  "compendium.dinomod.walliserops.fact.3": "One fossil has four points instead of three, and it still grew up.",
-  "camera.dinomod.subject": "%s, level %s"
+  "compendium.dinomod.walliserops.fact.3": "One fossil has four points instead of three, and it still grew up."
 }
