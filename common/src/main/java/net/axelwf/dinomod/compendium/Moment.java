@@ -31,7 +31,9 @@ public enum Moment implements StringRepresentable {
     SWIM(species -> species.dive() != null && !species.dive().aquatic(), DinosaurEntity::isDiving),
     NEST(species -> species.eggs() != null && (species.eggs().isBuried() || hasWildNests(species)), Moment::isAtNest),
     /** The whole chase, not only the bite at its end, which is over before anybody presses a button. */
-    HUNT(species -> !species.attacks(false).isNone() || !species.attacks(true).isNone(), dinosaur -> dinosaur.getTarget() != null && !dinosaur.isLyingDown()),
+    HUNT(species -> isArmed(species) && !species.diet().grazes(), Moment::isFighting),
+    /** The same for those that eat plants. They only defend themselves. */
+    FIGHT(species -> isArmed(species) && species.diet().grazes(), Moment::isFighting),
     PLAY(species -> has(species, "somersault", "dance", "spar", "leap"), doing(DinosaurAction.SOMERSAULT, DinosaurAction.DANCE, DinosaurAction.SPAR, DinosaurAction.LEAP)),
     HERD(DinosaurSpecies::social, dinosaur -> dinosaur.pack().mates(Moment.TOGETHER).size() >= 2),
     BABY(species -> true, dinosaur -> !dinosaur.growth().hasReached(GrowthStage.ADOLESCENT)),
@@ -89,6 +91,15 @@ public enum Moment implements StringRepresentable {
     private static Predicate<DinosaurEntity> doing(DinosaurAction first, DinosaurAction... others) {
         Set<DinosaurAction> actions = EnumSet.of(first, others);
         return dinosaur -> actions.contains(dinosaur.action());
+    }
+
+    private static boolean isArmed(DinosaurSpecies species) {
+        return !species.attacks(false).isNone() || !species.attacks(true).isNone();
+    }
+
+    /** Some hit back while they run away, and have no target then. */
+    private static boolean isFighting(DinosaurEntity dinosaur) {
+        return dinosaur.getTarget() != null && !dinosaur.isLyingDown() || dinosaur.action().isAttack();
     }
 
     private static boolean leapsByItself(DinosaurSpecies species) {

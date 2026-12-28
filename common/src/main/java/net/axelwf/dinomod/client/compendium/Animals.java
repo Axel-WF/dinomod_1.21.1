@@ -166,7 +166,7 @@ final class Animals {
             case FLIGHT -> shot.doing(Stance.FLYING);
             case SWIM -> shot.doing(SWIMMING);
             case NEST -> shot.as(Subject.EGG);
-            case HUNT -> shot.doing(new Stance(List.of(species.attacks(false).isNone() ? species.attacks(true).high().animation() : species.attacks(false).high().animation()), 0.4F, species.hasLegs()));
+            case HUNT, FIGHT -> shot.doing(new Stance(List.of(species.attacks(false).isNone() ? species.attacks(true).high().animation() : species.attacks(false).high().animation()), 0.4F, species.hasLegs()));
             case PLAY -> shot.doing(PLAYING);
             case BABY -> shot.newborn();
             case SLEEP -> shot.doing(SLEEPING);

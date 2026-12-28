@@ -546,7 +546,7 @@ final class ComputerAnimalPage {
             }
             canvas.text(seen ? caption : text("unknown"), x + 1, y + PHOTO_HEIGHT + 3, Glass.AMBER[there || watched ? 1 : 3], Align.LEFT, PHOTO_WIDTH);
             if (seen) {
-                canvas.hint(x, y, PHOTO_WIDTH, PHOTO_HEIGHT + 11, there && photographed ? List.of(caption) : List.of(caption, text(there ? "moment.again" : photographed ? "moment.photographed" : watched ? "moment.watched" : "moment.missing").copy().withColor(YELLOW)));
+                canvas.hint(x, y, PHOTO_WIDTH, PHOTO_HEIGHT + 11, there && photographed ? List.of(caption) : List.of(caption, text(there ? "moment.again" : photographed ? "moment.photographed" : "moment." + moment.getSerializedName() + ".how").copy().withColor(YELLOW)));
             }
         }
     }
