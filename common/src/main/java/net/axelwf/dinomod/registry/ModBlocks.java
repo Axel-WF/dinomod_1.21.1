@@ -26,6 +26,7 @@ import net.axelwf.dinomod.remains.RemainsBlock;
 import net.axelwf.dinomod.remains.RemainsBlockEntity;
 import net.axelwf.dinomod.work.WorkAntennaBlock;
 import net.axelwf.dinomod.work.WorkAntennaBlockEntity;
+import net.axelwf.dinomod.zoo.AquariumGlassBlock;
 import net.axelwf.dinomod.zoo.ConcreteBaseBlock;
 import net.axelwf.dinomod.zoo.FeedingTroughBlock;
 import net.axelwf.dinomod.zoo.FeedingTroughBlockEntity;
@@ -124,6 +125,11 @@ public final class ModBlocks {
     public static final RegistrySupplier<Block> CLEAR_GLASS = BLOCKS.register("clear_glass", () -> new TransparentBlock(glass()
         .isValidSpawn((state, level, pos, type) -> false).isRedstoneConductor((state, level, pos) -> false).isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)) {
     });
+
+    /** Thick glass for tanks, see {@link AquariumGlassBlock}. Not noOcclusion like other glass. */
+    public static final RegistrySupplier<Block> AQUARIUM_GLASS = BLOCKS.register("aquarium_glass", () -> new AquariumGlassBlock(BlockBehaviour.Properties.of()
+        .strength(0.8F).sound(SoundType.GLASS)
+        .isValidSpawn((state, level, pos, type) -> false).isRedstoneConductor((state, level, pos) -> false).isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)));
 
     public static final RegistrySupplier<Block> CLEAR_GLASS_PANE = BLOCKS.register("clear_glass_pane", () -> new IronBarsBlock(glass()) {
     });

@@ -42,6 +42,7 @@ Built, in the package `zoo`. How players use it is in the [README](../README.md#
 | Post lamp | Shines when it is dark outside, or with redstone |
 | Warning sign | On top of a post or on its side, with six pictures |
 | Clear glass, and panes of it | No visible edges between two blocks. Bulletproof: dinosaurs smash other glass, but not this. For small live animals and for windows |
+| [Aquarium glass](#aquarium-glass) | Thick glass for tanks. No visible edges, no dinosaur breaks it, and water has no surface towards it |
 
 - 3 iron ingots make 16 posts. A pen of 48 x 48 blocks, 8 high, takes about 256 of them, so 48 ingots.
 - **Cables are real blocks** with a thin model, so they cost nothing to draw. Every one needs something to hold on to at both ends (`updateShape`). That is why a whole row goes when one is cut.
@@ -54,7 +55,11 @@ Built, in the package `zoo`. How players use it is in the [README](../README.md#
 
 ## Aquarium glass
 
+Built is the glass, `zoo/AquariumGlassBlock`. How players use it is in the [README](../README.md#fences-and-gates). Its tanks are still planned.
+
 - Thick, and does not show the surface of the water behind it, so one looks right in.
+- **No shader and no mixin.** The renderer of water, also the one of Embeddium, leaves out the side against a block that covers it, and asks for that shape in the world. Blocks and light ask for the shape that was noted without a world, where this glass covers nothing. So the glass must not be `noOcclusion`.
+- From the side, the water is only seen by its surface on top: the glass has a faint blue green instead of the color of the water.
 - A Megalodon is 25 blocks long. How big his tank has to be needs a test: `SeaHuntGoal`, `CruiseGoal` and `Diving` were made for the open sea. For the Spinosaurus and the Deinosuchus a pool with one glass side is enough.
 - A Megalodon is won over as a [pup](../README.md#pups-at-the-coast), so he may grow up in his tank.
 

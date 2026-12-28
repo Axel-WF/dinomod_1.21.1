@@ -179,6 +179,9 @@ public final class ModItems {
     public static final RegistrySupplier<Item> CLEAR_GLASS = ITEMS.register(
         "clear_glass", () -> new BlockItem(ModBlocks.CLEAR_GLASS.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
+    public static final RegistrySupplier<Item> AQUARIUM_GLASS = ITEMS.register(
+        "aquarium_glass", () -> new BlockItem(ModBlocks.AQUARIUM_GLASS.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
     public static final RegistrySupplier<Item> PADDOCK_STATION = ITEMS.register(
         "paddock_station", () -> new HintItem(ModBlocks.PADDOCK_STATION.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 

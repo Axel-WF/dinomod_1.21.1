@@ -371,6 +371,7 @@
   "block.dinomod.warning_sign": "Warning Sign",
   "block.dinomod.clear_glass": "Clear Glass",
   "block.dinomod.clear_glass_pane": "Clear Glass Pane",
+  "block.dinomod.aquarium_glass": "Aquarium Glass",
   "key.dinomod.herd": "Herd: Tap for Attack or Come Back, Hold for Wheel",
   "key.dinomod.everyone": "Everyone Else: Tap for Stay, Hold for Wheel",
   "herd.dinomod.points": "%s of %s points",
