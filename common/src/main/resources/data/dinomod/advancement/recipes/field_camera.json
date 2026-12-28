@@ -6,7 +6,9 @@
       "conditions": {
         "items": [
           {
-            "items": "#dinomod:amber"
+            "items": [
+              "dinomod:camera_lens"
+            ]
           }
         ]
       }

@@ -2,22 +2,22 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "pattern": [
-    "CRC",
-    "CAC",
-    "CGC"
+    "GGG",
+    "LCL",
+    "PPP"
   ],
   "key": {
-    "C": {
-      "item": "minecraft:copper_ingot"
-    },
-    "R": {
-      "item": "minecraft:redstone"
-    },
-    "A": {
-      "tag": "dinomod:amber"
-    },
     "G": {
-      "item": "minecraft:glass_pane"
+      "item": "minecraft:gold_ingot"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "C": {
+      "item": "dinomod:camera_lens"
+    },
+    "P": {
+      "tag": "minecraft:planks"
     }
   },
   "result": {

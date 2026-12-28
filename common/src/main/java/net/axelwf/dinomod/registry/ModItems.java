@@ -442,6 +442,9 @@ public final class ModItems {
     public static final RegistrySupplier<Item> AMBER_GLASS = ITEMS.register(
         "amber_glass", () -> new BlockItem(ModBlocks.AMBER_GLASS.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
+    public static final RegistrySupplier<Item> CAMERA_LENS = ITEMS.register(
+        "camera_lens", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
     public static final RegistrySupplier<Item> FIELD_CAMERA = ITEMS.register(
         "field_camera", () -> new FieldCameraItem(new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
 
