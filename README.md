@@ -237,6 +237,7 @@ Mammals lay no eggs, and nobody ever tames a grown one. Once you have a pair, th
 
 - Find one that is less than half grown. About every third pair of Smilodons has a cub, every third herd of Mammoths one or two calves, every second herd of Megaloceros as well, and more than half of the pairs of Doedicurus.
 - **It only eats while no grown one of its kind is awake within 24 blocks.** Lure them away, put them to sleep with arrows, or fight them.
+- Hold out food it does not eat, and it puffs smoke, and a line above the hotbar says what it eats, like "It eats fish".
 - Then the cub stays where it is and whimpers (`LostGoal`). Come slowly: it runs from everybody who sprints, and from whoever hits it, but never far.
 - Right-click it with its favorite food. A Smilodon wants beef, porkchop, mutton, raw meat or raw prime meat, 5 meals in all, a Mammoth hay, wheat, sweet berries or apples, 8 meals, and a Megaloceros apples, sweet berries, wheat or carrots, 6 meals. A Doedicurus wants carrots, potatoes, beetroots, wheat, sweet berries or apples, 10 meals. All of them chew for 2 minutes after each. Hearts and a message show how much it trusts you.
 - Every hit by a player costs a meal. After a day without food it forgets one, and then another one every quarter of a day.
