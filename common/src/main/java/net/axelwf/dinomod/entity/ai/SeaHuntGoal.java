@@ -38,10 +38,14 @@ public final class SeaHuntGoal extends SwimHuntGoal {
     private static final double CIRCLE_DISTANCE = 18.0;
     private static final float CIRCLE_STEP = 45.0F * Mth.DEG_TO_RAD;
     private static final float CIRCLE_PACE = 0.8F;
+    /** How long it turns towards its target after it was stuck, in ticks. */
+    private static final int AIM_TICKS = 100;
 
     private final Reach lunge;
     private final Reach snap;
     private int passUntil;
+    private int aimUntil;
+    private final SeaPilot pilot;
 
     /**
      * @param lunge where a target has to be when the jaws of the heavy bite arrive, from where the body would be without lunging
@@ -51,6 +55,7 @@ public final class SeaHuntGoal extends SwimHuntGoal {
         super(dinosaur, 1.0, lunge, snap, snap, 0.0F, 0.0F);
         this.lunge = lunge;
         this.snap = snap;
+        this.pilot = new SeaPilot(dinosaur);
     }
 
     /** A tame one stays with its owner instead of waiting for someone on land. */
@@ -63,6 +68,7 @@ public final class SeaHuntGoal extends SwimHuntGoal {
     public void start() {
         super.start();
         passUntil = 0;
+        aimUntil = 0;
     }
 
     @Override
@@ -110,14 +116,35 @@ public final class SeaHuntGoal extends SwimHuntGoal {
     }
 
     private void charge(Vec3 place) {
+        if (dinosaur.tickCount < aimUntil) {
+            aim(place);
+            return;
+        }
+        double wanted = lunge.middle() * dinosaur.getScale();
+        if (pilot.steer(there -> Math.abs(there.subtract(place).horizontalDistance() - wanted), dinosaur.diving().motion().speed())) {
+            return;
+        }
+        if (pilot.hasArrived()) {
+            aimUntil = dinosaur.tickCount + AIM_TICKS;
+            aim(place);
+            return;
+        }
         double ticks = place.distanceTo(dinosaur.diving().center()) / sprint() * TICKS_PER_SECOND;
         chargeAt(place.add(targetVelocity().scale(Math.min(ticks, MAX_LEAD))));
+    }
+
+    /** Turns towards the target on the spot, at its height if the bottom lets it. For places with no room to come in at full speed. */
+    private void aim(Vec3 place) {
+        Vec3 center = dinosaur.diving().center();
+        double height = Math.max(place.y, dinosaur.diving().heightOver(center.add(place.subtract(center).normalize().scale(lunge.min() * dinosaur.getScale() / 2.0))));
+        dinosaur.diving().swim(new Course(FreeSteering.yawOf(place.subtract(center)), 0.0F, 0.0F, true), height - center.y);
     }
 
     private void bite(LivingEntity target, Vec3 point) {
         boolean slow = targetVelocity().length() < SLOW_TARGET;
         if (slow && biteWouldLand(point, lunge) && (dinosaur.mauling().isReadyFor(target) && dinosaur.mauling().start() || dinosaur.perform(DinosaurAction.BITE)) || biteWouldLand(point, snap) && dinosaur.perform(DinosaurAction.BITE_SWIM)) {
             passUntil = dinosaur.tickCount + PASS_TICKS;
+            aimUntil = 0;
         } else {
             dinosaur.striking().start(target, dinosaur.moved().subtract(targetVelocity()).scale(SNAP_TICKS));
         }
@@ -133,10 +160,8 @@ public final class SeaHuntGoal extends SwimHuntGoal {
         float missing = Mth.degreesDifferenceAbs(dinosaur.getYRot(), yaw);
         float slowest = Math.max(TURNING_SPEED, (float) targetVelocity().length() * TICKS_PER_SECOND + HEAD_START);
         float speed = Mth.clampedMap(missing, ON_COURSE, TURNING_FROM, sprint(), Math.min(slowest, sprint()));
-        // Its body does not have to get any closer than its jaws reach.
-        Vec3 before = center.add(way.scale(Math.max(1.0 - lunge.min() / distance, 0.0)));
-        if (distance > WAY_DISTANCE || distance > lunge.min() && !dinosaur.diving().isWayOpen(before)) {
-            dinosaur.diving().swimThrough(before, speed);
+        if (distance > WAY_DISTANCE) {
+            dinosaur.diving().swimTowards(place, speed);
             return;
         }
         if (distance < TOO_CLOSE && missing > TOO_FAR_OFF) {

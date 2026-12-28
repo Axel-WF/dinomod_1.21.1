@@ -62,6 +62,8 @@ public final class Diving {
     private static final int WATER_ABOVE = 4;
     /** How far ahead a big one looks for shallows, in blocks, and how much water it wants to have below it then. */
     private static final int SHALLOWS_AHEAD = 24;
+    /** Further off than this it turns on the spot first where there is little room, in degrees. */
+    private static final float SHARP_TURN = 40.0F;
     private static final int SOUNDING = 4;
     private static final double SPARE = 1.0;
     /** How many times its depth the ground may reach above its feet. Above 1, so it either lies low or stands, and nothing in between. */
@@ -248,9 +250,13 @@ public final class Diving {
         swim(wayFinder.courseThrough(wayTo(place), blocksPerSecond, CHOSEN_PITCH), 0.0);
     }
 
-    /** Whether nothing stands in the straight way to a place, or it has to swim around something. */
-    public boolean isWayOpen(Vec3 place) {
-        return wayFinder.isOpen(wayTo(place), CHOSEN_PITCH);
+    /** Straight to a place, at the height of that place if the bottom lets it. For whoever knows that nothing stands in the way. */
+    public void swimStraight(Vec3 place, float blocksPerSecond) {
+        double height = heightOver(place);
+        Vec3 way = new Vec3(place.x, Math.max(place.y, height), place.z).subtract(center());
+        float yaw = FreeSteering.yawOf(way);
+        boolean turning = Mth.degreesDifferenceAbs(dinosaur.getYRot(), yaw) > SHARP_TURN;
+        swim(new Course(yaw, Mth.clamp(FreeSteering.pitchOf(way), -CHOSEN_PITCH, CHOSEN_PITCH), turning ? 0.0F : blocksPerSecond, turning), Math.max(height - center().y, 0.0));
     }
 
     /** The same at its own depth, or higher when the bottom rises on the way. */

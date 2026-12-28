@@ -27,7 +27,7 @@ public final class SearchYoungGoal extends Goal {
     /** So many looks in a row somebody has to be in sight until she is sure. */
     private static final int LOOKS = 3;
     /** How long she takes at most until she is there, and how long she searches, in ticks. */
-    private static final int WAY_TICKS = 500;
+    private static final int WAY_TICKS = 700;
     private static final int SEARCH_TICKS = 600;
     /** Around her young one: where she starts to search, her circle, how far away nobody interests her, and how close to its body everybody does, in blocks. */
     private static final double THERE = 18.0;
@@ -74,6 +74,7 @@ public final class SearchYoungGoal extends Goal {
     private @Nullable Vec3 wayOut;
     private int nextWayOut;
     private boolean wasHome;
+    private final SeaPilot pilot;
     private int since = -1;
     private int nextLook;
     private int nextCall;
@@ -83,6 +84,7 @@ public final class SearchYoungGoal extends Goal {
 
     public SearchYoungGoal(DinosaurEntity dinosaur) {
         this.dinosaur = dinosaur;
+        this.pilot = new SeaPilot(dinosaur);
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
@@ -139,7 +141,10 @@ public final class SearchYoungGoal extends Goal {
         double away = dinosaur.position().subtract(young.position()).horizontalDistance();
         switch (phase) {
             case COMING -> {
-                dinosaur.diving().swimOver(young.diving().center(), dinosaur.diving().motion().speed());
+                Vec3 there = young.diving().center();
+                if (!pilot.steer(place -> place.subtract(there).horizontalDistance(), dinosaur.diving().motion().speed())) {
+                    dinosaur.diving().swimOver(there, dinosaur.diving().motion().speed());
+                }
                 if (away < THERE) {
                     enter(Phase.SEARCHING);
                 } else if (ticks > WAY_TICKS) {
@@ -251,7 +256,9 @@ public final class SearchYoungGoal extends Goal {
     private void leave(Vec3 young, double away, int ticks) {
         Vec3 center = dinosaur.diving().center();
         wasHome |= home == null || ticks > HOME_TICKS || home.subtract(center).horizontalDistance() < HOME;
-        if (!wasHome) {
+        if (pilot.steer(place -> wasHome ? -place.subtract(young).horizontalDistance() : place.subtract(home).horizontalDistance(), dinosaur.diving().motion().speed())) {
+            wayOut = null;
+        } else if (!wasHome) {
             dinosaur.diving().swimOver(home, dinosaur.diving().motion().speed());
         } else {
             if (wayOut == null || dinosaur.tickCount >= nextWayOut && openWater(center, wayOut) < AWAY / 2.0) {
