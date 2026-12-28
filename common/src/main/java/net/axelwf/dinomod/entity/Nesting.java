@@ -23,6 +23,8 @@ public final class Nesting {
     /** Whom it is defending the nest against, and until when. */
     private @Nullable Player enemy;
     private int enemyUntil;
+    /** The last tick in which it was still turning towards somebody at its nest. */
+    private int turnedAt = -CHECK_INTERVAL;
 
     Nesting(DinosaurEntity dinosaur) {
         this.dinosaur = dinosaur;
@@ -93,6 +95,16 @@ public final class Nesting {
     /** For those that would not dare to attack anybody otherwise. */
     boolean defendsAgainst(LivingEntity other) {
         return other == enemy && dinosaur.tickCount < enemyUntil;
+    }
+
+    /** For whoever turns towards an intruder: in every tick in which it does not face him yet. */
+    public void turn() {
+        turnedAt = dinosaur.tickCount;
+    }
+
+    /** Whether it would warn somebody with its side towards him. */
+    public boolean isTurning() {
+        return dinosaur.tickCount - turnedAt <= 1;
     }
 
     public void forgetThief() {
