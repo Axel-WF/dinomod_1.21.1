@@ -58,7 +58,7 @@ All of them are first values, to tune by eye and by playing.
 These are the lengths of the bigger sex. The other one is [a bit smaller](../README.md#males-and-females).
 
 - **Size:** 25% of the adult at birth, then in a straight line to 100%. A species can start smaller (`newbornSize`), like the Brachiosaurus with 14%, the Quetzalcoatlus with 16%, the Archelon with 15% and the Deinosuchus with 10%.
-- **Health, damage and most torpor:** 10% at birth, then in a straight line. A newborn Tyrannosaurus has 22 health.
+- **Health, damage and most torpor:** 10% at birth, then in a straight line. A newborn Tyrannosaurus has 33 health.
 - **Time to grow:** `growthMinutes` in `DinosaurSpecies.load`.
 - **Server setting:** the game rule `dinomodGrowthSpeed`, in percent. 100 is normal, 0 stops growing.
 - It only grows while its chunk is loaded, like vanilla animals.

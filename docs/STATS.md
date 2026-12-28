@@ -40,12 +40,12 @@ Everything else here is a suggestion, and every number a first value to tune by 
 
 ### What the limits mean
 
-| Health of a female Tyrannosaurus, 220 without points | Points | Health |
+| Health of a female Tyrannosaurus, 330 without points | Points | Health |
 |---|---|---|
-| Wild level 100, average | 11 | 268 |
-| Good line, half trained | 40 + 25 | 506 |
-| Very good line, all levels in health, 10 mutations | 60 + 50 + 10 | 748 |
-| The end of the road | 100 + 50 + 30 | 1012 |
+| Wild level 100, average | 11 | 403 |
+| Good line, half trained | 40 + 25 | 759 |
+| Very good line, all levels in health, 10 mutations | 60 + 50 + 10 | 1024, the limit of Minecraft |
+| The end of the road | 100 + 50 + 30 | 1024, the limit of Minecraft |
 
 - Everything at once is impossible: 50 levels and 30 mutations are shared by all stats, only the 100 from birth count for each.
 - Vanilla allows no more than 1024 health. A Brachiosaurus starts with 420, so he gets there with 72 points. That is fine as it is.

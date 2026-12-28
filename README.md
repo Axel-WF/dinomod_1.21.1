@@ -55,7 +55,7 @@ The game rule `dinomodVanillaMobs` decides whether vanilla mobs still appear by 
 | `levels.highest_wild` | The highest level of wild ones | 1 to 100 |
 
 - Numbers are factors: 1 is normal, 2 is twice as much, 0.5 is half.
-- Minecraft allows no more than 1024 health, more than 4 times that of a Tyrannosaurus.
+- Minecraft allows no more than 1024 health, about 3 times that of a Tyrannosaurus.
 - With a mistake in the file everything stays as it was, and `/dinomod reload` says what is wrong.
 - Growth speed, breeding speed and vanilla mobs are game rules, so every world can have its own: [`dinomodGrowthSpeed`](#growing), [`dinomodBreedingSpeed`](#breeding) and [`dinomodVanillaMobs`](#vanilla-mobs).
 

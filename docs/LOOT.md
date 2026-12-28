@@ -12,7 +12,7 @@ Decided by the owner:
 And from building it:
 
 - Few new items, and bones and feathers stay vanilla's.
-- Big animals pay for the danger, but not in proportion. A Tyrannosaurus has as much health as 22 cows and gives about as much meat as 6 or 7.
+- Big animals pay for the danger, but not in proportion. A Tyrannosaurus has as much health as 33 cows and gives about as much meat as 6 or 7.
 - Something from every species that only it has.
 
 ## What each one drops
