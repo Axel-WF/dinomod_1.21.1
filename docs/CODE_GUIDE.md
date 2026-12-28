@@ -317,7 +317,7 @@ One system, one file, one test. The class of an animal only says what it uses, w
 
 ## Testing
 
-**A feature gets 15 minutes of testing at most, all runs and repeats together.** Test only what you just wrote, the most important things first, and say what was not tested. `check_compile.py` in the tools folder compiles without Gradle.
+**One test takes 15 minutes at most.** Test only what you just wrote, the most important things first, and say what was not tested. `check_compile.py` in the tools folder compiles without Gradle.
 
 The full suite runs only before a release build:
 
