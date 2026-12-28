@@ -81,10 +81,12 @@ The station says "too tight" below this (`Tank.hasRoomFor`): sides of 4 times th
 
 | Animal | Smallest tank | Deep | Tried, for 5 minutes |
 |---|---|---|---|
-| Ichthyosaurus | 12 x 12 | 8 | calm in 24 x 24, 10 deep |
-| Megalodon | 45 x 45 | 11 | calm from 32 x 32, 12 deep |
-| Mosasaurus | 54 x 54 | 12 | in 32 x 32 and 48 x 48 its head or tail reaches through the glass 4 to 5% of the time, in 64 x 64 hardly ever |
-| Elasmosaurus | 59 x 59 | 9 | calm in 48 x 48, 16 deep |
+| Ichthyosaurus | 12 x 12 | 8 | |
+| Megalodon | 45 x 45 | 11 | 45 x 45, 12 deep, wild and tame: nothing of him beyond the glass |
+| Mosasaurus | 54 x 54 | 12 | 54 x 54, 12 deep, wild and tame: nothing of him beyond the glass |
+| Elasmosaurus | 59 x 59 | 9 | |
+
+**Nose and tail stay inside** (`Diving.keepOffWalls`). Only the box runs into walls, and it is far narrower than the animal is long. So from a radius of 2 blocks on, the hit boxes of all of it are kept in the tank, with some room for the tips: whoever reaches out is pushed back and turns to the middle, and in a tank it swims at half its speed. In other water, one that hangs with nose or tail in a wall gets away from it. Tanks count as boxes for this, from their furthest water to their furthest water.
 
 ## Paddock station
 

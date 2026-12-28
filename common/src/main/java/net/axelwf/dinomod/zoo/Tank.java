@@ -18,6 +18,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -282,6 +283,24 @@ public final class Tank implements Grounds {
         return Math.min(width(), length()) >= dinosaur.bodyRadius() * ROOM && depth() >= dinosaur.getBbHeight() + OVER_ITS_BACK;
     }
 
+    /** Halfway between its walls, at the floor. */
+    public Vec3 middle() {
+        return new Vec3((least.getX() + most.getX() + 1) / 2.0, least.getY(), (least.getZ() + most.getZ() + 1) / 2.0);
+    }
+
+    /** Which way, level with the water, and how far this has to move to be that far from the walls. With too little room it goes to the middle. */
+    public Vec3 wayInside(AABB body, double margin) {
+        return new Vec3(shift(body.minX - least.getX() - margin, most.getX() + 1 - margin - body.maxX), 0.0, shift(body.minZ - least.getZ() - margin, most.getZ() + 1 - margin - body.maxZ));
+    }
+
+    /** By the room left at the low and at the high end, negative where it reaches beyond. */
+    private static double shift(double low, double high) {
+        if (low >= 0.0 && high >= 0.0) {
+            return 0.0;
+        }
+        return low + high < 0.0 ? (high - low) / 2.0 : low < 0.0 ? -low : high;
+    }
+
     @Override
     public boolean contains(Vec3 place) {
         return water.contains(BlockPos.asLong(Mth.floor(place.x), Mth.floor(place.y), Mth.floor(place.z)));
@@ -307,10 +326,10 @@ public final class Tank implements Grounds {
     }
 
     /** A place in it far from there, for whoever wants to get away. */
-    public Vec3 placeAwayFrom(Vec3 threat, RandomSource random) {
-        Vec3 best = randomPlace(random);
+    public Vec3 placeAwayFrom(Vec3 threat, RandomSource random, int clearance) {
+        Vec3 best = randomPlace(random, clearance);
         for (int i = 1; i < TRIES; i++) {
-            Vec3 place = randomPlace(random);
+            Vec3 place = randomPlace(random, clearance);
             if (place.distanceToSqr(threat) > best.distanceToSqr(threat)) {
                 best = place;
             }

@@ -175,7 +175,10 @@ public final class Residing {
         nextTankLook = now + TANK_LOOK + dinosaur.getRandom().nextInt(TANK_LOOK / 2);
         boolean taken = dinosaur.riding().rider() != null || dinosaur.isPassenger() || dinosaur.isLeashed();
         Tank found = taken ? null : Tank.at((ServerLevel) dinosaur.level(), BlockPos.containing(dinosaur.diving().center()), inTank);
-        if (found != Tank.UNKNOWN) {
+        if (found == Tank.UNKNOWN) {
+            // It is being measured, which does not take long.
+            nextTankLook = now + TANK_LOOK / 5;
+        } else {
             tank = found;
             inTank = found != null;
         }

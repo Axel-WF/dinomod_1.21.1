@@ -4,7 +4,9 @@ import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.entity.ai.Course;
 import net.axelwf.dinomod.entity.ai.FreeSteering;
 import net.axelwf.dinomod.entity.ai.WayFinder;
+import net.axelwf.dinomod.entity.hitbox.DinosaurPart;
 import net.axelwf.dinomod.mixin.LivingEntityAccessor;
+import net.axelwf.dinomod.zoo.Tank;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -94,6 +96,20 @@ public final class Diving {
     private static final AttributeModifier AIR = new AttributeModifier(DinoMod.id("riding_diver"), 2.0, AttributeModifier.Operation.ADD_VALUE);
     private static final ResourceLocation STRENGTH = DinoMod.id("in_deep_water");
     private static final String DIVING_TAG = "Diving";
+    /** Only its box runs into things, and nose and tail reach far beyond that. From this radius on, in blocks, all of it is looked after. */
+    private static final double LONG = 2.0;
+    /** Hit boxes end a little before the tips of nose and tail, so room is left between them and the glass, as a share of its radius. */
+    private static final double MARGIN = 0.16;
+    /** How far it may reach into a wall before it is pushed back, and how fast that goes at most, in blocks and blocks per tick. */
+    private static final double REACHING = 0.25;
+    private static final double PUSH = 0.6;
+    /** After a push it heads for open water for this long, in ticks. */
+    private static final int TURNING_AWAY = 40;
+    /** In a tank it takes its time, so that it can turn. A share of its normal speed. */
+    private static final float TANK_PACE = 0.5F;
+    /** It hangs when it gets no further than this in so many ticks, in blocks. */
+    private static final double STUCK_WAY = 1.0;
+    private static final int STUCK_TICKS = 100;
 
     private final DinosaurEntity dinosaur;
     private final @Nullable Dive dive;
@@ -116,6 +132,12 @@ public final class Diving {
     private int ledAt = -2;
     /** The last tick in which a goal wanted it to stay in the water. */
     private int keptAt = -2;
+    /** Where it was some seconds ago, and whether it has not got away from there. */
+    private Vec3 mark = Vec3.ZERO;
+    private boolean stuck;
+    /** Until when it heads away from a wall, and where to. */
+    private int awayUntil;
+    private Vec3 away = Vec3.ZERO;
 
     Diving(DinosaurEntity dinosaur, @Nullable Dive dive) {
         this.dinosaur = dinosaur;
@@ -371,9 +393,57 @@ public final class Diving {
         begin();
         // In a lunge it goes on the way it was going.
         Course wanted = course == null ? new Course(dinosaur.getYRot(), dinosaur.isRooted() ? steering.pitch() : 0.0F, 0.0F, true) : course;
+        if (dinosaur.tickCount < awayUntil) {
+            // Away from the wall, on the spot while it still faces it.
+            float yaw = FreeSteering.yawOf(away);
+            boolean facing = Mth.degreesDifferenceAbs(dinosaur.getYRot(), yaw) > 90.0F;
+            wanted = new Course(yaw, 0.0F, facing ? 0.0F : motion.speed() * TANK_PACE, facing);
+        } else if (dinosaur.residing().tank() != null && dinosaur.bodyRadius() >= LONG) {
+            wanted = wanted.withSpeed(Math.min(wanted.speed(), motion.speed() * TANK_PACE));
+        }
         go(wanted, course == null && !dinosaur.isOrderedToSit() && !dive.aquatic() ? LIFT : rise);
         course = null;
         rise = 0.0F;
+    }
+
+    /**
+     * Keeps nose and tail of a long one inside its tank, also when it turns, follows or looks at somebody. In other water, one that hangs with
+     * them in a wall gets away from it. Runs on the server, after its parts have moved.
+     */
+    void keepOffWalls() {
+        if (dive == null || !dinosaur.isDiving() || dinosaur.riding().rider() != null || dinosaur.bodyRadius() < LONG) {
+            return;
+        }
+        if (dinosaur.tickCount % STUCK_TICKS == 0) {
+            stuck = dinosaur.position().distanceToSqr(mark) < STUCK_WAY * STUCK_WAY;
+            mark = dinosaur.position();
+        }
+        Tank tank = dinosaur.residing().tank();
+        Vec3 push;
+        if (tank != null) {
+            AABB all = null;
+            for (DinosaurPart part : dinosaur.parts()) {
+                all = all == null ? part.getBoundingBox() : all.minmax(part.getBoundingBox());
+            }
+            push = tank.wayInside(all, MARGIN * dinosaur.bodyRadius());
+        } else if (stuck) {
+            push = Vec3.ZERO;
+            for (DinosaurPart part : dinosaur.parts()) {
+                if (!dinosaur.level().noBlockCollision(dinosaur, part.getBoundingBox().deflate(REACHING))) {
+                    push = push.add(dinosaur.position().subtract(part.position()).multiply(1.0, 0.0, 1.0));
+                }
+            }
+        } else {
+            return;
+        }
+        double length = push.length();
+        if (length < REACHING) {
+            return;
+        }
+        dinosaur.move(MoverType.SELF, push.scale(Math.min(length, PUSH) / length));
+        // In a tank always to the middle: one side after the other would turn it to and fro in a corner.
+        away = tank != null ? tank.middle().subtract(dinosaur.position()).multiply(1.0, 0.0, 1.0) : push;
+        awayUntil = dinosaur.tickCount + TURNING_AWAY;
     }
 
     /** Picks up whatever speed it has when this side starts to steer it. */
