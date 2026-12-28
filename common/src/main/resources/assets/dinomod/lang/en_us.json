@@ -1101,13 +1101,11 @@
   "block.dinomod.hologram_projector.hint": "Shows the animals whose page in your compendium is golden",
   "hologram.dinomod.none": "Nobody to show yet. Complete the page of an animal in your compendium, then you can choose it here",
   "hologram.dinomod.choose": "Choose an animal",
-  "hologram.dinomod.usual": "Its usual colors",
-  "hologram.dinomod.strange": "From a mutation",
+  "hologram.dinomod.usual": "Back to its usual colors",
   "hologram.dinomod.off": "Turn it off",
   "hologram.dinomod.small": "Small",
   "hologram.dinomod.real": "Real size",
   "hologram.dinomod.female": "Female",
   "hologram.dinomod.male": "Male",
-  "hologram.dinomod.colors": "Colors",
   "commands.dinomod.give.success": "Gave you a %s"
 }

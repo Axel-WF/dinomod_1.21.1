@@ -250,7 +250,7 @@ public final class HologramScreen extends Screen {
                 graphics.fill(x + 1, y + 1 + row, x + 2 + row, y + 2 + row, 0xFF000000 | coat.body().rgb());
             }
             if (i == hovered) {
-                setTooltipForNextRenderPass(Component.translatable(chosen ? "hologram.dinomod.usual" : coat.strange() ? "hologram.dinomod.strange" : "hologram.dinomod.colors"));
+                setTooltipForNextRenderPass(chosen ? Component.translatable("hologram.dinomod.usual") : coat.title());
             }
         }
     }

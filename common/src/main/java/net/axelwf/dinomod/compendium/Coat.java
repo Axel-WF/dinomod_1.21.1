@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
@@ -14,6 +15,7 @@ import java.util.stream.Stream;
 import net.axelwf.dinomod.entity.ColorPalette;
 import net.axelwf.dinomod.entity.DinosaurColor;
 import net.axelwf.dinomod.entity.DinosaurSpecies;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ByIdMap;
@@ -91,6 +93,16 @@ public record Coat(DinosaurColor body, DinosaurColor accent, boolean strange) {
         DinosaurColor body = colors.getOrDefault(BODY, DinosaurColor.CREAM);
         boolean strange = !wild && colors.entrySet().stream().anyMatch(color -> species.palette().uses(color.getKey()) && species.palette().strangeColors(color.getKey()).contains(color.getValue()));
         return new Coat(body, colors.getOrDefault(natural(species).accent(), body), strange);
+    }
+
+    /** Both colors by name. */
+    public Component title() {
+        return body == accent ? name(body) : Component.translatable("compendium.dinomod.coat", name(body), name(accent));
+    }
+
+    private static Component name(DinosaurColor color) {
+        String name = color.getSerializedName().replace('_', ' ');
+        return Component.literal(name.substring(0, 1).toUpperCase(Locale.ROOT) + name.substring(1));
     }
 
     /** The usual colors of a species, with these two instead. */

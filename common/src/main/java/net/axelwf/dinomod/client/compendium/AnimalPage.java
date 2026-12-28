@@ -28,7 +28,6 @@ import net.axelwf.dinomod.compendium.Sighting;
 import net.axelwf.dinomod.compendium.Step;
 import net.axelwf.dinomod.compendium.Trophies;
 import net.axelwf.dinomod.egg.EggTraits;
-import net.axelwf.dinomod.entity.DinosaurColor;
 import net.axelwf.dinomod.entity.DinosaurSpecies;
 import net.axelwf.dinomod.entity.Gestation;
 import net.axelwf.dinomod.entity.HandFeeding;
@@ -304,7 +303,7 @@ final class AnimalPage {
             if (one.strange()) {
                 canvas.picture("star", left + 8, y, 5, 5);
             }
-            List<Component> hint = new ArrayList<>(List.of(one.body() == one.accent() ? name(one.body()) : text("coat", name(one.body()), name(one.accent()))));
+            List<Component> hint = new ArrayList<>(List.of(one.title()));
             if (one.strange()) {
                 hint.add(text("coat.strange").copy().withStyle(ChatFormatting.LIGHT_PURPLE));
             }
@@ -314,11 +313,6 @@ final class AnimalPage {
                 model = null;
             });
         }
-    }
-
-    private static Component name(DinosaurColor color) {
-        String name = color.getSerializedName().replace('_', ' ');
-        return Component.literal(name.substring(0, 1).toUpperCase(Locale.ROOT) + name.substring(1));
     }
 
     /** Two facts, or how he met it for the first time, or nothing. */
