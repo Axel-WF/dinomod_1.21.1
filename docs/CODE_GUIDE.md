@@ -316,9 +316,9 @@ One system, one file, one test. The class of an animal only says what it uses, w
 
 ## Testing
 
-**While an animal is being built, test only this animal and only what you just wrote, on one loader, and keep it short.** `check_compile.py` in the tools folder compiles without Gradle.
+**A feature gets 15 minutes of testing at most, all runs and repeats together.** Test only what you just wrote, the most important things first, and say what was not tested. `check_compile.py` in the tools folder compiles without Gradle.
 
-Everything else runs once at the end, on the merged version, before it goes to `main`:
+The full suite runs only before a release build:
 
 - the old animals that shared changes touch: their tests from [the list](#shared-systems-who-uses-what), and the one of the Tyrannosaurus after changing something all species share
 - `HitTest_balance.java` after changing `HuntGoal` or anyone's strength
