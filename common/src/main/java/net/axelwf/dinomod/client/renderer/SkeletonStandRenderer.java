@@ -57,6 +57,10 @@ public final class SkeletonStandRenderer implements BlockEntityRenderer<Skeleton
         frame++;
     }
 
+    static int frame() {
+        return frame;
+    }
+
     @Override
     public void render(SkeletonStandBlockEntity stand, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         StandFigure figure = figure(stand);

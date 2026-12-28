@@ -179,7 +179,7 @@ public final class ModBlocks {
         () -> BlockEntityType.Builder.of(MetalSkullBlockEntity::new, METAL_SKULL.get()).build(null));
 
     public static final RegistrySupplier<HologramProjectorBlock> HOLOGRAM_PROJECTOR = BLOCKS.register("hologram_projector", () -> new HologramProjectorBlock(BlockBehaviour.Properties.of()
-        .mapColor(MapColor.METAL).strength(2.0F, 6.0F).sound(SoundType.COPPER).noOcclusion().lightLevel(state -> state.getValue(HologramProjectorBlock.LIT) ? 9 : 0)));
+        .mapColor(MapColor.METAL).strength(2.0F, 6.0F).sound(SoundType.COPPER).noOcclusion().lightLevel(state -> state.getValue(HologramProjectorBlock.LIT) ? 12 : 0)));
 
     public static final RegistrySupplier<BlockEntityType<HologramProjectorBlockEntity>> HOLOGRAM_PROJECTOR_ENTITY = ENTITIES.register("hologram_projector",
         () -> BlockEntityType.Builder.of(HologramProjectorBlockEntity::new, HOLOGRAM_PROJECTOR.get()).build(null));

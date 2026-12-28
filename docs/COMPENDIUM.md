@@ -88,7 +88,7 @@ Less than it sounds, because the picture never has to leave the computer of the 
 - **Never its insides:** its sides are drawn from the front to the back, and each hides what is behind it, see `HologramRenderType`. Water behind a hologram is not drawn either, as with everything see-through in the game.
 - **Small** is up to 2 blocks high and 3.4 long, whatever comes first. In real size its feet are up to 2.2 blocks above the ground.
 - **Cheap:** it moves while somebody is within 20 blocks of its edge. Small ones are drawn up to 48 blocks away, real ones up to 96. Shader packs do not draw it a second time for its shadow, because light has none.
-- **The projector** gives light 9, is made of amber, copper, iron, redstone and amethyst, and keeps nothing when it is broken.
+- **The projector** gives light 12, is made of amber, copper, iron, redstone and amethyst, and keeps nothing when it is broken.
 
 ## Statues
 

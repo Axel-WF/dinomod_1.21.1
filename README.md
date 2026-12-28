@@ -452,6 +452,16 @@ For a museum. A stand shows the [remains](#remains) of any dinosaur, or a [fossi
 - Explosions, fire and pistons do nothing to a stand, and hoppers take nothing out of it. If you break it, it drops the remains.
 - A Tyrannosaurus is 23 blocks long and 11 high, so plan a big hall. For a pedestal build one below the stand.
 
+## Holograms
+
+An animal made of blue light that floats above its projector, turns slowly and moves.
+
+- **Hologram Projector** (amber, 2 amethyst shards, 2 copper ingots, redstone, 3 iron ingots): right-click it and choose an animal. It gives light while it shows somebody.
+- **Only animals whose page in your [compendium](#compendium) is golden.** In creative mode all of them.
+- **As you like it:** male or female, its usual colors or a look you know, and the poses of a [skeleton stand](#skeleton-stands), but here they move. A roar comes again every few seconds.
+- **Small or in real size:** small is about 2 blocks high. A Tyrannosaurus in real size needs a hall, and starts 2 blocks above the ground.
+- Everybody can change it, like a skeleton stand, but only to animals and looks that he knows himself. It stands still when nobody is near.
+
 ## Fossils
 
 Every species has a fossil, 54 in all. They are only there to collect and to show on a [skeleton stand](#skeleton-stands): a fossil never brings an animal back. The stand shows the skeleton of an adult male. It cannot be embalmed, because nobody knows how it looked.

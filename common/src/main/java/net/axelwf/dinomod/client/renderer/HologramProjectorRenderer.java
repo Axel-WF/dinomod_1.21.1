@@ -7,6 +7,7 @@ import com.mojang.math.Axis;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.animation.Bounds;
 import net.axelwf.dinomod.zoo.Hologram;
+import net.axelwf.dinomod.zoo.HologramProjectorBlock;
 import net.axelwf.dinomod.zoo.HologramProjectorBlockEntity;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -53,12 +54,12 @@ public final class HologramProjectorRenderer implements BlockEntityRenderer<Holo
         Matrix4f place = pose.last().pose();
         Bounds box = figure.box();
         Matrix4f view = new Matrix4f(RenderSystem.getProjectionMatrix()).mul(RenderSystem.getModelViewMatrix()).mul(place);
-        if (view.testAab(box.min().x, box.min().y, box.min().z, box.max().x, box.max().y, box.max().z)) {
+        if (view.testAab(box.min().x, box.min().y, box.min().z, box.max().x, box.max().y, box.max().z) && figure.isFirst(SkeletonStandRenderer.frame())) {
             // The camera is at 0, 0, 0.
             float distance = (float) Mth.length(place.m30(), place.m31(), place.m32());
             figure.advance(projector.getLevel().getGameTime() + (double) partialTick, distance < NEAR + box.max().x);
             pose.pushPose();
-            pose.mulPose(Axis.YP.rotationDegrees(figure.seconds() * 360.0F / TURN % 360.0F));
+            pose.mulPose(Axis.YP.rotationDegrees(figure.seconds() * 360.0F / TURN % 360.0F - projector.getBlockState().getValue(HologramProjectorBlock.FACING).toYRot()));
             figure.draw(pose.last(), buffers, new Matrix4f(pose.last().pose()).invert().transformPosition(new Vector3f()));
             pose.popPose();
             drawBeam(pose, buffers, figure.lift() - LENS + 0.42F);

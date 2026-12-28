@@ -54,7 +54,7 @@ public final class HologramFigure {
     private static final int BRIGHT_EVERY = 22;
     private static final float BRIGHT_SPEED = 7.0F;
     /** From dark to light. */
-    private static final int[] TONES = {0x0B3169, 0x195AB8, 0x2F96FB, 0x55CEFF, 0x96F6FF, 0xE0FFFF};
+    private static final int[] TONES = {0x0B3169, 0x195AB8, 0x2F96FB, 0x4CC4FF, 0x78DCFF, 0xA8ECFF};
     /** Share of its darkest and lightest pixels that do not count, or a single eye would take all the contrast. */
     private static final float EXTREMES = 0.02F;
     /** Corners of a side that has been cut by two lines, with room to spare. */
@@ -81,6 +81,7 @@ public final class HologramFigure {
     private float meshAt = Float.NaN;
     private float seconds;
     private double last = Double.NaN;
+    private int drawnIn = -1;
 
     private long[] order = new long[0];
     private float[] rest = new float[MOST_CORNERS * FigureMesh.CORNER];
@@ -158,6 +159,17 @@ public final class HologramFigure {
 
     public float seconds() {
         return seconds;
+    }
+
+    /**
+     * Whether this is the first time in this frame. The game asks twice for whatever is bigger than its block, and light on light would be brighter.
+     *
+     * @param frame number of the one that is drawn now
+     */
+    boolean isFirst(int frame) {
+        boolean first = drawnIn != frame;
+        drawnIn = frame;
+        return first;
     }
 
     /** @param now in ticks. While it stands still, no time goes by for it */
