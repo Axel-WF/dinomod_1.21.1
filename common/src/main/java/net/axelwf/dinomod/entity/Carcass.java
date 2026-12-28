@@ -14,6 +14,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -25,8 +26,10 @@ import net.minecraft.world.phys.Vec3;
  * players cut it off piece by piece, and hungry meat eaters come for the meat. Only the server knows what is inside.
  */
 public final class Carcass {
-    /** Whoever had at least this much health leaves a body. */
-    private static final float BIG = 100.0F;
+    /** Species whose grown ones have at least this much health leave a body. */
+    private static final double BIG = 80.0;
+    /** The same for one that is still growing, by its own health. */
+    private static final double BIG_YOUNG = 100.0;
     private static final int ROT_TICKS = 10 * 60 * 20;
     private static final int CUT_INTERVAL = 10;
     private static final int PIECES_BY_HAND = 1;
@@ -50,8 +53,10 @@ public final class Carcass {
         this.dinosaur = dinosaur;
     }
 
+    /** Goes by its species, so that males and females do the same, whatever their points or the config add. */
     boolean isBig() {
-        return dinosaur.might().naturalHealth() >= BIG;
+        double health = dinosaur.getAttributeBaseValue(Attributes.MAX_HEALTH);
+        return dinosaur.growth().isAdult() ? health >= BIG : health * dinosaur.growth().strength() >= BIG_YOUNG;
     }
 
     /** Whether there is anything left in it. */

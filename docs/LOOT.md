@@ -27,7 +27,7 @@ For an adult. Trophies only drop when a player or his dinosaur made the kill.
 | Ankylosaurus | 10 to 14 | 2 to 3 | 4 to 6 | 5 to 7, with his armor | | His tail club |
 | Stegosaurus | 9 to 13 | 2 to 3 | 5 to 7 | 4 to 6 | | 1 to 2 tail spikes |
 | Allosaurus | 5 to 8 | 1 to 2 | 3 to 4 | 3 to 4 | | 1 to 2 claws |
-| Argentavis | 2 to 4 | | | 1 to 2 | 3 to 6 feathers | 1 to 2 plumes |
+| Argentavis | 4 to 6 | | | 1 to 2 | 3 to 6 feathers | 1 to 2 plumes |
 | Megalodon | 10 to 14 | 2 to 4 | 3 to 5 | none, sharks have cartilage | | 1 to 3 teeth |
 | Mosasaurus | 10 to 14 | 2 to 4 | 4 to 6 | 4 to 6 | | 1 to 3 teeth |
 | Elasmosaurus | 8 to 12 | 1 to 3 | 3 to 5 | 3 to 5 | | 1 to 3 stomach stones |
@@ -41,7 +41,7 @@ For an adult. Trophies only drop when a player or his dinosaur made the kill.
 | Chimerarachne | 1 to 3 | | | | 4 to 8 string, 1 to 2 spider eyes | 1 to 2 fangs |
 | Pulmonoscorpius | 1 to 3 | | | | 1 to 2 spider eyes, 1 venom | 1 stinger |
 | Compsognathus | 0 to 1 | | | | 0 to 2 feathers | Quill, 1 in 3 |
-| Smilodon | 3 to 5 | | | 1 to 3 | 1 to 3 leather | 1 to 2 saber teeth |
+| Smilodon | 5 to 7 | | | 1 to 3 | 1 to 3 leather | 1 to 2 saber teeth |
 | Brachiosaurus | 24 to 32 | 5 to 7 | 9 to 12 | 10 to 14 | | 1 crest |
 | Quetzalcoatlus | 5 to 8 | 1 to 2 | | 3 to 5 | 4 to 7 leather | 1 crest |
 | Mammoth | 12 to 16 | 2 to 3 | 3 to 5 | 4 to 6 | 4 to 6 leather, 3 to 6 brown wool | 1 to 2 tusks |
@@ -67,7 +67,7 @@ They come from no animal, but from the ground: from [dig sites](../README.md#fos
 - One loot table per species in `data/dinomod/loot_table/entities`. Data packs can change them.
 - `Carcass` collects what the table gives. It cuts the amount down for the ones that are not fully grown, and decides whether it drops or stays in the body. Who is old enough to drop anything is up to `shouldDropLoot`, see [GROWING.md](GROWING.md#behavior).
 - A body is the dinosaur itself, dead, but not removed. So its colors, wounds, size and hitboxes stay without any extra code. `DinosaurEntity.isCarcass()` is known on every side, and `isAlive()` is false, so nobody hunts it.
-- Whoever had 100 health or more leaves one. That goes by its own health, so a half-grown Tyrannosaurus does and a baby does not.
+- Every species whose grown ones have 80 health or more leaves one, from the Argentavis up. That goes by the species, so males and females do the same, and neither points nor the config change it. One that is still growing needs 100 of its own, so a half-grown Tyrannosaurus does and a baby or a half-grown Parasaurolophus does not.
 - `/kill` and the void leave no body. `/kill` also removes one that is already there.
 - `Food.wants` and `Food.eat` work with a body like with an item on the ground, and `ScavengeGoal` goes for both.
 - Killing a big one is no instant meal (`killedEntity`), the hunter has to eat from the body. So `HuntPreyGoal` and `SmellPreyGoal` pause while `Food.findBody` finds one. Otherwise it would kill one animal after the other and never eat.
