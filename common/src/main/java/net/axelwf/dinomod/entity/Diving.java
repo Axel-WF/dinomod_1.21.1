@@ -197,6 +197,10 @@ public final class Diving {
         keptAt = dinosaur.tickCount;
     }
 
+    private boolean isKeptInWater() {
+        return dinosaur.tickCount - keptAt <= 1;
+    }
+
     /** Blocks of open water from the middle of its body in a direction, at most {@code reach}. */
     public int openWater(Vec3 way, int reach) {
         Vec3 center = center();
@@ -225,7 +229,7 @@ public final class Diving {
     /** Whether it would swim out of the water now although a goal wants it to stay there. */
     private boolean isAtShore() {
         Vec3 way = velocity.multiply(1.0, 0.0, 1.0);
-        return dinosaur.tickCount - keptAt <= 1 && dinosaur.isInWater() && way.lengthSqr() > 1.0E-6
+        return isKeptInWater() && dinosaur.isInWater() && way.lengthSqr() > 1.0E-6
             && !isWaterColumn(center().add(way).add(way.normalize().scale(dinosaur.getBbWidth() * 0.5 + SHORE_ROOM)));
     }
 
@@ -507,9 +511,9 @@ public final class Diving {
         }
     }
 
-    /** Whether it runs into something at the bottom that is low enough to swim over. Without legs it would strand itself on a beach that way. */
+    /** Whether it runs into something at the bottom that is low enough to swim over. One that has to stay in the water would get onto a beach that way. */
     private boolean isAtLedge() {
-        if (dive.aquatic() && depth() < LEDGE_SPEED) {
+        if ((dive.aquatic() || isKeptInWater()) && depth() < LEDGE_SPEED) {
             return false;
         }
         AABB ahead = dinosaur.getBoundingBox().move(velocity.multiply(1.0, 0.0, 1.0).normalize().scale(0.5));
