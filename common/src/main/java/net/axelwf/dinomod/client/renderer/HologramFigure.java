@@ -113,7 +113,8 @@ public final class HologramFigure {
         middle.y = -now.min().y;
         float high = now.max().y - now.min().y;
         float wide = Math.max(widest(rest), widest(now));
-        size = hologram.real() ? 1.0F : Math.min(HIGH / high, LONG / wide);
+        // Somebody who sleeps does not get bigger than the others.
+        size = hologram.real() ? 1.0F : Math.min(HIGH / Math.max(high, rest.max().y - rest.min().y), LONG / wide);
         lift = hologram.real() ? Mth.clamp(LIFT + (high - HIGH) * 0.15F, LIFT, GIANT_LIFT) : LIFT;
         line = Mth.clamp(high * size / LINES, THINNEST, THICKEST);
         float around = 0.0F;

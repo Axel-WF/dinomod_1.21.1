@@ -1,6 +1,6 @@
 # Compendium
 
-**Status:** planned with the owner on 27.12.2026. The [book](#the-book-as-it-is-built), [amber](#amber), the [camera](#the-camera-as-it-is-built) and the [skulls](#statues) are built, everything else is not. How it works for the player is in the [README](../README.md#compendium).
+**Status:** planned with the owner on 27.12.2026. The [book](#the-book-as-it-is-built), [amber](#amber), the [camera](#the-camera-as-it-is-built), the [skulls](#statues) and the [hologram](#hologram) are built, everything else is not. How it works for the player is in the [README](../README.md#compendium).
 
 A book, later a computer, with a page for every animal. It fills up with what a player has seen and done himself, and shows him what he could do next. It takes the place of levels for the player.
 
@@ -79,6 +79,16 @@ Less than it sounds, because the picture never has to leave the computer of the 
 - Nearly everything for it exists: the [skeleton stand](ZOO.md#skeleton-stand) already draws an animal that is not there (`Likeness`) in any pose and size. New are the see-through look, the lines running through it and the moving.
 - Suggestion: it shows every animal whose page is golden. That is a reward without points, and it locks nothing one needs.
 - Many holograms cost as much as many animals, so they stand still when nobody is near. See-through things and shaders have to be checked together.
+
+**Built:**
+
+- **`Hologram`** says who it is: species, sex, a look that the player knows, a `StandPose` and the size. `StandPose.moving` lets the poses of the skeleton stand move. A new animal is in it by itself.
+- **Only animals with a golden page,** which the server checks. In creative mode all of them, for whoever builds a museum. What somebody else has chosen may stay, so visitors can change its pose, but not its look.
+- **`HologramFigure`** draws it. Only how light a pixel is stays, in six blue tones, so the looks differ in their patterns and not in their colors. The lines are cut into the model, so it needs no shader of its own.
+- **Never its insides:** its sides are drawn from the front to the back, and each hides what is behind it, see `HologramRenderType`. Water behind a hologram is not drawn either, as with everything see-through in the game.
+- **Small** is up to 2 blocks high and 3.4 long, whatever comes first. In real size its feet are up to 2.2 blocks above the ground.
+- **Cheap:** it moves while somebody is within 20 blocks of its edge. Small ones are drawn up to 48 blocks away, real ones up to 96. Shader packs do not draw it a second time for its shadow, because light has none.
+- **The projector** gives light 9, is made of amber, copper, iron, redstone and amethyst, and keeps nothing when it is broken.
 
 ## Statues
 
@@ -171,5 +181,5 @@ What `needs`, `done` and the `reached` of a stage can ask is in `Requirement`: `
 2. Amber. **Done**
 3. Camera and album. **Done**
 4. Statues: the skulls are **done**, the special ones come last
-5. Hologram
+5. Hologram: **done**
 6. Computer

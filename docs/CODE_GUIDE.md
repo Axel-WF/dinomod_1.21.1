@@ -44,7 +44,7 @@ Copy the species that is closest: `TyrannosaurusEntity` for a hunter on its own,
 | Loot and trophy | `loot_table/entities/<species>.json` and the trophy, see [LOOT.md](LOOT.md#a-new-species). Carcass and remains come by themselves | Triceratops |
 | Compendium | its page is there by itself. Three texts in `lang/en_us.json`, and its trophy in one of the tags `dinomod:trophies/...`, see [COMPENDIUM.md](COMPENDIUM.md#the-book-as-it-is-built) | all |
 | Config | the factors work by themselves. Damage of a special move is multiplied with `might().damage()`, see [Traps](#traps) | `Pouncing`, `Charging` |
-| Commands | `/dinomod egg`, `nest`, `tame`, `growth`, `animate` and `wildlife` take it from `dinosaurs()`, its actions and its spawn rule. Try each | all |
+| Commands | `/dinomod egg`, `skull`, `nest`, `tame`, `growth`, `animate` and `wildlife` take it from `dinosaurs()`, its actions and its spawn rule. Try each | all |
 | Tests | `HitTest_<species>.java`. The rest runs [at the end](#testing) | Compsognathus |
 | Docs | README, `ANIMALS.md` "(in the mod)", `SPAWNING.md`, `TAMING.md`, `LOOT.md`, `BABY_GUIDE.md`, `KNOWN_ISSUES.md`, and `blockbench/<species>.bbmodel` | all |
 

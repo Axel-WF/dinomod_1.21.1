@@ -1,5 +1,6 @@
 package net.axelwf.dinomod.client.renderer;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 
@@ -9,10 +10,13 @@ import net.minecraft.resources.ResourceLocation;
  */
 final class HologramRenderType extends RenderType {
     private HologramRenderType(RenderType like) {
-        super("dinomod_hologram", like.format(), like.mode(), like.bufferSize(), false, false, like::setupRenderState, like::clearRenderState);
+        super("dinomod_hologram", like.format(), like.mode(), like.bufferSize(), false, false, () -> {
+            like.setupRenderState();
+            RenderSystem.depthMask(true);
+        }, like::clearRenderState);
     }
 
     static RenderType of(ResourceLocation texture) {
-        return new HologramRenderType(RenderType.entityTranslucent(texture, false));
+        return new HologramRenderType(RenderType.entityTranslucentEmissive(texture, false));
     }
 }
