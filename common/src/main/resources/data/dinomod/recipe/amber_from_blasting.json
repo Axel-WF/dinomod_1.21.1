@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": [
+    {
+      "item": "dinomod:amber_ore"
+    },
+    {
+      "item": "dinomod:deepslate_amber_ore"
+    }
+  ],
+  "experience": 0.5,
+  "cookingtime": 100,
+  "result": {
+    "id": "dinomod:amber"
+  }
+}

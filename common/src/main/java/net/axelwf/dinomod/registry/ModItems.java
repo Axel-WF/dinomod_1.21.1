@@ -9,6 +9,7 @@ import net.axelwf.dinomod.entity.SimpleAnimals;
 import net.axelwf.dinomod.item.CompendiumItem;
 import net.axelwf.dinomod.item.DinosaurSaddleItem;
 import net.axelwf.dinomod.item.FoodEggItem;
+import net.axelwf.dinomod.item.HintedItem;
 import net.axelwf.dinomod.item.TranquilizerArrowItem;
 import net.axelwf.dinomod.remains.RemainsItem;
 import net.axelwf.dinomod.fossil.FossilItem;
@@ -416,6 +417,28 @@ public final class ModItems {
 
     public static final RegistrySupplier<Item> COMPENDIUM = ITEMS.register(
         "compendium", () -> new CompendiumItem(new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> AMBER = ITEMS.register(
+        "amber", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> AMBER_INSECT = ITEMS.register(
+        "amber_insect", () -> new Item(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    /** Raises the chance of a mutation, see {@link net.axelwf.dinomod.entity.Breeding}. */
+    public static final RegistrySupplier<Item> AMBER_DEINOCROTON = ITEMS.register(
+        "amber_deinocroton", () -> new HintedItem(new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> AMBER_ORE = ITEMS.register(
+        "amber_ore", () -> new BlockItem(ModBlocks.AMBER_ORE.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> DEEPSLATE_AMBER_ORE = ITEMS.register(
+        "deepslate_amber_ore", () -> new BlockItem(ModBlocks.DEEPSLATE_AMBER_ORE.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> AMBER_BLOCK = ITEMS.register(
+        "amber_block", () -> new BlockItem(ModBlocks.AMBER_BLOCK.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> AMBER_GLASS = ITEMS.register(
+        "amber_glass", () -> new BlockItem(ModBlocks.AMBER_GLASS.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
 
     private ModItems() {
     }

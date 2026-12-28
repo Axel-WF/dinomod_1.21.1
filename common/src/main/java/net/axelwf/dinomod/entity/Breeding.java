@@ -14,7 +14,10 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -36,7 +39,10 @@ public final class Breeding {
     private static final String TAG = "Breeding";
     private static final String ACTIVE_TAG = "Active";
     private static final String BREAK_TAG = "Break";
+    /** How much more often a mutation happens when one of the two has had an Amber Deinocroton. */
+    private static final float AMBER = 2.0F;
     private static final String MOTHER_TAG = "Mother";
+    private static final String ENRICHED_TAG = "Enriched";
 
     private final DinosaurEntity dinosaur;
     private final @Nullable Offspring offspring;
@@ -48,6 +54,8 @@ public final class Breeding {
     /** Whether there was no place for the last egg. */
     private boolean cramped;
     private @Nullable UUID mother;
+    /** Whether it has had an Amber Deinocroton since its last young ones. */
+    private boolean enriched;
 
     /** @param offspring how it gets its young, or null if it has none */
     Breeding(DinosaurEntity dinosaur, @Nullable Offspring offspring) {
@@ -155,10 +163,26 @@ public final class Breeding {
         if (courting >= COURTING_TICKS) {
             courting = 0;
             cramped = !delivery.begin(level, Stream.generate(() -> conceive(father)).limit(delivery.litter(dinosaur.getRandom())).toList());
+            if (!cramped) {
+                enriched = false;
+                father.breeding().enriched = false;
+            }
             if (!cramped && !delivery.isUnderway()) {
                 Compendiums.bred(dinosaur);
                 rest();
             }
+        }
+    }
+
+    /** Gives it an Amber Deinocroton, for the next young ones it has a part in. */
+    void enrich(Player player, ItemStack stack) {
+        boolean ready = isPossible() && dinosaur.growth().isAdult();
+        player.displayClientMessage(ready ? Component.translatable(enriched ? "breeding.dinomod.amber.enough" : "breeding.dinomod.amber", dinosaur.getName()) : Component.translatable("breeding.dinomod.amber.no"), true);
+        if (ready && !enriched) {
+            enriched = true;
+            stack.consume(1, player);
+            dinosaur.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 0.8F);
+            showHearts();
         }
     }
 
@@ -170,6 +194,10 @@ public final class Breeding {
         if (dinosaur.getNavigation().isDone()) {
             dinosaur.getLookControl().setLookAt(mate, dinosaur.getHeadRotSpeed(), dinosaur.getMaxHeadXRot());
         }
+        showHearts();
+    }
+
+    private void showHearts() {
         if (dinosaur.level() instanceof ServerLevel level) {
             dinosaur.parts().stream().filter(part -> part.region() == HitRegion.HEAD).findFirst().ifPresent(head -> {
                 double spread = head.getBbWidth() / 2.0;
@@ -180,7 +208,8 @@ public final class Breeding {
 
     private Delivery.Child conceive(DinosaurEntity father) {
         DinosaurEgg genes = DinosaurEgg.of(dinosaur, father, dinosaur.getRandom());
-        boolean mutated = genes.mayMutate() && dinosaur.getRandom().nextFloat() < MUTATION_CHANCE * DinoModConfig.get().breeding().mutations();
+        float chance = MUTATION_CHANCE * DinoModConfig.get().breeding().mutations() * (enriched || father.breeding().enriched ? AMBER : 1.0F);
+        boolean mutated = genes.mayMutate() && dinosaur.getRandom().nextFloat() < chance;
         return new Delivery.Child(mutated ? genes.mutated(dinosaur.getRandom()) : genes, mutated);
     }
 
@@ -215,10 +244,11 @@ public final class Breeding {
     }
 
     void save(CompoundTag tag) {
-        if (active || pause > 0.0F || mother != null || isCarrying()) {
+        if (active || pause > 0.0F || mother != null || enriched || isCarrying()) {
             CompoundTag breeding = new CompoundTag();
             breeding.putBoolean(ACTIVE_TAG, active);
             breeding.putFloat(BREAK_TAG, pause);
+            breeding.putBoolean(ENRICHED_TAG, enriched);
             if (mother != null) {
                 breeding.putUUID(MOTHER_TAG, mother);
             }
@@ -233,6 +263,7 @@ public final class Breeding {
         CompoundTag breeding = tag.getCompound(TAG);
         active = breeding.getBoolean(ACTIVE_TAG);
         pause = breeding.getFloat(BREAK_TAG);
+        enriched = breeding.getBoolean(ENRICHED_TAG);
         mother = breeding.hasUUID(MOTHER_TAG) ? breeding.getUUID(MOTHER_TAG) : null;
         if (delivery != null) {
             delivery.load(breeding);

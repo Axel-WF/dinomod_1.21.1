@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "#A#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:glass"
+    },
+    "A": {
+      "tag": "dinomod:amber"
+    }
+  },
+  "result": {
+    "id": "dinomod:amber_glass",
+    "count": 8
+  }
+}

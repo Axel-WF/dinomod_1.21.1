@@ -39,12 +39,15 @@ import net.axelwf.dinomod.zoo.SteelGateBlockEntity;
 import net.axelwf.dinomod.zoo.SteelPostBlock;
 import net.axelwf.dinomod.zoo.WarningSignBlock;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 
@@ -163,6 +166,21 @@ public final class ModBlocks {
                 .mapColor(MapColor.STONE).strength(6.0F).sound(SoundType.GRAVEL).noOcclusion().forceSolidOn().pushReaction(PushReaction.BLOCK))));
         }
     }
+
+    private static final UniformInt AMBER_EXPERIENCE = UniformInt.of(2, 5);
+
+    public static final RegistrySupplier<Block> AMBER_ORE = BLOCKS.register("amber_ore", () -> new DropExperienceBlock(AMBER_EXPERIENCE, BlockBehaviour.Properties.of()
+        .mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(3.0F, 3.0F)));
+
+    public static final RegistrySupplier<Block> DEEPSLATE_AMBER_ORE = BLOCKS.register("deepslate_amber_ore", () -> new DropExperienceBlock(AMBER_EXPERIENCE, BlockBehaviour.Properties.of()
+        .mapColor(MapColor.DEEPSLATE).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE)));
+
+    public static final RegistrySupplier<Block> AMBER_BLOCK = BLOCKS.register("amber_block", () -> new Block(BlockBehaviour.Properties.of()
+        .mapColor(MapColor.COLOR_ORANGE).requiresCorrectToolForDrops().strength(3.0F, 3.0F).sound(SoundType.AMETHYST)));
+
+    public static final RegistrySupplier<Block> AMBER_GLASS = BLOCKS.register("amber_glass", () -> new TransparentBlock(glass().mapColor(MapColor.COLOR_ORANGE)
+        .isValidSpawn((state, level, pos, type) -> false).isRedstoneConductor((state, level, pos) -> false).isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)) {
+    });
 
     private ModBlocks() {
     }

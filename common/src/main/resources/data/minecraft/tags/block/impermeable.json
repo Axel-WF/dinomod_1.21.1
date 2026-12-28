@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "dinomod:clear_glass"
+    "dinomod:clear_glass",
+    "dinomod:amber_glass"
   ]
 }

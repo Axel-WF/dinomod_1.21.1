@@ -76,6 +76,8 @@
     "dinomod:tar",
     "dinomod:geyser",
     "dinomod:turtle_nest",
-    "dinomod:turtle_track"
+    "dinomod:turtle_track",
+    "dinomod:amber_ore",
+    "dinomod:deepslate_amber_ore"
   ]
 }

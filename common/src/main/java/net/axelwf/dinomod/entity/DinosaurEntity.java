@@ -1514,6 +1514,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
                 player.displayClientMessage(Component.translatable("taming.dinomod." + (handTaming() == null ? "only_eggs" : handTaming().atAnyAge() ? "by_hand" : "only_by_hand"), getName()), true);
             } else if (!isKnockedOut() && !species.isTiny() && stack.is(Items.EXPERIENCE_BOTTLE)) {
                 levels.drink(player, stack);
+            } else if (!isKnockedOut() && stack.is(ModItems.AMBER_DEINOCROTON.get())) {
+                breeding.enrich(player, stack);
             } else if (!isKnockedOut() && !player.isSecondaryUseActive() && harvesting.use(player, hand)) {
                 return InteractionResult.CONSUME;
             } else if (isKnockedOut() || player.isSecondaryUseActive()) {

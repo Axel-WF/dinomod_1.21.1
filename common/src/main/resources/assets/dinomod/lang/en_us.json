@@ -1062,5 +1062,17 @@
   "compendium.dinomod.walliserops.kind": "Trident-headed trilobite, Devonian",
   "compendium.dinomod.walliserops.fact.1": "It carried a long fork with three points at the front of its head.",
   "compendium.dinomod.walliserops.fact.2": "Males may have used the fork to flip rivals over, like some beetles.",
-  "compendium.dinomod.walliserops.fact.3": "One fossil has four points instead of three, and it still grew up."
+  "compendium.dinomod.walliserops.fact.3": "One fossil has four points instead of three, and it still grew up.",
+  "item.dinomod.amber": "Amber",
+  "item.dinomod.amber_insect": "Amber with an Insect",
+  "item.dinomod.amber_deinocroton": "Amber Deinocroton",
+  "item.dinomod.amber_deinocroton.hint": "A tick from the time of the dinosaurs, still full of blood. Give it to one of a pair, and their next young ones have a mutation twice as often.",
+  "block.dinomod.amber_ore": "Amber Ore",
+  "block.dinomod.deepslate_amber_ore": "Deepslate Amber Ore",
+  "block.dinomod.amber_block": "Block of Amber",
+  "block.dinomod.amber_glass": "Amber Glass",
+  "breeding.dinomod.amber": "The next young ones of %s have a mutation twice as often",
+  "breeding.dinomod.amber.enough": "%s has had enough until its next young ones",
+  "breeding.dinomod.amber.no": "Only a grown one that can have young ones needs this",
+  "tag.item.dinomod.amber": "Amber"
 }

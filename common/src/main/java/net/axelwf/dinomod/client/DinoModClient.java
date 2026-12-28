@@ -117,6 +117,7 @@ public final class DinoModClient {
         EntityRendererRegistry.register(ModEntityTypes.SILK_BALL, ThrownItemRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.FALLING_TREE, FallingTreeRenderer::new);
         ModBlocks.CLEAR_GLASS.listen(glass -> RenderTypeRegistry.register(RenderType.translucent(), glass));
+        ModBlocks.AMBER_GLASS.listen(glass -> RenderTypeRegistry.register(RenderType.translucent(), glass));
         ModBlocks.CLEAR_GLASS_PANE.listen(pane -> RenderTypeRegistry.register(RenderType.translucent(), pane));
         ModBlocks.EGG_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, EggRenderer::new));
         ModBlocks.NEST_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, NestRenderer::new));

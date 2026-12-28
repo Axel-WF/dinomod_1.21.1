@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": [
+    {
+      "item": "dinomod:amber_ore"
+    },
+    {
+      "item": "dinomod:deepslate_amber_ore"
+    }
+  ],
+  "experience": 0.5,
+  "cookingtime": 200,
+  "result": {
+    "id": "dinomod:amber"
+  }
+}

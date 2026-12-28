@@ -11,6 +11,9 @@
     "dinomod:paddock_station",
     "dinomod:skeleton_stand",
     "dinomod:nest_sea",
-    "dinomod:nest_reef"
+    "dinomod:nest_reef",
+    "dinomod:amber_ore",
+    "dinomod:deepslate_amber_ore",
+    "dinomod:amber_block"
   ]
 }

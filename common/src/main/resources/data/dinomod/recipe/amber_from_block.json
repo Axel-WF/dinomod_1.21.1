@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "dinomod:amber_block"
+    }
+  ],
+  "result": {
+    "id": "dinomod:amber",
+    "count": 9
+  }
+}

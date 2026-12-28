@@ -34,6 +34,7 @@ import net.axelwf.dinomod.remains.Remains;
 import net.axelwf.dinomod.nest.BeachNights;
 import net.axelwf.dinomod.spawning.DinosaurSpawner;
 import net.axelwf.dinomod.spawning.ReplacedAnimals;
+import net.axelwf.dinomod.world.AmberOre;
 import net.axelwf.dinomod.world.FallingTrees;
 import net.minecraft.resources.ResourceLocation;
 
@@ -80,6 +81,7 @@ public final class DinoMod {
         DinosaurSpawner.register();
         ReplacedAnimals.register();
         FallingTrees.register();
+        AmberOre.register();
         BeachNights.register();
         Compendiums.register();
         CommandRegistrationEvent.EVENT.register((dispatcher, registry, selection) -> DinoModCommand.register(dispatcher));
