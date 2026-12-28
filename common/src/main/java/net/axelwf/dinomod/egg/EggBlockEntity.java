@@ -122,6 +122,16 @@ public final class EggBlockEntity extends BlockEntity {
         show();
     }
 
+    /** How far it is, from 0 to 1. */
+    public float progress() {
+        return Mth.clamp(care.age() / traits().hatchMinutes(), 0.0F, 1.0F);
+    }
+
+    /** Until it hatches if it is well, rounded up. Runs on the server. */
+    public int minutesLeft() {
+        return Mth.ceil((traits().hatchMinutes() - care.age()) * 100.0F / Math.max(level.getGameRules().getInt(ModGameRules.HATCHING_SPEED), 1));
+    }
+
     /** Whether it has to lie in water. */
     public boolean isAquatic() {
         return traits().isAquatic();
@@ -398,7 +408,10 @@ public final class EggBlockEntity extends BlockEntity {
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveCustomOnly(registries);
+        CompoundTag tag = saveCustomOnly(registries);
+        // Nobody sees its line, and that is the biggest part of it.
+        tag.getCompound(EGG_TAG).remove("origin");
+        return tag;
     }
 
     @Override

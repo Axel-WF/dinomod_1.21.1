@@ -107,6 +107,16 @@ final class Carrying implements Delivery {
     }
 
     @Override
+    public List<DinosaurEgg> children() {
+        return children.stream().map(Child::genes).toList();
+    }
+
+    @Override
+    public float progress() {
+        return minutes / gestation.minutes();
+    }
+
+    @Override
     public float minutesLeft() {
         return (gestation.minutes() - minutes) / speed();
     }

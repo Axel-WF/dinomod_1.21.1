@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -105,10 +106,19 @@ public record Talents(Map<Stat, Integer> born, Map<Stat, Integer> mutated) {
 
     /** Each stat comes from one of the two, with everything that belongs to it. */
     public static Talents child(Talents mother, Talents father, RandomSource random) {
+        return child(mother, father, random, EnumSet.noneOf(Stat.class));
+    }
+
+    /** @param paternal gets every stat that comes from the father */
+    public static Talents child(Talents mother, Talents father, RandomSource random, Set<Stat> paternal) {
         Map<Stat, Integer> born = new EnumMap<>(Stat.class);
         Map<Stat, Integer> mutated = new EnumMap<>(Stat.class);
         for (Stat stat : Stat.values()) {
-            Talents parent = random.nextBoolean() ? mother : father;
+            boolean hers = random.nextBoolean();
+            Talents parent = hers ? mother : father;
+            if (!hers) {
+                paternal.add(stat);
+            }
             put(born, stat, parent.born(stat));
             put(mutated, stat, parent.mutated(stat));
         }

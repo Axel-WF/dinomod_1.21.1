@@ -1,6 +1,8 @@
 package net.axelwf.dinomod.entity;
 
 import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
 import net.axelwf.dinomod.compendium.Compendiums;
@@ -9,9 +11,11 @@ import net.axelwf.dinomod.egg.DinosaurEgg;
 import net.axelwf.dinomod.egg.EggTraits;
 import net.axelwf.dinomod.entity.hitbox.DinosaurTracker;
 import net.axelwf.dinomod.entity.hitbox.HitRegion;
+import net.axelwf.dinomod.family.Origin;
 import net.axelwf.dinomod.registry.ModGameRules;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -42,6 +46,7 @@ public final class Breeding {
     /** How much more often a mutation happens when one of the two has had an Amber Deinocroton. */
     private static final float AMBER = 2.0F;
     private static final String MOTHER_TAG = "Mother";
+    private static final String ORIGIN_TAG = "Origin";
     private static final String ENRICHED_TAG = "Enriched";
 
     private final DinosaurEntity dinosaur;
@@ -54,6 +59,8 @@ public final class Breeding {
     /** Whether there was no place for the last egg. */
     private boolean cramped;
     private @Nullable UUID mother;
+    /** Null if it was not bred, or before anybody wrote that down. */
+    private @Nullable Origin origin;
     /** Whether it has had an Amber Deinocroton since its last young ones. */
     private boolean enriched;
 
@@ -227,6 +234,25 @@ public final class Breeding {
 
     // ---- as a child
 
+    /** Its line. */
+    public Optional<Origin> origin() {
+        return Optional.ofNullable(origin);
+    }
+
+    public void setOrigin(@Nullable Origin origin) {
+        this.origin = origin;
+    }
+
+    /** Those she carries, or nobody. */
+    public List<DinosaurEgg> expected() {
+        return delivery == null ? List.of() : delivery.children();
+    }
+
+    /** How far they are, from 0 to 1. */
+    public float progress() {
+        return delivery == null ? 0.0F : delivery.progress();
+    }
+
     void setMother(DinosaurEntity mother) {
         this.mother = mother.getUUID();
     }
@@ -244,13 +270,16 @@ public final class Breeding {
     }
 
     void save(CompoundTag tag) {
-        if (active || pause > 0.0F || mother != null || enriched || isCarrying()) {
+        if (active || pause > 0.0F || mother != null || origin != null || enriched || isCarrying()) {
             CompoundTag breeding = new CompoundTag();
             breeding.putBoolean(ACTIVE_TAG, active);
             breeding.putFloat(BREAK_TAG, pause);
             breeding.putBoolean(ENRICHED_TAG, enriched);
             if (mother != null) {
                 breeding.putUUID(MOTHER_TAG, mother);
+            }
+            if (origin != null) {
+                breeding.put(ORIGIN_TAG, Origin.CODEC.encodeStart(NbtOps.INSTANCE, origin).getOrThrow());
             }
             if (delivery != null) {
                 delivery.save(breeding);
@@ -265,6 +294,7 @@ public final class Breeding {
         pause = breeding.getFloat(BREAK_TAG);
         enriched = breeding.getBoolean(ENRICHED_TAG);
         mother = breeding.hasUUID(MOTHER_TAG) ? breeding.getUUID(MOTHER_TAG) : null;
+        origin = breeding.contains(ORIGIN_TAG) ? Origin.CODEC.parse(NbtOps.INSTANCE, breeding.get(ORIGIN_TAG)).result().orElse(null) : null;
         if (delivery != null) {
             delivery.load(breeding);
         }

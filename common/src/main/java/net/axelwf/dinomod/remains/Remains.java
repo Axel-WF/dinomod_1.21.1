@@ -11,16 +11,19 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Queue;
 import java.util.Set;
+import java.util.UUID;
 import net.axelwf.dinomod.egg.DinosaurEgg;
 import net.axelwf.dinomod.entity.DinosaurColor;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.Talents;
+import net.axelwf.dinomod.family.Origin;
 import net.axelwf.dinomod.registry.ModBlocks;
 import net.axelwf.dinomod.registry.ModComponents;
 import net.axelwf.dinomod.registry.ModItems;
 import net.axelwf.dinomod.zoo.MetalSkull;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -45,8 +48,10 @@ import org.jetbrains.annotations.Nullable;
  * @param grown how far it had grown up when it died, from 0 to 1. Whoever comes back starts as a baby anyway
  * @param name the one its owner gave it
  * @param talents the points it was born with. What it was trained is gone
+ * @param id who it was. Nobody knows that any more of those from before there were computers
+ * @param origin its line, if it was bred
  */
-public record Remains(EntityType<?> species, Map<Integer, DinosaurColor> colors, boolean female, float care, float grown, Optional<Component> name, Talents talents) {
+public record Remains(EntityType<?> species, Map<Integer, DinosaurColor> colors, boolean female, float care, float grown, Optional<Component> name, Talents talents, Optional<UUID> id, Optional<Origin> origin) {
     public static final Codec<Remains> CODEC = RecordCodecBuilder.create(remains -> remains.group(
         BuiltInRegistries.ENTITY_TYPE.byNameCodec().fieldOf("species").forGetter(Remains::species),
         DinosaurEgg.COLORS_CODEC.fieldOf("colors").forGetter(Remains::colors),
@@ -55,7 +60,9 @@ public record Remains(EntityType<?> species, Map<Integer, DinosaurColor> colors,
         // Those from before this was saved count as adults.
         Codec.floatRange(0.0F, 1.0F).optionalFieldOf("grown", 1.0F).forGetter(Remains::grown),
         ComponentSerialization.CODEC.optionalFieldOf("name").forGetter(Remains::name),
-        Talents.CODEC.optionalFieldOf("talents", Talents.NONE).forGetter(Remains::talents)
+        Talents.CODEC.optionalFieldOf("talents", Talents.NONE).forGetter(Remains::talents),
+        UUIDUtil.CODEC.optionalFieldOf("id").forGetter(Remains::id),
+        Origin.CODEC.optionalFieldOf("origin").forGetter(Remains::origin)
     ).apply(remains, Remains::new));
     public static final StreamCodec<RegistryFriendlyByteBuf, Remains> STREAM_CODEC = ByteBufCodecs.fromCodecWithRegistries(CODEC);
     /** How far to the side there may be a place for them, in blocks. */
@@ -79,7 +86,8 @@ public record Remains(EntityType<?> species, Map<Integer, DinosaurColor> colors,
     }
 
     public static Remains of(DinosaurEntity dinosaur) {
-        return new Remains(dinosaur.getType(), dinosaur.colors(), dinosaur.isFemale(), DinosaurEgg.careOf(dinosaur), dinosaur.growth().share(), Optional.ofNullable(dinosaur.getCustomName()), dinosaur.levels().talents());
+        return new Remains(dinosaur.getType(), dinosaur.colors(), dinosaur.isFemale(), DinosaurEgg.careOf(dinosaur), dinosaur.growth().share(), Optional.ofNullable(dinosaur.getCustomName()), dinosaur.levels().talents(),
+            Optional.of(dinosaur.getUUID()), dinosaur.breeding().origin());
     }
 
     /** What is in this item, or null if there are none. */

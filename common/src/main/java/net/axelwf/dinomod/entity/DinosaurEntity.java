@@ -41,6 +41,7 @@ import net.axelwf.dinomod.mixin.EntityAccessor;
 import net.axelwf.dinomod.registry.ModItems;
 import net.axelwf.dinomod.registry.ModTags;
 import net.axelwf.dinomod.remains.Remains;
+import net.axelwf.dinomod.roster.OwnedDinosaurs;
 import net.axelwf.dinomod.work.Job;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -116,6 +117,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     public static final int INVENTORY_ROW = 9;
     public static final int MOST_SLOTS = 54;
     /** Ticks between two full poses of a calm one on the server, with a player within that many blocks and without, and how far it may turn until then, in degrees. */
+    /** How often a tame one says what it is like, for the list of its owner. In ticks. */
+    private static final int REPORT_INTERVAL = 200;
     private static final int CALM_POSE_INTERVAL = 4;
     private static final int LONELY_POSE_INTERVAL = 20;
     private static final double LONELY_DISTANCE = 32.0;
@@ -1864,6 +1867,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             return;
         }
         nesting.leave();
+        OwnedDinosaurs.update(this);
         if (carcass.isFilled()) {
             becomeCarcass();
             if (!isKnockedOut()) {
@@ -2454,6 +2458,9 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             shaking.tick();
             rolling.tick();
             mining.tick();
+        }
+        if (!level().isClientSide && isTame() && (tickCount + getId()) % REPORT_INTERVAL == 0) {
+            OwnedDinosaurs.update(this);
         }
         slinging.tick(moved);
         browsing.tick();
@@ -3193,6 +3200,9 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         }
         if (!level().isClientSide) {
             holding.release();
+            if (reason.shouldDestroy()) {
+                OwnedDinosaurs.forget(getServer(), getUUID());
+            }
         }
         super.remove(reason);
     }

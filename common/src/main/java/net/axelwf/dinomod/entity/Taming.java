@@ -3,6 +3,7 @@ package net.axelwf.dinomod.entity;
 import java.util.UUID;
 import net.axelwf.dinomod.compendium.Compendiums;
 import net.axelwf.dinomod.config.DinoModConfig;
+import net.axelwf.dinomod.roster.OwnedDinosaurs;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -87,6 +88,7 @@ public final class Taming {
         dinosaur.levels().tamed();
         if (dinosaur.getServer() != null) {
             Compendiums.wonOver(dinosaur.getServer(), owner, dinosaur);
+            OwnedDinosaurs.update(dinosaur);
         }
         dinosaur.torpor().set(0.0F);
         dinosaur.territory().settle();

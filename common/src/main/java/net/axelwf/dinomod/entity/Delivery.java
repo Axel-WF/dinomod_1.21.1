@@ -28,6 +28,16 @@ public interface Delivery {
     default void skipTo(float share) {
     }
 
+    /** Those that are on their way. */
+    default List<DinosaurEgg> children() {
+        return List.of();
+    }
+
+    /** From 0 to 1. */
+    default float progress() {
+        return 0.0F;
+    }
+
     /** Until they are there, in minutes. */
     default float minutesLeft() {
         return 0.0F;

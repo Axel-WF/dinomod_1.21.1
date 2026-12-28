@@ -19,6 +19,8 @@ import net.axelwf.dinomod.network.CompendiumPagePayload;
 import net.axelwf.dinomod.network.CompendiumPayload;
 import net.axelwf.dinomod.registry.ModEntityTypes;
 import net.axelwf.dinomod.registry.ModItems;
+import net.axelwf.dinomod.remains.Remains;
+import net.axelwf.dinomod.roster.OwnedDinosaurs;
 import net.axelwf.dinomod.zoo.MetalSkull;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -151,6 +153,11 @@ public final class Compendiums extends SavedData {
     public static void received(ServerPlayer player, ItemStack stack) {
         if (stack.is(ModItems.EGG.get()) || stack.getItem() instanceof FossilItem || stack.is(Trophies.ALL)) {
             holds(of(player), stack);
+        }
+        Remains remains = Remains.from(stack);
+        if (remains != null) {
+            // It is dead for sure, even if it was not loaded when that happened.
+            remains.id().ifPresent(id -> OwnedDinosaurs.forget(player.server, id));
         }
     }
 
