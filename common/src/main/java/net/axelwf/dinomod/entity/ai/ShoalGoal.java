@@ -53,7 +53,13 @@ public final class ShoalGoal extends Goal {
     private static final float STANDING = 1.0F;
     /** The first one goes back for a young one that is further away than this, until it is this close again, in blocks. */
     private static final double STRAY = 16.0;
-    private static final double FETCHED = 8.0;
+    private static final double FETCHED = 12.0;
+    /** How long it goes back at most, and how long it swims on after that before it does so again, in ticks. */
+    private static final int FETCH_TICKS = 200;
+    private static final int FETCH_PAUSE = 200;
+    /** Share of its normal speed while it still turns towards it. Faster than that it would circle around it. */
+    private static final float TURNING_BACK = 0.3F;
+    private static final float ON_COURSE = 40.0F;
     /** A big one that has to turn further than this to catch up does not hurry, because it turns slower the faster it is, in degrees. */
     private static final float SHARP_TURN = 60.0F;
     /** Room between a grown one and a young one beside it, in blocks. */
@@ -75,6 +81,8 @@ public final class ShoalGoal extends Goal {
     private @Nullable Vec3 place;
     /** The young one it goes back for. */
     private @Nullable DinosaurEntity stray;
+    private int fetchUntil;
+    private int nextFetch;
     private float pace = CALM;
     private int nextLook;
     private int until;
@@ -116,7 +124,14 @@ public final class ShoalGoal extends Goal {
         if (dinosaur.tickCount >= nextLook) {
             nextLook = dinosaur.tickCount + LOOK_INTERVAL + dinosaur.getRandom().nextInt(LOOK_INTERVAL);
             dinosaur.pack().setShoal(dinosaur.isTame() ? null : Shoal.of(dinosaur));
-            stray = findStray();
+            DinosaurEntity before = stray;
+            stray = dinosaur.tickCount < nextFetch ? null : findStray();
+            if (stray != null && before == null) {
+                fetchUntil = dinosaur.tickCount + FETCH_TICKS;
+            } else if (stray != null && dinosaur.tickCount >= fetchUntil) {
+                stray = null;
+                nextFetch = dinosaur.tickCount + FETCH_PAUSE;
+            }
         }
         if (skips && !dinosaur.isTame() && dinosaur.getRandom().nextInt(SKIP_PAUSE) == 0) {
             dinosaur.diving().skip();
@@ -190,7 +205,9 @@ public final class ShoalGoal extends Goal {
             // It stands still by now, because it thinks that it is lost.
             restUntil = 0;
             place = null;
-            dinosaur.diving().swimThrough(stray.diving().center(), dinosaur.diving().motion().speed());
+            Vec3 there = stray.diving().center();
+            float off = Mth.degreesDifferenceAbs(dinosaur.getYRot(), FreeSteering.yawOf(there.subtract(dinosaur.diving().center())));
+            dinosaur.diving().swimThrough(there, dinosaur.diving().motion().speed() * (off > ON_COURSE ? TURNING_BACK : 1.0F));
             return;
         }
         if (dinosaur.tickCount < restUntil) {
