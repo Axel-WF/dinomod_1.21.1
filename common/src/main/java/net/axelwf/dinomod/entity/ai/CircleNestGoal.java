@@ -21,6 +21,8 @@ public final class CircleNestGoal extends Goal {
     /** How far from the nest they stand in his way, and how far from there is close enough. */
     private static final double IN_FRONT = 4.5;
     private static final double CLOSE_ENOUGH = 3.0;
+    /** Up to this many degrees off it faces him. It only swims to its place when that is about where he is, too. */
+    private static final float FACING = 50.0F;
     /** The circle, and the room between the ground and the middle of its body, in blocks. */
     private static final double RADIUS = 6.5;
     private static final double HEIGHT = 4.0;
@@ -96,10 +98,14 @@ public final class CircleNestGoal extends Goal {
         Vec3 center = dinosaur.diving().center();
         Vec3 way = enemy.position().subtract(above).multiply(1.0, 0.0, 1.0);
         Vec3 place = above.add(way.normalize().scale(Math.min(IN_FRONT, way.length() / 2.0)));
-        if (dinosaur.action() != DinosaurAction.ROAR && place.distanceTo(center) > CLOSE_ENOUGH) {
+        float yaw = FreeSteering.yawOf(enemy.position().subtract(center));
+        if (Mth.degreesDifferenceAbs(dinosaur.getYRot(), yaw) > FACING) {
+            dinosaur.nesting().turn();
+        }
+        if (dinosaur.action() != DinosaurAction.ROAR && place.distanceTo(center) > CLOSE_ENOUGH && Mth.degreesDifferenceAbs(FreeSteering.yawOf(place.subtract(center)), yaw) < FACING) {
             dinosaur.diving().swimTowards(place, dinosaur.diving().motion().speed());
         } else {
-            dinosaur.diving().swim(new Course(FreeSteering.yawOf(enemy.position().subtract(center)), 0.0F, 0.0F, true), place.y - center.y);
+            dinosaur.diving().swim(new Course(yaw, 0.0F, 0.0F, true), place.y - center.y);
         }
     }
 }

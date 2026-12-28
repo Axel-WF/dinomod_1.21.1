@@ -26,6 +26,8 @@ public final class SpawnPlaces {
     static final int TRACKED = 160;
     /** The cosine of how far from the middle of the view something still is in the picture. That is about 75 degrees. */
     private static final double EDGE_OF_VIEW = 0.26;
+    /** The same for giants that must not be noticed at all, about 80 degrees. */
+    private static final double BEYOND_VIEW = 0.17;
     /** How much higher or lower than its feet the ground under its body may be, in blocks. */
     private static final int UNEVEN = 3;
     /** Share of its body that may still be over a hole or in a trunk. */
@@ -330,7 +332,7 @@ public final class SpawnPlaces {
         Vec3 top = dinosaur.position().add(0.0, Math.max(dinosaur.getBbHeight() * 1.2, dinosaur.getEyeHeight()), 0.0);
         for (ServerPlayer player : level.players()) {
             Vec3 eye = player.getEyePosition();
-            if (isInView(level, player, eye, middle, tracked) && (sees(level, player, eye, middle) || sees(level, player, eye, top))) {
+            if (isInView(level, player, eye, middle, tracked, EDGE_OF_VIEW) && (sees(level, player, eye, middle) || sees(level, player, eye, top))) {
                 return false;
             }
         }
@@ -349,7 +351,9 @@ public final class SpawnPlaces {
             Vec3 eye = player.getEyePosition();
             for (double share = -1.0; share <= 1.0; share += 0.5) {
                 Vec3 part = middle.add(ahead.scale(share));
-                if (isInView(level, player, eye, part, tracked) && sees(level, player, eye, part)) {
+                // Its back may stick out over a slope that hides the rest.
+                Vec3 back = part.add(0.0, dinosaur.getBbHeight() * 0.5, 0.0);
+                if (isInView(level, player, eye, part, tracked, BEYOND_VIEW) && (sees(level, player, eye, part) || sees(level, player, eye, back))) {
                     return false;
                 }
             }
@@ -357,9 +361,9 @@ public final class SpawnPlaces {
         return true;
     }
 
-    private static boolean isInView(ServerLevel level, ServerPlayer player, Vec3 eye, Vec3 point, int tracked) {
+    private static boolean isInView(ServerLevel level, ServerPlayer player, Vec3 eye, Vec3 point, int tracked, double edge) {
         Vec3 way = point.subtract(eye);
-        return way.horizontalDistance() < sight(level, player, tracked) && way.normalize().dot(player.getLookAngle()) > EDGE_OF_VIEW;
+        return way.horizontalDistance() < sight(level, player, tracked) && way.normalize().dot(player.getLookAngle()) > edge;
     }
 
     private static boolean sees(ServerLevel level, ServerPlayer player, Vec3 eye, Vec3 point) {

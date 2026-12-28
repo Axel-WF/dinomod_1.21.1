@@ -53,6 +53,9 @@ public final class SearchYoungGoal extends Goal {
     private static final float CALM = 0.7F;
     /** How far ahead she goes when she leaves, and from how far away on she may be gone, in blocks. */
     private static final double AWAY = 40.0;
+    /** How often she picks the way out, and among how many directions. */
+    private static final int WAY_OUT_INTERVAL = 40;
+    private static final int DIRECTIONS = 16;
     private static final double GONE = 36.0;
 
     private enum Phase {
@@ -66,6 +69,8 @@ public final class SearchYoungGoal extends Goal {
     private Phase phase = Phase.COMING;
     private @Nullable Player found;
     private @Nullable Vec3 home;
+    private @Nullable Vec3 wayOut;
+    private int nextWayOut;
     private int since = -1;
     private int nextLook;
     private int nextCall;
@@ -261,12 +266,47 @@ public final class SearchYoungGoal extends Goal {
         return true;
     }
 
-    /** Back to where she came from, and on in that direction. */
+    /** Back to where she came from, and on from there wherever the sea is open and leads away from her young one. */
     private void leave(Vec3 young, double away) {
-        Vec3 way = (home == null || home.subtract(young).horizontalDistanceSqr() < 1.0 ? dinosaur.position() : home).subtract(young).multiply(1.0, 0.0, 1.0).normalize();
-        goTo(dinosaur.diving().center().add(way.scale(AWAY)), dinosaur.diving().motion().speed());
+        if (wayOut == null || dinosaur.tickCount >= nextWayOut) {
+            nextWayOut = dinosaur.tickCount + WAY_OUT_INTERVAL;
+            wayOut = findWayOut(young);
+        }
+        goTo(dinosaur.diving().center().add(wayOut.scale(AWAY)), dinosaur.diving().motion().speed());
         if (away > GONE && dinosaur.tickCount % LOOK_INTERVAL == 0 && SpawnPlaces.isAllHidden((ServerLevel) dinosaur.level(), dinosaur, SpawnPlaces.HIDDEN_NEAREST)) {
             dinosaur.discard();
         }
+    }
+
+    /** The direction with the most open water in it, and among those the one that leads furthest away. */
+    private Vec3 findWayOut(Vec3 young) {
+        Vec3 center = dinosaur.diving().center();
+        Vec3 back = (home == null || home.subtract(young).horizontalDistanceSqr() < 1.0 ? center : home).subtract(young).multiply(1.0, 0.0, 1.0).normalize();
+        Vec3 best = back;
+        double most = Double.NEGATIVE_INFINITY;
+        for (int i = 0; i < DIRECTIONS; i++) {
+            Vec3 way = back.yRot(Mth.TWO_PI * i / DIRECTIONS);
+            double open = 0.0;
+            while (open < AWAY && isOpen(center.add(way.scale(open + SOUNDING)))) {
+                open += SOUNDING;
+            }
+            double score = open + center.add(way.scale(open)).subtract(young).horizontalDistance();
+            if (score > most) {
+                most = score;
+                best = way;
+            }
+        }
+        return best;
+    }
+
+    /** Whether there is enough water for all of her in this column. Where no world is loaded she is gone as soon as she gets there. */
+    private boolean isOpen(Vec3 place) {
+        BlockPos pos = BlockPos.containing(place);
+        ServerLevel level = (ServerLevel) dinosaur.level();
+        if (!level.isLoaded(pos)) {
+            return true;
+        }
+        int surface = level.getHeight(Heightmap.Types.WORLD_SURFACE, pos.getX(), pos.getZ());
+        return isWater(new Vec3(place.x, surface - 0.5, place.z)) && surface - level.getHeight(Heightmap.Types.OCEAN_FLOOR, pos.getX(), pos.getZ()) > dinosaur.getBbHeight() + SPARE;
     }
 }
