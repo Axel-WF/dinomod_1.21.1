@@ -1,0 +1,19 @@
+{
+  "stage": 3,
+  "order": 17,
+  "item": "dinomod:field_camera",
+  "needs": {
+    "type": "item",
+    "items": [
+      "dinomod:amber",
+      "dinomod:amber_insect",
+      "dinomod:amber_deinocroton"
+    ]
+  },
+  "done": {
+    "type": "item",
+    "items": [
+      "dinomod:field_camera"
+    ]
+  }
+}

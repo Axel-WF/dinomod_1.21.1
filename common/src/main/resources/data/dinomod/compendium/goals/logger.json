@@ -1,6 +1,6 @@
 {
   "stage": 4,
-  "order": 18,
+  "order": 20,
   "animal": "dinomod:mammoth",
   "done": {
     "type": "step",

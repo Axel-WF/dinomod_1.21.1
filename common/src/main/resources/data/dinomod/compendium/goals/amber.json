@@ -1,0 +1,13 @@
+{
+  "stage": 3,
+  "order": 16,
+  "item": "dinomod:amber",
+  "done": {
+    "type": "item",
+    "items": [
+      "dinomod:amber",
+      "dinomod:amber_insect",
+      "dinomod:amber_deinocroton"
+    ]
+  }
+}

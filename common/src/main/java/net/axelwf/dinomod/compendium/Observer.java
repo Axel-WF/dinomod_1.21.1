@@ -40,6 +40,7 @@ public final class Observer {
 
     static void tick(MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            Photographer.tick(player);
             // Not all of them in the same tick.
             if ((server.getTickCount() + player.getId()) % INTERVAL == 0) {
                 look(player);
@@ -80,7 +81,7 @@ public final class Observer {
         sights.sort(Comparator.comparingDouble(Sight::distance));
         for (Sight sight : sights.subList(0, Math.min(sights.size(), MOST_RAYS))) {
             if (isVisible(player, eye, sight.dinosaur)) {
-                compendium.change(sight.dinosaur.getType(), page -> sight.news.apply(page.seen(sighting(player, sight))));
+                compendium.change(sight.dinosaur.getType(), page -> sight.news.apply(page.seen(sighting(player, sight.dinosaur, sight.distance))));
             }
         }
     }
@@ -128,7 +129,7 @@ public final class Observer {
     }
 
     /** Its middle or its head, because the ground is often in front of the feet. */
-    private static boolean isVisible(ServerPlayer player, Vec3 eye, DinosaurEntity dinosaur) {
+    static boolean isVisible(ServerPlayer player, Vec3 eye, DinosaurEntity dinosaur) {
         return reaches(player, eye, dinosaur.getBoundingBox().getCenter()) || reaches(player, eye, dinosaur.getEyePosition());
     }
 
@@ -136,9 +137,16 @@ public final class Observer {
         return player.level().clip(new ClipContext(eye, place, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS;
     }
 
-    private static Sighting sighting(ServerPlayer player, Sight sight) {
+    /** What a page says once he has seen this one. */
+    static Page met(Page page, ServerPlayer player, DinosaurEntity dinosaur, double distance) {
+        Coat coat = Coat.of(dinosaur.species(), dinosaur.colors(), !dinosaur.isTame());
+        Page after = page.seen(sighting(player, dinosaur, distance)).met(dinosaur.isFemale());
+        return after.wants(coat) ? after.with(coat) : after;
+    }
+
+    private static Sighting sighting(ServerPlayer player, DinosaurEntity dinosaur, double distance) {
         Level level = player.level();
-        ResourceLocation biome = level.getBiome(sight.dinosaur.blockPosition()).unwrapKey().map(ResourceKey::location).orElseGet(() -> ResourceLocation.withDefaultNamespace("plains"));
-        return new Sighting((int) (level.getDayTime() / DAY) + 1, biome, (int) Math.round(sight.distance), sight.dinosaur.getTarget() == player || sight.dinosaur.threat() == player);
+        ResourceLocation biome = level.getBiome(dinosaur.blockPosition()).unwrapKey().map(ResourceKey::location).orElseGet(() -> ResourceLocation.withDefaultNamespace("plains"));
+        return new Sighting((int) (level.getDayTime() / DAY) + 1, biome, (int) Math.round(distance), dinosaur.getTarget() == player || dinosaur.threat() == player);
     }
 }

@@ -46,9 +46,12 @@
     "client.EntityRendererMixin",
     "client.GameRendererMixin",
     "client.FogRendererMixin",
+    "client.GuiMixin",
     "client.HumanoidModelMixin",
+    "client.ItemInHandRendererMixin",
     "client.LivingEntityRendererMixin",
     "client.MinecraftMixin",
+    "client.MouseHandlerMixin",
     "client.MultiPlayerGameModeMixin",
     "client.PlayerRendererMixin"
   ],

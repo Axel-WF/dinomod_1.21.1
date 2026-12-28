@@ -13,12 +13,16 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.EntityType;
 
-/** Opens the book, with everything that is in it. */
-public record CompendiumPayload(Map<EntityType<?>, Page> pages, Guide guide, GoalsView goals) implements CustomPacketPayload {
+/**
+ * Opens the book, with everything that is in it.
+ *
+ * @param album under which name his computer keeps his pictures of this world
+ */
+public record CompendiumPayload(Map<EntityType<?>, Page> pages, Guide guide, GoalsView goals, String album) implements CustomPacketPayload {
     public static final Type<CompendiumPayload> TYPE = new Type<>(DinoMod.id("compendium"));
     public static final StreamCodec<RegistryFriendlyByteBuf, CompendiumPayload> CODEC = StreamCodec.composite(
         ByteBufCodecs.map(HashMap::new, ByteBufCodecs.registry(Registries.ENTITY_TYPE), Page.STREAM_CODEC), CompendiumPayload::pages,
-        Guide.STREAM_CODEC, CompendiumPayload::guide, GoalsView.STREAM_CODEC, CompendiumPayload::goals, CompendiumPayload::new);
+        Guide.STREAM_CODEC, CompendiumPayload::guide, GoalsView.STREAM_CODEC, CompendiumPayload::goals, ByteBufCodecs.STRING_UTF8, CompendiumPayload::album, CompendiumPayload::new);
 
     public CompendiumPayload {
         // In singleplayer both sides would share it.

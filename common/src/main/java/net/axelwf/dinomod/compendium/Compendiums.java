@@ -2,6 +2,7 @@ package net.axelwf.dinomod.compendium;
 
 import dev.architectury.event.events.common.TickEvent;
 import dev.architectury.networking.NetworkManager;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -33,8 +34,12 @@ import net.minecraft.world.level.saveddata.SavedData;
 public final class Compendiums extends SavedData {
     private static final String FILE = "dinomod_compendiums";
     private static final String TAG = "Compendiums";
+    private static final String ID_TAG = "Id";
+    private static final int ALBUM_LETTERS = 16;
 
     private final Map<UUID, Compendium> compendiums = new HashMap<>();
+    /** No other world has the same, so that nobody finds his pictures of another one in his album. */
+    private UUID id = UUID.randomUUID();
     private MinecraftServer server;
     /** While he gets everything at once, nobody has to be told about each of it. */
     private boolean quiet;
@@ -59,6 +64,11 @@ public final class Compendiums extends SavedData {
         return compendiums.computeIfAbsent(owner, id -> new Compendium(this, id));
     }
 
+    /** Under which name the computer of a player keeps his pictures of this world. */
+    String album(UUID player) {
+        return UUID.nameUUIDFromBytes((id + ":" + player).getBytes(StandardCharsets.UTF_8)).toString().replace("-", "").substring(0, ALBUM_LETTERS);
+    }
+
     void changed(Compendium compendium, EntityType<?> species, Page before, Page after) {
         setDirty();
         ServerPlayer player = quiet ? null : server.getPlayerList().getPlayer(compendium.owner());
@@ -80,7 +90,7 @@ public final class Compendiums extends SavedData {
         if (!compendium.isCaughtUp()) {
             of(player.server).catchUp(player, compendium);
         }
-        NetworkManager.sendToPlayer(player, new CompendiumPayload(compendium.pages(), Guide.of(player.server), Goals.view(player, compendium)));
+        NetworkManager.sendToPlayer(player, new CompendiumPayload(compendium.pages(), Guide.of(player.server), Goals.view(player, compendium), of(player.server).album(player.getUUID())));
     }
 
     /** Whoever has played before there was a compendium gets what the game can still know: what he carries, and his dinosaurs in his herd or close enough to be loaded. */
@@ -180,12 +190,18 @@ public final class Compendiums extends SavedData {
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.putUUID(ID_TAG, id);
         tag.put(TAG, Compendium.Saved.CODEC.listOf().encodeStart(NbtOps.INSTANCE, compendiums.values().stream().map(Compendium::save).toList()).getOrThrow());
         return tag;
     }
 
     private static Compendiums load(CompoundTag tag, HolderLookup.Provider registries) {
         Compendiums all = new Compendiums();
+        if (tag.hasUUID(ID_TAG)) {
+            all.id = tag.getUUID(ID_TAG);
+        } else {
+            all.setDirty();
+        }
         // One by one, so that a mistake in one of them does not cost everybody theirs.
         for (Tag saved : tag.getList(TAG, Tag.TAG_COMPOUND)) {
             Compendium.Saved.CODEC.parse(NbtOps.INSTANCE, saved).result().ifPresent(one -> all.compendiums.put(one.owner(), Compendium.load(all, one)));

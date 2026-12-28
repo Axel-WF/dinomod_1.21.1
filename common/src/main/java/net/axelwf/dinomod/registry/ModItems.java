@@ -8,6 +8,7 @@ import net.axelwf.dinomod.egg.EggItem;
 import net.axelwf.dinomod.entity.SimpleAnimals;
 import net.axelwf.dinomod.item.CompendiumItem;
 import net.axelwf.dinomod.item.DinosaurSaddleItem;
+import net.axelwf.dinomod.item.FieldCameraItem;
 import net.axelwf.dinomod.item.FoodEggItem;
 import net.axelwf.dinomod.item.HintedItem;
 import net.axelwf.dinomod.item.TranquilizerArrowItem;
@@ -439,6 +440,9 @@ public final class ModItems {
 
     public static final RegistrySupplier<Item> AMBER_GLASS = ITEMS.register(
         "amber_glass", () -> new BlockItem(ModBlocks.AMBER_GLASS.get(), new Item.Properties().arch$tab(ModCreativeTabs.MAIN)));
+
+    public static final RegistrySupplier<Item> FIELD_CAMERA = ITEMS.register(
+        "field_camera", () -> new FieldCameraItem(new Item.Properties().stacksTo(1).arch$tab(ModCreativeTabs.MAIN)));
 
     private ModItems() {
     }

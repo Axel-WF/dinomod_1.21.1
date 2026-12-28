@@ -1,6 +1,6 @@
 {
   "stage": 4,
-  "order": 20,
+  "order": 22,
   "item": "dinomod:skeleton_stand",
   "needs": {
     "type": "step",

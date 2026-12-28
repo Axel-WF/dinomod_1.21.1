@@ -130,6 +130,7 @@ public final class CompendiumScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderTransparentBackground(graphics);
         Portraits.beginFrame();
+        Pictures.beginFrame();
         Canvas canvas = new Canvas(graphics, font, scale, bookX(mouseX), bookY(mouseY));
         graphics.pose().pushPose();
         graphics.pose().translate(left / units(), top / units(), 0.0);
@@ -139,7 +140,7 @@ public final class CompendiumScreen extends Screen {
             canvas.picture("book", -2, -2, 478, 302);
             drawTabs(canvas);
             switch (tab) {
-                case GOALS -> GoalsPages.draw(canvas);
+                case GOALS -> GoalsPages.draw(canvas, this);
                 case ANIMALS -> {
                     if (open == null) {
                         OverviewPages.draw(canvas, this);
@@ -195,7 +196,8 @@ public final class CompendiumScreen extends Screen {
     /** How often one can turn the page, plus one. */
     int spreads() {
         return switch (tab) {
-            case GOALS, FOSSILS -> 1;
+            case GOALS -> GoalsPages.spreads();
+            case FOSSILS -> 1;
             case ANIMALS -> OverviewPages.spreads(filter);
             case TROPHIES -> TrophyPages.spreads();
         };

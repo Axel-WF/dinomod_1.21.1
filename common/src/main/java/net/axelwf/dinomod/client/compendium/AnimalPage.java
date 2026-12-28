@@ -8,6 +8,7 @@ import static net.axelwf.dinomod.client.compendium.CompendiumScreen.TOP;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import net.axelwf.dinomod.DinoMod;
 import net.axelwf.dinomod.client.compendium.Canvas.Align;
 import net.axelwf.dinomod.client.compendium.Canvas.Hold;
@@ -528,7 +529,7 @@ final class AnimalPage {
         canvas.portrait(Portraits.get(Shot.of(type, 25.0F, 14.0F, 26 * canvas.scale, 32 * canvas.scale).as(Subject.EGG)), x + 10, y + 7, 0xFFFFFFFF);
     }
 
-    /** The places for his pictures. Until there is a camera they only say what is worth watching, and what of it he has watched. */
+    /** His pictures. Where there is none yet it says what is worth watching, and what of it he has watched. */
     private static void moments(Canvas canvas, EntityType<?> type, DinosaurSpecies species, Page page) {
         boolean seen = page.has(Step.SEEN);
         List<Moment> moments = Moment.of(species);
@@ -537,13 +538,20 @@ final class AnimalPage {
             boolean watched = page.moments().contains(moment);
             int x = RIGHT + i % 3 * 70;
             int y = TOP + 119 + i / 3 * 53;
+            Component caption = text("moment." + moment.getSerializedName());
+            Pictures.Key key = new Pictures.Key(type, Optional.of(moment));
+            if (Pictures.has(key)) {
+                canvas.photo(x, y, 60, 34, caption, () -> canvas.portrait(Pictures.get(key, 60 * canvas.scale, 34 * canvas.scale), x + 3, y + 3, 0xFFFFFFFF), Hold.values()[i % Hold.values().length]);
+                canvas.hint(x, y, 66, 49, caption);
+                continue;
+            }
             Picture shape = Portraits.get(Animals.shape(type, moment, 46 * canvas.scale, 28 * canvas.scale));
-            canvas.place(x, y, 60, 34, seen ? text("moment." + moment.getSerializedName()) : text("unknown"), shape, watched ? Canvas.PALE_INK : Canvas.BROWN, watched ? Canvas.INK : Canvas.PALE_INK);
+            canvas.place(x, y, 60, 34, seen ? caption : text("unknown"), shape, watched ? Canvas.PALE_INK : Canvas.BROWN, watched ? Canvas.INK : Canvas.PALE_INK);
             if (watched) {
                 canvas.icon(Icon.CHECK, x + 55, y + 2);
             }
             if (seen) {
-                canvas.hint(x, y, 66, 49, List.of(text("moment." + moment.getSerializedName()), text(watched ? "moment.watched" : "moment.missing").copy().withColor(YELLOW)));
+                canvas.hint(x, y, 66, 49, List.of(caption, text(watched ? "moment.watched" : "moment.missing").copy().withColor(YELLOW)));
             }
         }
     }

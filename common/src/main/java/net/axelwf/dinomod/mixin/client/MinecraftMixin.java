@@ -2,6 +2,7 @@ package net.axelwf.dinomod.mixin.client;
 
 import net.axelwf.dinomod.client.RiderKeys;
 import net.axelwf.dinomod.client.StationAim;
+import net.axelwf.dinomod.client.compendium.Viewfinder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import org.jetbrains.annotations.Nullable;
@@ -39,10 +40,10 @@ abstract class MinecraftMixin {
         }
     }
 
-    /** A chest on a saddle comes before what he has in his hand. */
+    /** A chest on a saddle comes before what he has in his hand, and a camera before the animal he looks at. */
     @Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
     private void dinomod$useStation(CallbackInfo info) {
-        if (StationAim.use((Minecraft) (Object) this)) {
+        if (StationAim.use((Minecraft) (Object) this) || Viewfinder.raise((Minecraft) (Object) this)) {
             rightClickDelay = USE_DELAY;
             info.cancel();
         }
@@ -52,7 +53,7 @@ abstract class MinecraftMixin {
     @Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
     private void dinomod$keepBiting(boolean held, CallbackInfo info) {
         if (RiderKeys.isRiding(player)) {
-            if (held) {
+            if (held && !Viewfinder.isActive()) {
                 RiderKeys.bite(player);
             }
             info.cancel();

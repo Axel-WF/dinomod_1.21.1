@@ -37,6 +37,7 @@ public final class CompendiumClient {
 
     public static void register() {
         KeyMappingRegistry.register(OPEN);
+        Viewfinder.register();
         ClientTickEvent.CLIENT_POST.register(CompendiumClient::tick);
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> PAGES.clear());
         ReloadListenerRegistry.register(PackType.CLIENT_RESOURCES, (ResourceManagerReloadListener) resources -> forgetPictures(), DinoMod.id("compendium_pictures"));
@@ -45,6 +46,7 @@ public final class CompendiumClient {
             PAGES.putAll(payload.pages());
             guide = payload.guide();
             goals = payload.goals();
+            Pictures.open(payload.album());
             Minecraft.getInstance().setScreen(new CompendiumScreen());
         }));
         NetworkManager.registerReceiver(NetworkManager.s2c(), CompendiumPagePayload.TYPE, CompendiumPagePayload.CODEC, (payload, context) -> context.queue(() -> {
@@ -67,6 +69,7 @@ public final class CompendiumClient {
     static void forgetPictures() {
         Portraits.forget();
         IconArt.forget();
+        Pictures.forget();
     }
 
     static Page page(EntityType<?> species) {

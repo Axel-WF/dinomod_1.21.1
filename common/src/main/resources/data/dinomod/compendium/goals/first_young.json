@@ -1,6 +1,6 @@
 {
   "stage": 4,
-  "order": 16,
+  "order": 18,
   "animal": "dinomod:stegosaurus",
   "done": {
     "type": "step",

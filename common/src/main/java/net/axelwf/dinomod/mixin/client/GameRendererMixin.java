@@ -2,8 +2,10 @@ package net.axelwf.dinomod.mixin.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import net.axelwf.dinomod.client.compendium.Viewfinder;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.Grasping;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.util.Mth;
@@ -24,6 +26,12 @@ abstract class GameRendererMixin {
     @Shadow
     @Final
     Minecraft minecraft;
+
+    /** Now the world is there, also with shaders of other mods, and nothing else. */
+    @Inject(method = "renderLevel", at = @At("TAIL"))
+    private void dinomod$takePicture(DeltaTracker delta, CallbackInfo info) {
+        Viewfinder.develop();
+    }
 
     /** Whoever is rolled over in somebody's jaws sees the world sway a little, and never turn around. The setting for the tilt when hurt goes for this as well. */
     @Inject(method = "bobHurt", at = @At("HEAD"))
