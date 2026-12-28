@@ -382,7 +382,7 @@ A book with a page for every animal. It fills up with what a player does himself
 | Bred | Two of yours have a young one | The colors it can have |
 | Found | Hold its fossil, and its trophy if it leaves one | Its skeleton beside it |
 
-- **Skulls:** copper after two steps, silver after four, gold after all six. A click on the skull at the top of the page takes it out of the book, each one once. It is a block for the museum, with the name of the animal and of its finder on the sign, and it is only there to show. No explosion breaks it, and it never disappears while it lies on the ground.
+- **Skulls:** copper after two steps, silver after four, gold after all six. A click on the skull at the top of the page takes it out of the book, each one once. It is a block for the museum, with the name of the animal and of its finder on the sign, and it is only there to show. No explosion breaks it, and it never disappears while it lies on the ground. The creative tab has those of the Tyrannosaurus, and `/dinomod skull <species> gold` gives any other.
 - **Colors and sexes** can be clicked, and the animal on the page changes. A star is a color from a [mutation](#breeding).
 - **From before:** whoever has already played gets what the game still knows when he opens it for the first time: the animals in his [herd](#your-herd) and those that are loaded, and the fossils and trophies he carries or has in his ender chest. All others follow as soon as he meets them again.
 
