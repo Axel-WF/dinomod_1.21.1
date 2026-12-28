@@ -93,11 +93,8 @@ public final class Compendiums extends SavedData {
             for (ServerLevel level : server.getAllLevels()) {
                 for (DinosaurEntity dinosaur : ((DinosaurTracker) level).dinomod$dinosaurs()) {
                     if (!dinosaur.isRemoved() && dinosaur.isOwnedBy(player)) {
-                        keeps(compendium, dinosaur.getType(), dinosaur.isFemale(), dinosaur.colors(), dinosaur.growth().isAdult());
-                        // Nothing else ever gives it one of those.
-                        if (dinosaur.levels().talents().mutations() > 0) {
-                            compendium.change(dinosaur.getType(), page -> page.with(Step.BRED));
-                        }
+                        keeps(compendium, dinosaur.getType(), dinosaur.isFemale(), dinosaur.colors(), false);
+                        compendium.change(dinosaur.getType(), page -> owns(page, dinosaur));
                     }
                 }
             }
@@ -105,6 +102,16 @@ public final class Compendiums extends SavedData {
         } finally {
             quiet = false;
         }
+    }
+
+    /** What a player must have done if this one is his. */
+    static Page owns(Page page, DinosaurEntity dinosaur) {
+        Page after = page.with(Step.EGG);
+        if (dinosaur.growth().isAdult() && !dinosaur.taming().wasGrown()) {
+            after = after.with(Step.RAISED);
+        }
+        // Only breeding gives it one of those.
+        return dinosaur.levels().talents().mutations() > 0 ? after.with(Step.BRED) : after;
     }
 
     private static void look(Compendium compendium, Container container) {

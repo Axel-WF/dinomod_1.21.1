@@ -88,15 +88,11 @@ public final class Observer {
     /** Nobody has to look at his own to know them. */
     private static void own(Compendium compendium, ServerPlayer player, DinosaurEntity dinosaur) {
         Page page = compendium.page(dinosaur.getType());
-        boolean rides = !page.ridden() && player.getVehicle() == dinosaur;
-        // Whoever only trusts as a young one has grown up with him, also from before there was a compendium.
-        boolean raised = !page.has(Step.RAISED) && dinosaur.growth().isAdult() && !dinosaur.taming().isPossible() && !dinosaur.handFeeding().trustsAtAnyAge();
-        if (rides || raised || !page.has(Step.EGG)) {
-            compendium.change(dinosaur.getType(), before -> {
-                Page after = (rides ? before.rode() : before).with(Step.EGG);
-                return raised ? after.with(Step.RAISED) : after;
-            });
+        if (page.ridden() && page.has(Step.EGG) && page.has(Step.RAISED) && page.has(Step.BRED)) {
+            return;
         }
+        boolean rides = player.getVehicle() == dinosaur;
+        compendium.change(dinosaur.getType(), before -> Compendiums.owns(rides ? before.rode() : before, dinosaur));
     }
 
     /** What the page does not have yet, or null if it has all of it. */

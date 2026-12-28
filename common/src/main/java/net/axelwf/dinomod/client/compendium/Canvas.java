@@ -346,15 +346,17 @@ final class Canvas {
         return Mth.ceil(wide);
     }
 
-    /** Twice as big if there is room for that. */
+    /** Twice as big if there is room for that, or a little less, in steps of a whole pixel of the screen. */
     void title(Component text, int x, int y, int room) {
-        if ((font.width(text) - 1) * 2 > room) {
+        float size = (float) Math.min(room * scale / (font.width(text) - 1), 2 * scale) / scale;
+        if (size <= 1.0F) {
             text(text, x, y + 5, INK, Align.LEFT, room);
             return;
         }
         graphics.pose().pushPose();
-        graphics.pose().translate(x, y, 0.0F);
-        graphics.pose().scale(2.0F, 2.0F, 1.0F);
+        // All of them stand on the same line.
+        graphics.pose().translate(x, y + Math.round((2.0F - size) * font.lineHeight / 2.0F), 0.0F);
+        graphics.pose().scale(size, size, 1.0F);
         graphics.drawString(font, text, 0, 0, INK, false);
         graphics.pose().popPose();
     }

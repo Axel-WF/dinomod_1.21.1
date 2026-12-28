@@ -429,7 +429,7 @@ final class AnimalPage {
             StatIcons.drawOutlined(canvas.graphics(), stat, x, y + 3);
             canvas.text(Component.translatable("stat.dinomod." + stat.getSerializedName()), x + 12, y, known ? Canvas.INK : Canvas.PALE_INK, Align.LEFT, 55);
             int amount = known ? Animals.value(model.dinosaur(), stat) : 0;
-            String value = known ? StatIcons.value(stat, amount) : "?";
+            String value = known ? StatIcons.value(stat, Animals.onThisServer(stat, amount)) : "?";
             canvas.text(value, x + 66, y + 9, known ? Canvas.INK : Canvas.PALE_INK, Align.RIGHT);
             int width = 53 - canvas.font.width(value) + 1;
             if (known) {

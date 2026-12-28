@@ -88,6 +88,11 @@ final class Animals {
         return stat == Stat.CARRYING ? dinosaur.openSlots(dinosaur.species().wearsSaddle()) : dinosaur.levels().value(stat);
     }
 
+    /** The same, but for this server, whose config can make all of them stronger. */
+    static int onThisServer(Stat stat, int value) {
+        return stat == Stat.HEALTH ? Math.round(value * CompendiumClient.guide().health()) : stat == Stat.ATTACK ? Math.round(value * CompendiumClient.guide().damage()) : value;
+    }
+
     /** Compared to the best species, for the length of a bar. Those that start at the same value everywhere are in the middle, and slots are compared to the most there can ever be. */
     static float share(Stat stat, int value) {
         if (stat == Stat.RECOVERY || stat == Stat.WORK) {

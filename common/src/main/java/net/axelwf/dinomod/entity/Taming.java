@@ -22,12 +22,14 @@ public final class Taming {
     private static final int RETRY_TICKS = 20;
     private static final String PROGRESS_TAG = "TamingProgress";
     private static final String TAMER_TAG = "Tamer";
+    private static final String GROWN_TAG = "TamedGrown";
 
     private final DinosaurEntity dinosaur;
     private final Diet diet;
     private float progress;
     private int nextMeal;
     private @Nullable UUID tamer;
+    private boolean tamedGrown;
 
     Taming(DinosaurEntity dinosaur, Diet diet) {
         this.dinosaur = dinosaur;
@@ -42,6 +44,11 @@ public final class Taming {
     /** From 0 to 1. */
     public float progress() {
         return progress;
+    }
+
+    /** Whether it was already grown when it began to belong to somebody, so he has not raised it. Nobody knows that any more of those from before there was a compendium. */
+    public boolean wasGrown() {
+        return tamedGrown;
     }
 
     /** Whoever tended to it last gets to keep it. */
@@ -74,6 +81,7 @@ public final class Taming {
     /** Makes it belong to a player from now on. */
     public void finish(UUID owner) {
         reset();
+        tamedGrown = dinosaur.growth().isAdult();
         dinosaur.setTame(true, true);
         dinosaur.setOwnerUUID(owner);
         dinosaur.levels().tamed();
@@ -96,6 +104,9 @@ public final class Taming {
 
     void save(CompoundTag tag) {
         tag.putFloat(PROGRESS_TAG, progress);
+        if (tamedGrown) {
+            tag.putBoolean(GROWN_TAG, true);
+        }
         if (tamer != null) {
             tag.putUUID(TAMER_TAG, tamer);
         }
@@ -104,6 +115,7 @@ public final class Taming {
     void load(CompoundTag tag) {
         // Old ones may come from a time in which their species could still be tamed like this.
         progress = isPossible() ? tag.getFloat(PROGRESS_TAG) : 0.0F;
+        tamedGrown = tag.getBoolean(GROWN_TAG);
         tamer = tag.hasUUID(TAMER_TAG) ? tag.getUUID(TAMER_TAG) : null;
     }
 }

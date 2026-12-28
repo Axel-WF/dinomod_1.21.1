@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.axelwf.dinomod.DinoMod;
+import net.axelwf.dinomod.config.DinoModConfig;
 import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.DinosaurSpecies;
 import net.axelwf.dinomod.fossil.DigLand;
@@ -41,12 +42,14 @@ import org.slf4j.Logger;
  *
  * @param homes where each of them lives
  * @param digs whose fossils are common in which land, in the order of its loot table
+ * @param health what the config of the server multiplies the health of tame ones with
+ * @param damage the same for what they do to others
  */
-public record Guide(Map<EntityType<?>, Home> homes, Map<DigLand, List<EntityType<?>>> digs) {
+public record Guide(Map<EntityType<?>, Home> homes, Map<DigLand, List<EntityType<?>>> digs, float health, float damage) {
     private static final Logger LOGGER = LogUtils.getLogger();
     /** Places the text names. */
     private static final int MOST = 2;
-    public static final Guide EMPTY = new Guide(Map.of(), Map.of());
+    public static final Guide EMPTY = new Guide(Map.of(), Map.of(), 1.0F, 1.0F);
     private static final StreamCodec<RegistryFriendlyByteBuf, EntityType<?>> TYPE = ByteBufCodecs.registry(Registries.ENTITY_TYPE);
     public static final StreamCodec<RegistryFriendlyByteBuf, Guide> STREAM_CODEC = StreamCodec.of((buffer, guide) -> {
         buffer.writeMap(guide.homes, (to, type) -> TYPE.encode(buffer, type), (to, home) -> {
@@ -54,9 +57,12 @@ public record Guide(Map<EntityType<?>, Home> homes, Map<DigLand, List<EntityType
             to.writeCollection(home.lands(), FriendlyByteBuf::writeEnum);
         });
         buffer.writeMap(guide.digs, FriendlyByteBuf::writeEnum, (to, species) -> to.writeCollection(species, (all, type) -> TYPE.encode(buffer, type)));
+        buffer.writeFloat(guide.health);
+        buffer.writeFloat(guide.damage);
     }, buffer -> new Guide(
         buffer.readMap(from -> TYPE.decode(buffer), from -> new Home(from.readEnum(Habitat.class), from.readList(all -> all.readEnum(Habitat.class)))),
-        buffer.readMap(from -> from.readEnum(DigLand.class), from -> from.readList(all -> TYPE.decode(buffer)))));
+        buffer.readMap(from -> from.readEnum(DigLand.class), from -> from.readList(all -> TYPE.decode(buffer))),
+        buffer.readFloat(), buffer.readFloat()));
 
     /** The last one, and the rules it was made of. Those are new ones whenever data packs reload. */
     private static Guide known = EMPTY;
@@ -76,11 +82,14 @@ public record Guide(Map<EntityType<?>, Home> homes, Map<DigLand, List<EntityType
 
     /** Only for the server. */
     static Guide of(MinecraftServer server) {
+        DinoModConfig.Fighting fighting = DinoModConfig.get().fighting();
         if (source != SpawnRules.all()) {
             source = SpawnRules.all();
             Map<EntityType<?>, Home> homes = new HashMap<>();
             ModEntityTypes.dinosaurs().forEach(type -> homes.put(type.get(), home(server, type.get())));
-            known = new Guide(homes, digs(server));
+            known = new Guide(homes, digs(server), fighting.tameHealth(), fighting.tameDamage());
+        } else if (known.health != fighting.tameHealth() || known.damage != fighting.tameDamage()) {
+            known = new Guide(known.homes, known.digs, fighting.tameHealth(), fighting.tameDamage());
         }
         return known;
     }
