@@ -215,6 +215,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private static final double SPLASH_SPEED = 0.3;
     /** Volume of coming down from a jump, compared to one step. */
     private static final float LANDING_LOUDNESS = 3.0F;
+    /** The splash of a small one that is scared: how loud and high, how near another one has to be for it to say nothing, in blocks, and how long it takes until the next one. */
+    private static final float STARTLE_LOUDNESS = 0.3F;
+    private static final float STARTLE_PITCH = 1.4F;
+    private static final double STARTLE_EARSHOT = 8.0;
+    private static final int STARTLE_PAUSE = 200;
     /** How long a hit by a player's dinosaur counts as one by the player. The same as vanilla's for players. */
     private static final int PLAYER_CREDIT_TICKS = 100;
     private static final int ROAR_SOUND_TICK = 11;
@@ -332,6 +337,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     private @Nullable AABB partBounds;
     private @Nullable DinosaurPart struckPart;
     private @Nullable LivingEntity threat;
+    private int nextStartle;
     private @Nullable Vec3 lastPosition;
     /** Blocks it covered in the last tick. */
     private Vec3 moved = Vec3.ZERO;
@@ -2008,9 +2014,20 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
         }
         if (this.threat == null) {
             TorporLog.report(this, "fleeing");
+            startle();
         }
         this.threat = threat;
         setTarget(null);
+    }
+
+    /** A small one in the water splashes once when something scares it, unless one right next to it just did: a whole shoal is not louder than a few. */
+    private void startle() {
+        if (!level().isClientSide && isSmallInWater() && isInWater() && tickCount >= nextStartle) {
+            nextStartle = tickCount + STARTLE_PAUSE;
+            if (pack.mates(STARTLE_EARSHOT).stream().noneMatch(mate -> mate.threat != null)) {
+                playSound(SoundEvents.PLAYER_SPLASH, STARTLE_LOUDNESS, STARTLE_PITCH);
+            }
+        }
     }
 
     public void calmDown() {
@@ -2117,6 +2134,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** Whether it is one of those that come in shoals, see {@link Gliding}. */
     public boolean isSmallSwimmer() {
         return gliding.isSmallSwimmer();
+    }
+
+    /** Whether it swims or crawls under water and is too small to be heard doing so. */
+    public boolean isSmallInWater() {
+        return gliding.isSmallInWater();
     }
 
     /** From how many blocks away players see it at most. */
@@ -2398,21 +2420,9 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
             footPlanter.tick(this, onGround() && !animator.isSwimming() && !rolling.isBall(), frames, modelFacing(), legSize());
         }
         if (level().isClientSide) {
-            if (animator.landed() && onGround()) {
-                playLocally(stepSound(), LANDING_LOUDNESS);
-            } else if (animator.stroked()) {
-                // The sea is full of fish. If all of them were heard all the time, nobody would hear anything else.
-                if (!isSmallSwimmer() || isActing() || diving.isHurrying(moved)) {
-                    playLocally(species.sounds().swim(), 1.0F);
-                }
-            } else if (animator.flapped() && species.flight() != null) {
-                playLocally(species.flight().flap(), 1.0F);
-            } else if (animator.stepped() && onGround() && !animator.isSwimming()) {
-                playLocally(stepSound(), 1.0F + animator.running());
-            }
-            if (animator.breathed() && !isSilent()) {
-                DinosaurSounds.Sound breath = species.sounds().breath();
-                level().playLocalSound(getX(), getY(), getZ(), breath.event(), getSoundSource(), breath.volume() * growth.loudness(), breath.pitch() * growth.pitch(), false);
+            // The sea is full of small ones. If all of them were heard all the time, nobody would hear anything else.
+            if (!isSmallInWater()) {
+                playMovementSounds();
             }
         } else if (species.isTiny()) {
             growth.tick();
@@ -2600,6 +2610,23 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     protected void breakBoat(Entity target, float damage) {
         if (target.getVehicle() instanceof Boat boat) {
             boat.hurt(damageSources().mobAttack(this), damage * DinoModConfig.get().fighting().damage(isTame()));
+        }
+    }
+
+    /** Steps, strokes, flaps and breaths, in time with the animation. */
+    private void playMovementSounds() {
+        if (animator.landed() && onGround()) {
+            playLocally(stepSound(), LANDING_LOUDNESS);
+        } else if (animator.stroked()) {
+            playLocally(species.sounds().swim(), 1.0F);
+        } else if (animator.flapped() && species.flight() != null) {
+            playLocally(species.flight().flap(), 1.0F);
+        } else if (animator.stepped() && onGround() && !animator.isSwimming()) {
+            playLocally(stepSound(), 1.0F + animator.running());
+        }
+        if (animator.breathed() && !isSilent()) {
+            DinosaurSounds.Sound breath = species.sounds().breath();
+            level().playLocalSound(getX(), getY(), getZ(), breath.event(), getSoundSource(), breath.volume() * growth.loudness(), breath.pitch() * growth.pitch(), false);
         }
     }
 
@@ -2929,7 +2956,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     /** Vanilla's splash is the same for a chicken, and silent with a rider. What a big swimmer throws up, the client draws itself. */
     @Override
     protected void doWaterSplashEffect() {
-        if (level().isClientSide && diving.isAquatic() && !isSmallSwimmer()) {
+        // Small ones skip and bob at the surface all the time: their drops fly, but nobody hears it.
+        if (level().isClientSide ? diving.isAquatic() && !isSmallSwimmer() : isSmallInWater()) {
             return;
         }
         super.doWaterSplashEffect();
@@ -2943,8 +2971,10 @@ public abstract class DinosaurEntity extends TamableAnimal implements HasCustomI
     }
 
     void splash(float loudness) {
-        DinosaurSounds.Sound swim = species.sounds().swim();
-        playSound(SoundEvents.PLAYER_SPLASH_HIGH_SPEED, swim.volume() * SPLASH_LOUDNESS * loudness, swim.pitch());
+        if (!isSmallInWater()) {
+            DinosaurSounds.Sound swim = species.sounds().swim();
+            playSound(SoundEvents.PLAYER_SPLASH_HIGH_SPEED, swim.volume() * SPLASH_LOUDNESS * loudness, swim.pitch());
+        }
     }
 
     /** Turns a pose of its species into its own: as old as it is, and without what its sex does not have. */

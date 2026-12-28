@@ -34,8 +34,13 @@ final class Gliding {
 
     /** Whether its species lives in the water and is so small that hardly anybody notices any of this. */
     boolean isSmallSwimmer() {
+        return isSmallInWater() && !dinosaur.crawls();
+    }
+
+    /** The same, or so small and walking on the bottom. */
+    boolean isSmallInWater() {
         if (small == null) {
-            small = dinosaur.diving().isAquatic() && !dinosaur.crawls() && dinosaur.grownRadius() < SMALL;
+            small = dinosaur.diving().isAquatic() && dinosaur.grownRadius() < SMALL;
         }
         return small;
     }

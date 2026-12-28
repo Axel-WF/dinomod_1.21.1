@@ -886,6 +886,7 @@ For another one that does this: `Grasp.Jaws` with a `DeathRoll`, the animations 
 - They hunt in passes: charge, bite, swim on, turn around (`SeaHuntGoal`). Boats break with the first bite. Someone on land is safe: he circles off the shore until they come back in, or leaves when he keeps getting shot.
 - Tame ones follow their owner in the water and wait there while the owner is on land.
 - The [Ichthyosaurus](#the-first-mount-for-the-sea) and the [Archelon](#the-giant-turtle) live in the sea as well.
+- The fish and other small ones make no sound while they swim, crawl or jump. You only hear a quiet splash when something scares them.
 - For another species like this, set `aquatic` in its `Dive`. `Diving` keeps it in the water, `Stranding` is what happens on land, and `Flopping` picks the animation for that.
 
 ## Pups at the coast

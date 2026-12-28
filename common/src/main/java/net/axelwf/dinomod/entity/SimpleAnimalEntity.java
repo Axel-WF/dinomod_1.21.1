@@ -297,8 +297,8 @@ public final class SimpleAnimalEntity extends DinosaurEntity {
 
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
-        // Whoever flies hums, and is quiet while it sits.
-        boolean silent = isKnockedOut() || action() == DinosaurAction.ROOST || flit() != null && !flit().walks() && !isAirborne();
+        // Whoever flies hums, and is quiet while it sits. Hundreds of small ones in the sea say nothing.
+        boolean silent = isSmallInWater() || isKnockedOut() || action() == DinosaurAction.ROOST || flit() != null && !flit().walks() && !isAirborne();
         return silent ? null : kind().voice().ambient();
     }
 
