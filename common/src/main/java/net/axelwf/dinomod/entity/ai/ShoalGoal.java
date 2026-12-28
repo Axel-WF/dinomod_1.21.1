@@ -111,6 +111,7 @@ public final class ShoalGoal extends Goal {
         if (skips && !dinosaur.isTame() && dinosaur.getRandom().nextInt(SKIP_PAUSE) == 0) {
             dinosaur.diving().skip();
         }
+        dinosaur.diving().stayInWater();
         Shoal shoal = dinosaur.pack().shoal();
         if (shoal != null && shoal.leader() != dinosaur && shoal.leader().isAlive()) {
             follow(shoal);

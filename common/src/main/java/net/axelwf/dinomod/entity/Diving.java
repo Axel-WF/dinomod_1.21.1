@@ -56,6 +56,9 @@ public final class Diving {
     private static final double STAND_UP_SPEED = 0.35;
     private static final double LEDGE_SPEED = 0.25;
     private static final double LEDGE_HEIGHT = 3.0;
+    /** Room it leaves between its body and the shore when it has to stay in the water, and how high above it that is looked for, in blocks. */
+    private static final double SHORE_ROOM = 0.3;
+    private static final int WATER_ABOVE = 4;
     /** How many times its depth the ground may reach above its feet. Above 1, so it either lies low or stands, and nothing in between. */
     private static final double TUCK = 1.5;
     /** Share of its speed it keeps per tick while it stands up. */
@@ -104,6 +107,8 @@ public final class Diving {
     private Vec3 thrust = Vec3.ZERO;
     /** The last tick in which a goal led it through the water. */
     private int ledAt = -2;
+    /** The last tick in which a goal wanted it to stay in the water. */
+    private int keptAt = -2;
 
     Diving(DinosaurEntity dinosaur, @Nullable Dive dive) {
         this.dinosaur = dinosaur;
@@ -185,6 +190,43 @@ public final class Diving {
     /** Throws it this many blocks somewhere, in this tick only, whatever else it does. For goals whose animation leaves that to them. */
     public void push(Vec3 step) {
         thrust = step;
+    }
+
+    /** In this tick it stops at the shore instead of swimming up on it. For goals of those that can also walk. */
+    public void stayInWater() {
+        keptAt = dinosaur.tickCount;
+    }
+
+    /** Blocks of open water from the middle of its body in a direction, at most {@code reach}. */
+    public int openWater(Vec3 way, int reach) {
+        Vec3 center = center();
+        int open = 0;
+        while (open < reach && isWaterColumn(center.add(way.scale(open + 1.0)))) {
+            open++;
+        }
+        return open;
+    }
+
+    /** Whether there is water at a place or above the ground there. On a shore there is air first. */
+    private boolean isWaterColumn(Vec3 place) {
+        BlockPos.MutableBlockPos pos = BlockPos.containing(place.x, place.y - 0.5, place.z).mutable();
+        for (int i = 0; i <= WATER_ABOVE; i++) {
+            if (dinosaur.level().getFluidState(pos).is(FluidTags.WATER)) {
+                return true;
+            }
+            if (dinosaur.level().getBlockState(pos).isAir()) {
+                return false;
+            }
+            pos.move(Direction.UP);
+        }
+        return false;
+    }
+
+    /** Whether it would swim out of the water now although a goal wants it to stay there. */
+    private boolean isAtShore() {
+        Vec3 way = velocity.multiply(1.0, 0.0, 1.0);
+        return dinosaur.tickCount - keptAt <= 1 && dinosaur.isInWater() && way.lengthSqr() > 1.0E-6
+            && !isWaterColumn(center().add(way).add(way.normalize().scale(dinosaur.getBbWidth() * 0.5 + SHORE_ROOM)));
     }
 
     /** Heads for a place, for this tick only, with the middle of its body, and slows down when it is almost there. For goals. */
@@ -300,6 +342,10 @@ public final class Diving {
             up = (float) Math.min(depth * BUOYANCY, LIFT);
         }
         lift = Mth.approach(lift, up, LIFT_GAIN);
+        if (!dive.aquatic() && isAtShore()) {
+            steering.slow(0.0F);
+            velocity = new Vec3(0.0, velocity.y, 0.0);
+        }
         velocity = new Vec3(velocity.x, keepAfloat(velocity.y + lift, depth), velocity.z);
     }
 
