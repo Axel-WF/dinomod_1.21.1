@@ -1,6 +1,6 @@
 # Compendium
 
-**Status:** planned with the owner on 27.12.2026. The [book](#the-book-as-it-is-built), [amber](#amber), the [camera](#the-camera-as-it-is-built), the [skulls](#statues) and the [hologram](#hologram) are built, everything else is not. How it works for the player is in the [README](../README.md#compendium).
+**Status:** planned with the owner on 27.12.2026. The [book](#the-book-as-it-is-built), [amber](#amber), the [camera](#the-camera-as-it-is-built), the [skulls](#statues), the [hologram](#hologram) and the [computer](#the-computer-as-it-is-built) are built. Only the special [statues](#statues) are missing. How it works for the player is in the [README](../README.md#compendium).
 
 A book, later a computer, with a page for every animal. It fills up with what a player has seen and done himself, and shows him what he could do next. It takes the place of levels for the player.
 
@@ -175,6 +175,15 @@ What `needs`, `done` and the `reached` of a stage can ask is in `Requirement`: `
 - **`Pictures`** keeps them as PNG with 384 x 216, a little more than planned, so that they are sharp at scale 4 as well. The folder has an id in its name that the server makes out of the world and the player. So a new world with an old name starts empty.
 - **Not built:** moments of their own for some species, male and female together, and throwing a picture away.
 
+## The computer as it is built
+
+- **`ComputerBlock`** has four parts. The lower left one draws all of the metal and the one above everything that shines, because in vanilla only a whole block can shine in the dark. Shape and texture come out of `computer_block_files.py`.
+- **`ComputerScreen`** is another screen for the same data as the book. `Glass` has the parts it is drawn with, `ListPages`, `ComputerAnimalPage`, `MinePage` and `FamilyPage` are its tabs. No shaders of its own.
+- **Whom a player owns** is in `OwnedDinosaurs`, in a file of its own. Each tame animal says every 10 seconds what it is like, and at once when it is tamed, dies or belongs to somebody else. Remains that somebody picks up take one out as well. It is built on `Member`, which the herd, the antenna and the paddock use for their lists.
+- **The line of an animal** is an `Origin`: its parents and theirs as `Relative`, which of its points and colors are from the father, and what is new. The egg gets it from both parents when it is made, and hands it to the animal. Its remains have it too. Older generations are cut off, so it never grows.
+- **`Families`** puts a tree together when somebody looks at it. Those that still live there are shown as they are now, all others as their young ones remember them.
+- **Not saved:** eggs in places that are not loaded, and lines of wild animals.
+
 ## Order
 
 1. Book with pages, goals, trophies and fossils. **Done**
@@ -182,4 +191,4 @@ What `needs`, `done` and the `reached` of a stage can ask is in `Requirement`: `
 3. Camera and album. **Done**
 4. Statues: the skulls are **done**, the special ones come last
 5. Hologram: **done**
-6. Computer
+6. Computer: **done**

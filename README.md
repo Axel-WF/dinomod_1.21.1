@@ -394,6 +394,19 @@ A book with a page for every animal. It fills up with what a player does himself
 - **Only one of each:** before a new picture takes the place of an old one, the game shows both and asks.
 - **They are files on the player's own computer,** in `dinomod_pictures` in his game folder, one folder for each world or server. Nobody else gets them. On another computer they are missing, but not what he has learned with them.
 
+### Computer
+
+The same compendium on a big screen, for later in the game. It belongs to nobody: whoever uses it sees his own.
+
+- **Crafting:** 2 [amber](#amber) blocks, 2 blocks of redstone, 3 iron ingots, a glass pane and a block of copper. It is two blocks wide and two high, and its screen shines.
+- **All tabs of the book,** with everything on one page, and a **search** for names (click on it, or Ctrl + F).
+- **An animal** stands there as a big hologram. Drag it to turn it, choose a pose, or show its real skin. Beside it are your own ones of this species: a click on a name shows what each of its [points](#levels) comes from.
+- **My animals:** all tame animals you have, with level, nature, health and what they do, sorted as you like. The map shows where they are. Those that are not loaded are dim, and it says on which day they were seen last.
+- **Family tree:** the parents and grandparents of every animal that was [bred](#breeding), all its brothers and sisters, and the eggs that are on their way. Blue is what comes from the father, amber what comes from the mother, and white what is new. Whoever is dead or belongs to somebody else is still in it.
+  - The small blue arrows at a card lead to its other family, and the arrows below through all families.
+  - Eggs are in it while they are within 6 chunks, in a nest there, or in your bag.
+  - Animals that were born before there was this have empty places above them.
+
 ## Amber
 
 - **Where:** in stone and deepslate between the heights of -16 and 80, most of it around 32. Under forests, jungles, taigas and swamps there is three to six times as much as elsewhere, but still less than diamonds. A stone pickaxe is enough.
