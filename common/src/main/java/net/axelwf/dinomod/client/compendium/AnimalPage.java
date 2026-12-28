@@ -545,7 +545,7 @@ final class AnimalPage {
                 canvas.hint(x, y, 66, 49, caption);
                 continue;
             }
-            Picture shape = Portraits.get(Animals.shape(type, moment, 46 * canvas.scale, 28 * canvas.scale));
+            Picture shape = Animals.shape(type, moment, 46 * canvas.scale, 28 * canvas.scale);
             canvas.place(x, y, 60, 34, seen ? caption : text("unknown"), shape, watched ? Canvas.PALE_INK : Canvas.BROWN, watched ? Canvas.INK : Canvas.PALE_INK);
             if (watched) {
                 canvas.icon(Icon.CHECK, x + 55, y + 2);

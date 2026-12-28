@@ -214,7 +214,7 @@ final class Pictures {
         texture.setFilter(false, false);
         ResourceLocation id = DinoMod.id("dynamic/picture/" + count++);
         Minecraft.getInstance().getTextureManager().register(id, texture);
-        return new Portraits.Picture(id, width, height, 1.0F, width, height);
+        return new Portraits.Picture(id, width, height, 1.0F, width, height, 1.0F);
     }
 
     /** Each pixel gets the average of what was there. This also works for a little bigger ones. */

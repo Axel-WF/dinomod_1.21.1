@@ -11,6 +11,8 @@ import net.axelwf.dinomod.entity.DinosaurEntity;
 import net.axelwf.dinomod.entity.DinosaurSpecies;
 import net.axelwf.dinomod.entity.Likeness;
 import net.axelwf.dinomod.entity.Stat;
+import net.axelwf.dinomod.client.renderer.Portraits;
+import net.axelwf.dinomod.client.renderer.Portraits.Picture;
 import net.axelwf.dinomod.client.renderer.Portraits.Shot;
 import net.axelwf.dinomod.client.renderer.Portraits.Stance;
 import net.axelwf.dinomod.client.renderer.Portraits.Subject;
@@ -21,6 +23,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
+import org.jetbrains.annotations.Nullable;
 
 /** All species in the order of the book, and what it needs to know about them. */
 final class Animals {
@@ -118,6 +121,10 @@ final class Animals {
         return scene == Habitat.SKY ? Stance.FLYING : scene.isOpen() ? Stance.SWIMMING : Stance.STANDING;
     }
 
+    /** A shape that fills more of its box than this does not look like anybody. */
+    private static final float LUMP = 0.6F;
+    /** Yaw and pitch: from the front, and from above. */
+    private static final float[][] OTHER_SIDES = {{0.0F, 8.0F}, {30.0F, 35.0F}, {60.0F, 35.0F}};
     private static final Stance ROARING = new Stance(List.of("roar", "warn"), 0.4F, true);
     private static final Stance LEAPING = new Stance(List.of("breach"), 0.5F, false);
     private static final Stance SWIMMING = new Stance(List.of("dive", "swim"), 0.0F, false);
@@ -125,14 +132,30 @@ final class Animals {
     private static final Stance SLEEPING = new Stance(List.of("roost", "sleep"), 0.0F, true);
     private static final Stance EATING = new Stance(List.of("graze", "graze_low", "pick_up", "eat"), 0.4F, true);
 
-    /** Its shape while it does this. */
-    static Shot shape(EntityType<?> type, Moment moment, int width, int height) {
+    /** Its shape while it does this, or null while it is not its turn yet. */
+    static @Nullable Picture shape(EntityType<?> type, Moment moment, int width, int height) {
+        Picture best = Portraits.get(shot(type, moment, width, height));
+        if (moment != Moment.SLEEP || best == null || best.solid() <= LUMP) {
+            return best;
+        }
+        // Whoever curls up looks like a stone from the side.
+        for (float[] angle : OTHER_SIDES) {
+            Picture other = Portraits.get(shot(type, moment, width, height).from(angle[0], angle[1]));
+            if (other == null) {
+                return null;
+            }
+            best = other.solid() < best.solid() ? other : best;
+        }
+        return best;
+    }
+
+    private static Shot shot(EntityType<?> type, Moment moment, int width, int height) {
         DinosaurSpecies species = DinosaurSpecies.of(type);
         // The young one is smaller than the others.
         int part = moment == Moment.BABY ? 3 : 4;
         Shot shot = Shot.of(type, switch (moment) {
             case BABY -> 105.0F;
-            case SLEEP -> 125.0F;
+            case SLEEP -> 90.0F;
             case ROAR -> 110.0F;
             case SWIM, FLIGHT -> 100.0F;
             default -> 115.0F;

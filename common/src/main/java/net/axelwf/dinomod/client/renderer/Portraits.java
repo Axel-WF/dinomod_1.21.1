@@ -124,6 +124,10 @@ public final class Portraits {
             return new Shot(type, female, grown, subject, stance, yaw, pitch, width, height, flat, largest);
         }
 
+        public Shot from(float yaw, float pitch) {
+            return new Shot(type, female, grown, subject, stance, yaw, pitch, width, height, flat, largest);
+        }
+
         public Shot atMost(float largest) {
             return new Shot(type, female, grown, subject, stance, yaw, pitch, width, height, flat, largest);
         }
@@ -133,8 +137,9 @@ public final class Portraits {
      * @param scale pixels of the screen for a block
      * @param wide how much of its width the animal takes. It is in the middle
      * @param high the same for its height
+     * @param solid how much of that box a shape fills, from 0 to 1. The more it is, the more it looks like a lump
      */
-    public record Picture(ResourceLocation texture, int width, int height, float scale, float wide, float high) {
+    public record Picture(ResourceLocation texture, int width, int height, float scale, float wide, float high, float solid) {
     }
 
     /** Has to be called at the start of every frame that draws any. */
@@ -287,10 +292,13 @@ public final class Portraits {
             target.destroyBuffers();
             minecraft.getMainRenderTarget().bindWrite(true);
         }
+        int filled = 0;
         if (shot.flat) {
             for (int y = 0; y < shot.height; y++) {
                 for (int x = 0; x < shot.width; x++) {
-                    image.setPixelRGBA(x, y, FastColor.ABGR32.alpha(image.getPixelRGBA(x, y)) >= SOLID ? WHITE : 0);
+                    boolean solid = FastColor.ABGR32.alpha(image.getPixelRGBA(x, y)) >= SOLID;
+                    filled += solid ? 1 : 0;
+                    image.setPixelRGBA(x, y, solid ? WHITE : 0);
                 }
             }
         }
@@ -298,7 +306,7 @@ public final class Portraits {
         texture.setFilter(false, false);
         ResourceLocation id = DinoMod.id("dynamic/portrait/" + count++);
         minecraft.getTextureManager().register(id, texture);
-        return new Picture(id, shot.width, shot.height, scale, wide, high);
+        return new Picture(id, shot.width, shot.height, scale, wide, high, filled / (wide * high));
     }
 
     // ---- one that moves
